@@ -56,7 +56,8 @@ PanelWindow {
 
             Botao {
                 required property string modelData
-                readonly property var app: DesktopEntries.heuristicLookup(modelData)
+                // A lista de apps chega depois da barra; ler o tamanho dela refaz a busca quando chegar.
+                readonly property var app: DesktopEntries.applications.values.length ? DesktopEntries.heuristicLookup(modelData) : null
 
                 visible: app !== null
                 icone: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")

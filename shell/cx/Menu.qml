@@ -21,7 +21,9 @@ LazyLoader {
     PanelWindow {
         id: janela
 
-        readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay && `${a.name} ${a.genericName} ${a.comment}`.toLowerCase().includes(busca.text.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
+        // Ferramentas que vêm junto de outros pacotes e só confundem quem usa.
+        readonly property var ocultos: ["qv4l2", "qvidcap", "xfce4-about", "thunar-bulk-rename", "footclient", "foot-server"]
+        readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay && !ocultos.includes(a.id) && `${a.name} ${a.genericName} ${a.comment}`.toLowerCase().includes(busca.text.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
 
         function abrir(app) {
             if (!app)
