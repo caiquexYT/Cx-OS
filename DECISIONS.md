@@ -227,9 +227,9 @@ Limite: a barra mínima não tem menu, notificações, bloqueio nem configuraç�
 
 ## D25. Primeira versão do desktop (F3, em andamento)
 
-Verificado em VM em 24/12/2026, usando só o teclado ([execução 51681715965](https://github.com/caiquexYT/Cx-OS/actions/runs/51681715965), capturas em `capturas/f3/`):
+Verificado em VM em 24/12/2026, usando só o teclado ([execuções 51681715965 e 51683174166](https://github.com/caiquexYT/Cx-OS/actions/runs/51683174166), capturas em `capturas/f3/`):
 Super abre o menu; a busca abre o app com Enter; Super+E abre os arquivos; barra de título com minimizar, maximizar e fechar (hyprbars no commit 2e03a09, o indicado para a 0.57.2); encaixe à esquerda; maximizar; Super+D esconde e devolve as janelas; Alt+F4 fecha.
-RAM usada no sistema com essa interface: 805 MiB (999 no KDE Plasma, 1325 no shell herdado).
+RAM usada no sistema com essa interface: 805 e 814 MiB em duas rodadas (999 no KDE Plasma, 1325 no shell herdado).
 Ainda não testado: cliques com o mouse (botões da barra de título e da barra de tarefas), arrastar para as bordas, bandeja, som, vários monitores.
 Falta: bloqueio de tela (Super+L), notificações, Alt+Tab com prévia, arrastar para o topo ou bordas para encaixar, configurações, volume e rede na bandeja.
 
