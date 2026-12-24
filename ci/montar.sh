@@ -46,7 +46,9 @@ instalar "$R"
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 arch-chroot "$R" useradd -m -G uucp,video,input cx
 
-mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/home/cx/.config/hypr"
+mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/home/cx/.config/hypr" "$R/home/cx/.config/caelestia"
+# Sem isso o shell bloqueia a tela aos 180 s e a desliga aos 300 s, no meio da medicao.
+echo '{"general":{"idle":{"timeouts":[]}}}' > "$R/home/cx/.config/caelestia/shell.json"
 cat > "$R/etc/systemd/system/getty@tty1.service.d/autologin.conf" <<'CONF'
 [Service]
 ExecStart=
