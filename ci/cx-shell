@@ -8,6 +8,8 @@ sem_fundo='"background":{"enabled":false}'
 sem_moldura='"border":{"thickness":0,"rounding":0}'
 case "$var" in
   so-hyprland) exit 0 ;;
+  minimo) exec qs -p /usr/local/share/cx-minimo -n -d ;;
+  minimo-sem-papel) CX_PAPEL=0 exec qs -p /usr/local/share/cx-minimo -n -d ;;
   sem-papel) extra=",$sem_papel" ;;
   sem-fundo) extra=",$sem_fundo" ;;
   sem-moldura) extra=",$sem_moldura" ;;

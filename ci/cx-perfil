@@ -5,6 +5,8 @@ sleep 90
 echo "variante: $var"
 bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs|quickshell)$'
 p=$(pgrep -x qs | head -1)
+echo "camadas: $(hyprctl layers | grep -o 'namespace: [a-z0-9:-]*' | awk '{print $2}' | sort | uniq -c | tr '\n' ' ')"
+[ -n "$p" ] && qs list --all 2>/dev/null | head -8
 if [ -n "$p" ]; then
   grep -E '^(Pss|Pss_Anon|Pss_File|Pss_Shmem):' "/proc/$p/smaps_rollup"
   echo "--- maiores mapeamentos do shell (KiB)"

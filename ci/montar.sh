@@ -92,6 +92,7 @@ LUA
   if [ "$DESKTOP" = cx ]; then
     sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
     cp /repo/ci/cx-shell /repo/ci/cx-perfil "$R/usr/local/bin/" && chmod 755 "$R/usr/local/bin/cx-shell" "$R/usr/local/bin/cx-perfil"
+    cp -r /repo/ci/minimo "$R/usr/local/share/cx-minimo"
     # Só na imagem de teste: a janela de configurações abre em "Sobre", para a captura.
     sed -i 's/property int currentPageIdx$/property int currentPageIdx: 10/' "$R/etc/xdg/quickshell/cxos/modules/nexus/NexusState.qml"
     grep -q 'currentPageIdx: 10' "$R/etc/xdg/quickshell/cxos/modules/nexus/NexusState.qml"
