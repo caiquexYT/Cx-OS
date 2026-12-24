@@ -69,6 +69,8 @@ CONF
 
 # Nos dois, sem bloqueio nem tela desligada durante a medição.
 if [ "$DESKTOP" = plasma ]; then
+  # Com a capacidade, o usuário não consegue ler a memória do kwin, e a medição sai sem ele.
+  setcap -r "$R/usr/bin/kwin_wayland"
   sessao=$(sed -n 's/^Exec=//p' "$R/usr/share/wayland-sessions/plasma.desktop" | head -1)
   mkdir -p "$R/home/cx/.config/autostart"
   printf '[Desktop Entry]\nType=Application\nName=cx-medir\nExec=/usr/local/bin/cx-medir\n' > "$R/home/cx/.config/autostart/cx-medir.desktop"
