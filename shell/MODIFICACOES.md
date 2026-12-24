@@ -10,8 +10,6 @@ Cada arquivo com conteúdo alterado traz um aviso no topo.
 ## Arquivos novos
 
 - cli/cxos
-- plugin/src/CxOS/Config/fontbuilder.hpp
-- plugin/src/CxOS/State/CMakeLists.txt
 
 ## Arquivos removidos
 
@@ -40,8 +38,6 @@ Cada arquivo com conteúdo alterado traz um aviso no topo.
 - modules/nexus/common/AnimatedLogo.qml
 - nix/default.nix
 - nix/hm-module.nix
-- plugin/src/Caelestia/Config/fontbuilder.hpp
-- plugin/src/Caelestia/State/CMakeLists.txt
 
 ## Arquivos só movidos (conteúdo igual)
 
