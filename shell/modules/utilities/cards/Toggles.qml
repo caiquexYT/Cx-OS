@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
-import Caelestia.Components
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.State
+import CxOS.Components
+import CxOS.Config
+import CxOS.I18n
+import CxOS.State
 import qs.components
 import qs.components.controls
 import qs.services

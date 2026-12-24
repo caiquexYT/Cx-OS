@@ -4,10 +4,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import CxOS
+import CxOS.Config
+import CxOS.I18n
+import CxOS.Services
 
 Singleton {
     id: root

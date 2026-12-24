@@ -1,8 +1,8 @@
 import QtQuick
-import Caelestia.Config
-import Caelestia.Models
-import Caelestia.Multimedia
-import Caelestia.State
+import CxOS.Config
+import CxOS.Models
+import CxOS.Multimedia
+import CxOS.State
 import qs.components
 import qs.components.effects
 import qs.services

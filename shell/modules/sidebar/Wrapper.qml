@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Caelestia
-import Caelestia.Config
+import CxOS
+import CxOS.Config
 import qs.components
 
 Item {

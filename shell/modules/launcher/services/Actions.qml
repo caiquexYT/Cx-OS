@@ -2,9 +2,9 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import CxOS.Config
+import CxOS.I18n
+import CxOS.Services
 import qs.services
 import qs.utils
 import qs.modules.launcher

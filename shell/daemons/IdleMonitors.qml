@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.UPower
-import Caelestia.Config
-import Caelestia.Services
-import Caelestia.State
+import CxOS.Config
+import CxOS.Services
+import CxOS.State
 import qs.services
 
 Scope {

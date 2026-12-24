@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import CxOS.Config
 
 NumberAnimation {
     enum Type {

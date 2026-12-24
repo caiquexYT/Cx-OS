@@ -1,4 +1,4 @@
-//@ pragma Env QS_CRASHREPORT_URL=https://github.com/caelestia-dots/shell/issues/new?template=crash.yml
+//@ pragma Env QS_CRASHREPORT_URL=https://github.com/caiquexYT/Cx-OS/issues/new
 //@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
 //@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=1
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
@@ -6,7 +6,7 @@
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
+import CxOS.Config
 import qs.services
 import qs.modules.areapicker
 import qs.modules.background

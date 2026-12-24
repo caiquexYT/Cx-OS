@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Caelestia
-import Caelestia.Components
-import Caelestia.Config
+import CxOS
+import CxOS.Components
+import CxOS.Config
 import qs.components
 import qs.services
 

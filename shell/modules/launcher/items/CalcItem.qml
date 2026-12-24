@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import CxOS
+import CxOS.Config
+import CxOS.I18n
 import qs.components
 import qs.services
 

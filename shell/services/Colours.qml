@@ -4,8 +4,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Caelestia.Config
-import Caelestia.Images
+import CxOS.Config
+import CxOS.Images
 import qs.services
 import qs.utils
 
@@ -79,11 +79,11 @@ Singleton {
     }
 
     function setMode(mode: string): void {
-        Quickshell.execDetached(["caelestia", "scheme", "set", "--notify", "-m", mode]);
+        Quickshell.execDetached(["cxos", "scheme", "set", "--notify", "-m", mode]);
     }
 
     function reloadHyprRules(): void {
-        const rule = `eval hl.layer_rule({ match = { namespace = "caelestia-drawers" }, %1 = %2 })`;
+        const rule = `eval hl.layer_rule({ match = { namespace = "cxos-drawers" }, %1 = %2 })`;
         Hypr.extras.batchMessage([rule.arg("blur").arg(transparency.enabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03))]);
     }
 

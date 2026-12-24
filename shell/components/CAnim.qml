@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import CxOS.Config
 
 ColorAnimation {
     duration: Tokens.anim.durations.expressiveSlowEffects

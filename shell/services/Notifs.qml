@@ -5,10 +5,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.State
+import CxOS
+import CxOS.Config
+import CxOS.I18n
+import CxOS.State
 import qs.components.misc
 import qs.services
 import qs.utils

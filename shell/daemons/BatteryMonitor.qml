@@ -1,10 +1,10 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Services
+import CxOS
+import CxOS.Config
+import CxOS.I18n
+import CxOS.Services
 
 Scope {
     id: root

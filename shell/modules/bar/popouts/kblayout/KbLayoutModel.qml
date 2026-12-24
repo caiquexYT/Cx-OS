@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell.Io
-import Caelestia
-import Caelestia.Config
-import Caelestia.I18n
+import CxOS
+import CxOS.Config
+import CxOS.I18n
 
 // TODO: handle this better later
 

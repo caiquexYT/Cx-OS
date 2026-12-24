@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
-import Caelestia.Models
-import Caelestia.Multimedia
+import CxOS.Config
+import CxOS.I18n
+import CxOS.Models
+import CxOS.Multimedia
 import qs.components
 import qs.components.controls
 import qs.components.effects

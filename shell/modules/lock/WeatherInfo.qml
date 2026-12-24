@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Config
+import CxOS.Config
 import qs.components
 import qs.services
 import qs.modules.lock.weather

@@ -1,13 +1,13 @@
 import Quickshell
 import Quickshell.Wayland
-import Caelestia.Config
+import CxOS.Config
 
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
     required property string name
 
-    WlrLayershell.namespace: `caelestia-${name}`
+    WlrLayershell.namespace: `cxos-${name}`
     color: "transparent"
 
     contentItem.Config.screen: screen.name

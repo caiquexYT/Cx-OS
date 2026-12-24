@@ -1,9 +1,9 @@
 import QtQuick
-import Caelestia
-import Caelestia.Config
-import Caelestia.Multimedia
-import Caelestia.Shaders
-import Caelestia.State
+import CxOS
+import CxOS.Config
+import CxOS.Multimedia
+import CxOS.Shaders
+import CxOS.State
 import qs.services
 
 Item {

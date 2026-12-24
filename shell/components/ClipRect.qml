@@ -1,5 +1,5 @@
 import QtQuick
-import Caelestia.Components
+import CxOS.Components
 
 Item {
     id: root

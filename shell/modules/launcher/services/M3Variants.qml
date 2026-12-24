@@ -2,8 +2,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Caelestia.Config
-import Caelestia.I18n
+import CxOS.Config
+import CxOS.I18n
 import qs.utils
 import qs.modules.launcher
 
@@ -80,7 +80,7 @@ Searcher {
 
         function onClicked(list: AppList): void {
             list.screenState.launcher = false;
-            Quickshell.execDetached(["caelestia", "scheme", "set", "-v", variant]);
+            Quickshell.execDetached(["cxos", "scheme", "set", "-v", variant]);
         }
     }
 }

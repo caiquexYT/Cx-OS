@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Caelestia.Services
+import CxOS.Services
 import qs.components.misc
 import qs.services
 

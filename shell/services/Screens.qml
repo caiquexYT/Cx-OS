@@ -1,7 +1,7 @@
 pragma Singleton
 
 import Quickshell
-import Caelestia.Config
+import CxOS.Config
 
 Singleton {
     id: root
