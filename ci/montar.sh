@@ -56,6 +56,8 @@ mkdir -p "$R"
 pacstrap -K "$R" base linux mkinitcpio "${RUNTIME[@]}"
 instalar "$R"
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
+# O sistema se apresenta como Cx OS (e não como a distribuição de base) onde o shell lê o os-release.
+if [ "$DESKTOP" = cx ]; then rm "$R/etc/os-release"; cp /repo/distro/os-release "$R/etc/os-release"; fi
 arch-chroot "$R" useradd -m -G uucp,video,input cx
 
 mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/home/cx/.config"
