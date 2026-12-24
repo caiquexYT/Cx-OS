@@ -1,6 +1,6 @@
-# Cx OS: decisões da F0 (investigação)
+# Cx OS: decisões
 
-Data: 24/12/2026. Nada aqui foi executado numa máquina Arch. "Código" significa que li o fonte; "página" significa que li a página oficial; "inferência" é conclusão minha; "NÃO VERIFICADO" não deve ser tratado como fato.
+Data: 24/12/2026. Onde não diga o contrário, as decisões D1 a D22 foram tomadas lendo código e páginas, antes de executar. "Código" significa que li o fonte; "página" significa que li a página oficial; "inferência" é conclusão minha; "NÃO VERIFICADO" não deve ser tratado como fato.
 
 Confiança: alta, média ou baixa. Ela mede o quanto eu espero que a escolha sobreviva ao teste, não o quanto eu gosto dela.
 
@@ -46,6 +46,8 @@ Fato que pesa: versões menores do Hyprland saem a cada 2 ou 3 meses e quebram c
 | C. Hyprland oficial com trava `hyprland<0.58` no pacote Cx | ao sair a 0.58, o `pacman -Syu` inteiro para (inclusive correções de segurança) até o Cx se adaptar | pouco |
 | D. Espelho próprio congelado do Arch (modelo do Omarchy) | atualiza com atraso, já testado | hospedar e manter espelho; atrasa segurança |
 
+**Adotada a opção A em 24/12/2026** como padrão que o dono pode trocar, com o atualizador da D23.
+
 Recomendo A, porque é a única que cumpre ao mesmo tempo "versão fixa" e "`pacman -Syu` funciona" sem infraestrutura de espelho. Custo: é o item de manutenção mais pesado do projeto e um desvio de "usar repositórios oficiais sempre que possível". Confiança: baixa a média; nada foi testado.
 
 O Omarchy, para comparação, bloqueia `pacman -Syu` direto com um hook (`00-omarchy-update-guard.hook`, que sai com erro e manda usar `omarchy update`). Não vamos copiar isso.
@@ -55,7 +57,8 @@ O Omarchy, para comparação, bloqueia `pacman -Syu` direto com um hook (`00-oma
 Por quê: pedido do projeto, e o Quickshell usa APIs privadas do Qt (`QuickPrivate`, `WaylandClientPrivate`), então precisa ser recompilado a cada Qt novo; o Arch faz isso.
 Risco: o README do shell pede a versão git, e o projeto de origem testa contra o master, 11 commits à frente. Entre esses commits há correção de falha de conexão com o PipeWire e de um travamento na captura de tela. Se o teste falhar, o plano B é empacotar o commit 9b0f339 no repositório Cx.
 Não achei uso de API privada do Qt no plugin do shell nem na biblioteca auxiliar (busca no código), então eles só precisam de recompilação quando uma biblioteca troca de versão.
-Confiança: média. Execução: NÃO VERIFICADO.
+Confiança: média.
+Execução (24/12, VM): o shell v2.6.0 abre com o pacote oficial 0.3.2-1, mas o registro avisa: "Quickshell was built against Qt 6.12.0 but the system has updated to Qt 6.12.1 without rebuilding the package. This is likely to cause crashes". Ou seja, o pacote oficial ficou para trás do Qt do próprio repositório nesse dia. Não vi travamento nos testes curtos. O repositório Cx deve recompilar o Quickshell quando isso acontecer.
 
 ## D6. Janelas
 
@@ -142,7 +145,7 @@ Confiança: média (alta para a parte de privacidade).
 ## D16. CLI
 
 O pedido manda renomear também o CLI. O CLI do release (v1.1.4) é em Python, gera as cores (Pillow e materialyoucolor) e cuida de captura, gravação, área de transferência e papel de parede (dart-sass, grim, slurp, gpu-screen-recorder, cliphist, fuzzel, ffmpeg). Com paleta fixa e sem essas funções, sobra pouco.
-Proposta (precisa do seu OK): não fazer fork dele; criar um comando `cxos` pequeno para controlar o shell e tirar captura de tela.
+**Adotada em 24/12/2026** como padrão que o dono pode trocar: não fazer fork dele; o comando `cxos` (em `shell/cli/`) cobre só o que o shell chama. A captura de tela fica com o seletor do próprio shell.
 Confiança: média; falta ver na execução tudo o que o shell pede ao CLI.
 
 ## D17. O que sai (medir o ganho de cada remoção na F2)
@@ -184,6 +187,24 @@ O gnome-software pode manter um serviço em segundo plano: medir na F2 e desliga
 
 Pacotes assinados com chave GPG própria, repositório Cx e lista de problemas conhecidos. Hospedagem e canal de suporte: decisão sua, pendente.
 
+## D23. Pronto de fábrica, sem comandos
+
+Pedido do dono (24/12/2026): o sistema vem pronto; ninguém digita comando para ter o Cx OS; o terminal é um app opcional.
+
+Regras:
+- Tudo configurado na própria ISO e pelo instalador; nenhum script que a pessoa precise rodar.
+- A sessão ao vivo abre direto no desktop.
+- Driver de vídeo escolhido pelo instalador.
+- Atualizar é um botão em Configurações, com senha. Por baixo, atualização completa do pacman.
+- O Cx não edita arquivo que pertence a pacote do Arch; usa pastas de acréscimo, para não gerar `.pacnew` para a pessoa resolver (inferência).
+- Antes de atualizar, o atualizador lê um aviso assinado do Cx: esperar, ou aplicar uma correção que roda sozinha. Necessário porque o Arch às vezes pede intervenção manual (notícias de julho e setembro de 2026 e dezembro de 2025 em archlinux.org).
+- Limite: o aviso só protege se for publicado a tempo. Garantia maior exigiria espelho próprio testado (opção D da D4).
+
+Aberto, precisa do dono: cópia do sistema antes de atualizar, com volta pelo menu de boot (Btrfs). Sem terminal, uma atualização quebrada deixa o computador parado.
+
+Critério: instalar, usar e atualizar sem abrir o terminal nenhuma vez.
+Confiança: média na necessidade, baixa no desenho (nada testado).
+
 ## Componentes do desktop
 
 | Componente | De onde vem |
@@ -206,10 +227,25 @@ Pacotes assinados com chave GPG própria, repositório Cx e lista de problemas c
 
 No v2.6.0: 40.516 linhas de QML e 24.484 de C++ no plugin. Cerca de 1.060 linhas citam o nome antigo (a maior parte é `import Caelestia.*` e namespaces).
 
-## Linha de base: NÃO MEDIDA
+## Linha de base
 
-Este ambiente não tem KVM nem GPU, e a política de rede recusa os espelhos do Arch (`geo.mirror.pkgbuild.com`, HTTP 403), então não há como instalar o shell aqui. O critério da F0 não está cumprido.
+Medida em 24/12/2026, [execução no GitHub Actions](https://github.com/caiquexYT/Cx-OS/actions/runs/51665514779) (o registro traz os comandos, as saídas e as capturas; cópias em `capturas/f0/`). Os dois desktops rodaram alternados na mesma máquina (AMD EPYC 7763), em VM KVM com 2 vCPUs, 4 GB, 1920x1080, **sem GPU**.
 
-O fluxo para o GitHub Actions está em `ci/` e `.github/workflows/linha-de-base.yml`; nunca foi executado. Lá o `ttf-rubik-vf` (só no AUR) fica de fora, e o tempo de abertura do menu não é medido.
+| Medida (mediana de 3) | Hyprland + shell original | KDE Plasma |
+|---|---|---|
+| RAM usada no sistema, 5 min parado | **1386 MiB** | **999 MiB** |
+| CPU ociosa da sessão (um núcleo) | 0,30% | 0,10% |
+| Área de trabalho na tela, desde ligar a VM | 11,9 s | 10,8 s |
+| Boot pelo systemd (kernel, initrd, sistema) | 3,72 s | 3,96 s |
+| Menu de apps, primeira abertura completa | 1553 ms | 580 ms |
+| Menu de apps, segunda abertura completa | 999 ms | 405 ms |
+| Menu, primeira mudança na tela (segunda vez) | 378 ms | 132 ms |
+| ISO (releng + desktop, sem apps) | 1,69 GB | 1,84 GB |
 
-Plano de medição, igual para o original e para o Cx: VM 1920x1080, 4 GB, sem janelas, 5 minutos após o login, três repetições, mediana. `medir-linha-de-base.sh` mede RAM (PSS) e CPU do compositor com o shell e o tempo de boot. Menu de apps: gravação da tela a 60 quadros e contagem de quadros. ISO: tamanho do arquivo. Em VM sem GPU o desenho é feito pela CPU e a RAM sai maior que no hardware real; compare só medidas feitas do mesmo jeito.
+Só do shell original: RAM PSS do compositor + shell 1158 MiB (Quickshell 873, Hyprland 251, Xwayland 29); PSS da sessão inteira 1174 MiB. Os mesmos números do Plasma saíram incompletos (o `kwin_wayland` tem uma capacidade de sistema que impede o usuário de ler a memória dele), por isso a comparação usa a RAM do sistema.
+
+Como o menu foi medido: tecla solta, e a tela da VM amostrada de fora a cada 9 a 11 ms; "completa" é quando a tela para de mudar, o que inclui a animação.
+
+Limites: sem GPU o processador desenha tudo, o que pesa mais em interfaces com efeitos (inferência); compare só entre colunas. Nada disso foi medido em hardware real, com apps instalados ou no Cx OS modificado. As VMs não tinham som, Bluetooth nem bateria.
+
+Duas medições anteriores foram descartadas: uma com dois monitores virtuais e outra em que o shell bloqueou e apagou a tela no meio.
