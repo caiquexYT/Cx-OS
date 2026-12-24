@@ -27,12 +27,12 @@
 
 Peso do shell; BitLocker e Secure Boot na instalação ao lado do Windows; manutenção contínua; atualizações sem terminal dependem de alguém publicar o aviso (D23).
 
-## Decisões com você
+## Decisões
 
-1. **Base.** Manter Hyprland ou trocar para o Plasma. Sigo com Hyprland até você dizer. Trocar é mais barato antes da F3.
+1. **Base: Hyprland** (decisão sua, 24/12/2026).
 2. **D4 e D16:** adotei as recomendações; dá para mudar.
 3. **Depois:** cópia do sistema antes de atualizar (Btrfs), teste em computador real por pendrive (F5), hospedagem, suporte e advogado antes de distribuir.
 
 ## Próximo
 
-F2: tirar clima, letras, visualizador, gravação e VPNs, medindo o ganho de cada um, e descobrir o que ocupa a memória do shell.
+Escrever a interface nova, leve, sobre os serviços do fork (D24): uma barra mínima própria usou 826 MiB, contra 1325 do shell atual e 999 do KDE Plasma. Ela quase não tem funções; a meta é o produto completo abaixo de 999.

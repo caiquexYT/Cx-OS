@@ -205,6 +205,26 @@ Aberto, precisa do dono: cópia do sistema antes de atualizar, com volta pelo me
 Critério: instalar, usar e atualizar sem abrir o terminal nenhuma vez.
 Confiança: média na necessidade, baixa no desenho (nada testado).
 
+## D24. Base mantida no Hyprland; interface reescrita para ser leve
+
+Decisão do dono (24/12/2026): manter o Hyprland, depois de ver a comparação com o KDE Plasma.
+
+Medição que orienta o caminho ([execução 51678475519](https://github.com/caiquexYT/Cx-OS/actions/runs/51678475519), uma rodada por variante, 90 s parado, VM sem GPU):
+
+| O que liga | RAM usada no sistema | Quickshell (PSS) |
+|---|---|---|
+| Só o Hyprland | 511 MiB | — |
+| Barra mínima própria, com papel de parede (`ci/minimo/`) | 826 MiB | 290 MiB |
+| Barra mínima, sem papel de parede | 741 MiB | 252 MiB |
+| Shell do fork sem a camada de fundo | 1170 MiB | 664 MiB |
+| Shell do fork completo | 1325 MiB | 795 MiB |
+
+Na execução anterior (51674523532), tirar a moldura ou mudar o laço de desenho não mudou a memória.
+
+Escolha: não aparar a interface atual peça por peça; escrever a barra, o menu e os painéis novos, carregados só quando abertos, sobre os serviços (C++ e QML) que o fork já tem. Continua sendo o fork: histórico, licença e créditos ficam.
+Meta: o sistema parado abaixo dos 999 MiB medidos no KDE Plasma, com as funções prontas.
+Limite: a barra mínima não tem menu, notificações, bloqueio nem configurações; o produto completo vai custar mais que ela. Confiança: média.
+
 ## Componentes do desktop
 
 | Componente | De onde vem |

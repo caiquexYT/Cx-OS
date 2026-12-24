@@ -97,7 +97,8 @@ O dono escolheu Hyprland + shell e é o que sigo. O Plasma entra só como régua
 - O nosso caminho dá identidade visual própria e controle total; o custo está nas F3 e F4. [O]
 - Nesta VM, o Plasma venceu em RAM, CPU e velocidade do menu (ver os números). Para "muito mais leve que o Windows", a escolha do compositor ajuda menos do que o peso do shell.
 - Minha opinião (confiança média): se leveza e pronto para uso pesarem mais que identidade própria, o Plasma com tema próprio é o caminho mais curto e mais seguro. Se o visual e o controle do desktop forem o ponto, Hyprland, sabendo que o peso precisa cair na F2 e na F3.
-- **Trocar é mais barato agora**, antes da barra e das janelas (F3). A decisão é do dono; até lá sigo com Hyprland.
+- **Decidido pelo dono em 24/12/2026: manter o Hyprland.**
+- Depois disso medi uma barra mínima própria: 826 MiB no sistema, abaixo dos 999 MiB do Plasma [F, uma rodada]. O peso está na interface do shell atual, não no compositor. Isso enfraquece a minha preferência pelo Plasma, desde que a interface seja reescrita leve (D24). A barra mínima não tem quase nenhuma função, então o número final será maior [I].
 
 ## Custo de manutenção
 
