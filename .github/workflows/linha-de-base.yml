@@ -6,6 +6,9 @@ on:
     paths: ['ci/**', 'medir-linha-de-base.sh', '.github/workflows/linha-de-base.yml']
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   ram-cpu-boot:
     runs-on: ubuntu-latest
@@ -23,7 +26,7 @@ jobs:
       - name: Instalar QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
           sudo chown -R "$USER" out
       - name: Medir (3 execucoes)
         run: bash ci/medir-vm.sh out

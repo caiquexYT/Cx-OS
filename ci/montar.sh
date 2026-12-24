@@ -66,6 +66,7 @@ exec >/dev/ttyS0 2>&1
 ok=nao
 for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'caelestia-' && { ok=sim; break; }; sleep 1; done
 echo "shell_visivel: $ok  segundos_desde_o_boot: $(cut -d' ' -f1 /proc/uptime)"
+hyprctl monitors | grep -E '^Monitor|@'
 hyprctl layers | grep namespace
 sleep 300
 bash /usr/local/bin/medir-linha-de-base.sh 60
@@ -79,11 +80,12 @@ ExecStart=/bin/sh -c 'sleep 720; journalctl -b --no-pager | tail -300 >/dev/ttyS
 WantedBy=multi-user.target
 CONF
 chmod 755 "$R/usr/local/bin/cx-medir"
-arch-chroot "$R" systemctl enable cx-limite.service
+arch-chroot "$R" systemctl enable cx-limite.service NetworkManager.service
 arch-chroot "$R" chown -R cx:cx /home/cx
 
 sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"
 arch-chroot "$R" mkinitcpio -P
 cp "$R/boot/vmlinuz-linux" "$R/boot/initramfs-linux.img" /out/
 pacman --root "$R" --dbpath "$R/var/lib/pacman" -Q hyprland quickshell qt6-base linux mesa > /out/resultado/versoes.txt
+cat /out/resultado/versoes.txt
 mke2fs -q -t ext4 -d "$R" /out/root.img 8G

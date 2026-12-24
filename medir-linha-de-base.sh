@@ -18,6 +18,8 @@ a=$(ticks); sleep "$secs"; b=$(ticks)
 echo "data: $(date -Iseconds)"
 echo "processos: $(for p in $pids; do cat "/proc/$p/comm" 2>/dev/null || true; done | tr '\n' ' ')"
 awk -v k="$(pss)" 'BEGIN{printf "ram_pss_mib: %.1f\n", k/1024}'
+for p in $pids; do k=$(awk '/^Pss:/{print $2}' "/proc/$p/smaps_rollup" 2>/dev/null) || continue
+  awk -v k="${k:-0}" -v n="$(cat "/proc/$p/comm" 2>/dev/null)" 'BEGIN{printf "  pss_de %s: %.1f\n", n, k/1024}'; done
 awk -v d=$((b - a)) -v h="$(getconf CLK_TCK)" -v s="$secs" 'BEGIN{printf "cpu_ociosa_pct_de_um_nucleo: %.2f\n", 100*d/h/s}'
 awk '/^MemTotal/{t=$2}/^MemAvailable/{a=$2}END{printf "ram_usada_sistema_mib: %.0f\n",(t-a)/1024}' /proc/meminfo
 echo "boot: $(systemd-analyze time 2>/dev/null | head -1 || echo indisponivel)"
