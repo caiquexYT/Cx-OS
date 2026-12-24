@@ -69,7 +69,7 @@ if("plugin" IN_LIST ENABLE_MODULES)
 endif()
 
 if("shell" IN_LIST ENABLE_MODULES)
-    foreach(dir assets components daemons modules services utils)
+    foreach(dir assets components cx daemons modules services utils)
         install(DIRECTORY ${dir} DESTINATION "${INSTALL_QSCONFDIR}")
     endforeach()
 
@@ -80,6 +80,6 @@ if("shell" IN_LIST ENABLE_MODULES)
     file(WRITE "${CMAKE_BINARY_DIR}/qml/shell.qml" "${SHELL_QML}")
     install(FILES "${CMAKE_BINARY_DIR}/qml/shell.qml" DESTINATION "${INSTALL_QSCONFDIR}")
 
-    install(FILES LICENSE DESTINATION "${INSTALL_QSCONFDIR}")
+    install(FILES LICENSE cx.qml DESTINATION "${INSTALL_QSCONFDIR}")
     install(PROGRAMS cli/cxos DESTINATION "${CMAKE_INSTALL_BINDIR}")
 endif()

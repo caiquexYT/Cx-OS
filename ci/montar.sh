@@ -3,7 +3,9 @@
 # para comparar, o KDE Plasma, ou o do Cx OS (shell/ deste repositório), numa imagem de disco (modo "disco") ou numa ISO releng (modo "iso").
 set -euxo pipefail
 MODO=${1:?disco ou iso}
-DESKTOP=${2:-shell}                                     # shell, plasma ou cx
+DESKTOP=${2:-shell}                                     # shell, plasma, cx ou leve
+PLUGINS_REV=2e03a09a92ba8b0adcd2840a69d84ffc2174b886    # hyprland-plugins para o Hyprland 0.57.2 (hyprpm.toml)
+ours() { [ "$DESKTOP" = cx ] || [ "$DESKTOP" = leve ]; }   # o shell deste repositório
 SHELL_TAG=v2.6.0
 M3SHAPES_REV=32ad9ce328bb77ed349b40a3be10ee9ea610b8ab   # o mesmo do flake.lock do v2.6.0
 CAVA_TAG=1.0.0                                          # LukashonakV/cava (libcava)
@@ -19,11 +21,12 @@ else
     pipewire wireplumber networkmanager brightnessctl ddcutil lm_sensors libqalculate aubio fftw iniparser swappy
     wl-clipboard fish power-profiles-daemon upower libnotify libxml2 xkeyboard-config mesa
     ttf-material-symbols-variable ttf-cascadia-code-nerd)
+  if [ "$DESKTOP" = leve ]; then RUNTIME+=(foot thunar mousepad inter-font adwaita-icon-theme); fi
   pacman -Syu --noconfirm --needed base-devel git cmake ninja meson qt6-shadertools arch-install-scripts archiso "${RUNTIME[@]}"
   mkdir -p /src && cd /src
   git clone -q --depth 1 --branch "$CAVA_TAG" https://github.com/LukashonakV/cava
   git clone -q https://github.com/soramanew/m3shapes && git -C m3shapes checkout -q "$M3SHAPES_REV"
-  if [ "$DESKTOP" = cx ]; then
+  if ours; then
     cp -r /repo/shell shell
     versao=(-DVERSION=0.1.0 "-DGIT_REVISION=$(git -c safe.directory=/repo -C /repo rev-parse HEAD)")
   else
@@ -35,10 +38,15 @@ else
   cmake --build m3shapes/build
   cmake -S shell -B shell/build -G Ninja "${versao[@]}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QMLDIR=usr/lib/qt6/qml
   cmake --build shell/build
+  if [ "$DESKTOP" = leve ]; then
+    git clone -q https://github.com/hyprwm/hyprland-plugins && git -C hyprland-plugins checkout -q "$PLUGINS_REV"
+    make -C hyprland-plugins/hyprbars
+  fi
   instalar() { # destino
     meson install -C cava/build --destdir "$1"
     DESTDIR="$1" cmake --install m3shapes/build
     DESTDIR="$1" cmake --install shell/build
+    if [ "$DESKTOP" = leve ]; then install -Dm755 hyprland-plugins/hyprbars/hyprbars.so "$1/usr/lib/cxos/hyprbars.so"; fi
   }
 fi
 
@@ -57,7 +65,7 @@ pacstrap -K "$R" base linux mkinitcpio "${RUNTIME[@]}"
 instalar "$R"
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 # O sistema se apresenta como Cx OS (e não como a distribuição de base) onde o shell lê o os-release.
-if [ "$DESKTOP" = cx ]; then rm "$R/etc/os-release"; cp /repo/distro/os-release "$R/etc/os-release"; fi
+if ours; then rm "$R/etc/os-release"; cp /repo/distro/os-release "$R/etc/os-release"; fi
 arch-chroot "$R" useradd -m -G uucp,video,input cx
 
 mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/home/cx/.config"
@@ -78,7 +86,7 @@ if [ "$DESKTOP" = plasma ]; then
   printf '[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[AC][SuspendAndShutdown]\nAutoSuspendAction=0\n' > "$R/home/cx/.config/powerdevilrc"
 else
   sessao=start-hyprland
-  nome=caelestia; [ "$DESKTOP" = cx ] && nome=cxos
+  nome=caelestia; if ours; then nome=cxos; fi
   mkdir -p "$R/home/cx/.config/hypr" "$R/home/cx/.config/$nome"
   echo '{"general":{"idle":{"timeouts":[]}}}' > "$R/home/cx/.config/$nome/shell.json"
   cat > "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
@@ -89,7 +97,10 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("/usr/local/bin/cx-medir")
 end)
 LUA
-  if [ "$DESKTOP" = cx ]; then
+  if [ "$DESKTOP" = leve ]; then
+    cp /repo/distro/hypr/hyprland.lua "$R/home/cx/.config/hypr/hyprland.lua"
+    echo 'hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)' >> "$R/home/cx/.config/hypr/hyprland.lua"
+  elif [ "$DESKTOP" = cx ]; then
     sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
     cp /repo/ci/cx-shell /repo/ci/cx-perfil "$R/usr/local/bin/" && chmod 755 "$R/usr/local/bin/cx-shell" "$R/usr/local/bin/cx-perfil"
     cp -r /repo/ci/minimo "$R/usr/local/share/cx-minimo"
@@ -143,6 +154,25 @@ ipc nexus open; foto sobre
 ipc lock lock; foto bloqueio
 hyprctl layers | grep namespace
 echo "--- log do shell"; qs -c cxos log 2>&1 | tail -80
+[ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
+SH
+fi
+if [ "$DESKTOP" = leve ]; then
+  # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
+  cat > "$R/usr/local/bin/cx-medir" <<'SH'
+#!/usr/bin/env bash
+exec >/dev/ttyS0 2>&1
+ok=nao
+for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-barra' && { ok=sim; break; }; sleep 1; done
+echo "shell_visivel: $ok"
+sleep 60
+bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs|quickshell)$'
+echo "--- erros de configuracao"; hyprctl configerrors
+echo "--- plugins"; hyprctl plugin list
+echo CX-PRONTO
+sleep 120
+echo "--- janelas"; hyprctl clients | grep -E 'class:|title:|floating:|workspace:|at:|size:'
+echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -60
 [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
 SH
 fi

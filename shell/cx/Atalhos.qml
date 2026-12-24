@@ -1,0 +1,35 @@
+// Liga os atalhos do Hyprland (distro/hypr/hyprland.lua) e o comando `cxos` à interface.
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import qs.cx
+
+Scope {
+    id: root
+
+    required property var menu
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "launcher"
+        description: qsTr("Abrir o menu de apps")
+        onReleased: root.menu.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "mostrarArea"
+        description: qsTr("Mostrar a área de trabalho")
+        onPressed: Janelas.mostrarAreaDeTrabalho()
+    }
+
+    IpcHandler {
+        function toggle(nome: string): void {
+            if (nome === "launcher")
+                root.menu.alternar();
+        }
+
+        target: "drawers"
+    }
+}
