@@ -1,4 +1,4 @@
-# Mede o shell original (v2.6.0) numa VM Arch com KVM. So le o repositorio.
+# Mede o shell original (v2.6.0) e o KDE Plasma em VMs Arch com KVM. So le o repositorio.
 name: linha-de-base
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   ram-cpu-boot:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Liberar KVM
@@ -21,28 +21,34 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           sleep 2; test -w /dev/kvm
-      - name: Montar disco com o shell original
-        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out:/out" archlinux:base-devel bash /repo/ci/montar.sh disco
+      - name: Montar os dois discos
+        run: |
+          for d in shell plasma; do
+            docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/$d:/out" archlinux:base-devel bash /repo/ci/montar.sh disco "$d"
+          done
       - name: Instalar QEMU
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 socat imagemagick
           sudo chown -R "$USER" out
-      - name: Medir (3 execucoes)
+      - name: Medir (3 execucoes de cada)
         run: bash ci/medir-vm.sh out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: linha-de-base
-          path: out/resultado
+          path: out/*/resultado
   iso:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      matrix:
+        desktop: [shell, plasma]
     steps:
       - uses: actions/checkout@v4
-      - name: Montar ISO com o shell original
-        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out:/out" archlinux:base-devel bash /repo/ci/montar.sh iso
+      - name: Montar ISO
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out:/out" archlinux:base-devel bash /repo/ci/montar.sh iso ${{ matrix.desktop }}
       - uses: actions/upload-artifact@v4
         with:
-          name: iso-tamanho
+          name: iso-tamanho-${{ matrix.desktop }}
           path: out/resultado/iso-tamanho.txt
