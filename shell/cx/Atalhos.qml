@@ -9,6 +9,7 @@ Scope {
     id: root
 
     required property var menu
+    required property var bloqueio
 
     GlobalShortcut {
         appid: "cxos"
@@ -22,6 +23,21 @@ Scope {
         name: "mostrarArea"
         description: qsTr("Mostrar a área de trabalho")
         onPressed: Janelas.mostrarAreaDeTrabalho()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "bloquear"
+        description: qsTr("Bloquear a tela")
+        onPressed: root.bloqueio.bloquear()
+    }
+
+    IpcHandler {
+        function lock(): void {
+            root.bloqueio.bloquear();
+        }
+
+        target: "lock"
     }
 
     IpcHandler {

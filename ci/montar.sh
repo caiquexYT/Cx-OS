@@ -21,7 +21,11 @@ else
     pipewire wireplumber networkmanager brightnessctl ddcutil lm_sensors libqalculate aubio fftw iniparser swappy
     wl-clipboard fish power-profiles-daemon upower libnotify libxml2 xkeyboard-config mesa
     ttf-material-symbols-variable ttf-cascadia-code-nerd)
-  if [ "$DESKTOP" = leve ]; then RUNTIME+=(foot thunar mousepad inter-font adwaita-icon-theme); fi
+  if [ "$DESKTOP" = leve ]; then
+    # Os dez apps comuns do teste da F3 (todos dos repositórios oficiais), mais fontes e ícones.
+    RUNTIME+=(firefox libreoffice-fresh thunar mousepad foot loupe papers gnome-calculator mpv file-roller
+      inter-font adwaita-icon-theme noto-fonts)
+  fi
   pacman -Syu --noconfirm --needed base-devel git cmake ninja meson qt6-shadertools arch-install-scripts archiso "${RUNTIME[@]}"
   mkdir -p /src && cd /src
   git clone -q --depth 1 --branch "$CAVA_TAG" https://github.com/LukashonakV/cava
@@ -99,7 +103,12 @@ end)
 LUA
   if [ "$DESKTOP" = leve ]; then
     cp /repo/distro/hypr/hyprland.lua "$R/home/cx/.config/hypr/hyprland.lua"
-    echo 'hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)' >> "$R/home/cx/.config/hypr/hyprland.lua"
+    cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
+-- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
+hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)
+hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
+LUA
+    echo 'cx:teste123' | arch-chroot "$R" chpasswd  # senha só da imagem de teste, para destravar a tela
   elif [ "$DESKTOP" = cx ]; then
     sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
     cp /repo/ci/cx-shell /repo/ci/cx-perfil "$R/usr/local/bin/" && chmod 755 "$R/usr/local/bin/cx-shell" "$R/usr/local/bin/cx-perfil"
@@ -170,13 +179,19 @@ bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs|quickshell)$'
 echo "--- erros de configuracao"; hyprctl configerrors
 echo "--- plugins"; hyprctl plugin list
 echo CX-PRONTO
-sleep 120
-echo "--- janelas"; hyprctl clients | grep -E 'class:|title:|floating:|workspace:|at:|size:'
+# Cada vez que a janela ativa muda, registra qual é e se está flutuando.
+ultima=
+for _ in $(seq 280); do
+  atual=$(hyprctl activewindow 2>/dev/null | awk '/^\tclass:/{c=$2} /^\tfloating:/{f=$2} /^\tsize:/{s=$2} END{if (c) print c" floating="f" tamanho="s}')
+  if [ -n "$atual" ] && [ "${atual%% *}" != "${ultima%% *}" ]; then echo "janela: $atual"; ultima=$atual; fi
+  sleep 2
+done
 echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -60
 [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
 SH
 fi
 chmod 755 "$R/usr/local/bin/cx-medir"
+[ "$DESKTOP" = leve ] && sed -i 's/sleep 720;/sleep 900;/' "$R/etc/systemd/system/cx-limite.service" || true
 arch-chroot "$R" systemctl enable cx-limite.service NetworkManager.service
 arch-chroot "$R" chown -R cx:cx /home/cx
 

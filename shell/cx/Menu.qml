@@ -10,6 +10,8 @@ import qs.cx
 LazyLoader {
     id: menu
 
+    required property var bloqueio
+
     function alternar() {
         active = !active;
     }
@@ -147,6 +149,15 @@ LazyLoader {
             RowLayout {
                 Layout.alignment: Qt.AlignRight
                 spacing: 4
+
+                Botao {
+                    simbolo: "lock"
+                    rotulo: qsTr("Bloquear")
+                    onClicado: {
+                        menu.fechar();
+                        menu.bloqueio.bloquear();
+                    }
+                }
 
                 Botao {
                     simbolo: "logout"

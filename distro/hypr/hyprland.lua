@@ -51,6 +51,7 @@ end
 
 hl.bind("SUPER + SUPER_L", hl.dsp.global("cxos:launcher"), { release = true })
 hl.bind("SUPER + D", hl.dsp.global("cxos:mostrarArea"))
+hl.bind("SUPER + L", hl.dsp.global("cxos:bloquear"))
 hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar"))
 hl.bind("ALT + F4", hl.dsp.window.close())
 hl.bind("ALT + Tab", function()

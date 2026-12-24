@@ -29,7 +29,18 @@ tecla meta_l-up;   foto 07-maximizada
 tecla meta_l-d 4;  foto 08-mostrar-area
 tecla meta_l-d 4;  foto 09-restauradas
 tecla alt-f4 4;    foto 10-fechada
-esperar '^CX-FIM' 120 || falhou=1
+tecla alt-f4 4
+tecla meta_l-n 3;  foto 11-notificacao
+tecla meta_l-l 4;  foto 12-bloqueio
+digitar errada;    tecla ret 4; foto 13-senha-errada
+digitar teste123;  tecla ret 4; foto 14-destravada
+# Os dez apps: abre pelo menu, espera, captura e fecha.
+n=15
+for app in firefox writer thunar mousepad foot image document calculator mpv archive; do
+  tecla meta_l 3; digitar "$app"; sleep 1; tecla ret 20; foto "$n-app-$app"; tecla alt-f4 5
+  n=$((n + 1))
+done
+esperar '^CX-FIM' 300 || falhou=1
 kill "$(cat "$M.pid")" || true
 cat "$S"
 for png in "$R"/*.png; do

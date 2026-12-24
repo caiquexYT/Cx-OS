@@ -1,0 +1,6 @@
+#%PAM-1.0
+# Bloqueio de tela do Cx OS: só a senha do usuário (sem nullok, para não destravar com senha vazia).
+auth    required                    pam_faillock.so     preauth
+auth    [success=1 default=bad]     pam_unix.so
+auth    [default=die]               pam_faillock.so     authfail
+auth    required                    pam_faillock.so     authsucc
