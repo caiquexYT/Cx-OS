@@ -85,5 +85,5 @@ arch-chroot "$R" chown -R cx:cx /home/cx
 sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"
 arch-chroot "$R" mkinitcpio -P
 cp "$R/boot/vmlinuz-linux" "$R/boot/initramfs-linux.img" /out/
-arch-chroot "$R" pacman -Q hyprland quickshell qt6-base linux mesa > /out/resultado/versoes.txt
+pacman --root "$R" --dbpath "$R/var/lib/pacman" -Q hyprland quickshell qt6-base linux mesa > /out/resultado/versoes.txt
 mke2fs -q -t ext4 -d "$R" /out/root.img 8G
