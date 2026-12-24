@@ -90,7 +90,8 @@ hl.on("hyprland.start", function()
 end)
 LUA
   if [ "$DESKTOP" = cx ]; then
-    sed -i 's/caelestia/cxos/g' "$R/home/cx/.config/hypr/hyprland.lua"
+    sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
+    cp /repo/ci/cx-shell /repo/ci/cx-perfil "$R/usr/local/bin/" && chmod 755 "$R/usr/local/bin/cx-shell" "$R/usr/local/bin/cx-perfil"
     # Só na imagem de teste: a janela de configurações abre em "Sobre", para a captura.
     sed -i 's/property int currentPageIdx$/property int currentPageIdx: 10/' "$R/etc/xdg/quickshell/cxos/modules/nexus/NexusState.qml"
     grep -q 'currentPageIdx: 10' "$R/etc/xdg/quickshell/cxos/modules/nexus/NexusState.qml"
@@ -129,6 +130,7 @@ if [ "$DESKTOP" = cx ]; then
   cat > "$R/usr/local/bin/cx-medir" <<'SH'
 #!/usr/bin/env bash
 exec >/dev/ttyS0 2>&1
+grep -q 'cx\.var=' /proc/cmdline && exec bash /usr/local/bin/cx-perfil
 ok=nao
 for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-' && { ok=sim; break; }; sleep 1; done
 echo "shell_visivel: $ok"

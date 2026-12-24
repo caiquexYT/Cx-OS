@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Só na imagem de teste: inicia o shell na variante pedida no boot (cx.var=NOME), para saber o que pesa.
+var=$(sed -n 's/.*cx\.var=\([a-z-]*\).*/\1/p' /proc/cmdline)
+[ -n "$var" ] || exec qs -c cxos -n -d
+ocioso='"general":{"idle":{"timeouts":[]}}'
+sem_papel='"background":{"wallpaperEnabled":false}'
+sem_fundo='"background":{"enabled":false}'
+sem_moldura='"border":{"thickness":0,"rounding":0}'
+case "$var" in
+  so-hyprland) exit 0 ;;
+  sem-papel) extra=",$sem_papel" ;;
+  sem-fundo) extra=",$sem_fundo" ;;
+  sem-moldura) extra=",$sem_moldura" ;;
+  laco-basico) extra=""; export QSG_RENDER_LOOP=basic ;;
+  tudo) extra=",$sem_fundo,$sem_moldura"; export QSG_RENDER_LOOP=basic ;;
+  *) extra="" ;;
+esac
+echo "{$ocioso$extra}" > "$HOME/.config/cxos/shell.json"
+exec qs -c cxos -n -d
