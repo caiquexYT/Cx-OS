@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Roda como root num container archlinux privilegiado. Monta o shell ORIGINAL (v2.6.0) ou,
-# para comparar, o KDE Plasma, numa imagem de disco (modo "disco") ou numa ISO releng (modo "iso").
+# para comparar, o KDE Plasma, ou o do Cx OS (shell/ deste repositório), numa imagem de disco (modo "disco") ou numa ISO releng (modo "iso").
 set -euxo pipefail
 MODO=${1:?disco ou iso}
-DESKTOP=${2:-shell}                                     # shell ou plasma
+DESKTOP=${2:-shell}                                     # shell, plasma ou cx
 SHELL_TAG=v2.6.0
 M3SHAPES_REV=32ad9ce328bb77ed349b40a3be10ee9ea610b8ab   # o mesmo do flake.lock do v2.6.0
 CAVA_TAG=1.0.0                                          # LukashonakV/cava (libcava)
@@ -23,11 +23,17 @@ else
   mkdir -p /src && cd /src
   git clone -q --depth 1 --branch "$CAVA_TAG" https://github.com/LukashonakV/cava
   git clone -q https://github.com/soramanew/m3shapes && git -C m3shapes checkout -q "$M3SHAPES_REV"
-  git clone -q --branch "$SHELL_TAG" https://github.com/caelestia-dots/shell
+  if [ "$DESKTOP" = cx ]; then
+    cp -r /repo/shell shell
+    versao=(-DVERSION=0.1.0 "-DGIT_REVISION=$(git -c safe.directory=/repo -C /repo rev-parse HEAD)")
+  else
+    git clone -q --branch "$SHELL_TAG" https://github.com/caelestia-dots/shell
+    versao=()
+  fi
   (cd cava && meson setup build --prefix=/usr --buildtype=release && meson install -C build)
   cmake -S m3shapes -B m3shapes/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
   cmake --build m3shapes/build
-  cmake -S shell -B shell/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QMLDIR=usr/lib/qt6/qml
+  cmake -S shell -B shell/build -G Ninja "${versao[@]}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QMLDIR=usr/lib/qt6/qml
   cmake --build shell/build
   instalar() { # destino
     meson install -C cava/build --destdir "$1"
@@ -68,8 +74,9 @@ if [ "$DESKTOP" = plasma ]; then
   printf '[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[AC][SuspendAndShutdown]\nAutoSuspendAction=0\n' > "$R/home/cx/.config/powerdevilrc"
 else
   sessao=start-hyprland
-  mkdir -p "$R/home/cx/.config/hypr" "$R/home/cx/.config/caelestia"
-  echo '{"general":{"idle":{"timeouts":[]}}}' > "$R/home/cx/.config/caelestia/shell.json"
+  nome=caelestia; [ "$DESKTOP" = cx ] && nome=cxos
+  mkdir -p "$R/home/cx/.config/hypr" "$R/home/cx/.config/$nome"
+  echo '{"general":{"idle":{"timeouts":[]}}}' > "$R/home/cx/.config/$nome/shell.json"
   cat > "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 hl.monitor({ output = "", mode = "1920x1080", position = "auto", scale = 1 })
 hl.bind("SUPER + A", hl.dsp.global("caelestia:launcher"))
@@ -78,6 +85,12 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("/usr/local/bin/cx-medir")
 end)
 LUA
+  if [ "$DESKTOP" = cx ]; then
+    sed -i 's/caelestia/cxos/g' "$R/home/cx/.config/hypr/hyprland.lua"
+    # Só na imagem de teste: a janela de configurações abre em "Sobre", para a captura.
+    sed -i 's/property int currentPageIdx$/property int currentPageIdx: 10/' "$R/etc/xdg/quickshell/cxos/modules/nexus/NexusState.qml"
+    grep -q 'currentPageIdx: 10' "$R/etc/xdg/quickshell/cxos/modules/nexus/NexusState.qml"
+  fi
 fi
 echo "[[ \$(tty) == /dev/tty1 ]] && exec $sessao" > "$R/home/cx/.bash_profile"
 
@@ -107,6 +120,25 @@ ExecStart=/bin/sh -c 'sleep 720; journalctl -b --no-pager | tail -300 >/dev/ttyS
 [Install]
 WantedBy=multi-user.target
 CONF
+if [ "$DESKTOP" = cx ]; then
+  # Para o shell do Cx OS o teste é olhar as telas: abre cada uma e avisa o host pela serial.
+  cat > "$R/usr/local/bin/cx-medir" <<'SH'
+#!/usr/bin/env bash
+exec >/dev/ttyS0 2>&1
+ok=nao
+for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-' && { ok=sim; break; }; sleep 1; done
+echo "shell_visivel: $ok"
+ipc() { qs -c cxos ipc call "$@" || echo "ipc falhou: $*"; }
+foto() { echo "CX-FOTO $1"; sleep 10; }
+sleep 20; foto area
+for tela in launcher dashboard sidebar session; do ipc drawers toggle "$tela"; foto "$tela"; ipc drawers toggle "$tela"; sleep 3; done
+ipc nexus open; foto sobre
+ipc lock lock; foto bloqueio
+hyprctl layers | grep namespace
+echo "--- log do shell"; qs -c cxos log 2>&1 | tail -80
+[ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
+SH
+fi
 chmod 755 "$R/usr/local/bin/cx-medir"
 arch-chroot "$R" systemctl enable cx-limite.service NetworkManager.service
 arch-chroot "$R" chown -R cx:cx /home/cx

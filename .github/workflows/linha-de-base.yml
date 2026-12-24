@@ -3,6 +3,7 @@ name: linha-de-base
 on:
   workflow_dispatch:
   push:
+    branches: [f0-linha-de-base]
     paths: ['ci/**', 'medir-linha-de-base.sh', '.github/workflows/linha-de-base.yml']
 permissions:
   contents: read

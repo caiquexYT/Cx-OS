@@ -1,0 +1,43 @@
+# Compila o shell do Cx OS, liga numa VM Arch com KVM e captura as telas. So le o repositorio.
+name: cx-os
+on:
+  workflow_dispatch:
+  push:
+    branches: [cx-os]
+    paths: ['shell/**', 'ci/**', '.github/workflows/cx-os.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nome antigo fora da interface
+        run: |
+          sobras=$(git grep -ni caelestia -- shell ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
+            | grep -vE 'Modificado para o Cx OS|Based on the Caelestia shell|caelestia-dots' || true)
+          echo "$sobras"; test -z "$sobras"
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar disco com o shell do Cx OS
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/cx:/out" archlinux:base-devel bash /repo/ci/montar.sh disco cx
+      - name: Instalar QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo chown -R "$USER" out
+      - name: Capturar as telas
+        run: bash ci/fotos.sh out/cx
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas
+          path: out/cx/resultado
