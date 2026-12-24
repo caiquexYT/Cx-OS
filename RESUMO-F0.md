@@ -21,7 +21,6 @@
 
 - A interface está em inglês (tradução é da F4).
 - `cxos` cobre shell e papel de parede; o alternador claro/escuro só volta com a paleta fixa (F4).
-- O `os-release` do Cx OS foi criado depois das capturas; a tela "Sobre" delas ainda mostra "Arch Linux".
 - O histórico do git mantém as imagens originais sem licença declarada; os arquivos atuais não as têm.
 
 ## Riscos abertos
