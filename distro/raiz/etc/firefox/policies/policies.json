@@ -1,0 +1,15 @@
+{
+  "policies": {
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "RequestedLocales": ["pt-BR"],
+    "DisableTelemetry": true,
+    "UserMessaging": {
+      "SkipOnboarding": true,
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "MoreFromMozilla": false,
+      "FirefoxLabs": false
+    }
+  }
+}

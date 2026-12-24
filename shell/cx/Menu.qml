@@ -25,7 +25,16 @@ LazyLoader {
 
         // Ferramentas que vêm junto de outros pacotes e só confundem quem usa.
         readonly property var ocultos: ["qv4l2", "qvidcap", "xfce4-about", "thunar-bulk-rename", "footclient", "foot-server"]
-        readonly property var apps: DesktopEntries.applications.values.filter(a => !a.noDisplay && !ocultos.includes(a.id) && `${a.name} ${a.genericName} ${a.comment}`.toLowerCase().includes(busca.text.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
+        // Sem acentos e sem maiúsculas; vale o nome, a descrição, as palavras-chave e o id ("calc" acha a calculadora).
+        readonly property var apps: {
+            const q = simples(busca.text);
+            const comeca = a => simples(a.name).startsWith(q) || simples(a.id).split(".").pop().startsWith(q) ? 0 : 1;
+            return DesktopEntries.applications.values.filter(a => !a.noDisplay && !ocultos.includes(a.id) && simples(`${a.name} ${a.genericName} ${a.comment} ${a.id} ${a.keywords.join(" ")}`).includes(q)).sort((a, b) => comeca(a) - comeca(b) || a.name.localeCompare(b.name));
+        }
+
+        function simples(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
 
         function abrir(app) {
             if (!app)

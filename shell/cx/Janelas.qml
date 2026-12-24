@@ -10,6 +10,26 @@ Singleton {
 
     readonly property string guardadas: "special:minimized"
     property var escondidas: []
+    // Endereços das janelas, da usada por último para trás (a ordem do Alt+Tab).
+    property var ordem: []
+
+    function recentes() {
+        const posicao = t => {
+            const i = ordem.indexOf(t.address);
+            return i < 0 ? ordem.length : i;
+        };
+        return Hyprland.toplevels.values.slice().sort((a, b) => posicao(a) - posicao(b));
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onActiveToplevelChanged() {
+            const t = Hyprland.activeToplevel;
+            if (t)
+                root.ordem = [t.address, ...root.ordem.filter(a => a !== t.address)];
+        }
+    }
 
     function alvo(t) {
         return `"address:0x${t.address}"`;

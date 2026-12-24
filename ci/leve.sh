@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# No runner (com KVM): liga a imagem com a interface leve e usa o desktop só pelo teclado, como uma
-# pessoa faria, guardando uma captura depois de cada passo.
+# No runner (com KVM): liga a imagem com a interface leve e usa o desktop pelo teclado e pelo mouse,
+# como uma pessoa faria, guardando uma captura depois de cada passo.
 set -euo pipefail
 D=$(realpath "${1:?pasta com root.img}")
 R="$D/resultado/desktop"; mkdir -p "$R"
-M=/tmp/cx-mon-leve; S="$R/serial.log"
+M=/tmp/cx-mon-leve; Q=/tmp/cx-qmp-leve; S="$R/serial.log"
+AQUI=$(dirname "$(realpath "$0")")
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0" \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
+  -device virtio-tablet-pci -qmp "unix:$Q,server,nowait" \
   -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
 
 esperar() { for _ in $(seq "$2"); do grep -qE "$1" "$S" 2>/dev/null && return 0; sleep 2; done; echo "faltou: $1"; return 1; }
@@ -16,6 +18,7 @@ monitor() { echo "$1" | socat - "UNIX-CONNECT:$M" >/dev/null; }
 tecla() { monitor "sendkey $1 60"; sleep "${2:-3}"; }
 foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
 digitar() { local i; for ((i = 0; i < ${#1}; i++)); do tecla "${1:i:1}" 0.3; done; }
+usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 3; }
 
 falhou=0
 esperar '^CX-PRONTO' 150 || falhou=1
@@ -34,13 +37,47 @@ tecla meta_l-n 3;  foto 11-notificacao
 tecla meta_l-l 4;  foto 12-bloqueio
 digitar errada;    tecla ret 4; foto 13-senha-errada
 digitar teste123;  tecla ret 4; foto 14-destravada
-# Os dez apps: abre pelo menu, espera, captura e fecha.
-n=15
-for app in firefox writer thunar mousepad foot image document calculator mpv archive; do
+# Mouse: botão do menu, barra de título, borda, barra de tarefas e encaixe arrastando.
+usar clicar 22 1058;              foto 15-mouse-menu
+digitar mousepad; sleep 2
+usar clicar 120 548; sleep 5;     foto 16-mouse-abriu
+usar arrastar 800 263 1100 363;   foto 17-mouse-arrastada
+usar arrastar 1582 600 1782 600;  foto 18-mouse-redimensionada
+usar duplo 1100 363;              foto 19-mouse-duplo-maximiza
+usar duplo 600 15;                foto 20-mouse-duplo-restaura
+usar clicar 1710 363;             foto 21-mouse-minimizar
+usar clicar 300 1058;             foto 22-mouse-barra-devolve
+usar arrastar 1100 363 0 500;     foto 23-mouse-metade
+usar arrastar 400 15 960 0;       foto 24-mouse-topo
+usar arrastar 600 15 1919 0;      foto 25-mouse-quarto
+usar clicar 1902 15;              foto 26-mouse-fechar
+tecla meta_l-j
+
+# Alt+Tab com prévia, áreas de trabalho e visão geral.
+tecla meta_l 3; digitar mousepad; sleep 1; tecla ret 8
+tecla meta_l-e 8
+usar baixar alt tocar tab;        foto 27-alttab
+usar soltar alt;                  foto 28-alttab-escolhido
+tecla meta_l-shift-2 4;           foto 29-para-area-2
+tecla meta_l-tab 4;               foto 30-visao-geral
+tecla esc 2; tecla meta_l-1 3;    foto 31-area-1
+tecla alt-f4 3; tecla meta_l-2 3; tecla alt-f4 3; tecla meta_l-1 3
+
+# Escala fracionária e segundo monitor (virtual, sem hardware).
+tecla meta_l-p 6;                 foto 32-escala-150
+tecla meta_l-p 6
+tecla meta_l-m 12
+
+# Os dez apps: abre pelo menu, espera, captura, fecha e anota o que ficou aberto.
+n=33
+for app in firefox writer thunar mousepad foot loupe papers calculator mpv fileroller; do
   tecla meta_l 3; digitar "$app"; sleep 1; tecla ret 20; foto "$n-app-$app"; tecla alt-f4 5
+  [ "$app" = writer ] && { foto "$n-app-$app-depois-de-fechar"; tecla alt-f4 5; }
+  tecla meta_l-j 2
   n=$((n + 1))
 done
-esperar '^CX-FIM' 300 || falhou=1
+tecla meta_l-f 2
+esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true
 cat "$S"
 for png in "$R"/*.png; do

@@ -27,5 +27,6 @@ ShellRoot {
     Menu { id: menu; bloqueio: telaBloqueio }
     Bloqueio { id: telaBloqueio }
     Avisos {}
-    Atalhos { menu: menu; bloqueio: telaBloqueio }
+    Alternador { id: alternador }
+    Atalhos { menu: menu; bloqueio: telaBloqueio; alternador: alternador }
 }

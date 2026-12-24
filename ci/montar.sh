@@ -24,7 +24,9 @@ else
   if [ "$DESKTOP" = leve ]; then
     # Os dez apps comuns do teste da F3 (todos dos repositórios oficiais), mais fontes e ícones.
     RUNTIME+=(firefox libreoffice-fresh thunar mousepad foot loupe papers gnome-calculator mpv file-roller
-      inter-font adwaita-icon-theme noto-fonts)
+      inter-font adwaita-icon-theme noto-fonts
+      # Português e portais (tema escuro e diálogos de arquivo para os apps).
+      firefox-i18n-pt-br libreoffice-fresh-pt-br xdg-desktop-portal-hyprland xdg-desktop-portal-gtk)
   fi
   pacman -Syu --noconfirm --needed base-devel git cmake ninja meson qt6-shadertools arch-install-scripts archiso "${RUNTIME[@]}"
   mkdir -p /src && cd /src
@@ -44,6 +46,7 @@ else
   cmake --build shell/build
   if [ "$DESKTOP" = leve ]; then
     git clone -q https://github.com/hyprwm/hyprland-plugins && git -C hyprland-plugins checkout -q "$PLUGINS_REV"
+    git -C hyprland-plugins apply /repo/distro/patches/hyprbars-soltar.patch
     make -C hyprland-plugins/hyprbars
   fi
   instalar() { # destino
@@ -67,6 +70,13 @@ R=/rootfs
 mkdir -p "$R"
 pacstrap -K "$R" base linux mkinitcpio "${RUNTIME[@]}"
 instalar "$R"
+if [ "$DESKTOP" = leve ]; then
+  # Padrões do Cx OS: português, tema escuro e apps sem telas de boas-vindas.
+  cp -r /repo/distro/raiz/. "$R/"
+  arch-chroot "$R" locale-gen
+  arch-chroot "$R" glib-compile-schemas /usr/share/glib-2.0/schemas
+  ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
+fi
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 # O sistema se apresenta como Cx OS (e não como a distribuição de base) onde o shell lê o os-release.
 if ours; then rm "$R/etc/os-release"; cp /repo/distro/os-release "$R/etc/os-release"; fi
@@ -107,7 +117,24 @@ LUA
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
 hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)
 hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
+hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
+hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
+hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("SUPER + P", function()
+  local m = hl.get_active_monitor()
+  hl.monitor({ output = "", mode = "preferred", position = "auto", scale = m.scale == 1 and 1.5 or 1 })
+end)
 LUA
+    printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
+    cat > "$R/usr/local/bin/cx-monitores" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+hyprctl output create headless cx2
+sleep 5
+echo "--- dois monitores"; hyprctl monitors | grep ^Monitor; hyprctl layers | grep -E '^Monitor|cxos'
+hyprctl output remove cx2
+SH
+    chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores"
     echo 'cx:teste123' | arch-chroot "$R" chpasswd  # senha só da imagem de teste, para destravar a tela
   elif [ "$DESKTOP" = cx ]; then
     sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
@@ -181,7 +208,8 @@ echo "--- plugins"; hyprctl plugin list
 echo CX-PRONTO
 # Cada vez que a janela ativa muda, registra qual é e se está flutuando.
 ultima=
-for _ in $(seq 280); do
+for _ in $(seq 600); do
+  [ -e /tmp/cx-fim ] && break
   atual=$(hyprctl activewindow 2>/dev/null | awk '/^\tclass:/{c=$2} /^\tfloating:/{f=$2} /^\tsize:/{s=$2} END{if (c) print c" floating="f" tamanho="s}')
   if [ -n "$atual" ] && [ "${atual%% *}" != "${ultima%% *}" ]; then echo "janela: $atual"; ultima=$atual; fi
   sleep 2
@@ -191,7 +219,7 @@ echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -
 SH
 fi
 chmod 755 "$R/usr/local/bin/cx-medir"
-[ "$DESKTOP" = leve ] && sed -i 's/sleep 720;/sleep 900;/' "$R/etc/systemd/system/cx-limite.service" || true
+[ "$DESKTOP" = leve ] && sed -i 's/sleep 720;/sleep 1500;/' "$R/etc/systemd/system/cx-limite.service" || true
 arch-chroot "$R" systemctl enable cx-limite.service NetworkManager.service
 arch-chroot "$R" chown -R cx:cx /home/cx
 

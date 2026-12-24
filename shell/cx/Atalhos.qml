@@ -10,6 +10,42 @@ Scope {
 
     required property var menu
     required property var bloqueio
+    required property var alternador
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "alternar"
+        description: qsTr("Trocar de janela")
+        onPressed: root.alternador.avancar(1)
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "alternarVoltar"
+        description: qsTr("Trocar de janela, na ordem inversa")
+        onPressed: root.alternador.avancar(-1)
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "alternarCancelar"
+        description: qsTr("Fechar a troca de janelas")
+        onPressed: root.alternador.active = false
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "alternarFim"
+        description: qsTr("Escolher a janela ao soltar o Alt")
+        onReleased: root.alternador.soltouAlt()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "visaoGeral"
+        description: qsTr("Ver todas as janelas e áreas de trabalho")
+        onPressed: root.alternador.visaoGeral()
+    }
 
     GlobalShortcut {
         appid: "cxos"

@@ -20,7 +20,7 @@ Data: 24/12/2026. Não é aconselhamento jurídico.
 |---|---|---|
 | Shell, CLI, biblioteca e dotfiles de origem | GPL-3.0 (o shell declara GPL-3.0-only) | arquivo LICENSE e build Nix |
 | Quickshell | LGPL-3.0 | LICENSE |
-| Hyprland, hyprland-plugins | BSD-3-Clause | LICENSE |
+| Hyprland, hyprland-plugins | BSD-3-Clause | LICENSE; o hyprbars leva um patch nosso (distro/patches), sob a mesma licença |
 | fuzzysort.js / fzf.js (dentro do shell) | MIT / BSD-3-Clause | cabeçalhos |
 | rgbcx (dentro do plugin) | MIT ou domínio público | LICENSE |
 | archiso | GPL-3.0-or-later | cabeçalho |
