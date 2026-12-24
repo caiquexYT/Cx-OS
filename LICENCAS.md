@@ -1,0 +1,59 @@
+# Cx OS: auditoria de licenças (F0)
+
+Data: 24/12/2026. Não é aconselhamento jurídico.
+
+## Problemas encontrados no código de origem
+
+| Item | Problema | Ação |
+|---|---|---|
+| `m3colours` (só no main atual, na biblioteca auxiliar e no CLI novo; o release v2.6.0 não usa) | o repositório não tem arquivo de licença; sem licença, não há permissão para redistribuir | não incluir (D8) |
+| `assets/kurukuru.gif` | desenho de personagem que parece ser de Honkai: Star Rail (inferência pela imagem), sem licença | remover |
+| `assets/bongocat.gif` | meme de autoria de terceiros, sem licença no repositório | remover |
+| `assets/dino.png` | parece o dinossauro do Chrome (inferência), origem não declarada | remover |
+| `assets/wallpaper.webp` e a cópia na biblioteca auxiliar | origem e licença não declaradas | remover; fazer papéis próprios |
+| `assets/logo.svg` e o nome antigo | identidade do projeto de origem | trocar pelo Cx OS, mantendo créditos |
+| Arquivos do shell | não têm cabeçalho de copyright; o aviso está no `LICENSE` e no histórico git | manter os dois; marcar cada arquivo modificado com aviso e data |
+
+## Componentes mantidos
+
+| Componente | Licença | Onde conferi |
+|---|---|---|
+| Shell, CLI, biblioteca e dotfiles de origem | GPL-3.0 (o shell declara GPL-3.0-only) | arquivo LICENSE e build Nix |
+| Quickshell | LGPL-3.0 | LICENSE |
+| Hyprland, hyprland-plugins | BSD-3-Clause | LICENSE |
+| fuzzysort.js / fzf.js (dentro do shell) | MIT / BSD-3-Clause | cabeçalhos |
+| rgbcx (dentro do plugin) | MIT ou domínio público | LICENSE |
+| archiso | GPL-3.0-or-later | cabeçalho |
+| Calamares | GPL-3.0-or-later (há arquivos sob outras licenças livres na pasta LICENSES) | cabeçalhos |
+| greetd | GPL-3.0-only | página do Arch |
+| libqalculate | GPL-2.0-or-later no código. A página do Arch diz GPL-2.0-only, o que seria incompatível com o shell; vale o código | cabeçalhos do fonte |
+| Qt 6 | LGPL-3.0 ou GPL-3.0 | página |
+| ddcutil, upower, networkmanager, lm_sensors, bluez, nftables, power-profiles-daemon | GPL (ou LGPL) 2 ou 3 | páginas |
+| brightnessctl, swappy, foot, wireplumber, xdg-desktop-portal-hyprland | MIT (rótulo da página) | páginas |
+| pipewire, mesa | MIT, LGPL, BSD | páginas |
+| wl-clipboard, thunar, mousepad, loupe, papers, gnome-calculator, gnome-software, flatpak | GPL ou LGPL | páginas |
+| firefox | MPL-2.0 (marca Mozilla tem regras próprias) | página |
+| cups | Apache-2.0 e outras | página |
+| Material Symbols | Apache-2.0 | página |
+| Inter, Source Serif 4, Source Code Pro, Noto, Liberation | OFL-1.1 | páginas |
+| nvidia-open | MIT e GPL-2.0 | página |
+| nvidia-utils | licença proprietária da NVIDIA | página |
+| Omarchy (só referência, nada copiado) | MIT | LICENSE |
+
+Não conferidos nesta fase: kernel, fish, libnotify, libxml2, cliphist, pacotes puxados como dependência indireta. Antes de cada release, gerar a lista completa a partir dos pacotes da ISO.
+
+## Marca Arch Linux
+
+A política (terms.archlinux.org/docs/trademark-policy) permite dizer "baseado em Arch Linux" quando as mudanças são grandes, proíbe usar as marcas para nomear o produto e exige permissão para uso comercial.
+
+## Pontos para um advogado antes de distribuir
+
+1. Oferta do código-fonte de tudo que for GPL dentro da ISO, inclusive pacotes do Arch sem modificação. Apontar para os servidores do Arch pode não bastar.
+2. Redistribuição dos firmwares do `linux-firmware` (várias licenças de fabricantes; o rótulo "CC0-1.0" da página do Arch não parece descrever os binários, inferência).
+3. Driver proprietário da NVIDIA, se um dia entrar na ISO.
+4. Patentes de codecs de áudio e vídeo.
+5. Disponibilidade do nome "Cx OS" como marca.
+6. Uso da marca Firefox numa distribuição com configuração própria.
+7. LGPD, se qualquer recurso enviar dados (clima, por exemplo).
+8. Semelhança com o Windows: copiamos comportamento, não visual; confirmar que nada de identidade entrou.
+9. Se o projeto virar comercial: a política do Arch deixa de autorizar qualquer uso das marcas.

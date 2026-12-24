@@ -1,0 +1,215 @@
+# Cx OS: decisões da F0 (investigação)
+
+Data: 24/12/2026. Nada aqui foi executado numa máquina Arch. "Código" significa que li o fonte; "página" significa que li a página oficial; "inferência" é conclusão minha; "NÃO VERIFICADO" não deve ser tratado como fato.
+
+Confiança: alta, média ou baixa. Ela mede o quanto eu espero que a escolha sobreviva ao teste, não o quanto eu gosto dela.
+
+## Versões de referência
+
+| Peça | Versão | Fonte |
+|---|---|---|
+| Shell de origem | tag v2.6.0 (13/12/2026); main em 6dfba12 (23/12) | código |
+| CLI de origem | v1.1.4, em Python (o main o reescreveu em C++) | código |
+| Hyprland | 0.57.2 (Arch extra 0.57.2-5) | código e página |
+| Quickshell | 0.3.2-1 (Arch extra) | página |
+| Qt | 6.12.1 (Arch extra) | página |
+| archiso | v92 | código |
+| Calamares | 3.4.x (fora dos repositórios oficiais) | site oficial e busca |
+
+## D1. Base do fork: tag v2.6.0, com histórico git
+
+Por quê: é a versão estável mais nova e já contém a adaptação para Hyprland 0.57 (commit 40bb89f2). Não usa a biblioteca auxiliar `caelestia-lib`, que só entrou no main em 20 e 21/12.
+Descartado: main (32 commits à frente, inclui um seletor de região novo, ainda sem release).
+Confiança: média. Verificação: código.
+
+## D2. Hyprland 0.57.2
+
+Por quê: é a última estável, está no repositório oficial e o shell exige 0.57.
+Confiança: alta. Verificação: código e página.
+
+## D3. Configuração só em Lua
+
+A premissa do pedido ("hyprlang ainda funciona por algumas versões") não vale mais na 0.57.2: `src/config/ConfigManager.cpp` cria apenas o gerenciador Lua e a busca de configuração procura só arquivos `.lua`. O shell já usa os dispatchers Lua (`hl.dsp.*`, `eval hl.bind`).
+Descartado: manter hyprlang (impossível).
+Confiança: alta. Verificação: código. A execução do shell com Lua é NÃO VERIFICADO.
+
+## D4. Fixar o Hyprland sem quebrar o `pacman -Syu` (decisão sua)
+
+O conflito: o Arch atualiza por completo e não dá suporte a atualização parcial (NÃO VERIFICADO na fonte: o wiki bloqueou a leitura; é regra que conheço, confiança alta). Segurar só o Hyprland com `IgnorePkg` cai nesse caso assim que as bibliotecas dele mudarem de versão.
+
+Fato que pesa: versões menores do Hyprland saem a cada 2 ou 3 meses e quebram coisas. A 0.57.0 saiu em 28/10/2026 e o shell só foi adaptado em 04/12/2026, cerca de cinco semanas depois (datas dos commits).
+
+| Opção | O que o usuário sente | Custo para o projeto |
+|---|---|---|
+| A. Repositório Cx acima do `extra`, com Hyprland 0.57.2 e hyprbars compilados juntos | `pacman -Syu` normal; pode recusar por algumas horas quando uma biblioteca muda, até a recompilação | manter o build de um compositor; a versão antiga pode um dia parar de compilar |
+| B. Hyprland oficial, sem trava | sempre atualiza; o desktop pode quebrar numa versão menor | o mais barato até quebrar |
+| C. Hyprland oficial com trava `hyprland<0.58` no pacote Cx | ao sair a 0.58, o `pacman -Syu` inteiro para (inclusive correções de segurança) até o Cx se adaptar | pouco |
+| D. Espelho próprio congelado do Arch (modelo do Omarchy) | atualiza com atraso, já testado | hospedar e manter espelho; atrasa segurança |
+
+Recomendo A, porque é a única que cumpre ao mesmo tempo "versão fixa" e "`pacman -Syu` funciona" sem infraestrutura de espelho. Custo: é o item de manutenção mais pesado do projeto e um desvio de "usar repositórios oficiais sempre que possível". Confiança: baixa a média; nada foi testado.
+
+O Omarchy, para comparação, bloqueia `pacman -Syu` direto com um hook (`00-omarchy-update-guard.hook`, que sai com erro e manda usar `omarchy update`). Não vamos copiar isso.
+
+## D5. Quickshell do repositório oficial (0.3.2)
+
+Por quê: pedido do projeto, e o Quickshell usa APIs privadas do Qt (`QuickPrivate`, `WaylandClientPrivate`), então precisa ser recompilado a cada Qt novo; o Arch faz isso.
+Risco: o README do shell pede a versão git, e o projeto de origem testa contra o master, 11 commits à frente. Entre esses commits há correção de falha de conexão com o PipeWire e de um travamento na captura de tela. Se o teste falhar, o plano B é empacotar o commit 9b0f339 no repositório Cx.
+Não achei uso de API privada do Qt no plugin do shell nem na biblioteca auxiliar (busca no código), então eles só precisam de recompilação quando uma biblioteca troca de versão.
+Confiança: média. Execução: NÃO VERIFICADO.
+
+## D6. Janelas
+
+| Comportamento | Como | Situação |
+|---|---|---|
+| Flutuante por padrão, tiling por área de trabalho | regra de janela em Lua, alternada por atalho | NÃO VERIFICADO |
+| Barra de título (arrastar, fechar, maximizar) | plugin hyprbars (BSD-3, da equipe do Hyprland), compilado junto com o Hyprland | código |
+| Minimizar | não existe nativo (`CWaylandBackend::setMinimized` é vazio, sem dispatcher); mover para `special:minimized`, com a nossa barra mostrando a janela | ausência confirmada no código |
+| Maximizar | modo fullscreen "maximized" | código |
+| Redimensionar pelas bordas | `general:resize_on_border` | código |
+| Encaixe em metades e quartos | o `snap` nativo só é magnético; escrever em Lua (posição do cursor ao soltar) e Super+setas | NÃO VERIFICADO, confiança baixa |
+| Alt+Tab com prévia | componente novo no shell, usando `ScreencopyView` | NÃO VERIFICADO |
+| Mostrar área de trabalho, visão geral | código novo | NÃO VERIFICADO |
+| Vários monitores e escala fracionária | suporte do Hyprland | NÃO TESTADO |
+
+Por que plugin para a barra de título: o Hyprland 0.57.2 sempre responde "decoração pelo servidor" (`XDGDecoration.cpp`) e não desenha nenhuma. Aplicativos Qt e o terminal ficariam sem barra. Aplicativos GTK com barra própria ficariam com duas, e precisam da regra `hyprbars:no_bar` um a um (inferência; testar na F3).
+Descartado: desenhar a barra no shell (uma camada à parte tende a atrasar ao arrastar, inferência); alterar o Hyprland (vira fork do compositor).
+O plugin recusa carregar se a versão do Hyprland for diferente (`hyprbars/main.cpp`), o que reforça a D4.
+Custo de desempenho: NÃO MEDIDO. Confiança: média.
+
+## D7. Barra inferior: escrever nova
+
+A posição não é configurável: `barconfig.hpp` não tem a opção, `Bar.qml` é um `ColumnLayout` vertical e a moldura em `modules/drawers` supõe a barra à esquerda.
+Escolha: barra horizontal nova, reaproveitando os serviços (bandeja, rede, áudio, relógio), e remoção da moldura arredondada (borda 10, raio 25), que contraria o visual pedido.
+Descartado: parametrizar a orientação no código atual (bar e drawers somam 6.201 linhas de QML).
+Custo: o fork se afasta do original e puxar atualizações dele fica mais difícil.
+Confiança: média.
+
+## D8. Cores: paleta editorial fixa, clara e escura
+
+Por quê: cor de destaque só para foco é incompatível com gerar tudo a partir do papel de parede. No release, quem gera é o CLI em Python; no main, uma versão em C++ que usa `m3colours`, sem licença (ver LICENCAS.md).
+Descartado: geração Material a partir do papel de parede.
+Confiança: alta.
+
+## D9. Tipografia
+
+Títulos: Source Serif 4. Interface: Inter. Terminal: Source Code Pro. As três são OFL e estão no `extra`. Escala: 12, 14, 16, 22, 28.
+Descartado: IBM Plex (um pacote só, mas cara mais corporativa: opinião); Rubik e Google Sans Flex (atuais).
+Confiança: média; confirmar com capturas na F4.
+
+## D10. Ícones: Material Symbols Outlined
+
+Já é o conjunto do shell (141 usos de `MaterialIcon`), é de linha, Apache-2.0 e está no `extra` (31,7 MB instalado).
+Descartado: Lucide (mais leve, ISC e MIT, mas exige remapear cada nome de ícone).
+Confiança: média.
+
+## D11. Movimento e efeitos
+
+Transições de 120 a 220 ms, sem rebote. Blur, sombras e animações de janela começam desligados e só entram depois de medidos. Opção "reduzir movimento" zera durações. Confiança: média.
+
+## D12. Instalador: Calamares
+
+Por quê: é gráfico, faz apagar disco, instalar ao lado e manual, e tem marca e módulos configuráveis. O archinstall tem interface de terminal (dependência `textual`), o que não atende.
+Custo: não está nos repositórios oficiais (a busca só o mostra no AUR; a página do AUR bloqueou a leitura), então o Cx compila, assina e recompila a cada Qt novo. A confirmação digitando o nome do disco não existe (`ViewManager.cpp` só pergunta sim ou não): será um passo próprio.
+Confiança: média-alta.
+
+## D13. ISO a partir do perfil releng
+
+Modos `bios.syslinux` e `uefi.systemd-boot`. O releng é uma imagem de manutenção e precisa ser limpo, porque traz: `sshd` ligado com `PermitRootLogin yes` e senha, login automático como root com senha vazia, execução automática de script passado no boot (`script=`) e rede por iwd e systemd-networkd (trocar por NetworkManager).
+Teste com `run_archiso` em BIOS (`-b`) e UEFI.
+Confiança: alta. Verificação: código.
+
+## D14. Login e bloqueio
+
+Login: greetd (GPL-3.0-only) com tela própria em Quickshell. Bloqueio: o do shell.
+Descartado: SDDM, que dá menos código, mas puxa o `xorg-server` como dependência (página).
+Custo: tela de login é código novo num ponto sensível.
+Confiança: média-baixa.
+
+## D15. Segurança e privacidade
+
+| Item | Escolha |
+|---|---|
+| Firewall | nftables com regras fixas: entrada bloqueada, exceto respostas, loopback, ICMP e mDNS (para achar impressora). Sem daemon extra. Descartado: ufw |
+| Root e sudo | root travado, sudo com senha, sem NOPASSWD |
+| Rede | nenhum serviço escutando por padrão; SSH desligado |
+| Localização | desligar. O shell chama `http://ip-api.com` ao iniciar, sem criptografia, para descobrir a cidade (`shell.qml` e `services/Weather.qml`) |
+| Letras de música | remover. O código consulta lrclib.net e music.163.com |
+| Autenticação de administrador | diálogo no próprio shell, com o serviço Polkit do Quickshell 0.3.2 |
+
+A sessão ao vivo precisa de regra própria para o instalador rodar como administrador sem criar conta com senha vazia; desenho fica para a F5.
+Confiança: média (alta para a parte de privacidade).
+
+## D16. CLI
+
+O pedido manda renomear também o CLI. O CLI do release (v1.1.4) é em Python, gera as cores (Pillow e materialyoucolor) e cuida de captura, gravação, área de transferência e papel de parede (dart-sass, grim, slurp, gpu-screen-recorder, cliphist, fuzzel, ffmpeg). Com paleta fixa e sem essas funções, sobra pouco.
+Proposta (precisa do seu OK): não fazer fork dele; criar um comando `cxos` pequeno para controlar o shell e tirar captura de tela.
+Confiança: média; falta ver na execução tudo o que o shell pede ao CLI.
+
+## D17. O que sai (medir o ganho de cada remoção na F2)
+
+Visualizador de áudio e detector de batida (libcava e aubio; o `cava` oficial não instala a biblioteca, inferência a partir do CMake dele), formas M3, painel de desempenho (lm_sensors), painel de clima, letras, GIFs e imagens sem licença, VPNs de terceiros, gravação de tela, fontes atuais, geração de cores.
+
+## D18. Idioma
+
+O shell tem sistema de tradução com 941 chamadas e nenhum arquivo `.po`. Português do Brasil precisa ser escrito do zero (`pt_BR.po`). O script de compilação usa fish; trocar por `msgfmt` direto. Confiança: alta.
+
+## D19. Hardware e drivers
+
+Intel e AMD: Mesa. NVIDIA Turing ou mais nova: `nvidia-open` (oficial). Pascal e anteriores: nouveau; o Arch tirou o suporte do driver proprietário atual (Tom's Hardware) e o legado está no AUR. A ISO não leva o driver proprietário da NVIDIA; ele é oferecido depois de instalar, até um advogado avaliar a redistribuição.
+Hardware de referência: não definido. Confiança: média-baixa.
+
+## D20. Secure Boot, pendrive persistente e convivência com Windows
+
+Secure Boot: sem suporte; precisa ser desligado. O releng não tem modo de boot assinado.
+Persistência no pendrive: fora do escopo da primeira versão.
+Instalar ao lado do Windows: o Calamares reconhece NTFS e BitLocker. Orientação provisória: desligar Inicialização Rápida, suspender ou remover BitLocker e, de preferência, reduzir a partição pelo próprio Windows. Os limites reais são NÃO VERIFICADO até o teste em VM.
+
+## D21. Aplicativos
+
+| Função | Pacote (todos no `extra`, conferidos na página) |
+|---|---|
+| Navegador | firefox |
+| Arquivos | thunar |
+| Terminal | foot |
+| Texto | mousepad |
+| Imagens e PDF | loupe, papers |
+| Calculadora | gnome-calculator |
+| Loja | gnome-software com flatpak |
+| Captura | seletor de região do shell e swappy |
+| Fontes | noto-fonts, ttf-liberation (mesmas medidas de Arial e Times) |
+
+O gnome-software pode manter um serviço em segundo plano: medir na F2 e desligar o autostart se pesar. Programas do Windows: Wine, Steam com Proton e Bottles, sem promessa de compatibilidade; jogos com anti-cheat e programas profissionais sem versão Linux ficam de fora (documentar na F6). Confiança: média.
+
+## D22. Suporte e repositório
+
+Pacotes assinados com chave GPG própria, repositório Cx e lista de problemas conhecidos. Hospedagem e canal de suporte: decisão sua, pendente.
+
+## Componentes do desktop
+
+| Componente | De onde vem |
+|---|---|
+| Compositor | Hyprland |
+| Barra de título | hyprbars |
+| Barra inferior | código novo sobre os serviços do shell |
+| Menu de apps com busca | launcher do shell, redesenhado |
+| Bandeja, relógio, notificações, OSD, bloqueio, papel de parede | shell |
+| Configurações | app `nexus` do shell; faltam Tela, Energia, Atalhos, Apps padrão e Atualizações |
+| Alt+Tab, mostrar área de trabalho, visão geral | código novo |
+| Boas-vindas | código novo |
+| Autenticação | diálogo novo sobre o Polkit do Quickshell |
+| Login | greetd e tela nova |
+| Portais | xdg-desktop-portal-hyprland e -gtk |
+| Rede, áudio, Bluetooth, energia, impressão | NetworkManager, PipeWire com WirePlumber, BlueZ, power-profiles-daemon e UPower, CUPS |
+| Senhas de apps | gnome-keyring |
+
+## Tamanho do trabalho no fork
+
+No v2.6.0: 40.516 linhas de QML e 24.484 de C++ no plugin. Cerca de 1.060 linhas citam o nome antigo (a maior parte é `import Caelestia.*` e namespaces).
+
+## Linha de base: NÃO MEDIDA
+
+Este ambiente não tem KVM nem GPU, e a política de rede recusa os espelhos do Arch (`geo.mirror.pkgbuild.com`, HTTP 403), então não há como instalar o shell aqui. O critério da F0 não está cumprido.
+
+O fluxo para o GitHub Actions está em `ci/` e `.github/workflows/linha-de-base.yml`; nunca foi executado. Lá o `ttf-rubik-vf` (só no AUR) fica de fora, e o tempo de abertura do menu não é medido.
+
+Plano de medição, igual para o original e para o Cx: VM 1920x1080, 4 GB, sem janelas, 5 minutos após o login, três repetições, mediana. `medir-linha-de-base.sh` mede RAM (PSS) e CPU do compositor com o shell e o tempo de boot. Menu de apps: gravação da tela a 60 quadros e contagem de quadros. ISO: tamanho do arquivo. Em VM sem GPU o desenho é feito pela CPU e a RAM sai maior que no hardware real; compare só medidas feitas do mesmo jeito.
