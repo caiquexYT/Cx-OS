@@ -1,3 +1,4 @@
+# Modificado para o Cx OS em 2026-12-24 (base: Caelestia shell v2.6.0, GPL-3.0-only).
 cmake_minimum_required(VERSION 3.19)
 
 if(NOT DEFINED VERSION)
