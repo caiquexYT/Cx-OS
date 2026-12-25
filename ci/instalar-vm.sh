@@ -32,16 +32,18 @@ desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
 
 ligar instalacao iso
 sleep 100;                          foto 01-ao-vivo
+# "Próximo" (e "Instalar") ficam sempre no mesmo lugar da janela de 900x600.
+proximo() { usar clicar 1326 798; sleep "${1:-5}"; }
 usar clicar 1130 590; sleep 40;     foto 02-instalador
-tecla alt-p 5;                      foto 03-local
-tecla alt-p 5;                      foto 04-teclado
-tecla alt-p 15;                     foto 05-particao
-usar clicar 640 330; sleep 3;       foto 06-apagar
-tecla alt-p 8;                      foto 07-usuarios
+proximo;                            foto 03-local
+proximo;                            foto 04-teclado
+proximo 15;                         foto 05-particao
+usar clicar 660 420; sleep 3;       foto 06-apagar
+proximo 8;                          foto 07-usuarios
 digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar teste123; tecla tab 1; digitar teste123
 sleep 3;                            foto 08-usuarios-preenchido
-tecla alt-p 8;                      foto 09-resumo
-tecla alt-i 4;                      foto 10-confirmar
+proximo 8;                          foto 09-resumo
+proximo 4;                          foto 10-confirmar
 digitar vda; tecla ret 20;          foto 11-instalando
 sleep 420;                          foto 12-fim
 desligar
