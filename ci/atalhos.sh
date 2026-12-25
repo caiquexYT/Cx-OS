@@ -3,6 +3,8 @@
 # shellcheck disable=SC2154
 . "$AQUI/atalhos-funcoes.sh"
 
+confere "discos do Windows: gravar e ler NTFS e exFAT" "$(grep '^DISCOS:' "$S" | tail -1)" 'ntfs=ok\(.*exfat=ok\('
+
 # --- Painel do dia e hora (posições do painel aberto sobre o relógio no lugar de fábrica).
 tecla meta_l-ctrl-alt-c 10
 usar direito 960 420; sleep 1; foto 84-relogio-painel

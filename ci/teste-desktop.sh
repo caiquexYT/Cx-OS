@@ -178,6 +178,18 @@ bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs|quickshell)$'
 echo "--- erros de configuracao"; hyprctl configerrors
 echo "--- plugins"; hyprctl plugin list
 echo "--- ponteiros"; hyprctl devices | sed -n '/^mice:/,/^Keyboards:/p'
+# Discos do Windows e pendrives: gravar, desmontar e ler num NTFS e num exFAT pelo udisks, como o gerenciador de arquivos.
+montar() { udisksctl mount --no-user-interaction -b "$1" | sed 's/.* at //; s/\.$//'; }
+discos=
+for fs in ntfs exfat; do
+  truncate -s 64M "/tmp/$fs.img"
+  if [ "$fs" = ntfs ]; then mkfs.ntfs -qF "/tmp/$fs.img"; else mkfs.exfat "/tmp/$fs.img"; fi >/dev/null
+  d=$(udisksctl loop-setup --no-user-interaction -f "/tmp/$fs.img" | grep -o '/dev/loop[0-9]*')
+  m=$(montar "$d"); echo ok > "$m/arquivo"; udisksctl unmount --no-user-interaction -b "$d"; m=$(montar "$d")
+  discos+=" $fs=$(cat "$m/arquivo")($(findmnt -no FSTYPE "$m"))"
+  udisksctl unmount --no-user-interaction -b "$d"; udisksctl loop-delete --no-user-interaction -b "$d"
+done
+echo "DISCOS:$discos"
 echo CX-PRONTO
 # Cada vez que a janela ativa muda, registra qual é e se está flutuando.
 ultima=
