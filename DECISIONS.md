@@ -290,6 +290,8 @@ Problemas relatados por terceiros, não reproduzidos aqui: quickshell [#1158](ht
 
 Como se mede: `ci/resistencia.sh` usa o desktop sem parar numa VM (menu, Ajustes, apps, vídeo, avisos, áreas de trabalho) e anota memória e processador a cada minuto e depois de cada rodada, parado. Ajustes > Desempenho mostra o mesmo num computador real e grava 1 hora num arquivo.
 
+Resultado do teste de 3 h (25/12, [execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51715242273), 30 rodadas, código anterior às correções abaixo; VM sem GPU): a memória da interface oscila e **não cresce** sem parar (2 GB: 390 a 533 MiB; 4 GB: 417 a 594 MiB); o Hyprland ficou em 219 a 256 MiB (2 GB) e subiu pouco no fim em 4 GB (263 para cerca de 280 MiB, não conclusivo); processador parado 0,0 a 0,3%; nenhum processo zumbi. A Loja ficava presa na memória (216 a 363 MiB) depois de fechada. A execução aparece como falha por um erro do próprio teste (procurava o processo pelo nome errado), já corrigido.
+
 Mudanças: a Loja é encerrada quando fechada e parada (continuava na memória); memória comprimida (zram) e `fstrim.timer` no sistema instalado.
 
 Aquecimento só se confirma em computador real: a VM não tem GPU nem sensor de temperatura.
