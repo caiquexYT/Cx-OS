@@ -69,5 +69,6 @@ ShellRoot {
     Ajustes { id: janelaAjustes }
     Autorizacao {}
     BoasVindas { id: primeiraVez }
-    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; rapidas: painelRapido; central: centralAvisos; copiados: historico }
+    Compatibilidade { id: esteComputador }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; rapidas: painelRapido; central: centralAvisos; copiados: historico }
 }

@@ -99,13 +99,15 @@ tecla alt-f4 4
 tecla meta_l-i 6;                 foto 50-ajustes-abrir
 tecla meta_l-o 5;                 foto 51-ajustes-aparencia
 # Tema: abre a lista, escolhe "Escuro" e depois volta para "Automático".
-usar clicar 1360 273; tecla down 1; tecla down 1; tecla ret 3; foto 62-tema-escuro
+usar clicar 1305 332; tecla down 1; tecla down 1; tecla ret 3; foto 62-tema-escuro
 tecla meta_l-g 3 # no registro serial: o que o portal diz no tema escuro
-usar clicar 1360 273; tecla up 1; tecla up 1; tecla ret 3
+usar clicar 1305 332; tecla up 1; tecla up 1; tecla ret 3
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin
 tecla esc 3; tecla alt-f4 3
 tecla meta_l-w 6;                 foto 64-boas-vindas
+# "Próximo" fica no canto de baixo, à direita: passa por todos os passos.
+janela; for p in 2 3 4 5 6; do usar clicar "$((X + W - 54))" "$((Y + H - 28))"; sleep 3; foto "64-boas-vindas-$p"; done
 tecla alt-f4 4
 
 # Os dez apps: abre pelo menu, espera, captura, fecha e anota o que ficou aberto.

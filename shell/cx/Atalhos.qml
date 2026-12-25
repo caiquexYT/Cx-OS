@@ -13,6 +13,7 @@ Scope {
     required property var alternador
     required property var ajustes
     required property var boasVindas
+    required property var compatibilidade
     required property var rapidas
     required property var central
     required property var copiados
@@ -59,6 +60,14 @@ Scope {
         }
 
         target: "boasvindas"
+    }
+
+    IpcHandler {
+        function abrir(): void {
+            root.compatibilidade.abrir();
+        }
+
+        target: "compatibilidade"
     }
 
     GlobalShortcut {

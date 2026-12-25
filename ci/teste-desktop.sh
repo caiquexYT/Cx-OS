@@ -42,6 +42,7 @@ for k in color-scheme accent-color contrast; do
     --method org.freedesktop.portal.Settings.ReadOne org.freedesktop.appearance $k 2>&1)" >/dev/ttyS0
 done
 SH
+echo "cxos-compatibilidade >/dev/ttyS0" >>"$R/usr/local/bin/cx-portal"
 chmod 755 "$R/usr/local/bin/cx-portal"
 # Histórico ligado e um texto copiado, para a captura do Super+V.
 cat > "$R/usr/local/bin/cx-copiar" <<'SH'

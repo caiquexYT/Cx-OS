@@ -1,0 +1,63 @@
+#!/bin/sh
+# O que funciona neste computador, uma linha por item: estado|item|explicação.
+# Estados: ok, ajuste (funciona com um passo a mais ou pior) e nao. Só lê; não muda nada.
+# CXOS_RAIZ serve ao teste: os arquivos são lidos de outra pasta.
+r=${CXOS_RAIZ:-}
+linha() { printf '%s|%s|%s\n' "$1" "$2" "$3"; }
+
+modelo=$(sed -n 's/^model name[^:]*: //p' "$r/proc/cpuinfo" | head -1)
+if grep -qw lm "$r/proc/cpuinfo"; then linha ok Processador "${modelo:-x86} (64 bits)"
+else linha nao Processador "É de 32 bits, que o Cx OS não suporta."; fi
+
+kb=$(awk '/^MemTotal/{print $2}' "$r/proc/meminfo")
+gb=$(awk -v k="$kb" 'BEGIN{printf "%.1f", k/1048576}' | tr . ,)
+if [ "$kb" -ge 3500000 ]; then linha ok Memória "$gb GB"
+else linha nao Memória "$gb GB. O mínimo é 4 GB."; fi
+
+placas=0
+for c in "$r"/sys/class/drm/card*/device/vendor; do
+  [ -f "$c" ] || continue
+  placas=1
+  case $(cat "$c") in
+    0x8086) linha ok Vídeo "Intel, com driver livre." ;;
+    0x1002) linha ok Vídeo "AMD, com driver livre." ;;
+    0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre; para desempenho e suspensão, o driver da NVIDIA tem de ser instalado depois." ;;
+    0x1af4 | 0x1234 | 0x15ad | 0x80ee) linha ok Vídeo "Máquina virtual." ;;
+    *) linha ajuste Vídeo "Placa não testada; pode funcionar só sem aceleração." ;;
+  esac
+done
+[ "$placas" = 1 ] || linha nao Vídeo "Nenhuma placa de vídeo reconhecida."
+
+if ls -d "$r"/sys/class/net/*/wireless >/dev/null 2>&1; then linha ok Wi-Fi "Reconhecido."
+elif lspci -k 2>/dev/null | grep -A3 'Network controller' | grep -q .; then linha nao Wi-Fi "A placa existe, mas não há driver incluído. Use cabo ou um adaptador USB."
+else linha ajuste Wi-Fi "Nenhuma placa de Wi-Fi encontrada. Com cabo funciona."; fi
+
+if ls "$r"/sys/class/bluetooth/hci* >/dev/null 2>&1; then linha ok Bluetooth "Reconhecido."
+else linha ajuste Bluetooth "Não encontrado neste computador."; fi
+
+if grep -q '^ *[0-9]' "$r/proc/asound/cards" 2>/dev/null; then linha ok Som "Placa de som reconhecida."
+else linha nao Som "Nenhuma placa de som reconhecida."; fi
+
+# Discos fixos de 15 GB ou mais (o mínimo do instalador).
+disco=
+for d in "$r"/sys/block/*; do
+  case ${d##*/} in loop* | ram* | zram* | sr* | dm-* | md* | fd*) continue ;; esac
+  [ "$(cat "$d/removable" 2>/dev/null)" = 1 ] && continue
+  g=$(($(cat "$d/size") / 2097152))
+  [ "$g" -ge 15 ] || continue
+  disco=1
+  if [ "$(cat "$d/queue/rotational" 2>/dev/null)" = 1 ]; then
+    case ${d##*/} in vd*) linha ok Armazenamento "Disco de $g GB." ;; *) linha ajuste Armazenamento "Disco de $g GB do tipo HD: funciona, mas bem mais lento que um SSD." ;; esac
+  else linha ok Armazenamento "Disco de $g GB (SSD)."; fi
+done
+[ -n "$disco" ] || linha nao Armazenamento "Nenhum disco de 15 GB ou mais."
+
+if [ -d "$r/sys/firmware/efi" ]; then
+  linha ok Inicialização "UEFI."
+  s="$r/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+  if [ -f "$s" ] && [ "$(od -An -tu1 "$s" | awk '{print $NF}')" = 1 ]; then
+    linha ajuste 'Secure Boot' "Está ligado. Desligue nas configurações da placa-mãe (BIOS) antes de instalar, ou o Cx OS não vai ligar."
+  fi
+else
+  linha ok Inicialização "BIOS (computador antigo)."
+fi
