@@ -48,6 +48,7 @@ SENHA=kx7qv2mn9p
 ligar instalacao iso
 sleep 100;                          foto 01-ao-vivo
 # A janela do instalador abre maximizada: "Próximo" (e "Instalar") ficam no canto de baixo, à direita.
+# A faixa da sessão ao vivo ocupa o topo, então as opções de disco começam mais abaixo.
 proximo() { usar clicar 1777 1006; sleep "${1:-5}"; }
 usar clicar 1868 24; sleep 8;       foto 02-compatibilidade # "Instalar", na faixa do topo
 tecla ret 40;                       foto 02-instalador
@@ -56,10 +57,10 @@ proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
 if [ "$MODO" = lado ]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
-  usar clicar 206 108; sleep 8;      foto 06-lado
+  usar clicar 208 156; sleep 8;      foto 06-lado
   usar clicar 1074 852; sleep 8;     foto 06-lado-particao
 else
-  usar clicar 206 108; sleep 3;      foto 06-apagar
+  usar clicar 208 156; sleep 3;      foto 06-apagar
 fi
 proximo 8;                          foto 07-usuarios
 digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar "$SENHA"; tecla tab 1; digitar "$SENHA"
