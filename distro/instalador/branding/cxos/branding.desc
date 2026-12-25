@@ -17,7 +17,7 @@ strings:
   bootloaderEntryName: "Cx OS"
   productUrl: https://github.com/caiquexYT/Cx-OS
   supportUrl: https://github.com/caiquexYT/Cx-OS/issues
-  knownIssuesUrl: https://github.com/caiquexYT/Cx-OS/issues
+  knownIssuesUrl: https://github.com/caiquexYT/Cx-OS/blob/cx-os/PROBLEMAS-CONHECIDOS.md
 images:
   productIcon: "logo.svg"
   productLogo: "logo.svg"
