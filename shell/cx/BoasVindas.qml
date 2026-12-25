@@ -118,7 +118,7 @@ Scope {
 
                             implicitWidth: 240
                             model: [qsTr("Português (Brasil, ABNT2)"), qsTr("Inglês (EUA)"), qsTr("Espanhol (América Latina)"), qsTr("Português (Portugal)")]
-                            currentIndex: layouts.indexOf(Preferencias.teclado)
+                            atual: layouts.indexOf(Preferencias.teclado)
                             onActivated: i => {
                                 Preferencias.teclado = layouts[i];
                                 Preferencias.aplicarHyprland();
@@ -135,7 +135,7 @@ Scope {
 
                             implicitWidth: 240
                             model: [qsTr("Português (Brasil)"), qsTr("English (US)")]
-                            currentIndex: idiomas.indexOf(Quickshell.env("LANG") || "pt_BR.UTF-8")
+                            atual: idiomas.indexOf(Quickshell.env("LANG") || "pt_BR.UTF-8")
                             onActivated: i => Quickshell.execDetached(["sh", "-c", "printf 'LANG=%s\\n' \"$0\" > \"$1\"", idiomas[i], `${Preferencias.config}/locale.conf`])
                         }
                     }

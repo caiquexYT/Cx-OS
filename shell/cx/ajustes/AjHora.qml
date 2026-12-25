@@ -75,7 +75,7 @@ Pagina {
         Escolha {
             implicitWidth: 240
             model: pagina.filtrados
-            currentIndex: pagina.filtrados.indexOf(fuso.texto)
+            atual: pagina.filtrados.indexOf(fuso.texto)
             onActivated: i => acao.rodar(["timedatectl", "set-timezone", pagina.filtrados[i]])
         }
     }

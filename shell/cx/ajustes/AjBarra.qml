@@ -99,7 +99,7 @@ Pagina {
         Escolha {
             implicitWidth: 240
             model: pagina.apps.map(a => a.name)
-            currentIndex: -1
+            atual: -1
             displayText: qsTr("Escolher app…")
             onActivated: i => Preferencias.fixar(pagina.apps[i].id, true)
         }

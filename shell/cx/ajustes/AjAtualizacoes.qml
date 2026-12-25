@@ -9,7 +9,7 @@ Pagina {
     id: pagina
 
     property var lista: []
-    property string mensagem: qsTr("Toque em Procurar para ver o que há de novo.")
+    property string mensagem: qsTr("Clique em Procurar para ver o que há de novo.")
     property string registro
 
     function anotar(linha) {

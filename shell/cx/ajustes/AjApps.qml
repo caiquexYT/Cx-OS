@@ -53,7 +53,7 @@ Pagina {
                 visible: linha.apps.length > 0
                 implicitWidth: 280
                 model: linha.apps.map(linha.nomeDe)
-                currentIndex: linha.apps.indexOf(linha.padrao)
+                atual: linha.apps.indexOf(linha.padrao)
                 onActivated: i => {
                     linha.padrao = linha.apps[i];
                     Quickshell.execDetached(["sh", "-c", "for t in \"$@\"; do gio mime \"$t\" \"$0\"; done", linha.apps[i]].concat(linha.modelData.tipos));

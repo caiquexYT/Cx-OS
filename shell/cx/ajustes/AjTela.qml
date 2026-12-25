@@ -53,7 +53,7 @@ Pagina {
                 Escolha {
                     implicitWidth: 220
                     model: monitor.modos
-                    currentIndex: monitor.modos.findIndex(m => m.startsWith(`${monitor.ipc.width}x${monitor.ipc.height}@${(monitor.ipc.refreshRate ?? 0).toFixed(2)}`))
+                    atual: monitor.modos.findIndex(m => m.startsWith(`${monitor.ipc.width}x${monitor.ipc.height}@${(monitor.ipc.refreshRate ?? 0).toFixed(2)}`))
                     onActivated: i => pagina.salvar(monitor.modelData.name, "modo", monitor.modos[i])
                 }
             }
@@ -65,7 +65,7 @@ Pagina {
                 Escolha {
                     implicitWidth: 220
                     model: monitor.escalas.map(e => `${Math.round(e * 100)}%`)
-                    currentIndex: monitor.escalas.findIndex(e => Math.abs(e - (monitor.ipc.scale ?? 1)) < 0.01)
+                    atual: monitor.escalas.findIndex(e => Math.abs(e - (monitor.ipc.scale ?? 1)) < 0.01)
                     onActivated: i => pagina.salvar(monitor.modelData.name, "escala", monitor.escalas[i])
                 }
             }

@@ -44,7 +44,7 @@ hl.config({
   input = {
     kb_layout = teclado[1], kb_variant = teclado[2] or "", follow_mouse = 2, float_switch_override_focus = 0,
     repeat_rate = ou(entrada.repetirTaxa, 25), repeat_delay = ou(entrada.repetirAtraso, 600), numlock_by_default = ou(entrada.numlock, false),
-    sensitivity = ou(entrada.sensibilidade, 0), accel_profile = entrada.precisao == false and "flat" or "",
+    sensitivity = ou(entrada.sensibilidade, 0), accel_profile = entrada.precisao == false and "flat" or "adaptive",
     left_handed = ou(entrada.canhoto, false), natural_scroll = ou(entrada.rolagemNatural, false), scroll_factor = ou(entrada.velocidadeRolagem, 1),
     touchpad = {
       natural_scroll = ou(entrada.toqueNatural, true), tap_to_click = ou(entrada.tocar, true), disable_while_typing = ou(entrada.semDigitar, true),

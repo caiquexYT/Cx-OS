@@ -41,7 +41,7 @@ Pagina {
                     visible: grupo.modelData.lista.length > 0
                     implicitWidth: 280
                     model: grupo.modelData.lista.map(n => n.description || n.name)
-                    currentIndex: grupo.modelData.lista.indexOf(grupo.modelData.atual)
+                    atual: grupo.modelData.lista.indexOf(grupo.modelData.atual)
                     onActivated: i => Pipewire[grupo.modelData.chave] = grupo.modelData.lista[i]
                 }
             }

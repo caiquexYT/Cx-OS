@@ -42,14 +42,14 @@ Pagina {
             Escolha {
                 implicitWidth: 160
                 model: pagina.mods.map(m => m.split(" + ").map(p => p === "SUPER" ? "Super" : p === "SHIFT" ? "Shift" : p === "CTRL" ? "Ctrl" : "Alt").join(" + "))
-                currentIndex: pagina.mods.indexOf(linha.mod)
+                atual: pagina.mods.indexOf(linha.mod)
                 onActivated: i => pagina.escolher(linha.modelData.id, `${pagina.mods[i]} + ${linha.tecla}`)
             }
 
             Escolha {
                 implicitWidth: 100
                 model: pagina.teclas
-                currentIndex: pagina.teclas.indexOf(linha.tecla)
+                atual: pagina.teclas.indexOf(linha.tecla)
                 onActivated: i => pagina.escolher(linha.modelData.id, `${linha.mod} + ${pagina.teclas[i]}`)
             }
         }

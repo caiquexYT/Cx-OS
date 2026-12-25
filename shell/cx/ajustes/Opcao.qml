@@ -15,7 +15,7 @@ Linha {
     Escolha {
         implicitWidth: 240
         model: opcao.nomes
-        currentIndex: opcao.valores.indexOf(opcao.valor)
+        atual: opcao.valores.indexOf(opcao.valor)
         displayText: currentIndex < 0 ? opcao.vazio : currentText
         onActivated: i => opcao.escolhido(opcao.valores[i])
     }

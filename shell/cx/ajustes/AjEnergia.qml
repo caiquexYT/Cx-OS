@@ -29,7 +29,7 @@ Pagina {
 
             implicitWidth: 220
             model: [qsTr("Economia de energia"), qsTr("Equilibrado"), qsTr("Desempenho")].slice(0, modos.length)
-            currentIndex: modos.indexOf(PowerProfiles.profile)
+            atual: modos.indexOf(PowerProfiles.profile)
             onActivated: i => PowerProfiles.profile = modos[i]
         }
     }
@@ -40,7 +40,7 @@ Pagina {
         Escolha {
             implicitWidth: 220
             model: pagina.minutos.map(pagina.rotulo)
-            currentIndex: pagina.minutos.indexOf(Preferencias.bloquearMin)
+            atual: pagina.minutos.indexOf(Preferencias.bloquearMin)
             onActivated: i => {
                 Preferencias.bloquearMin = pagina.minutos[i];
                 Preferencias.aplicarEnergia();
@@ -65,7 +65,7 @@ Pagina {
         Escolha {
             implicitWidth: 220
             model: pagina.minutos.map(pagina.rotulo)
-            currentIndex: pagina.minutos.indexOf(Preferencias.telaMin)
+            atual: pagina.minutos.indexOf(Preferencias.telaMin)
             onActivated: i => {
                 Preferencias.telaMin = pagina.minutos[i];
                 Preferencias.aplicarEnergia();
