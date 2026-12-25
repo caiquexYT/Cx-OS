@@ -252,7 +252,17 @@ Dez apps comuns, cada um aberto pelo menu (janela flutuante com barra de título
 
 Só foi testado abrir e fechar; abrir arquivos de verdade em cada um fica para a próxima rodada. O inglês vinha da imagem Docker, que descartava as traduções (`NoExtract`); já corrigido, falta rever na captura.
 
-**Ainda sem evidência:** cliques do mouse. Na execução acima os cliques chegaram ao Hyprland, mas a barra não reagia por um erro de QML (`menu: menu` apontava para a própria propriedade), corrigido no commit 87572c0b e em teste. Também faltam: som e rede de verdade, Bluetooth, hardware real.
+**Mouse** ([execução 51696822564](https://github.com/caiquexYT/Cx-OS/actions/runs/51696822564), posição lida da própria janela): menu e apps pela barra, arrastar, redimensionar pela borda, duplo clique maximiza e restaura, minimizar e voltar pela barra, arrastar para a lateral (metade), o topo (maximiza) e o canto (quarto), fechar. Todos passaram. Som com placa virtual e apps padrão conferidos nos Ajustes.
+
+**F3 concluída na VM.** Não testado: hardware real, monitor físico, Wi-Fi, Bluetooth, suspensão, abrir arquivos de verdade em cada app.
+
+## D26. Um pacote para o disco de teste e para a ISO
+
+`cxos-desktop` (PKGBUILD) instala a interface, os padrões (português, tema escuro, apps sem assistentes, apps padrão), a barra de título e a identidade "Cx OS"; o disco de teste e a ISO usam o mesmo pacote. A ISO parte do releng do archiso sem sshd, script de arranque, iwd e cloud-init, com usuário ao vivo sem senha e sem bloqueio de tela. Verificado: a ISO (1,86 GB) liga e chega à área de trabalho em BIOS e em UEFI ([execução 51693620357](https://github.com/caiquexYT/Cx-OS/actions/runs/51693620357)).
+
+## D27. Ajustes, boas-vindas, tela de entrada e instalador
+
+Ajustes (11 seções), boas-vindas e diálogo de senha são QML próprio sobre os serviços do Quickshell; só ocupam memória abertos. Instalador: Calamares 3.3.14 (último publicado no GitHub; a 3.4 fica no Codeberg, que este ambiente não alcança) com um patch: nada é escrito sem a pessoa digitar o nome de cada disco que será alterado. Tela de entrada com greetd. Sem senha de root; firewall fecha a entrada.
 
 ## Componentes do desktop
 
