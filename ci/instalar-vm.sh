@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # No runner (com KVM): liga a ISO em UEFI com um disco vazio, instala pelo instalador gráfico (mouse
 # e teclado, como uma pessoa), reinicia pelo disco, entra e captura cada passo.
+# Com "lado" no segundo argumento, o disco já tem um Windows (falso) e a instalação é ao lado dele.
 set -euo pipefail
-D=$(realpath "${1:?pasta com a ISO}")
+D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
 ISO=$(ls "$D"/*.iso)
 M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst
-qemu-img create -q -f qcow2 /tmp/disco.qcow2 30G
+if [ "$MODO" = lado ]; then
+  R="$R/lado"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
+  bash "$AQUI/windows-falso.sh" criar "$DISCO"
+else
+  DISCO=/tmp/disco.qcow2; FORMATO=qcow2
+  qemu-img create -q -f qcow2 "$DISCO" 30G
+fi
 cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/ovmf-inst.fd
 
 ligar() { # nome do registro, com ou sem pendrive
@@ -14,7 +21,7 @@ ligar() { # nome do registro, com ou sem pendrive
   [ "${2:-}" = iso ] && cd=(-drive "id=cd,file=$ISO,if=none,media=cdrom,readonly=on" -device "ide-cd,drive=cd,bootindex=1")
   qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/ovmf-inst.fd \
-    -drive "id=hd,file=/tmp/disco.qcow2,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
+    -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
     -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -nic user,model=virtio-net-pci \
     -device virtio-tablet-pci -display none -serial "file:$R/$1.log" \
     -qmp "unix:$Q,server,nowait" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
@@ -29,6 +36,14 @@ digitar() { local i; for ((i = 0; i < ${#1}; i++)); do tecla "${1:i:1}" 0.3; don
 usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 2; }
 foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
 desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
+# Centro de uma palavra na tela (leitura por OCR); sem achar, devolve a posição reserva.
+procurar() { # palavra x y
+  monitor "screendump /tmp/ocr.png -f png"; sleep 1
+  local achado
+  achado=$(tesseract /tmp/ocr.png - -l por tsv 2>/dev/null | awk -F'\t' -v w="$1" 'tolower($12) == w { print int($7 + $9 / 2), int($8 + $10 / 2); exit }')
+  echo "OCR $1: ${achado:-não achou}" >&2
+  echo "${achado:-$2 $3}"
+}
 
 # O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
 SENHA=kx7qv2mn9p
@@ -40,7 +55,14 @@ usar clicar 1130 590; sleep 40;     foto 02-instalador
 proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
-usar clicar 206 108; sleep 3;       foto 06-apagar
+if [ "$MODO" = lado ]; then
+  read -r _ y <<<"$(procurar lado 300 108)"
+  usar clicar 206 "$y"; sleep 8;     foto 06-lado
+  read -r _ y <<<"$(procurar atual: 100 921)"
+  usar clicar 1074 "$y"; sleep 8;    foto 06-lado-particao
+else
+  usar clicar 206 108; sleep 3;      foto 06-apagar
+fi
 proximo 8;                          foto 07-usuarios
 digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar "$SENHA"; tecla tab 1; digitar "$SENHA"
 sleep 3;                            foto 08-usuarios-preenchido
@@ -50,9 +72,10 @@ digitar vda; tecla ret 20;          foto 11-instalando
 sleep 420;                          foto 12-fim
 desligar
 # Sem isto o job passa mesmo quando a instalação para no meio do assistente.
-usado=$(du -k /tmp/disco.qcow2 | cut -f1)
+usado=$(du -k "$DISCO" | cut -f1)
 [ "$usado" -gt 2000000 ] || { instalou=nao; echo "ERRO a instalação não gravou o sistema no disco ($usado KiB)"; }
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
+if [ "$MODO" = lado ]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
 ligar instalado
 sleep 75;                           foto 13-entrada
