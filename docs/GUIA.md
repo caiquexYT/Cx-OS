@@ -1,6 +1,6 @@
 # Cx OS: guia de uso
 
-Sem terminal: tudo se faz pelas telas. O que não foi testado está marcado em [limitações](../PROBLEMAS-CONHECIDOS.md).
+Sem terminal: tudo se faz pelas telas. Para experimentar pelo pendrive antes de instalar, veja [Testar no seu computador](TESTAR-NO-PC.md). O que não foi testado está marcado em [limitações](../PROBLEMAS-CONHECIDOS.md).
 
 ## Antes de instalar
 1. Guarde uma cópia dos seus arquivos em outro lugar.

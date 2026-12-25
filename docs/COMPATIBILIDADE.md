@@ -8,6 +8,8 @@ Os testes em máquina real são feitos pelo dono do projeto (documento mestre, r
 |---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | | |
 
+Passo a passo para quem vai testar: [TESTAR-NO-PC.md](TESTAR-NO-PC.md).
+
 ## Roteiro (cerca de 30 minutos)
 Para cada item, anote **funciona**, **funciona com ajuste** (diga qual) ou **não funciona**.
 
