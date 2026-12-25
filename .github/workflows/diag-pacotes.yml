@@ -8,11 +8,16 @@ jobs:
   ver:
     runs-on: ubuntu-latest
     steps:
-      - name: Dicionários em português do LibreOffice
+      - name: Captura e gravação na base
         run: |
-          c=$(git ls-remote https://github.com/LibreOffice/dictionaries HEAD | cut -f1); echo "COMMIT $c"
-          u=https://raw.githubusercontent.com/LibreOffice/dictionaries/$c/pt_BR
-          for f in pt_BR.aff pt_BR.dic hyph_pt_BR.dic README_pt_BR.txt README_en.txt README_hyph_pt_BR.txt; do
-            if curl -fsSLO "$u/$f"; then echo "SHA $(sha256sum "$f") $(stat -c %s "$f")"; else echo "FALTA $f"; fi
-          done
-          for f in README*; do echo "=== $f"; head -40 "$f"; done
+          docker run --rm archlinux:base bash -c '
+            pacman -Sy --noconfirm >/dev/null 2>&1
+            for p in wf-recorder grim slurp tesseract tesseract-data-por tesseract-data-eng qt6-multimedia qt6-multimedia-ffmpeg libpulse pipewire-pulse gpu-screen-recorder wl-screenrec; do
+              pacman -Si $p 2>/dev/null | awk -v p=$p "/^Repository/{r=\$3} /^Version/{v=\$3} /^Installed Size/{s=\$4\" \"\$5} /^Depends On/{sub(/^[^:]*: /,\"\"); d=\$0} END{if(r) print p, r, v, s, \"DEP:\", d}"
+              pacman -Si $p >/dev/null 2>&1 || echo "$p NAO EXISTE"
+            done
+            pacman -S --noconfirm wf-recorder libpulse >/dev/null 2>&1; wf-recorder --version; wf-recorder --help
+            ldd $(command -v wf-recorder) | grep -iE "pulse|pipewire"; command -v pactl'
+          echo "--- dicionario"
+          c=79195b017e6d70151337856c59e7d13d311d6630
+          for f in pt_BR.aff pt_BR.dic; do curl -fsSL -o $f https://raw.githubusercontent.com/LibreOffice/dictionaries/$c/pt_BR/$f && sha256sum $f && wc -c $f; done; curl -fsSL https://raw.githubusercontent.com/LibreOffice/dictionaries/$c/pt_BR/README_pt_BR.txt | head -30 || curl -fsSL https://api.github.com/repos/LibreOffice/dictionaries/contents/pt_BR?ref=$c | grep '"name"'
