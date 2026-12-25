@@ -50,7 +50,7 @@ proximo 15;                         foto 05-particao
 if [ "$MODO" = lado ]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
   usar clicar 206 108; sleep 8;      foto 06-lado
-  usar clicar 1074 831; sleep 8;     foto 06-lado-particao
+  usar clicar 1074 852; sleep 8;     foto 06-lado-particao
 else
   usar clicar 206 108; sleep 3;      foto 06-apagar
 fi
