@@ -14,3 +14,5 @@ copia=$topo/@snapshots/$n/snapshot
 antes=$topo/@antes-$(date +%Y%m%d-%H%M%S)
 mv "$topo/@" "$antes" # o sistema de agora fica guardado; nada é apagado
 btrfs subvolume snapshot "$copia" "$topo/@" || { mv "$antes" "$topo/@"; exit 1; }
+# A cópia é feita no meio de uma instalação: sem isto a trava do pacman volta junto e nada mais instala ou atualiza.
+rm -f "$topo/@/var/lib/pacman/db.lck"

@@ -405,3 +405,6 @@ O sistema instalado em btrfs parava no menu do GRUB (`fim de arquivo prematuro /
 
 ## D41. crc32c-intel no initramfs (25/12)
 A instalação falhava em CPU Intel: o Calamares 3.3.14 põe `crc32c-intel` em MODULES quando a raiz é btrfs, o kernel 7.3.10 não tem esse módulo e o `mkinitcpio` termina com erro (`module not found: 'crc32c_intel'`, visto no CI). `calamares-crc32c.patch` usa sempre `crc32c`, que já passava nos testes em CPU AMD.
+
+## D42. Voltar a uma cópia deixava o pacman travado (25/12)
+A cópia do snap-pac é feita durante a transação, com `/var/lib/pacman/db.lck` dentro. Depois de `restaurar`, toda instalação falhava ("não foi possível travar a base de dados", visto no CI). `restaurar` agora apaga essa trava na cópia restaurada.

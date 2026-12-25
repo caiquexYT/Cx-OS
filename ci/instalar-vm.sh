@@ -144,7 +144,7 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     's lynis audit system --quick --no-colors | grep -E "Hardening index|Warning|^  - " | head -60' \
     's grep -E "^(warning|suggestion)" /var/log/lynis-report.dat | cut -c1-200' || true
   # Atualizar o kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava.
-  serial 's pacman -S --noconfirm linux' 's systemctl reboot' || instalou=nao
+  serial 's pacman -S --noconfirm linux' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização do kernel falhou"; }
   sleep 90
   if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs'; then echo "KERNEL ATUALIZADO: ligou"; else instalou=nao; echo "ERRO depois de atualizar o kernel"; fi
 fi

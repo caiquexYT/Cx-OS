@@ -44,6 +44,10 @@ esperar(rb"CXPRONTO\r?\n")
 falhas = 0
 for comando in comandos:
     print(f"$ {comando}", flush=True)
+    if comando.endswith("reboot"):  # a máquina cai antes de responder: não esperar (o teste usa o menu logo depois)
+        mandar(comando)
+        time.sleep(1)
+        continue
     mandar(f"{comando}; echo CXFIM-$?")
     saida, achou = esperar(rb"CXFIM-(\d+)\r?\n", 600)
     print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]|\r", "", saida.decode(errors="replace")).rstrip())
