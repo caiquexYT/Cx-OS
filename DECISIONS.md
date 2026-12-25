@@ -369,6 +369,8 @@ Pedido em 25/12: "minimalista, preto", e sem o "Cx" como logotipo. Tema escuro q
 
 Documento mestre, seções 4 e 7. O instalador usa btrfs (subvolumes @, @home, @cache, @log e @snapshots); snapper + snap-pac copiam o sistema antes de cada transação do pacman; grub-btrfs lista as cópias no menu; `/usr/lib/cxos/restaurar` troca o subvolume @ pela cópia escolhida e guarda o anterior em @antes-DATA (nada é apagado sozinho). Os arquivos pessoais (@home) não voltam. Alternativas: timeshift (mais interface, mas não integra com o pacman da mesma forma) ou nenhuma cópia (não atende o documento).
 
+Correção de 25/12: o KPMcore 26.12 passou a chamar os sistemas de arquivos por nomes de tela ("Btrfs"), e o Calamares 3.3.14 caía calado para ext4, sem cópias. Corrigido em `distro/patches/calamares-kpmcore.patch`; o teste de instalação falha se o disco não sair em btrfs.
+
 ## D34. Criptografia em LUKS1
 
 O GRUB não abre LUKS2 com Argon2id, que é o que o instalador criava: quem marcasse a opção ficaria sem conseguir ligar. Passa a LUKS1. NÃO TESTADO com criptografia.

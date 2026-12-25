@@ -49,15 +49,26 @@ Column {
         }
     }
 
-    Deslizante {
-        readonly property color atual: escolha.valor || "#808080"
-
+    Row {
         anchors.right: parent.right
-        width: 220
-        from: 0
-        to: 1
-        value: Math.max(0, atual.hslHue)
-        onMoved: escolha.escolhido(Qt.hsla(value, 0.6, 0.5, 1).toString())
-        Accessible.name: qsTr("Outra cor")
+        spacing: 8
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("Outra cor")
+            color: Tema.textoFraco
+            font: Tema.fonte
+        }
+
+        Deslizante {
+            readonly property color atual: escolha.valor || "#808080"
+
+            width: 220
+            from: 0
+            to: 1
+            value: Math.max(0, atual.hslHue)
+            onMoved: escolha.escolhido(Qt.hsla(value, 0.6, 0.5, 1).toString())
+            Accessible.name: qsTr("Outra cor")
+        }
     }
 }

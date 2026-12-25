@@ -1,0 +1,45 @@
+diff --git a/src/libcalamares/partition/FileSystem.cpp b/src/libcalamares/partition/FileSystem.cpp
+index 3984dff41..56267b78f 100644
+--- a/src/libcalamares/partition/FileSystem.cpp
++++ b/src/libcalamares/partition/FileSystem.cpp
+@@ -78,7 +78,8 @@ untranslatedFS( FileSystem::Type t )
+     case FileSystem::Type::ReiserFS:
+         return QStringLiteral( "reiserfs" );
+     default:
+-        return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );
++        // KPMcore 26.12 returns display names ("Btrfs", "FAT32") from nameForType; modules expect the lowercase ones.
++        return FileSystem::untranslatedNameForType( t );
+     }
+     QT_WARNING_POP
+ }
+diff --git a/src/modules/partition/core/PartUtils.cpp b/src/modules/partition/core/PartUtils.cpp
+index 8da0aee81..55cddc2f2 100644
+--- a/src/modules/partition/core/PartUtils.cpp
++++ b/src/modules/partition/core/PartUtils.cpp
+@@ -589,6 +589,14 @@ canonicalFilesystemName( const QString& fsName, FileSystem::Type* fsType )
+ 
+     QStringList fsLanguage { QLatin1String( "C" ) };  // Required language list to turn off localization
+ 
++    // KPMcore 26.12: "btrfs" is only the untranslated name, the display name is "Btrfs".
++    const FileSystem::Type untranslated = FileSystem::typeForUntranslatedName( fsName.toLower() );
++    if ( untranslated != FileSystem::Unknown )
++    {
++        type = untranslated;
++        return FileSystem::untranslatedNameForType( untranslated );
++    }
++
+     if ( ( type = FileSystem::typeForName( fsName, fsLanguage ) ) != FileSystem::Unknown )
+     {
+         return fsName;
+@@ -601,10 +609,7 @@ canonicalFilesystemName( const QString& fsName, FileSystem::Type* fsType )
+         if ( 0 == QString::compare( fsName, FileSystem::nameForType( t, fsLanguage ), Qt::CaseInsensitive ) )
+         {
+             QString fsRealName = FileSystem::nameForType( t, fsLanguage );
+-            if ( fsType )
+-            {
+-                *fsType = t;
+-            }
++            type = t;
+             return fsRealName;
+         }
+     }
