@@ -9,6 +9,8 @@ ColumnLayout {
 
     spacing: 0
 
+    signal ocultado
+
     // Nome em cima e botões embaixo, para caber no painel estreito.
     component Botoes: ColumnLayout {
         id: botoes
@@ -181,7 +183,20 @@ ColumnLayout {
         Acao {
             flat: true
             text: qsTr("Ocultar")
-            onClicked: Preferencias.mostrarDiaHora = false
+            onClicked: {
+                Preferencias.mostrarDiaHora = false;
+                opcoes.ocultado();
+            }
         }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        Layout.topMargin: 8
+        text: qsTr("Se ocultar, volte em Ajustes > Aparência.")
+        wrapMode: Text.Wrap
+        color: Tema.textoFraco
+        font.family: Tema.fonte.family
+        font.pixelSize: 12
     }
 }

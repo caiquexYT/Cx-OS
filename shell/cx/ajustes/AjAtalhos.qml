@@ -55,27 +55,53 @@ Pagina {
         }
     }
 
-    Text {
-        Layout.topMargin: 16
-        Layout.bottomMargin: 8
-        text: qsTr("Fixos")
-        color: Tema.textoFraco
-        font: Tema.fonte
-    }
+    // Os mesmos do Windows 11; o que o Cx OS não tem fica listado no fim, sem atalho de enfeite.
+    readonly property var grupos: [
+        [qsTr("Geral"), [["Super ou Ctrl + Esc", qsTr("Menu de apps")], ["Super + S, Q ou R", qsTr("Pesquisar")], ["Super + A", qsTr("Configurações rápidas")], ["Super + Ctrl + V", qsTr("Som")], ["Super + N", qsTr("Notificações e calendário")], ["Super + X ou Ctrl + Alt + Del", qsTr("Sair, desligar e ferramentas")], ["Ctrl + Shift + Esc", qsTr("Gerenciador de tarefas")], ["Super + V", qsTr("Histórico do que foi copiado")], ["Super + ponto", qsTr("Emojis e símbolos")], ["Super + Alt + D", qsTr("Dia e hora na área de trabalho")]]],
+        [qsTr("Janelas"), [["Alt + Tab", qsTr("Trocar de janela")], ["Alt + Esc", qsTr("Próxima janela")], ["Alt + F4", qsTr("Fechar; sem janela, desligar")], ["Super + ← / →", qsTr("Metade esquerda ou direita")], ["Super + ↑ / ↓", qsTr("Maximizar; restaurar ou minimizar")], ["Super + Alt + ↑ / ↓", qsTr("Metade de cima ou de baixo")], ["Super + Shift + ↑ / ↓", qsTr("Esticar na altura; restaurar")], ["Super + Shift + ← / →", qsTr("Mandar para o outro monitor")], ["Super + D", qsTr("Mostrar a área de trabalho")], ["Super + vírgula", qsTr("Espiar a área de trabalho")], ["Super + M", qsTr("Minimizar tudo")], ["Super + Shift + M", qsTr("Restaurar as minimizadas")], ["Super + Home", qsTr("Minimizar as outras")]]],
+        [qsTr("Áreas de trabalho e barra"), [["Super + Tab ou Ctrl + Alt + Tab", qsTr("Ver todas as janelas")], ["Super + Ctrl + D", qsTr("Nova área de trabalho")], ["Super + Ctrl + ← / →", qsTr("Área anterior ou próxima")], ["Super + Ctrl + F4", qsTr("Fechar a área de trabalho")], ["Super + Ctrl + Shift + ← / →", qsTr("Levar a janela junto (extra do Cx OS)")], ["Super + 1 a 0", qsTr("Abrir o app daquela posição da barra")], ["Super + Shift + 1 a 0", qsTr("Abrir outra janela dele")]]],
+        [qsTr("Tela e sistema"), [["PrtScn ou Super + Shift + S", qsTr("Capturar uma área")], ["Super + PrtScn", qsTr("Guardar a tela inteira")], ["Alt + PrtScn", qsTr("Capturar a janela")], ["Super + + / −", qsTr("Lupa")], ["Super + Esc", qsTr("Fechar a lupa")], ["Super + Ctrl + Enter", qsTr("Leitor de tela")], ["Super + U", qsTr("Acessibilidade")], ["Super + P", qsTr("Tela e monitores")], ["Super + Pause", qsTr("Sobre este computador")], ["Super + L", qsTr("Bloquear")], ["Super + espaço", qsTr("Trocar o idioma do teclado")], ["Super + Alt + K", qsTr("Silenciar o microfone")]]]
+    ]
 
     Repeater {
-        model: [["Super", qsTr("Menu de apps")], ["Super + A", qsTr("Configurações rápidas")], ["Super + N", qsTr("Central de notificações")], ["Super + V", qsTr("Histórico da área de transferência")], ["Super + Shift + S", qsTr("Capturar uma área da tela")], ["Alt + Tab", qsTr("Trocar de janela")], ["Alt + F4", qsTr("Fechar a janela")], ["Super + ← / →", qsTr("Metade esquerda ou direita")], ["Super + ↑ / ↓", qsTr("Maximizar ou minimizar")], ["Super + 1 a 4", qsTr("Ir para a área de trabalho")], ["Super + Shift + 1 a 4", qsTr("Levar a janela para a área")]]
+        model: pagina.grupos
 
-        Linha {
+        ColumnLayout {
+            id: grupo
+
             required property var modelData
 
-            nome: modelData[1]
+            Layout.fillWidth: true
+            spacing: 0
 
-            Text {
-                text: modelData[0]
-                color: Tema.textoFraco
-                font: Tema.fonte
+            Secao {
+                text: grupo.modelData[0]
+            }
+
+            Repeater {
+                model: grupo.modelData[1]
+
+                Linha {
+                    required property var modelData
+
+                    nome: modelData[1]
+
+                    Text {
+                        text: modelData[0]
+                        color: Tema.textoFraco
+                        font: Tema.fonte
+                    }
+                }
             }
         }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        Layout.topMargin: 16
+        wrapMode: Text.Wrap
+        color: Tema.textoFraco
+        font: Tema.fonte
+        text: qsTr("Do Windows e ainda sem equivalente aqui: ditado por voz (Super + H), transmitir para a TV (Super + K), gravar a tela (Super + Shift + R), extrair texto da imagem (Super + Shift + T), layouts de encaixe (Super + Z), widgets (Super + W), barra de jogos (Super + G), Copilot (Super + C), andar pela barra com o teclado (Super + T e Super + B), HDR (Super + Alt + B), filtros de cor (Super + Ctrl + C), ajuda remota (Super + Ctrl + Q), procurar na rede (Super + Ctrl + F) e girar travado (Super + O).")
     }
 }

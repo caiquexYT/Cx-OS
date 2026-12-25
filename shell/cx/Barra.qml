@@ -24,45 +24,6 @@ PanelWindow {
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
 
-    // Um ícone por app: os fixados primeiro e, depois, os outros que estiverem abertos.
-    readonly property var grupos: {
-        const tem = DesktopEntries.applications.values.length; // a lista de apps chega depois da barra
-        const lista = [];
-        for (const id of Preferencias.fixados) {
-            const app = tem ? DesktopEntries.heuristicLookup(id) : null;
-            if (app)
-                lista.push({ chave: app.id, app: app, janelas: [] });
-        }
-        for (const t of Hyprland.toplevels.values) {
-            if (!(Janelas.minimizada(t) || t.workspace === Hyprland.focusedWorkspace))
-                continue;
-            let classe = t.wayland?.appId ?? "";
-            if (classe === "org.quickshell")
-                classe = "cxos-ajustes"; // as janelas do próprio Cx OS
-            const app = tem ? DesktopEntries.heuristicLookup(classe) : null;
-            const chave = app?.id ?? classe;
-            let grupo = lista.find(g => g.chave === chave);
-            if (!grupo)
-                lista.push(grupo = { chave: chave, app: app, janelas: [] });
-            grupo.janelas.push(t);
-        }
-        return lista;
-    }
-
-    function clicar(grupo) {
-        if (grupo.janelas.length === 0) {
-            grupo.app.execute();
-        } else if (grupo.janelas.length === 1) {
-            Janelas.clicar(grupo.janelas[0]);
-        } else {
-            const proxima = grupo.janelas[(grupo.janelas.findIndex(t => t.activated) + 1) % grupo.janelas.length];
-            if (Janelas.minimizada(proxima))
-                Janelas.restaurar(proxima);
-            else
-                Janelas.focar(proxima);
-        }
-    }
-
     anchors {
         left: true
         right: true
@@ -147,7 +108,7 @@ PanelWindow {
         }
 
         Repeater {
-            model: barra.grupos
+            model: Janelas.grupos
 
             Botao {
                 id: entrada
@@ -161,7 +122,7 @@ PanelWindow {
                 nome: modelData.app?.name ?? ""
                 onClicado: {
                     miniaturas.esconder();
-                    barra.clicar(modelData);
+                    Janelas.clicarGrupo(modelData);
                 }
                 onMeio: modelData.app?.execute()
                 // Botão direito: janelas do app e ações, como no Windows.

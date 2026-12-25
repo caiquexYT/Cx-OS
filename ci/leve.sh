@@ -12,6 +12,7 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
   -device virtio-tablet-pci -qmp "unix:$Q,server,nowait" \
   -audiodev none,id=som -device intel-hda -device hda-duplex,audiodev=som \
+  -rtc base=2026-12-25T15:00:00 \
   -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
 
 esperar() { for _ in $(seq "$2"); do grep -qE "$1" "$S" 2>/dev/null && return 0; sleep 2; done; echo "faltou: $1"; return 1; }
@@ -38,7 +39,7 @@ tecla meta_l-d 4;  foto 08-mostrar-area
 tecla meta_l-d 4;  foto 09-restauradas
 tecla alt-f4 4;    foto 10-fechada
 tecla alt-f4 4
-tecla meta_l-z 3;  foto 11-notificacao
+tecla meta_l-ctrl-alt-z 3;  foto 11-notificacao
 tecla meta_l-n 3;  foto 11-central; tecla esc 2
 tecla meta_l-a 3;  foto 11-rapidas; tecla esc 2
 tecla meta_l-l 4;  foto 12-bloqueio
@@ -56,7 +57,7 @@ usar mover 1144 1054; sleep 3;    foto 16c-miniaturas; usar mover 100 500; sleep
 janela() {
   local antes depois
   antes=$(grep -c '^geometria:' "$S" || true)
-  tecla meta_l-y 2
+  tecla meta_l-ctrl-alt-y 2
   depois=$(grep '^geometria:' "$S" | sed -n "$((antes + 1))p" | tr -d '\r')
   read -r _ X Y W H <<<"$depois"
   CX=$((X + W / 2)); TY=$((Y - 18))
@@ -72,40 +73,40 @@ janela; usar arrastar "$CX" "$TY" 0 500;               foto 23-mouse-metade
 janela; usar arrastar "$CX" "$TY" 960 0;               foto 24-mouse-topo
 janela; usar arrastar 600 "$TY" 1919 0;                foto 25-mouse-quarto
 janela; usar clicar "$((X + W - 20))" "$TY";           foto 26-mouse-fechar
-tecla meta_l-j
+tecla meta_l-ctrl-alt-j
 
 # Alt+Tab com prévia, áreas de trabalho e visão geral.
 tecla meta_l 3; digitar text; sleep 1; tecla ret 8
 tecla meta_l-e 8
 usar baixar alt tocar tab;        foto 27-alttab
 usar soltar alt;                  foto 28-alttab-escolhido
-tecla meta_l-shift-2 4;           foto 29-para-area-2
+tecla meta_l-ctrl-shift-right 4;  foto 29-para-area-2
 tecla meta_l-tab 4;               foto 30-visao-geral
-tecla esc 2; tecla meta_l-1 3;    foto 31-area-1
-tecla alt-f4 3; tecla meta_l-2 3; tecla alt-f4 3; tecla meta_l-1 3
+tecla esc 2; tecla meta_l-ctrl-left 3; foto 31-area-1
+tecla alt-f4 3; tecla meta_l-ctrl-right 3; tecla alt-f4 3; tecla meta_l-ctrl-left 3
 
 # Escala fracionária e segundo monitor (virtual, sem hardware).
-tecla meta_l-p 6;                 foto 32-escala-150
-tecla meta_l-p 6
-tecla meta_l-m 12
+tecla meta_l-ctrl-alt-p 6;                 foto 32-escala-150
+tecla meta_l-ctrl-alt-p 6
+tecla meta_l-ctrl-alt-m 12
 
 # Ajustes: cada seção (Super+U abre a próxima), o tema escuro pelo mouse, a senha e as boas-vindas.
 # A janela (1020x700) abre no centro da área acima da barra (x 450, y 168).
 k=1
 for secao in sistema tela som notificacoes energia armazenamento desempenho bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre; do
-  tecla meta_l-u 5; foto "$((100 + k))-ajustes-$secao"; k=$((k + 1))
+  tecla meta_l-ctrl-alt-u 5; foto "$((100 + k))-ajustes-$secao"; k=$((k + 1))
 done
 tecla alt-f4 4
 tecla meta_l-i 6;                 foto 50-ajustes-abrir
-tecla meta_l-o 5;                 foto 51-ajustes-aparencia
+tecla meta_l-ctrl-alt-o 5;                 foto 51-ajustes-aparencia
 # Tema: abre a lista, escolhe "Escuro" e depois volta para "Automático".
 usar clicar 1305 332; tecla down 1; tecla down 1; tecla ret 3; foto 62-tema-escuro
-tecla meta_l-x 3 # no registro serial: o que o portal diz no tema escuro
+tecla meta_l-ctrl-alt-x 3 # no registro serial: o que o portal diz no tema escuro
 usar clicar 1305 332; tecla up 1; tecla up 1; tecla ret 3
 tecla alt-f4 4
-tecla meta_l-k 6;                 foto 63-senha-admin
+tecla meta_l-ctrl-alt-k 6;                 foto 63-senha-admin
 tecla esc 3; tecla alt-f4 3
-tecla meta_l-w 6;                 foto 64-boas-vindas
+tecla meta_l-ctrl-alt-w 6;                 foto 64-boas-vindas
 # "Próximo" fica no canto de baixo, à direita: passa por todos os passos.
 janela; for p in 2 3 4 5 6; do usar clicar "$((X + W - 54))" "$((Y + H - 28))"; sleep 3; foto "64-boas-vindas-$p"; done
 tecla alt-f4 4
@@ -115,34 +116,31 @@ n=33
 for app in firefox writer nautilus text foot loupe papers calculator mpv fileroller; do
   tecla meta_l 3; digitar "$app"; sleep 1; tecla ret 20; foto "$n-app-$app"; tecla alt-f4 5
   [ "$app" = writer ] && { foto "$n-app-$app-depois-de-fechar"; tecla alt-f4 5; }
-  tecla meta_l-j 2
+  tecla esc 1
+  tecla meta_l-ctrl-alt-j 2
   n=$((n + 1))
 done
 # Fundo animado, com o mouse mexendo para não contar como parado.
-tecla meta_l-g 40; foto 70-fundo-a; sleep 8; foto 71-fundo-b
+tecla meta_l-ctrl-alt-g 40; foto 70-fundo-a; sleep 8; foto 71-fundo-b
 for i in $(seq 8); do sleep 55; usar mover $((900 + i * 10)) 200; done
 esperar '^CX-FUNDO' 60 || falhou=1
-tecla meta_l-e 8; tecla meta_l-h 3 # janela comum, sem maximizar
+tecla meta_l-e 8; tecla meta_l-ctrl-alt-h 3 # janela comum, sem maximizar
 esperar '^CX-COBERTO' 60 || falhou=1
 foto 72-fundo-coberto
 tecla alt-f4 4
-tecla meta_l-b 60; foto 75-video
+tecla meta_l-ctrl-alt-b 60; foto 75-video
 tecla alt-f4 4
 # Cores do fundo e do texto conforme o tema (1: preto de fábrica); dia e hora sobre uma foto e desligados.
-for i in 1 2 3 4 5; do tecla meta_l-c 10; foto "79-cor-$i"; done
-tecla meta_l-c 10; foto 76-dia-sobre-foto
-tecla meta_l-c 10; foto 78-sem-dia
-# Dia e hora: botão direito abre o painel; arrastar muda de lugar; o painel fecha com clique fora.
-tecla meta_l-c 10 # volta ao preto de fábrica, com o dia e a hora
-usar direito 960 420; sleep 2;               foto 84-relogio-painel
-usar clicar 60 700; sleep 2
-usar arrastar 960 420 500 220; sleep 2;      foto 85-relogio-arrastado
+for i in 1 2 3 4 5; do tecla meta_l-ctrl-alt-c 10; foto "79-cor-$i"; done
+tecla meta_l-ctrl-alt-c 10; foto 76-dia-sobre-foto
+tecla meta_l-ctrl-alt-c 10; foto 78-sem-dia
 # Materiais: tingido (claro) e vidro (escuro), com o menu aberto.
-for m in 80-tingido 81-vidro; do tecla meta_l-r 10; tecla meta_l 3; foto "$m"; tecla esc 2; done
+for m in 80-tingido 81-vidro; do tecla meta_l-ctrl-alt-r 10; tecla meta_l 3; foto "$m"; tecla esc 2; done
 # Histórico da área de transferência e captura de uma área.
-tecla meta_l-t 12; tecla meta_l-v 3; foto 82-copiados; tecla esc 2
+tecla meta_l-ctrl-alt-t 12; tecla meta_l-v 3; foto 82-copiados; tecla esc 2
 tecla meta_l-shift-s 2; usar arrastar 200 200 800 600; sleep 3; foto 83-captura
-tecla meta_l-f 2
+. "$AQUI/atalhos.sh"
+tecla meta_l-ctrl-alt-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true
 cat "$S"

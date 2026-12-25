@@ -369,6 +369,8 @@ Pedido em 25/12: "minimalista, preto", e sem o "Cx" como logotipo. Tema escuro q
 
 Documento mestre, seções 4 e 7. O instalador usa btrfs (subvolumes @, @home, @cache, @log e @snapshots); snapper + snap-pac copiam o sistema antes de cada transação do pacman; grub-btrfs lista as cópias no menu; `/usr/lib/cxos/restaurar` troca o subvolume @ pela cópia escolhida e guarda o anterior em @antes-DATA (nada é apagado sozinho). Os arquivos pessoais (@home) não voltam. Alternativas: timeshift (mais interface, mas não integra com o pacman da mesma forma) ou nenhuma cópia (não atende o documento).
 
+Correção de 25/12: o KPMcore 26.12 passou a chamar os sistemas de arquivos por nomes de tela ("Btrfs"), e o Calamares 3.3.14 caía calado para ext4, sem cópias. Corrigido em `distro/patches/calamares-kpmcore.patch`; o teste de instalação falha se o disco não sair em btrfs.
+
 ## D34. Criptografia em LUKS1
 
 O GRUB não abre LUKS2 com Argon2id, que é o que o instalador criava: quem marcasse a opção ficaria sem conseguir ligar. Passa a LUKS1. NÃO TESTADO com criptografia.
@@ -382,4 +384,8 @@ Adotado com os padrões da seção 17: Secure Boot desligado com guia, btrfs, Ca
 O botão direito no dia e hora abre um painel ao lado dele, e Ajustes > Aparência mostra o mesmo quadro (`OpcoesRelogio.qml`): o que aparece (dia, data, hora, segundos, 12 ou 24 h), letras, tamanho, opacidade, sombra, cor, travar, centralizar, voltar ao padrão e ocultar. Destravado, o botão esquerdo arrasta; a posição é guardada como fração da tela, para valer em qualquer resolução. Os segundos fazem o relógio atualizar a cada segundo, por isso vêm desligados.
 
 Conferido fora da VM com cliques de verdade sobre telas de mentira (abrir, arrastar, travar, voltar ao padrão). Na VM: capturas 84 e 85 do teste de desktop.
+
+## D37. Os atalhos do Windows 11 (pedido de 25/12)
+
+A fonte é a lista oficial da Microsoft (support.microsoft.com, "Keyboard shortcuts in Windows", lida em 25/12). Tudo o que tem função equivalente no Cx OS ganhou o mesmo atalho; o que não tem fica listado em Ajustes > Atalhos e em docs/ATALHOS.md, sem atalho de enfeite. Mudou: Super+1 a 4 deixou de trocar de área de trabalho (no Windows abre o app da barra), e a lupa volta ao normal com Super+Esc. Entraram gnome-system-monitor (Ctrl+Shift+Esc) e gnome-characters (Super+ponto), e as teclas de volume, brilho e música do teclado, que não estavam ligadas. Os atalhos do teste da VM usam Super+Ctrl+Alt, que o Windows não usa.
 

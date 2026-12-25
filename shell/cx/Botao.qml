@@ -11,11 +11,20 @@ Rectangle {
     property string rotulo
     property bool ativo: false
     property bool apagado: false
+    property bool esquerda: false // conteúdo alinhado à esquerda, como item de menu
     property string nome: rotulo // lido pelo leitor de tela
 
     Accessible.role: Accessible.Button
     Accessible.name: nome
     Accessible.onPressAction: clicado()
+
+    // Também pelo teclado: Tab chega, Espaço ou Enter aperta.
+    activeFocusOnTab: true
+    Keys.onSpacePressed: clicado()
+    Keys.onReturnPressed: clicado()
+    Keys.onEnterPressed: clicado()
+    border.width: activeFocus ? 2 : 0
+    border.color: Tema.foco
 
     readonly property alias sobre: area.containsMouse
     signal clicado
@@ -31,7 +40,8 @@ Rectangle {
     Row {
         id: conteudo
 
-        anchors.centerIn: parent
+        x: botao.esquerda ? 12 : (parent.width - width) / 2
+        anchors.verticalCenter: parent.verticalCenter
         spacing: 8
 
         IconImage {

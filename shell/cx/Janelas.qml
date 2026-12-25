@@ -62,6 +62,56 @@ Singleton {
             focar(t);
     }
 
+    // Um ícone por app: os fixados primeiro e, depois, os outros que estiverem abertos.
+    readonly property var grupos: {
+        const tem = DesktopEntries.applications.values.length; // a lista de apps chega depois da barra
+        const lista = [];
+        for (const id of Preferencias.fixados) {
+            const app = tem ? DesktopEntries.heuristicLookup(id) : null;
+            if (app)
+                lista.push({ chave: app.id, app: app, janelas: [] });
+        }
+        for (const t of Hyprland.toplevels.values) {
+            if (!(minimizada(t) || t.workspace === Hyprland.focusedWorkspace))
+                continue;
+            let classe = t.wayland?.appId ?? "";
+            if (classe === "org.quickshell")
+                classe = "cxos-ajustes"; // as janelas do próprio Cx OS
+            const app = tem ? DesktopEntries.heuristicLookup(classe) : null;
+            const chave = app?.id ?? classe;
+            let grupo = lista.find(g => g.chave === chave);
+            if (!grupo)
+                lista.push(grupo = { chave: chave, app: app, janelas: [] });
+            grupo.janelas.push(t);
+        }
+        return lista;
+    }
+
+    function clicarGrupo(grupo) {
+        if (grupo.janelas.length === 0) {
+            grupo.app.execute();
+        } else if (grupo.janelas.length === 1) {
+            clicar(grupo.janelas[0]);
+        } else {
+            const proxima = grupo.janelas[(grupo.janelas.findIndex(t => t.activated) + 1) % grupo.janelas.length];
+            if (minimizada(proxima))
+                restaurar(proxima);
+            else
+                focar(proxima);
+        }
+    }
+
+    // Super+1 a 0: o app naquela posição da barra (novo = abre outra janela dele).
+    function abrirPosicao(n, novo) {
+        const grupo = grupos[n];
+        if (!grupo)
+            return;
+        if (novo)
+            grupo.app?.execute();
+        else
+            clicarGrupo(grupo);
+    }
+
     function mostrarAreaDeTrabalho() {
         const aqui = Hyprland.toplevels.values.filter(t => t.workspace === Hyprland.focusedWorkspace);
         if (aqui.length) {

@@ -1,7 +1,7 @@
 # Instalador gráfico do Cx OS: Calamares com o patch de confirmação do disco e a nossa configuração.
 pkgname=calamares-cxos
 pkgver=3.3.14
-pkgrel=1
+pkgrel=2
 pkgdesc="Instalador do Cx OS (Calamares)"
 arch=(x86_64)
 url="https://github.com/calamares/calamares"
@@ -16,6 +16,7 @@ sha256sums=(SKIP) # a tag é fixa
 prepare() {
   cd calamares
   git apply "$startdir/../../patches/calamares-disco.patch"
+  git apply "$startdir/../../patches/calamares-kpmcore.patch" # sem isto o KPMcore 26.12 faz o instalador usar ext4
 }
 
 build() {

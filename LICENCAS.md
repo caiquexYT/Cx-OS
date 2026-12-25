@@ -40,7 +40,7 @@ Data: 24/12/2026. Não é aconselhamento jurídico.
 | nvidia-utils | licença proprietária da NVIDIA | página |
 | Omarchy (só referência, nada copiado) | MIT | LICENSE |
 
-Não conferidos nesta fase: kernel, fish, libnotify, libxml2, cliphist, pacotes puxados como dependência indireta. Antes de cada release, gerar a lista completa a partir dos pacotes da ISO.
+Não conferidos nesta fase: gnome-system-monitor, gnome-characters, kernel, fish, libnotify, libxml2, cliphist, pacotes puxados como dependência indireta. Antes de cada release, gerar a lista completa a partir dos pacotes da ISO.
 
 ## Marca Arch Linux
 

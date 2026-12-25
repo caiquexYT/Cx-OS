@@ -1,8 +1,15 @@
 #!/bin/sh
-# Super+Shift+S: escolhe uma área da tela, copia e guarda em Imagens/Capturas.
-area=$(slurp) || exit 0
+# Capturas como no Windows: sem argumento (PrtScn, Super+Shift+S) escolhe uma área; "tela" (Super+PrtScn)
+# guarda a tela inteira; "janela" (Alt+PrtScn) pega a janela em uso, com a barra de título.
 pasta="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Capturas"
+case "${1:-}" in
+  tela) area= ;;
+  janela) area=$(hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")} END{if (s[1]) print p[1] "," p[2]-36 " " s[1] "x" s[2]+36}')
+    [ -n "$area" ] || exit 0 ;;
+  *) area=$(slurp) || exit 0 ;;
+esac
 mkdir -p "$pasta"
 arquivo="$pasta/captura-$(date +%Y-%m-%d_%H-%M-%S).png"
-grim -g "$area" "$arquivo" && wl-copy --type image/png < "$arquivo" &&
+if [ -n "$area" ]; then grim -g "$area" "$arquivo"; else grim "$arquivo"; fi &&
+  wl-copy --type image/png < "$arquivo" &&
   notify-send "Captura guardada" "Copiada e salva em Imagens/Capturas"

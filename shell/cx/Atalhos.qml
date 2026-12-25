@@ -1,8 +1,10 @@
 // Liga os atalhos do Hyprland (distro/hypr/hyprland.lua) e o comando `cxos` à interface.
 import QtQuick
+import QtQml.Models
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import qs.cx
 
 Scope {
@@ -18,6 +20,77 @@ Scope {
     required property var rapidas
     required property var central
     required property var copiados
+    required property var menuRapido
+    readonly property var musica: Mpris.players.values[0] ?? null
+
+    // Super+1 a 0 e Super+Shift+1 a 0.
+    Instantiator {
+        model: 10
+
+        GlobalShortcut {
+            required property int index
+
+            appid: "cxos"
+            name: "app" + (index + 1)
+            description: qsTr("Abrir o app %1 da barra").arg(index + 1)
+            onPressed: Janelas.abrirPosicao(index, false)
+        }
+    }
+
+    Instantiator {
+        model: 10
+
+        GlobalShortcut {
+            required property int index
+
+            appid: "cxos"
+            name: "novo" + (index + 1)
+            description: qsTr("Abrir outra janela do app %1 da barra").arg(index + 1)
+            onPressed: Janelas.abrirPosicao(index, true)
+        }
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "pesquisar"
+        description: qsTr("Pesquisar")
+        onPressed: root.menu.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "rapido"
+        description: qsTr("Menu rápido: sair, desligar e ferramentas")
+        onPressed: root.menuRapido.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "diaHora"
+        description: qsTr("Mostrar ou ocultar o dia e a hora")
+        onPressed: Preferencias.mostrarDiaHora = !Preferencias.mostrarDiaHora
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "tocar"
+        description: qsTr("Tocar ou pausar")
+        onPressed: root.musica?.togglePlaying()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "proxima"
+        description: qsTr("Próxima música")
+        onPressed: root.musica?.next()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "anterior"
+        description: qsTr("Música anterior")
+        onPressed: root.musica?.previous()
+    }
 
     GlobalShortcut {
         appid: "cxos"
@@ -97,7 +170,14 @@ Scope {
         appid: "cxos"
         name: "alternarCancelar"
         description: qsTr("Fechar a troca de janelas")
-        onPressed: root.alternador.active = false
+        onPressed: {
+            if (root.alternador.active) {
+                root.alternador.active = false;
+            } else {
+                Hyprland.dispatch("hl.dsp.window.cycle_next()");
+                Hyprland.dispatch("hl.dsp.window.bring_to_top()");
+            }
+        }
     }
 
     GlobalShortcut {

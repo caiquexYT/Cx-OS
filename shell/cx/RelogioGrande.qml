@@ -22,13 +22,14 @@ Column {
 
     opacity: Preferencias.relogioOpacidade
     spacing: escala * 0.022
-    // Sombra leve para ler sobre foto ou fundo escuro (clara, se o texto for escuro sobre foto).
-    layer.enabled: Preferencias.relogioSombra && (sobreFoto || clara || Preferencias.escuro) && GraphicsInfo.api !== GraphicsInfo.Software
+    // Sombra escura atrás de letra clara e clara atrás de letra escura, para destacar em qualquer fundo.
+    layer.enabled: Preferencias.relogioSombra && GraphicsInfo.api !== GraphicsInfo.Software
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowColor: relogio.clara ? "#000000" : "#ffffff"
-        shadowOpacity: 0.7
-        shadowVerticalOffset: 2
+        shadowOpacity: relogio.clara ? 0.8 : 1
+        shadowVerticalOffset: 4
+        shadowBlur: 0.7
     }
 
     SystemClock {

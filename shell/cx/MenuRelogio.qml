@@ -72,6 +72,7 @@ LazyLoader {
                     id: conteudo
 
                     width: parent.width
+                    onOcultado: menu.active = false
                 }
             }
         }

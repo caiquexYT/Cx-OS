@@ -16,3 +16,5 @@ gnome-software
 hyprsunset
 cups
 system-config-printer
+gnome-system-monitor
+gnome-characters
