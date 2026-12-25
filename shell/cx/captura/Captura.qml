@@ -114,7 +114,7 @@ Scope {
     Process {
         id: congelar
 
-        command: ["cxos-captura", "congelar", captura.quadros].concat(Quickshell.screens.map(s => s.name))
+        command: ["cxos-captura", "congelar", captura.quadros].concat(Array.from(Quickshell.screens, s => s.name))
         stderr: StdioCollector {
             id: erroCongelar
         }
