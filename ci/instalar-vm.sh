@@ -34,13 +34,13 @@ desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
 SENHA=kx7qv2mn9p
 ligar instalacao iso
 sleep 100;                          foto 01-ao-vivo
-# "Próximo" (e "Instalar") ficam sempre no mesmo lugar da janela de 900x600.
-proximo() { usar clicar 1326 798; sleep "${1:-5}"; }
+# A janela do instalador abre maximizada: "Próximo" (e "Instalar") ficam no canto de baixo, à direita.
+proximo() { usar clicar 1777 1006; sleep "${1:-5}"; }
 usar clicar 1130 590; sleep 40;     foto 02-instalador
 proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
-usar clicar 654 288; sleep 3;       foto 06-apagar
+usar clicar 206 108; sleep 3;       foto 06-apagar
 proximo 8;                          foto 07-usuarios
 digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar "$SENHA"; tecla tab 1; digitar "$SENHA"
 sleep 3;                            foto 08-usuarios-preenchido

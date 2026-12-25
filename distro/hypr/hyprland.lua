@@ -69,6 +69,8 @@ hl.animation({ leaf = "global", enabled = true, speed = 1.5, bezier = "default" 
 hl.layer_rule({ name = "cx-desfoque", match = { namespace = "^cxos-(barra|menu)$" }, blur = true, ignore_alpha = 0.5 })
 
 hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true, center = true })
+-- O instalador abre maximizado: em 900x600 a página de resumo escondia o botão Instalar.
+hl.window_rule({ name = "cx-instalador", match = { class = ".*calamares.*", title = ".*Cx OS.*" }, maximize = true })
 
 local maximizar = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 local minimizar = [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })']]
