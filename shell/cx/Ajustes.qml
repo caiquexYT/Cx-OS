@@ -24,7 +24,7 @@ LazyLoader {
         { id: "teclado", grupo: qsTr("Dispositivos"), icone: "keyboard_alt", nome: qsTr("Teclado"), termos: "layout abnt2 acentos repetição num lock" },
         { id: "impressoras", grupo: qsTr("Dispositivos"), icone: "print", nome: qsTr("Impressoras"), termos: "imprimir scanner" },
         { id: "rede", grupo: qsTr("Rede"), icone: "wifi", nome: qsTr("Rede e internet"), termos: "wifi cabo vpn dns proxy avião ponto de acesso" },
-        { id: "aparencia", grupo: qsTr("Personalização"), icone: "palette", nome: qsTr("Aparência"), termos: "tema escuro claro automático papel de parede cor destaque transparência vidro material sólido tingido movimento animação densidade cantos sombras preset leve acessível desfazer restaurar exportar importar" },
+        { id: "aparencia", grupo: qsTr("Personalização"), icone: "palette", nome: qsTr("Aparência"), termos: "tema escuro claro automático papel de parede cor destaque transparência vidro material sólido tingido movimento animação densidade cantos sombras preset leve acessível desfazer restaurar exportar importar relógio dia hora widget segundos" },
         { id: "barra", grupo: qsTr("Personalização"), icone: "dock_to_bottom", nome: qsTr("Barra e menu"), termos: "barra de tarefas iniciar relógio fixados ocultar centro esquerda cima topo pesquisa data segundos recentes" },
         { id: "instalados", grupo: qsTr("Apps"), icone: "apps", nome: qsTr("Apps instalados"), termos: "desinstalar loja instalar" },
         { id: "apps", grupo: qsTr("Apps"), icone: "open_in_new", nome: qsTr("Apps padrão"), termos: "navegador abrir com" },

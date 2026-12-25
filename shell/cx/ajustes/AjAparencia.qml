@@ -193,16 +193,6 @@ Pagina {
         }
     }
 
-    Linha {
-        nome: qsTr("Dia e hora na área de trabalho")
-        detalhe: qsTr("Grandes, no meio, sobre qualquer papel de parede.")
-
-        Chave {
-            checked: Preferencias.mostrarDiaHora
-            onToggled: Preferencias.mostrarDiaHora = checked
-        }
-    }
-
     Text {
         Layout.topMargin: 16
         Layout.bottomMargin: 8
@@ -273,14 +263,19 @@ Pagina {
         }
     }
 
-    Linha {
-        nome: qsTr("Cor do dia e da hora")
-        detalhe: qsTr("Com sombra leve para ler sobre fotos.")
+    Secao {
+        text: qsTr("Dia e hora na área de trabalho")
+    }
 
-        EscolhaDeCor {
-            valor: Preferencias.corTexto
-            opcoes: [["#ffffff", qsTr("Branco")], ["#111216", qsTr("Preto")]].concat(Preferencias.destaques.slice(0, 5).map(d => [d[0], d[2]]))
-            onEscolhido: cor => Preferencias.corTexto = cor
-        }
+    Liga {
+        nome: qsTr("Mostrar")
+        detalhe: qsTr("Sobre qualquer papel de parede. O botão direito nele abre estas mesmas opções.")
+        ligado: Preferencias.mostrarDiaHora
+        onMudou: v => Preferencias.mostrarDiaHora = v
+    }
+
+    OpcoesRelogio {
+        Layout.fillWidth: true
+        visible: Preferencias.mostrarDiaHora
     }
 }

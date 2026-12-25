@@ -377,3 +377,9 @@ O GRUB não abre LUKS2 com Argon2id, que é o que o instalador criava: quem marc
 
 Adotado com os padrões da seção 17: Secure Boot desligado com guia, btrfs, Calamares, só canal estável, nenhuma telemetria. A pedido, a comparação com o Windows 11 saiu do documento; por isso não se afirma que o Cx OS é mais leve que o Windows. Repositório próprio assinado (seção 4) depende de publicar pacotes: decisão do dono, ainda pendente. Impressão com CUPS + avahi + ipp-usb; leitor de tela Orca; programas do Windows pelo Bottles, instalado só se a pessoa quiser.
 
+## D36. Dia e hora: painel no botão direito (pedido de 25/12)
+
+O botão direito no dia e hora abre um painel ao lado dele, e Ajustes > Aparência mostra o mesmo quadro (`OpcoesRelogio.qml`): o que aparece (dia, data, hora, segundos, 12 ou 24 h), letras, tamanho, opacidade, sombra, cor, travar, centralizar, voltar ao padrão e ocultar. Destravado, o botão esquerdo arrasta; a posição é guardada como fração da tela, para valer em qualquer resolução. Os segundos fazem o relógio atualizar a cada segundo, por isso vêm desligados.
+
+Conferido fora da VM com cliques de verdade sobre telas de mentira (abrir, arrastar, travar, voltar ao padrão). Na VM: capturas 84 e 85 do teste de desktop.
+

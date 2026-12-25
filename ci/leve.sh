@@ -132,6 +132,11 @@ tecla alt-f4 4
 for i in 1 2 3 4 5; do tecla meta_l-c 10; foto "79-cor-$i"; done
 tecla meta_l-c 10; foto 76-dia-sobre-foto
 tecla meta_l-c 10; foto 78-sem-dia
+# Dia e hora: botão direito abre o painel; arrastar muda de lugar; o painel fecha com clique fora.
+tecla meta_l-c 10 # volta ao preto de fábrica, com o dia e a hora
+usar direito 960 420; sleep 2;               foto 84-relogio-painel
+usar clicar 60 700; sleep 2
+usar arrastar 960 420 500 220; sleep 2;      foto 85-relogio-arrastado
 # Materiais: tingido (claro) e vidro (escuro), com o menu aberto.
 for m in 80-tingido 81-vidro; do tecla meta_l-r 10; tecla meta_l 3; foto "$m"; tecla esc 2; done
 # Histórico da área de transferência e captura de uma área.

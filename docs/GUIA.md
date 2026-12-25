@@ -16,6 +16,7 @@ No pendrive dá para usar o Cx OS sem instalar. O botão **Instalar**, na faixa 
 - **Super + A**: configurações rápidas. **Super + N**: avisos e calendário. **Super + V**: o que foi copiado (quando ligado).
 - **Super + Shift + S**: capturar uma área. **Super + E**: arquivos. **Super + I**: Ajustes.
 - **Alt + Tab** e **Super + Tab**: trocar de janela e ver tudo.
+- **Dia e hora na área de trabalho**: arraste para mudar de lugar; o botão direito neles abre as opções (o que aparece, letras, tamanho, cor, travar). O mesmo está em Ajustes > Aparência.
 
 ## Atualizar e voltar atrás
 Ajustes > Atualizações: **Procurar** e **Atualizar agora**. Antes de cada instalação, remoção ou atualização o Cx OS guarda uma cópia do sistema (só em disco preparado pelo instalador, em btrfs). Para voltar:

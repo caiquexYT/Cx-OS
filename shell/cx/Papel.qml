@@ -9,6 +9,8 @@ import qs.cx.fundo
 PanelWindow {
     id: papel
 
+    required property var menuRelogio
+
     // Vazio = o fundo de ondas do Cx OS.
     readonly property string foto: Preferencias.papel || escolha.text().trim()
 
@@ -86,12 +88,59 @@ PanelWindow {
         source: papel.foto ? "file://" + papel.foto : ""
     }
 
-    // Dia, data e hora: item próprio da área de trabalho, sobre qualquer papel de parede. Desliga nos Ajustes.
-    RelogioGrande {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.37
+    // Dia, data e hora: item próprio da área de trabalho, sobre qualquer papel de parede. Arrasta com o
+    // botão esquerdo (se destravado); o direito abre as opções.
+    Item {
+        id: widget
+
         visible: Preferencias.mostrarDiaHora
-        referencia: papel.height
-        sobreFoto: !!papel.foto
+        width: relogio.width
+        height: relogio.height
+
+        Binding {
+            target: widget
+            property: "x"
+            value: papel.width * Preferencias.relogioX - widget.width / 2
+            when: !arraste.drag.active
+            restoreMode: Binding.RestoreNone
+        }
+
+        Binding {
+            target: widget
+            property: "y"
+            value: papel.height * Preferencias.relogioY
+            when: !arraste.drag.active
+            restoreMode: Binding.RestoreNone
+        }
+
+        RelogioGrande {
+            id: relogio
+
+            referencia: papel.height
+            sobreFoto: !!papel.foto
+        }
+
+        MouseArea {
+            id: arraste
+
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Preferencias.relogioTravado ? Qt.ArrowCursor : Qt.SizeAllCursor
+            drag.target: !Preferencias.relogioTravado && pressedButtons === Qt.LeftButton ? widget : null
+            drag.minimumX: 0
+            drag.maximumX: papel.width - widget.width
+            drag.minimumY: 0
+            drag.maximumY: papel.height - widget.height
+            onReleased: event => {
+                if (event.button === Qt.LeftButton && !Preferencias.relogioTravado) {
+                    Preferencias.relogioX = (widget.x + widget.width / 2) / papel.width;
+                    Preferencias.relogioY = widget.y / papel.height;
+                }
+            }
+            onClicked: event => {
+                if (event.button === Qt.RightButton)
+                    papel.menuRelogio.abrir(papel.screen, widget.x, widget.x + widget.width, widget.y);
+            }
+        }
     }
 }

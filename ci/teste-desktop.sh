@@ -24,14 +24,11 @@ hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
-<<<<<<< HEAD
 hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
 hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
 hl.bind("SUPER + C", hl.dsp.exec_cmd("/usr/local/bin/cx-cores"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
-=======
 hl.bind("SUPER + X", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
->>>>>>> cx-os
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
@@ -136,7 +133,8 @@ case $n in
   3) j='{"tema":"claro","corFundo":"#808080"}' ;;
   4) j='{"tema":"claro","corFundo":"#2f8a4a","corTexto":"#ffffff"}' ;;
   5) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp"}' ;; # dia e hora sobre uma foto
-  *) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp","mostrarDiaHora":false}' ;;
+  6) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp","mostrarDiaHora":false}' ;;
+  *) j='{}' ;;
 esac
 pkill -x qs; sleep 1
 echo "$j" > "$HOME/.config/cxos/ajustes.json"

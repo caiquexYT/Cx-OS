@@ -22,6 +22,21 @@ Singleton {
     property alias corFundo: dados.corFundo // vazio = a cor de destaque
     property alias corTexto: dados.corTexto // vazio = conforme o tema
     property alias mostrarDiaHora: dados.mostrarDiaHora
+    property alias relogioDia: dados.relogioDia
+    property alias relogioData: dados.relogioData
+    property alias relogioHora: dados.relogioHora
+    property alias relogioSegundos: dados.relogioSegundos
+    property alias relogioEstilo: dados.relogioEstilo // "tracado", "fina", "forte" ou "mono"
+    property alias relogioTamanho: dados.relogioTamanho
+    property alias relogioOpacidade: dados.relogioOpacidade
+    property alias relogioSombra: dados.relogioSombra
+    property alias relogioX: dados.relogioX // fração da tela: centro do relógio
+    property alias relogioY: dados.relogioY // fração da tela: topo do relógio
+    property alias relogioTravado: dados.relogioTravado
+
+    function restaurarRelogio() {
+        Object.assign(dados, { mostrarDiaHora: true, relogioDia: true, relogioData: true, relogioHora: true, relogioSegundos: false, relogio12h: false, relogioEstilo: "tracado", relogioTamanho: 1, relogioOpacidade: 1, relogioSombra: true, relogioX: 0.5, relogioY: 0.37, relogioTravado: false, corTexto: "" });
+    }
     property alias material: dados.material // "solido", "tingido" ou "vidro"
     property alias movimento: dados.movimento // "normal", "reduzido" ou "nenhum"
     property alias densidade: dados.densidade // "compacta", "normal" ou "confortavel"
@@ -243,6 +258,17 @@ Singleton {
             property string corFundo: ""
             property string corTexto: ""
             property bool mostrarDiaHora: true
+            property bool relogioDia: true
+            property bool relogioData: true
+            property bool relogioHora: true
+            property bool relogioSegundos: false
+            property string relogioEstilo: "tracado"
+            property real relogioTamanho: 1
+            property real relogioOpacidade: 1
+            property bool relogioSombra: true
+            property real relogioX: 0.5
+            property real relogioY: 0.37
+            property bool relogioTravado: false
             property string material: "solido"
             property string movimento: "normal"
             property string densidade: "normal"

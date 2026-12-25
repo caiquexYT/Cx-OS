@@ -1,4 +1,5 @@
-// Dia da semana grande, data e hora, no meio da área de trabalho.
+// Dia da semana grande, data e hora, na área de trabalho. Tudo se ajusta pelo botão direito nele ou
+// em Ajustes > Aparência (OpcoesRelogio).
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -9,16 +10,20 @@ Column {
 
     property real referencia: 1080 // altura da tela
     property bool sobreFoto: false
-    // Cor escolhida nos Ajustes; senão branca sobre foto e, sobre as ondas, conforme o tema.
+    readonly property real escala: referencia * Preferencias.relogioTamanho
+    readonly property string estilo: Preferencias.relogioEstilo
+    readonly property string letra: estilo === "mono" ? "Noto Sans Mono" : "Inter"
+    // Cor escolhida; senão branca sobre foto e, sobre as ondas, conforme o tema.
     readonly property color cor: Preferencias.corTexto || (sobreFoto ? "#ffffff" : Qt.tint(Preferencias.escuro ? "#ffffff" : "#1d1e21", Qt.alpha(Preferencias.corFundo || Preferencias.destaque, Preferencias.escuro ? 0.18 : 0.35)))
     readonly property bool clara: cor.hslLightness > 0.55
 
     readonly property var dias: ["DOMINGO", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO"]
     readonly property var meses: ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 
-    spacing: referencia * 0.022
+    opacity: Preferencias.relogioOpacidade
+    spacing: escala * 0.022
     // Sombra leve para ler sobre foto ou fundo escuro (clara, se o texto for escuro sobre foto).
-    layer.enabled: sobreFoto || clara || Preferencias.escuro
+    layer.enabled: Preferencias.relogioSombra && (sobreFoto || clara || Preferencias.escuro) && GraphicsInfo.api !== GraphicsInfo.Software
     layer.effect: MultiEffect {
         shadowEnabled: true
         shadowColor: relogio.clara ? "#000000" : "#ffffff"
@@ -29,36 +34,51 @@ Column {
     SystemClock {
         id: agora
 
-        precision: SystemClock.Minutes
+        precision: Preferencias.relogioSegundos ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     Letreiro {
         anchors.horizontalCenter: parent.horizontalCenter
+        visible: Preferencias.relogioDia && relogio.estilo === "tracado"
         palavra: relogio.dias[agora.date.getDay()]
-        altura: relogio.referencia * 0.062
+        altura: relogio.escala * 0.062
         cor: relogio.cor
+    }
+
+    Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        visible: Preferencias.relogioDia && relogio.estilo !== "tracado"
+        text: relogio.dias[agora.date.getDay()]
+        color: relogio.cor
+        font.family: relogio.letra
+        font.pixelSize: relogio.escala * 0.07
+        font.weight: relogio.estilo === "fina" ? Font.Light : Font.Bold
+        font.letterSpacing: relogio.escala * 0.012
     }
 
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: relogio.referencia * 0.006
+        visible: Preferencias.relogioData || Preferencias.relogioHora
+        spacing: relogio.escala * 0.006
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: Preferencias.relogioData
             text: `${agora.date.getDate()} ${relogio.meses[agora.date.getMonth()]} ${agora.date.getFullYear()}`
             color: relogio.cor
-            font.family: "Inter"
-            font.pixelSize: relogio.referencia * 0.022
-            font.letterSpacing: relogio.referencia * 0.004
+            font.family: relogio.letra
+            font.pixelSize: relogio.escala * 0.022
+            font.letterSpacing: relogio.escala * 0.004
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: `- ${Qt.formatTime(agora.date, Preferencias.relogio12h ? "h:mm AP" : "HH:mm")} -`
+            visible: Preferencias.relogioHora
+            text: `- ${Qt.formatTime(agora.date, (Preferencias.relogio12h ? "h:mm" : "HH:mm") + (Preferencias.relogioSegundos ? ":ss" : "") + (Preferencias.relogio12h ? " AP" : ""))} -`
             color: relogio.cor
-            font.family: "Inter"
-            font.pixelSize: relogio.referencia * 0.022
-            font.letterSpacing: relogio.referencia * 0.004
+            font.family: relogio.letra
+            font.pixelSize: relogio.escala * 0.022
+            font.letterSpacing: relogio.escala * 0.004
         }
     }
 }

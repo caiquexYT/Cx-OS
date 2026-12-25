@@ -3,6 +3,7 @@
 ## 0.1.0 (em desenvolvimento)
 
 - Visual preto e minimalista com o símbolo Órbita; o tema claro continua nos Ajustes.
+- Fundo de ondas animado, quase preto, com o dia e a hora à parte; o botão direito neles abre as opções.
 - Central de avisos com calendário, configurações rápidas, histórico de copiar, captura de área, miniaturas na barra.
 - Ajustes visuais com presets, desfazer, exportar e importar; busca do menu acha arquivos, ajustes e contas.
 - Antes de cada mudança o sistema é copiado; dá para voltar pelos Ajustes ou pelo menu de inicialização.

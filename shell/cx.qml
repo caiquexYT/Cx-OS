@@ -21,7 +21,7 @@ ShellRoot {
 
             required property ShellScreen modelData
 
-            Papel { screen: tela.modelData }
+            Papel { screen: tela.modelData; menuRelogio: menuDoRelogio }
             Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes; rapidas: painelRapido; central: centralAvisos }
         }
     }
@@ -53,6 +53,7 @@ ShellRoot {
         }
     }
 
+    MenuRelogio { id: menuDoRelogio }
     Menu { id: menuApps; bloqueio: telaBloqueio; ajustes: janelaAjustes }
 
     // Histórico da área de transferência (Super+V): só quando a pessoa liga; fica neste computador.
