@@ -7,7 +7,7 @@ set -euo pipefail
 D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
 ISO=$(ls "$D"/*.iso)
-M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst
+M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst; SERIAL=/tmp/cx-serial
 if [ "$MODO" = lado ]; then
   R="$R/lado"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
   bash "$AQUI/windows-falso.sh" criar "$DISCO"
@@ -27,7 +27,8 @@ ligar() { # nome do registro, com ou sem pendrive
     "${FIRMWARE[@]}" \
     -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
     -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -nic user,model=virtio-net-pci \
-    -device virtio-tablet-pci -display none -serial "file:$R/$1.log" \
+    -device virtio-tablet-pci -display none \
+    -chardev "socket,id=ser,path=$SERIAL,server=on,wait=off,logfile=$R/$1.log" -serial chardev:ser \
     -qmp "unix:$Q,server,nowait" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
   sleep 5
   local tablet
@@ -72,13 +73,51 @@ usado=$(du -k "$DISCO" | cut -f1)
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
 if [ "$MODO" = lado ]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
+if [ "$MODO" = vazio ]; then
+  # Só neste disco de teste: um login na porta serial, para conferir a volta do sistema.
+  sudo modprobe nbd max_part=8
+  sudo qemu-nbd -c /dev/nbd0 "$DISCO"; sleep 2
+  raiz=$(sudo blkid -t TYPE=btrfs -o device /dev/nbd0p* | head -1 || true)
+  if [ -n "$raiz" ]; then
+    sudo mount -o subvol=@ "$raiz" /mnt
+    sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
+    sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
+    sudo umount /mnt
+  else
+    instalou=nao; echo "ERRO o disco instalado não é btrfs"
+  fi
+  sudo qemu-nbd -d /dev/nbd0; sleep 2
+fi
+
 ligar instalado
 sleep 75;                           foto 13-entrada
 digitar "$SENHA"; tecla ret 30;     foto 14-area
 usar clicar 673 1054; sleep 2;       foto 15-menu
+
+# Voltar a como estava antes: remove um programa (o snap-pac copia o sistema), liga por essa cópia pelo
+# menu de inicialização, volta para ela e confere que o programa está de volta.
+serial() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
+parar_no_menu() { local i; for i in $(seq 25); do monitor "sendkey down"; sleep 1; done; }
+if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
+  serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's pacman -R --noconfirm gnome-calculator' \
+    'snapper -c root list' 'sleep 40; s grep -c "@snapshots" /boot/grub/grub-btrfs.cfg' \
+    's grep -m2 "submenu " /boot/grub/grub.cfg' 's systemctl reboot' || instalou=nao
+  parar_no_menu;                      foto 16-menu-de-inicio
+  tecla end 2; tecla ret 4;           foto 17-copias
+  tecla down 1; tecla down 1; tecla ret 3; foto 18-copia # a mais antiga: de antes de remover
+  tecla down 1; tecla ret 80;         foto 19-ligado-pela-copia
+  # shellcheck disable=SC2016 # o $(...) roda dentro da VM
+  serial 'findmnt -no FSTYPE / | grep -x overlay' 'pacman -Q gnome-calculator' \
+    's /usr/lib/cxos/restaurar $(snapper -c root --csvout list --columns number,type | grep ",pre" | tail -1 | cut -d, -f1)' \
+    's systemctl reboot' || instalou=nao
+  sleep 90;                           foto 20-entrada-depois-de-voltar
+  digitar "$SENHA"; tecla ret 30;     foto 21-area-depois-de-voltar
+  serial 'findmnt -no FSTYPE / | grep -x btrfs' 'pacman -Q gnome-calculator' 's btrfs subvolume list /' || instalou=nao
+  [ "${instalou:-sim}" = sim ] && echo "VOLTA DO SISTEMA: passou" || echo "ERRO na volta do sistema"
+fi
 desligar
 
-for png in "$R"/[01]*.png; do
+for png in "$R"/[012]*.png; do
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
   echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
 done

@@ -68,6 +68,8 @@ Pagina {
         }
     }
 
+    Copias {}
+
     Text {
         Layout.fillWidth: true
         Layout.topMargin: 12

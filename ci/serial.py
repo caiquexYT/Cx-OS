@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Entra pela porta serial da VM de teste e roda comandos: serial.py SOCKET SENHA 'comando' ...
+Nos comandos, "s ..." roda como administrador."""
+import re
+import socket
+import sys
+import time
+
+caminho, senha, comandos = sys.argv[1], sys.argv[2], sys.argv[3:]
+s = socket.socket(socket.AF_UNIX)
+s.connect(caminho)
+s.settimeout(1)
+buf = b""
+
+
+def esperar(padrao, prazo=240):
+    global buf
+    fim = time.time() + prazo
+    while time.time() < fim:
+        achou = re.search(padrao, buf)
+        if achou:
+            antes, buf = buf[: achou.start()], buf[achou.end() :]
+            return antes, achou
+        try:
+            buf += s.recv(4096)
+        except TimeoutError:
+            pass
+    sys.exit(f"serial: não apareceu {padrao!r}; fim: {buf[-600:]!r}")
+
+
+def mandar(texto):
+    s.sendall(texto.encode() + b"\n")
+
+
+mandar("")
+_, achou = esperar(rb"login: |\$ $")
+if b"login" in achou.group(0):
+    mandar("cx")
+    esperar(rb"assword: ")
+    mandar(senha)
+    esperar(rb"\$ ")
+mandar(f"stty -echo; export SYSTEMD_PAGER=cat; s() {{ echo {senha} | sudo -S -p '' \"$@\"; }}; echo CX''PRONTO")
+esperar(rb"CXPRONTO\r?\n")
+falhas = 0
+for comando in comandos:
+    print(f"$ {comando}", flush=True)
+    mandar(f"{comando}; echo CXFIM-$?")
+    saida, achou = esperar(rb"CXFIM-(\d+)\r?\n", 600)
+    print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]|\r", "", saida.decode(errors="replace")).rstrip())
+    print(f"=> {achou.group(1).decode()}", flush=True)
+    falhas += achou.group(1) != b"0"
+sys.exit(1 if falhas else 0)

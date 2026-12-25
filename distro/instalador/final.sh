@@ -6,3 +6,18 @@ install -m644 /usr/share/cxos-instalador/nftables.conf /etc/nftables.conf
 pacman-key --init
 pacman-key --populate archlinux
 pacman -Rns --noconfirm calamares-cxos mkinitcpio-archiso syslinux memtest86+ memtest86+-efi
+# Cópias do sistema antes de cada mudança (snap-pac), com volta pelo menu de inicialização. Só em btrfs
+# com o subvolume próprio das cópias (instalação manual em ext4 fica sem). Depois da remoção acima, para
+# a primeira cópia ser do sistema já pronto.
+if [ "$(findmnt -no FSTYPE /.snapshots)" = btrfs ]; then
+  chmod 750 /.snapshots
+  modelo=/usr/share/snapper/config-templates/default
+  [ -f "$modelo" ] || modelo=/etc/snapper/config-templates/default
+  install -Dm640 "$modelo" /etc/snapper/configs/root
+  sed -i 's|^ALLOW_GROUPS=.*|ALLOW_GROUPS="wheel"|; s|^NUMBER_LIMIT=.*|NUMBER_LIMIT="10"|
+    s|^NUMBER_LIMIT_IMPORTANT=.*|NUMBER_LIMIT_IMPORTANT="4"|; s|^TIMELINE_CREATE=.*|TIMELINE_CREATE="no"|' /etc/snapper/configs/root
+  sed -i 's|^SNAPPER_CONFIGS=.*|SNAPPER_CONFIGS="root"|' /etc/conf.d/snapper
+  echo 'GRUB_BTRFS_SUBMENUNAME="Voltar a uma cópia anterior"' >>/etc/default/grub-btrfs/config # o último vale
+  systemctl enable grub-btrfsd.service snapper-cleanup.timer
+  grub-mkconfig -o /boot/grub/grub.cfg # o menu já tinha sido gerado, antes destes ajustes
+fi
