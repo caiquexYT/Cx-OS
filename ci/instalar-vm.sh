@@ -26,7 +26,8 @@ ligar() { # nome do registro, com ou sem pendrive
   qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
     "${FIRMWARE[@]}" \
     -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
-    -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -nic user,model=virtio-net-pci \
+    -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
+    -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -object "filter-dump,id=f0,netdev=net0,file=$R/$1.pcap" \
     -device virtio-tablet-pci -display none \
     -chardev "socket,id=ser,path=$SERIAL,server=on,wait=off,logfile=$R/$1.log" -serial chardev:ser \
     -qmp "unix:$Q,server,nowait" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
@@ -115,8 +116,14 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   digitar "$SENHA"; tecla ret 30;     foto 21-area-depois-de-voltar
   serial 'findmnt -no FSTYPE / | grep -x btrfs' 'pacman -Q gnome-calculator' 's btrfs subvolume list /' || instalou=nao
   [ "${instalou:-sim}" = sim ] && echo "VOLTA DO SISTEMA: passou" || echo "ERRO na volta do sistema"
+  # Serviços que sobem sozinhos, portas abertas e a auditoria de segurança (Lynis, instalado só neste teste).
+  serial 's systemctl --failed --no-pager' 'systemctl list-units --type=service --state=running --no-pager --plain | cut -d" " -f1' \
+    's ss -tulnp | cut -c1-90' 's pacman -Sy --noconfirm --needed lynis >/dev/null' \
+    's lynis audit system --quick --no-colors | grep -E "Hardening index|Warning|^  - " | head -60' \
+    's grep -E "^(warning|suggestion)" /var/log/lynis-report.dat | cut -c1-200' || true
 fi
 desligar
+[ "$MODO" = vazio ] && python3 -I "$AQUI/rede.py" "$R"/instalacao.pcap "$R"/instalado.pcap
 
 for png in "$R"/[012]*.png; do
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
