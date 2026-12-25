@@ -9,11 +9,13 @@ LazyLoader {
 
     PanelWindow {
         anchors {
-            bottom: true
+            bottom: !Preferencias.barraTopo
+            top: Preferencias.barraTopo
             right: true
         }
         margins {
             bottom: 12
+            top: 12
             right: 12
         }
         implicitWidth: 360

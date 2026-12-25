@@ -29,9 +29,12 @@ Singleton {
     // Barra e menu: sólido (padrão), tingido pela cor do papel de parede, ou vidro (desfocado).
     readonly property color superficie: escuro ? cores.lateral : cores.fundo
     readonly property color vidro: Preferencias.materialAtivo === "vidro" ? Qt.alpha(superficie, 0.85) : Preferencias.materialAtivo === "tingido" ? Qt.tint(superficie, Qt.alpha(Preferencias.corPapel, 0.14)) : superficie
-    readonly property int raio: Tokens.raioControle
-    readonly property int raioJanela: Tokens.raioJanela
-    readonly property int raioDialogo: Tokens.raioDialogo
+    readonly property real fator: Preferencias.cantos === "quadrado" ? 0.25 : Preferencias.cantos === "arredondado" ? 1.5 : 1
+    readonly property int raio: Tokens.raioControle * fator
+    readonly property int raioJanela: Tokens.raioJanela * fator
+    readonly property int raioDialogo: Tokens.raioDialogo * fator
+    // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
+    readonly property real densidade: Tokens.densidades[Preferencias.densidade] ?? 1
     readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? Tokens.tempoRapido : Tokens.tempoPadrao
     readonly property font fonte: Qt.font({ family: Tokens.familia, pixelSize: 13 })
 }

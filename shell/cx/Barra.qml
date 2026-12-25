@@ -66,11 +66,12 @@ PanelWindow {
     anchors {
         left: true
         right: true
-        bottom: true
+        bottom: !Preferencias.barraTopo
+        top: Preferencias.barraTopo
     }
     // Ocultar: a barra encolhe para uma tira e volta quando o mouse encosta embaixo.
     readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered
-    implicitHeight: escondida ? 2 : 48
+    implicitHeight: escondida ? 2 : Math.round(48 * Tema.densidade)
     exclusionMode: Preferencias.ocultarBarra ? ExclusionMode.Ignore : ExclusionMode.Auto
     color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
@@ -90,6 +91,7 @@ PanelWindow {
     }
 
     Rectangle {
+        y: Preferencias.barraTopo ? parent.height - 1 : 0
         width: parent.width
         height: 1
         color: Tema.linha

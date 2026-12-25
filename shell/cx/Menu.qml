@@ -82,8 +82,14 @@ LazyLoader {
             return Qt.formatDateTime(data, "dd/MM");
         }
 
-        anchors.bottom: true
-        margins.bottom: 12
+        anchors {
+            bottom: !Preferencias.barraTopo
+            top: Preferencias.barraTopo
+        }
+        margins {
+            bottom: 12
+            top: 12
+        }
         implicitWidth: 640
         implicitHeight: Math.min(700, (screen?.height ?? 800) - 80)
         exclusionMode: ExclusionMode.Normal
@@ -200,7 +206,7 @@ LazyLoader {
                     required property int index
 
                     width: ListView.view.width
-                    height: 40
+                    height: 40 * Tema.densidade
                     radius: Tema.raio
                     color: ListView.isCurrentItem || toque.containsMouse ? Tema.cartao : "transparent"
 

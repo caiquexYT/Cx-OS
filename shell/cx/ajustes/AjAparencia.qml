@@ -12,26 +12,49 @@ Pagina {
 
     titulo: qsTr("Aparência")
 
-    Process {
-        running: true
-        command: ["sh", "-c", "find \"$HOME/Imagens\" \"$HOME/Pictures\" /usr/share/backgrounds -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) 2>/dev/null | head -60"]
-        stdout: StdioCollector {
-            onStreamFinished: pagina.fotos = text.trim().split("\n").filter(l => l)
+    function mudar(chave, valor) {
+        Preferencias.aplicarAparencia({ [chave]: valor });
+    }
+
+    Secao {
+        Layout.topMargin: 0
+        text: qsTr("Temas prontos")
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        spacing: 8
+
+        Acao {
+            text: qsTr("Cx Padrão")
+            onClicked: Preferencias.aplicarAparencia(Preferencias.presets.padrao)
+        }
+
+        Acao {
+            text: qsTr("Cx Leve")
+            onClicked: Preferencias.aplicarAparencia(Preferencias.presets.leve)
+        }
+
+        Acao {
+            text: qsTr("Cx Acessível")
+            onClicked: Preferencias.aplicarAparencia(Preferencias.presets.acessivel)
+        }
+
+        Acao {
+            flat: true
+            enabled: Preferencias.anterior !== null
+            text: qsTr("Desfazer")
+            onClicked: Preferencias.desfazer()
         }
     }
 
-    Linha {
+    Opcao {
         nome: qsTr("Tema")
-        detalhe: qsTr("Automático: claro de dia e escuro das 18h às 6h.")
-
-        Escolha {
-            readonly property var valores: ["auto", "claro", "escuro"]
-
-            implicitWidth: 180
-            model: [qsTr("Automático"), qsTr("Claro"), qsTr("Escuro")]
-            atual: valores.indexOf(Preferencias.tema)
-            onActivated: i => Preferencias.tema = valores[i]
-        }
+        detalhe: qsTr("Automático: claro de dia e escuro das 18h às 6h. Sem custo.")
+        valores: ["auto", "claro", "escuro"]
+        nomes: [qsTr("Automático"), qsTr("Claro"), qsTr("Escuro")]
+        valor: Preferencias.tema
+        onEscolhido: v => pagina.mudar("tema", v)
     }
 
     Linha {
@@ -57,40 +80,104 @@ Pagina {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: {
-                        Preferencias.destaque = cor.modelData[0];
-                        Preferencias.aplicarTema();
-                    }
+                    onClicked: pagina.mudar("destaque", cor.modelData[0])
                 }
             }
         }
     }
 
-    Linha {
+    Opcao {
         nome: qsTr("Material da barra e do menu")
         detalhe: Preferencias.material === "vidro" ? qsTr("Desfoca o fundo. Custo alto de placa de vídeo e memória; desliga sozinho com pouca bateria ou memória.") : Preferencias.material === "tingido" ? qsTr("Cor sólida com um toque do papel de parede. Sem custo.") : qsTr("Cor sólida. Sem custo.")
+        valores: ["solido", "tingido", "vidro"]
+        nomes: [qsTr("Sólido"), qsTr("Tingido"), qsTr("Vidro")]
+        valor: Preferencias.material
+        onEscolhido: v => pagina.mudar("material", v)
+    }
 
-        Escolha {
-            readonly property var valores: ["solido", "tingido", "vidro"]
+    Opcao {
+        nome: qsTr("Movimento")
+        detalhe: qsTr("Reduzido: só esmaecer, sem deslizar nem crescer. Custo baixo.")
+        valores: ["normal", "reduzido", "nenhum"]
+        nomes: [qsTr("Normal"), qsTr("Reduzido"), qsTr("Nenhum")]
+        valor: Preferencias.movimento
+        onEscolhido: v => pagina.mudar("movimento", v)
+    }
 
-            implicitWidth: 180
-            model: [qsTr("Sólido"), qsTr("Tingido"), qsTr("Vidro")]
-            atual: valores.indexOf(Preferencias.material)
-            onActivated: i => Preferencias.material = valores[i]
+    Opcao {
+        nome: qsTr("Densidade")
+        detalhe: qsTr("Espaço entre os itens. Sem custo.")
+        valores: ["compacta", "normal", "confortavel"]
+        nomes: [qsTr("Compacta"), qsTr("Normal"), qsTr("Confortável")]
+        valor: Preferencias.densidade
+        onEscolhido: v => pagina.mudar("densidade", v)
+    }
+
+    Opcao {
+        nome: qsTr("Cantos")
+        valores: ["quadrado", "padrao", "arredondado"]
+        nomes: [qsTr("Quadrados"), qsTr("Padrão"), qsTr("Arredondados")]
+        valor: Preferencias.cantos
+        onEscolhido: v => pagina.mudar("cantos", v)
+    }
+
+    Liga {
+        nome: qsTr("Sombras nas janelas")
+        detalhe: qsTr("Custo baixo de placa de vídeo.")
+        ligado: Preferencias.sombras
+        onMudou: v => pagina.mudar("sombras", v)
+    }
+
+    Secao {
+        text: qsTr("Arquivo de tema")
+    }
+
+    Linha {
+        nome: qsTr("Levar este tema para outro computador")
+        detalhe: pagina.mensagem
+
+        Acao {
+            text: qsTr("Exportar")
+            onClicked: exportar.running = true
+        }
+
+        Acao {
+            text: qsTr("Importar")
+            onClicked: importar.running = true
         }
     }
 
     Linha {
-        nome: qsTr("Movimento")
-        detalhe: qsTr("Reduzido: só esmaecer, sem deslizar nem crescer. Custo baixo.")
+        nome: qsTr("Restaurar a aparência de fábrica")
 
-        Escolha {
-            readonly property var valores: ["normal", "reduzido", "nenhum"]
+        Acao {
+            text: qsTr("Restaurar")
+            onClicked: Preferencias.aplicarAparencia(Preferencias.aparenciaPadrao)
+        }
+    }
 
-            implicitWidth: 180
-            model: [qsTr("Normal"), qsTr("Reduzido"), qsTr("Nenhum")]
-            atual: valores.indexOf(Preferencias.movimento)
-            onActivated: i => Preferencias.movimento = valores[i]
+    property string mensagem: qsTr("Salva ou lê o arquivo tema-cx.json em Documentos.")
+
+    Process {
+        id: exportar
+
+        command: ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/tema-cx.json\"", JSON.stringify(Preferencias.aparenciaAtual(), null, 2)]
+        onExited: codigo => pagina.mensagem = codigo === 0 ? qsTr("Salvo em Documentos/tema-cx.json.") : qsTr("Não deu para salvar em Documentos.")
+    }
+
+    Process {
+        id: importar
+
+        command: ["sh", "-c", "head -c 20000 \"$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\")/tema-cx.json\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    Preferencias.aplicarAparencia(JSON.parse(text));
+                    pagina.mensagem = qsTr("Tema aplicado. Dá para voltar com Desfazer.");
+                } catch (e) {
+                    pagina.mensagem = qsTr("Não achei um tema válido em Documentos/tema-cx.json.");
+                }
+            }
         }
     }
 
@@ -131,7 +218,7 @@ Pagina {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Preferencias.papel = foto.modelData
+                    onClicked: pagina.mudar("papel", foto.modelData)
                 }
             }
         }

@@ -57,8 +57,8 @@ PopupWindow {
         visible = true;
     }
 
-    anchor.edges: Edges.Top
-    anchor.gravity: Edges.Top
+    anchor.edges: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
+    anchor.gravity: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
     grabFocus: true
     implicitWidth: 280
     implicitHeight: coluna.implicitHeight + 20

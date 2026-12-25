@@ -53,11 +53,13 @@ LazyLoader {
         }
 
         anchors {
-            bottom: true
+            bottom: !Preferencias.barraTopo
+            top: Preferencias.barraTopo
             right: true
         }
         margins {
             bottom: 12
+            top: 12
             right: 12
         }
         implicitWidth: 360
@@ -120,7 +122,7 @@ LazyLoader {
 
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            implicitHeight: 64
+                            implicitHeight: 64 * Tema.densidade
                             radius: Tema.raio
                             color: dados.ligado ? Tema.destaque : Tema.cartao
                             border.color: janela.organizando ? Tema.destaque : Tema.linha

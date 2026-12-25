@@ -23,8 +23,8 @@ PopupWindow {
         grupo = null;
     }
 
-    anchor.edges: Edges.Top
-    anchor.gravity: Edges.Top
+    anchor.edges: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
+    anchor.gravity: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
     implicitWidth: Math.max(1, linha.implicitWidth + 16)
     implicitHeight: 176
     color: "transparent"

@@ -20,6 +20,10 @@ Singleton {
     property alias papel: dados.papel
     property alias material: dados.material // "solido", "tingido" ou "vidro"
     property alias movimento: dados.movimento // "normal", "reduzido" ou "nenhum"
+    property alias densidade: dados.densidade // "compacta", "normal" ou "confortavel"
+    property alias cantos: dados.cantos // "quadrado", "padrao" ou "arredondado"
+    property alias sombras: dados.sombras
+    property alias barraTopo: dados.barraTopo
     // Economia automática: bateria abaixo de 20% ou pouca memória livre desligam o vidro e encurtam o movimento.
     property bool poucaMemoria: false
     readonly property bool economia: poucaMemoria || (UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < 0.2)
@@ -66,6 +70,48 @@ Singleton {
     // Cor de destaque: valor usado pela interface e o nome que os apps (libadwaita) entendem (design/tokens.json).
     readonly property var destaques: Tokens.destaques
 
+    // Temas: os valores de fábrica da aparência e da barra. Só estas chaves entram em presets,
+    // "desfazer" e arquivos de tema (que são só dados: nada é executado).
+    readonly property var aparenciaPadrao: ({ tema: "auto", destaque: "#3a6ea8", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1, barraCentro: true, barraTopo: false, mostrarPesquisa: true, papel: "" })
+    // Os presets não trocam o papel de parede nem a barra.
+    readonly property var presets: ({
+            "padrao": { tema: "auto", destaque: "#3a6ea8", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1 },
+            "leve": { material: "solido", movimento: "nenhum", densidade: "compacta", cantos: "quadrado", sombras: false },
+            "acessivel": { material: "solido", movimento: "nenhum", altoContraste: true, textoEscala: 1.25 }
+        })
+    property var anterior: null // estado antes da última mudança, para desfazer
+
+    function valorValido(chave, v) {
+        const listas = { tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"], densidade: ["compacta", "normal", "confortavel"], cantos: ["quadrado", "padrao", "arredondado"], destaque: destaques.map(d => d[0]) };
+        if (typeof v !== typeof aparenciaPadrao[chave])
+            return false;
+        if (chave === "textoEscala")
+            return v >= 1 && v <= 2;
+        return !(chave in listas) || listas[chave].includes(v);
+    }
+
+    function aparenciaAtual() {
+        const atual = {};
+        for (const c of Object.keys(aparenciaPadrao))
+            atual[c] = root[c];
+        return atual;
+    }
+
+    function aplicarAparencia(valores) {
+        anterior = aparenciaAtual();
+        for (const c of Object.keys(aparenciaPadrao)) {
+            if (c in valores && valorValido(c, valores[c]))
+                root[c] = valores[c];
+        }
+        aplicarTema();
+        aplicarAcessibilidade();
+    }
+
+    function desfazer() {
+        if (anterior)
+            aplicarAparencia(anterior);
+    }
+
     function mudar(chave, objeto) {
         root[chave] = Object.assign({}, root[chave], objeto);
     }
@@ -109,7 +155,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cursor = ${cursorTamanho}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -132,6 +178,8 @@ Singleton {
     onEscuroChanged: if (pronto) aplicarTema()
     onMovimentoAtivoChanged: if (pronto) aplicarHyprland()
     onMaterialAtivoChanged: if (pronto) aplicarHyprland()
+    onCantosChanged: if (pronto) aplicarHyprland()
+    onSombrasChanged: if (pronto) aplicarHyprland()
     onEconomiaChanged: {
         if (economia && pronto)
             Quickshell.execDetached(["notify-send", qsTr("Economia ligada"), qsTr("Pouca bateria ou memória: vidro e animações reduzidos até melhorar.")]);
@@ -189,6 +237,10 @@ Singleton {
             property string papel: ""
             property string material: "solido"
             property string movimento: "normal"
+            property string densidade: "normal"
+            property string cantos: "padrao"
+            property bool sombras: true
+            property bool barraTopo: false
             property string teclado: "br"
             property int bloquearMin: 10
             property int telaMin: 15

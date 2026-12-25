@@ -21,8 +21,14 @@ LazyLoader {
 
         property var itens: []
 
-        anchors.bottom: true
-        margins.bottom: 12
+        anchors {
+            bottom: !Preferencias.barraTopo
+            top: Preferencias.barraTopo
+        }
+        margins {
+            bottom: 12
+            top: 12
+        }
         implicitWidth: 420
         implicitHeight: 440
         color: "transparent"
