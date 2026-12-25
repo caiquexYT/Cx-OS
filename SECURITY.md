@@ -12,7 +12,9 @@
 - Programas do Windows rodados no Bottles e apps do Flatpak com permissões amplas.
 
 ## Auditoria
-Lynis roda no teste de instalação (ci/instalar-vm.sh). Resultado: aguardando a primeira execução.
+Lynis roda no teste de instalação (ci/instalar-vm.sh), no sistema instalado na máquina virtual. Primeira execução (25/12/2026): índice de reforço 68 de 100, nenhum alerta, só sugestões. As principais, ainda não adotadas: reforçar serviços do systemd, exigir senha mais forte, desligar protocolos de rede raros (dccp, sctp, rds, tipc) e instalar verificador de pacotes vulneráveis ou antivírus.
+
+No mesmo teste, o único serviço escutando a rede era o avahi (mDNS, porta 5353), para achar impressoras, sem anunciar o computador.
 
 ## Como avisar uma falha
 Abra um aviso em https://github.com/caiquexYT/Cx-OS/issues sem detalhes que permitam explorar, e peça contato. (Canal privado: depende de o dono ligar "Private vulnerability reporting" no GitHub. Não há prazo de resposta prometido.)
