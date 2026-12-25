@@ -8,6 +8,7 @@ Atualizado em 25/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 - **Secure Boot** precisa estar desligado.
 - **Ao lado do Windows:** antes, desligue a Inicialização Rápida do Windows e suspenda o BitLocker. Faça cópia dos seus arquivos.
 - **Atualização sem volta:** não há cópia do sistema antes de atualizar.
+- A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
 - O pacote Quickshell da base foi compilado para uma versão anterior do Qt e avisa que pode travar. Não travou nos testes.
 
 ## Não testado

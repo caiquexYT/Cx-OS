@@ -294,6 +294,8 @@ Como se mede: `ci/resistencia.sh` usa o desktop sem parar numa VM (menu, Ajustes
 
 Resultado do teste de 3 h (25/12, [execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51715242273), 30 rodadas, código anterior às correções abaixo; VM sem GPU): a memória da interface oscila e **não cresce** sem parar (2 GB: 390 a 533 MiB; 4 GB: 417 a 594 MiB); o Hyprland ficou em 219 a 256 MiB (2 GB) e subiu pouco no fim em 4 GB (263 para cerca de 280 MiB, não conclusivo); processador parado 0,0 a 0,3%; nenhum processo zumbi. A Loja ficava presa na memória (216 a 363 MiB) depois de fechada. A execução aparece como falha por um erro do próprio teste (procurava o processo pelo nome errado), já corrigido.
 
+Segunda rodada de 3 h, com a Loja encerrada quando fechada ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690868)): em 2 GB a interface parada ficou entre 291 e 397 MiB e o sistema usou 753 a 882 MiB (antes chegava a 1250); em 4 GB a interface ficou entre 532 e 592 MiB, sem crescimento claro, e o sistema em 1,2 a 1,3 GiB; processador parado 0,1 a 0,4%; nenhum zumbi. O GNOME Software fechou com falha (SIGSEGV) 2 vezes em 2 GB e 1 vez em 4 GB.
+
 Mudanças: a Loja é encerrada quando fechada e parada (continuava na memória); memória comprimida (zram) e `fstrim.timer` no sistema instalado.
 
 Aquecimento só se confirma em computador real: a VM não tem GPU nem sensor de temperatura.
