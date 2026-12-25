@@ -43,6 +43,7 @@ hl.bind("SUPER + CTRL + ALT + D", hl.dsp.exec_cmd("/usr/local/bin/cx-pendrive"))
 hl.bind("SUPER + CTRL + ALT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-impressora"))
 hl.bind("SUPER + CTRL + ALT + N", hl.dsp.exec_cmd("/usr/local/bin/cx-wifi"))
 hl.bind("SUPER + CTRL + ALT + V", hl.dsp.exec_cmd("/usr/local/bin/cx-suspender"))
+hl.bind("SUPER + CTRL + ALT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-arquivos"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -203,6 +204,33 @@ systemctl suspend; sleep 30
 echo "ACORDOU: qs=$(pgrep -cx qs) hypr=$(hyprctl monitors | grep -c '^Monitor')"
 journalctl -b --no-pager -k | grep -E "PM:|suspend|resume" | tail -10
 SH
+# Dois cliques num arquivo (gio open, como o gerenciador): qual programa abre cada tipo. O mp3 toca um tom,
+# que o ci/leve.sh confere na saída de som da máquina virtual.
+cat > "$R/usr/local/bin/cx-arquivos" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+mkdir -p /tmp/arquivos && cd /tmp/arquivos || exit
+wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.8
+echo "um texto" >a.txt; printf 'a,b\n1,2\n' >planilha.csv
+ffmpeg -loglevel error -y -f lavfi -i testsrc=size=640x360 -frames:v 1 a.jpg
+ffmpeg -loglevel error -y -f lavfi -i testsrc=size=640x360 -t 8 -pix_fmt yuv420p a.mp4
+ffmpeg -loglevel error -y -f lavfi -i sine=frequency=440:duration=8 a.mp3
+bsdtar -a -cf a.zip a.txt
+for f in pdf docx; do soffice --headless --convert-to "$f" a.txt >/dev/null 2>&1; done
+soffice --headless --convert-to xlsx planilha.csv >/dev/null 2>&1; mv planilha.xlsx a.xlsx
+for f in a.txt a.jpg a.pdf a.mp4 a.mp3 a.zip a.docx a.xlsx; do
+  antes=$(hyprctl clients | grep -c '^Window')
+  gio open "$f" >/dev/null 2>&1 &
+  for i in $(seq 40); do [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && break; sleep 1; done
+  sleep 6
+  classe=$(hyprctl activewindow | awk '$1=="class:"{print $2}'); pid=$(hyprctl activewindow | awk '$1=="pid:"{print $2}')
+  echo "ARQUIVO: ${f##*.} abriu=$classe"
+  [ "${pid:-0}" -gt 1 ] && [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && kill "$pid"
+  sleep 3
+done
+echo CX-ARQUIVOS
+SH
+chmod 755 "$R/usr/local/bin/cx-arquivos"
 chmod 755 "$R"/usr/local/bin/cx-pendrive "$R"/usr/local/bin/cx-impressora "$R"/usr/local/bin/cx-wifi "$R"/usr/local/bin/cx-suspender
 # Relógio fixo (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
 ln -sf /dev/null "$R/etc/systemd/system/systemd-timesyncd.service"

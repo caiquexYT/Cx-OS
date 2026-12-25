@@ -29,3 +29,9 @@ tecla meta_l-ctrl-alt-v 15; monitor "system_wakeup"; sleep 30; foto 131-depois-d
 esperar '^ACORDOU:' 60 || true
 confere "suspender e voltar: o desktop continua" "$(grep '^ACORDOU:' "$S" | tail -1 | tr -d '\r')" 'qs=[1-9][0-9]* hypr=1'
 digitar teste123; tecla ret 5; foto 132-depois-de-destravar
+
+# Dois cliques num arquivo abrem o programa certo.
+tecla meta_l-ctrl-alt-l 10; esperar '^CX-ARQUIVOS' 150 || true; foto 133-arquivos
+for par in 'txt TextEditor' 'jpg Loupe' 'pdf Papers' 'mp4 mpv' 'mp3 mpv' 'zip FileRoller' 'docx writer' 'xlsx calc'; do
+  confere "dois cliques abrem .${par% *}" "$(grep "^ARQUIVO: ${par% *} " "$S" | tail -1 | tr -d '\r')" "abriu=.*${par#* }"
+done

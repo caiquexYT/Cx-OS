@@ -12,7 +12,7 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
   -device virtio-tablet-pci -device qemu-xhci,id=xhci -qmp "unix:$Q,server,nowait" \
-  -audiodev none,id=som -device intel-hda -device hda-duplex,audiodev=som \
+  -audiodev wav,id=som,path=/tmp/cx-som.wav -device intel-hda -device hda-duplex,audiodev=som \
   -rtc base=2026-12-25T15:00:00 \
   -monitor "unix:$M,server,nowait" -qmp "unix:$V,server,nowait" -daemonize -pidfile "$M.pid"
 
@@ -150,6 +150,10 @@ tecla meta_l-shift-s 2; usar arrastar 200 200 800 600; sleep 3; foto 83-captura
 tecla meta_l-ctrl-alt-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true
+# O som saiu mesmo pela placa de som da máquina virtual? (o tom do a.mp3; o vídeo do mpv roda mudo)
+sleep 2
+pico=$(python3 -I -c 'import array,sys; d=open(sys.argv[1],"rb").read()[44:]; print(max(map(abs, array.array("h", d[:len(d)//2*2])), default=0))' /tmp/cx-som.wav)
+if [ "$pico" -gt 1000 ]; then echo "PASSOU som: saiu áudio pela placa (pico $pico)"; else echo "FALHOU som: nada saiu pela placa (pico $pico)"; falhou=1; fi
 cat "$S"
 for png in "$R"/*.png; do # 100+: ajustes; 33-42: apps
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
