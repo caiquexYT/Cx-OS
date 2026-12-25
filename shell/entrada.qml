@@ -70,9 +70,21 @@ ShellRoot {
             left: true
             right: true
         }
-        color: "#1c1b19"
+        color: "#1f3b6e"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+        Image {
+            anchors.fill: parent
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: width
+            source: Quickshell.shellPath("assets/wallpaper.webp")
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: "#66000a20"
+        }
 
         SystemClock {
             id: relogio
@@ -88,9 +100,10 @@ ShellRoot {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.bottomMargin: 24
                 text: Qt.formatDateTime(relogio.date, "HH:mm")
-                color: "#ece8e1"
+                color: "#ffffff"
                 font.family: "Inter"
                 font.pixelSize: 96
+                font.weight: Font.DemiBold
             }
 
             Campo {
@@ -118,7 +131,7 @@ ShellRoot {
             Text {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.erro
-                color: "#e08a66"
+                color: "#ffd0d0"
                 font.family: "Inter"
                 font.pixelSize: 13
             }
@@ -135,9 +148,9 @@ ShellRoot {
                         required property var modelData
 
                         text: modelData[0]
-                        color: "#9e998f"
+                        color: "#ffffff"
                         font.family: "Inter"
-                        font.pixelSize: 13
+                        font.pixelSize: 14
 
                         MouseArea {
                             anchors.fill: parent
@@ -167,9 +180,10 @@ ShellRoot {
         Layout.alignment: Qt.AlignHCenter
         implicitWidth: 280
         implicitHeight: 40
-        radius: 4
-        color: "#2a2824"
-        border.color: entrada.activeFocus ? "#b4552d" : "#3a3833"
+        radius: 20
+        color: "#f2ffffff"
+        border.width: entrada.activeFocus ? 2 : 0
+        border.color: "#2f6bd8"
 
         TextInput {
             id: entrada
@@ -177,7 +191,7 @@ ShellRoot {
             anchors.fill: parent
             anchors.margins: 12
             echoMode: campo.segredo ? TextInput.Password : TextInput.Normal
-            color: "#ece8e1"
+            color: "#1d1f23"
             font.family: "Inter"
             font.pixelSize: 13
             onTextEdited: campo.digitado(text)
@@ -187,7 +201,7 @@ ShellRoot {
             Text {
                 visible: entrada.text === ""
                 text: campo.dica
-                color: "#9e998f"
+                color: "#5d626b"
                 font: entrada.font
             }
         }

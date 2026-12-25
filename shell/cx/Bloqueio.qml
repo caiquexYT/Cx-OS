@@ -51,6 +51,19 @@ Scope {
         WlSessionLockSurface {
             color: Tema.fundo
 
+            Image {
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectCrop
+                sourceSize.width: width
+                source: Preferencias.papel ? "file://" + Preferencias.papel : Quickshell.shellPath("assets/wallpaper.webp")
+            }
+
+            // Escurece o papel para o texto branco ter contraste em qualquer foto.
+            Rectangle {
+                anchors.fill: parent
+                color: "#66000a20"
+            }
+
             SystemClock {
                 id: relogio
 
@@ -64,25 +77,44 @@ Scope {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDateTime(relogio.date, "HH:mm")
-                    color: Tema.texto
+                    color: "#ffffff"
                     font.family: Tema.fonte.family
                     font.pixelSize: 96
+                    font.weight: Font.DemiBold
                 }
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 32
                     text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
-                    color: Tema.textoFraco
-                    font: Tema.fonte
+                    color: "#ffffff"
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 16
+                }
+
+                Rectangle {
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: 88
+                    implicitHeight: 88
+                    radius: 44
+                    color: Tema.destaque
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: (Quickshell.env("USER") ?? "").charAt(0).toUpperCase()
+                        color: "#ffffff"
+                        font.family: Tema.fonte.family
+                        font.pixelSize: 36
+                    }
                 }
 
                 Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: 280
                     implicitHeight: 40
-                    radius: Tema.raio
-                    color: Tema.fundoAlto
+                    radius: 20
+                    color: Tema.cartao
+                    border.width: campo.activeFocus ? 2 : 1
                     border.color: campo.activeFocus ? Tema.destaque : Tema.linha
 
                     TextInput {
@@ -116,8 +148,10 @@ Scope {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.erro
-                    color: Tema.destaqueTexto
-                    font: Tema.fonte
+                    color: "#ffd0d0"
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
                 }
             }
         }
