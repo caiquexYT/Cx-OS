@@ -298,6 +298,14 @@ Mudanças: a Loja é encerrada quando fechada e parada (continuava na memória);
 
 Aquecimento só se confirma em computador real: a VM não tem GPU nem sensor de temperatura.
 
+## D31. Fundo de ondas animado com dia e hora (pedido de 25/12)
+
+Desenho próprio em um shader (`shell/cx/fundo/ondas.frag`), sem usar a foto de referência, em laço de 24 s. As letras do dia são traçadas em `Letreiro.qml`, porque a licença da fonte da imagem de referência (parece a Anurati) não foi conferida.
+
+Só se mexe com placa de vídeo reconhecida, com a área de trabalho sem janelas, fora da bateria, com alguém usando e sem "reduzir movimento". Fora disso fica parado (sem placa 3D mostra uma imagem pronta). Dá para desligar em Ajustes > Aparência, ou escolher outro papel de parede.
+
+Medido em VM sem placa 3D ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51746307799)): parado 582 MiB (compositor e interface) e 0,4% de um núcleo; animação forçada pelo processador cerca de 195% de um núcleo, por isso ela fica desligada sem placa; com janela por cima, 0,4%. A memória da interface subiu de 380 para 412 MiB em 6 minutos de animação forçada; não se sabe se continuaria (há vazamento relatado no quickshell [#1158](https://github.com/quickshell-mirror/quickshell/issues/1158)). **O custo com placa de vídeo não foi medido.**
+
 ## Componentes do desktop
 
 | Componente | De onde vem |
