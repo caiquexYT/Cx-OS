@@ -1,0 +1,27 @@
+# Trecho do leve.sh: o que uma pessoa faz num computador de verdade e dá para simular na VM. Os comandos
+# de dentro (cx-pendrive, cx-impressora, cx-wifi, cx-suspender) vêm do teste-desktop.sh.
+# shellcheck disable=SC2154
+confere "sessão ativa: suspender sem senha" "$(grep '^POLKIT: org.freedesktop.login1.suspend' "$S" | tail -1 | tr -d '\r')" ' sim$'
+confere "sessão ativa: entrar numa rede sem senha de administrador" "$(grep '^POLKIT: org.freedesktop.NetworkManager.network-control' "$S" | tail -1 | tr -d '\r')" ' sim$'
+confere "a tela bloqueia sozinha (hypridle rodando)" "$(grep '^HYPRIDLE:' "$S" | tail -1 | tr -d '\r')" 'HYPRIDLE: 1'
+
+# Pendrive ligado com o computador em uso.
+monitor "drive_add 0 if=none,id=pen,format=raw,file=/tmp/cx-pen.img"; monitor "device_add usb-storage,bus=xhci.0,drive=pen,id=pendrive"
+tecla meta_l-ctrl-alt-d 2; esperar '^PENDRIVE:' 40 || true
+confere "pendrive: abrir e gravar sem senha" "$(grep '^PENDRIVE:' "$S" | tail -1 | tr -d '\r')" 'gravado em /run/media/cx/PENDRIVE ok'
+monitor "device_del pendrive"; sleep 2
+
+# Impressora de rede sem driver (IPP Everywhere): aparece sozinha e recebe a página.
+tecla meta_l-ctrl-alt-q 2; esperar '^IMPRESSORA:' 60 || true
+confere "impressora de rede aparece sozinha e imprime" "$(grep '^IMPRESSORA' "$S" | tr -d '\r' | tr '\n' ' ')" 'IMPRESSORA: recebeu'
+
+# Wi-Fi simulado: a rede "CasaCx" deve aparecer nos Ajustes > Rede.
+tecla meta_l-ctrl-alt-n 8; foto 130-wifi; esperar '^WIFI:' 30 || true
+confere "Wi-Fi: a rede aparece" "$(grep '^WIFI:' "$S" | tail -1 | tr -d '\r')" 'CasaCx'
+tecla alt-f4 3
+
+# Suspender e voltar: o desktop continua e pede a senha.
+tecla meta_l-ctrl-alt-v 15; monitor "system_wakeup"; sleep 30; foto 131-depois-de-suspender
+esperar '^ACORDOU:' 60 || true
+confere "suspender e voltar: o desktop continua" "$(grep '^ACORDOU:' "$S" | tail -1 | tr -d '\r')" 'qs=[1-9][0-9]* hypr=1'
+digitar teste123; tecla ret 5; foto 132-depois-de-destravar

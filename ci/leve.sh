@@ -6,11 +6,12 @@ D=$(realpath "${1:?pasta com root.img}")
 R="$D/resultado/desktop"; mkdir -p "$R"
 M=/tmp/cx-mon-leve; Q=/tmp/cx-qmp-leve; V=/tmp/cx-qmp-video; S="$R/serial.log"
 AQUI=$(dirname "$(realpath "$0")")
+truncate -s 64M /tmp/cx-pen.img; mkfs.vfat -n PENDRIVE /tmp/cx-pen.img >/dev/null # o pendrive do ci/real.sh
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0" \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
-  -device virtio-tablet-pci -qmp "unix:$Q,server,nowait" \
+  -device virtio-tablet-pci -device qemu-xhci,id=xhci -qmp "unix:$Q,server,nowait" \
   -audiodev none,id=som -device intel-hda -device hda-duplex,audiodev=som \
   -rtc base=2026-12-25T15:00:00 \
   -monitor "unix:$M,server,nowait" -qmp "unix:$V,server,nowait" -daemonize -pidfile "$M.pid"
@@ -145,6 +146,7 @@ for m in 80-tingido 81-vidro; do tecla meta_l-ctrl-alt-r 10; tecla meta_l 3; fot
 tecla meta_l-ctrl-alt-t 12; tecla meta_l-v 3; foto 82-copiados; tecla esc 2
 tecla meta_l-shift-s 2; usar arrastar 200 200 800 600; sleep 3; foto 83-captura
 . "$AQUI/atalhos.sh"
+. "$AQUI/real.sh"
 tecla meta_l-ctrl-alt-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true

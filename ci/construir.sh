@@ -50,7 +50,7 @@ fi
 R=/rootfs
 mkdir -p "$R/etc"
 cp -r "$REPO/distro/sistema/." "$R/"   # antes, para o locale-gen do pacstrap já usar o locale.gen
-pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}" exfatprogs ntfsprogs # os dois últimos: criar os discos de teste
+pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}" exfatprogs ntfsprogs hostapd dnsmasq # os quatro últimos: só para os testes
 ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
 arch-chroot "$R" useradd -m -G uucp,video,input,wheel cx
 arch-chroot "$R" systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service cups.socket

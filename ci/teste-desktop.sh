@@ -39,6 +39,10 @@ hl.bind("SUPER + CTRL + ALT + E", hl.dsp.exec_cmd("/usr/local/bin/cx-estado"))
 hl.bind("SUPER + CTRL + ALT + A", hl.dsp.exec_cmd("/usr/local/bin/cx-gravado"))
 hl.bind("SUPER + CTRL + ALT + S", hl.dsp.exec_cmd("/usr/local/bin/cx-reabrir"))
 hl.bind("SUPER + CTRL + ALT + I", hl.dsp.exec_cmd("systemctl reboot"))
+hl.bind("SUPER + CTRL + ALT + D", hl.dsp.exec_cmd("/usr/local/bin/cx-pendrive"))
+hl.bind("SUPER + CTRL + ALT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-impressora"))
+hl.bind("SUPER + CTRL + ALT + N", hl.dsp.exec_cmd("/usr/local/bin/cx-wifi"))
+hl.bind("SUPER + CTRL + ALT + V", hl.dsp.exec_cmd("/usr/local/bin/cx-suspender"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -148,6 +152,58 @@ qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
 SH
 chmod 755 "$R/usr/local/bin/cx-cores"
 chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"
+# Como no computador instalado (final.sh e services-systemd.conf): firewall, impressoras de rede pelo mDNS.
+install -m644 /repo/distro/instalador/nftables.conf "$R/etc/nftables.conf"
+sed -i '/^hosts:/ s/resolve/mdns_minimal [NOTFOUND=return] resolve/' "$R/etc/nsswitch.conf"
+arch-chroot "$R" systemctl enable nftables.service avahi-daemon.service
+# Wi-Fi simulado (mac80211_hwsim): wlan1 é o roteador "CasaCx", wlan0 é o do computador.
+printf '%s\n' interface=wlan1 ssid=CasaCx hw_mode=g channel=6 wpa=2 wpa_key_mgmt=WPA-PSK rsn_pairwise=CCMP wpa_passphrase=senha-da-casa >"$R/etc/hostapd-cx.conf"
+printf '[keyfile]\nunmanaged-devices=interface-name:wlan1\n' >"$R/etc/NetworkManager/conf.d/cx-teste.conf"
+cat > "$R/etc/systemd/system/cx-wifi.service" <<'CONF'
+[Service]
+ExecStartPre=/usr/bin/modprobe mac80211_hwsim radios=2
+ExecStartPre=/bin/sh -c 'sleep 2; ip addr add 192.168.77.1/24 dev wlan1'
+ExecStart=/usr/bin/hostapd /etc/hostapd-cx.conf
+ExecStartPost=/bin/sh -c 'sleep 3; dnsmasq --interface=wlan1 --bind-interfaces --dhcp-range=192.168.77.10,192.168.77.50 --port=0'
+[Install]
+WantedBy=multi-user.target
+CONF
+arch-chroot "$R" systemctl enable cx-wifi.service
+cat > "$R/usr/local/bin/cx-pendrive" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+for i in $(seq 20); do d=$(lsblk -rno NAME,LABEL | awk '$2=="PENDRIVE"{print $1; exit}'); [ -n "$d" ] && break; sleep 1; done
+gio mount -d "/dev/$d" # o que o gerenciador de arquivos faz ao clicar no pendrive
+m=$(findmnt -rno TARGET "/dev/$d")
+if [ -n "$m" ] && echo ok >"$m/arquivo" && sync; then echo "PENDRIVE: gravado em $m $(cat "$m/arquivo")"; gio mount -u "$m"; else echo "PENDRIVE: falhou d=$d m=$m"; fi
+SH
+cat > "$R/usr/local/bin/cx-impressora" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+ippeveprinter -v -p 8631 "Cx Teste" >/tmp/ipp.log 2>&1 &
+for i in $(seq 30); do p=$(lpstat -e 2>/dev/null | grep -i cx_teste | head -1); [ -n "$p" ] && break; sleep 1; done
+echo "IMPRESSORA-ACHADA: $p"
+echo "página de teste do Cx OS" >/tmp/teste.txt; lp -d "$p" /tmp/teste.txt
+for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
+if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; tail -8 /tmp/ipp.log; fi
+pkill -x ippeveprinter
+SH
+cat > "$R/usr/local/bin/cx-wifi" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+nmcli dev wifi rescan 2>/dev/null; sleep 3
+echo "WIFI: $(nmcli -t -f SSID,SECURITY dev wifi list | tr '\n' ' ')"
+qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir rede
+SH
+cat > "$R/usr/local/bin/cx-suspender" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+echo "SUSPENDENDO"
+systemctl suspend; sleep 30
+echo "ACORDOU: qs=$(pgrep -cx qs) hypr=$(hyprctl monitors | grep -c '^Monitor')"
+journalctl -b --no-pager -k | grep -E "PM:|suspend|resume" | tail -10
+SH
+chmod 755 "$R"/usr/local/bin/cx-pendrive "$R"/usr/local/bin/cx-impressora "$R"/usr/local/bin/cx-wifi "$R"/usr/local/bin/cx-suspender
 # Relógio fixo (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
 ln -sf /dev/null "$R/etc/systemd/system/systemd-timesyncd.service"
 # Para conferir os atalhos e o painel: o que está aberto e o que ficou gravado.
@@ -194,6 +250,11 @@ for fs in ntfs exfat; do
   udisksctl unmount --no-user-interaction -b "$d"; udisksctl loop-delete --no-user-interaction -b "$d"
 done
 echo "DISCOS:$discos"
+# A sessão é "ativa" para o polkit? É o que deixa suspender e conectar na rede sem senha.
+for a in org.freedesktop.login1.suspend org.freedesktop.NetworkManager.network-control org.freedesktop.NetworkManager.settings.modify.system; do
+  if pkcheck --action-id "$a" --process $$ >/dev/null 2>&1; then echo "POLKIT: $a sim"; else echo "POLKIT: $a nao"; fi
+done
+echo "HYPRIDLE: $(pgrep -cx hypridle)"
 echo CX-PRONTO
 # Cada vez que a janela ativa muda, registra qual é e se está flutuando.
 ultima=

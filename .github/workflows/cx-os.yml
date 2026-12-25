@@ -38,7 +38,7 @@ jobs:
       - name: Instalar QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo apt-get install -y qemu-system-x86 socat imagemagick dosfstools
           sudo chown -R "$USER" out
       - name: Usar o desktop pelo teclado e mouse e capturar
         run: bash ci/leve.sh out/leve
