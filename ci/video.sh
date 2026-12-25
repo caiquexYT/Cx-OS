@@ -13,7 +13,7 @@ gravar_parar() { # arquivo de saída
   local tamanho=1280:720 crf
   for crf in 30 34 38; do
     ffmpeg -loglevel error -y -f concat -safe 0 -i "$G/lista.txt" \
-      -vf "fps=10,scale=$tamanho,subtitles=$G/legendas.srt:force_style='$estilo',format=yuv420p" \
+      -vf "fps=10,scale=$tamanho,subtitles=$G/legendas.srt:force_style='$estilo',scale=in_range=full:out_range=tv,format=yuv420p" \
       -c:v libx264 -preset slow -crf "$crf" -movflags +faststart "$1"
     [ "$(stat -c %s "$1")" -le 13000000 ] && break
     tamanho=960:540
