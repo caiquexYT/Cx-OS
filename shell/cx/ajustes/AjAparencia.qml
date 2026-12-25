@@ -33,6 +33,38 @@ Pagina {
     }
 
     Linha {
+        nome: qsTr("Cor de destaque")
+
+        Repeater {
+            model: Preferencias.destaques
+
+            Rectangle {
+                id: cor
+
+                required property var modelData
+
+                implicitWidth: 24
+                implicitHeight: 24
+                radius: 12
+                color: modelData[0]
+                border.width: Preferencias.destaque === modelData[0] ? 3 : 0
+                border.color: Tema.texto
+
+                Accessible.name: modelData[2]
+                Accessible.role: Accessible.Button
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        Preferencias.destaque = cor.modelData[0];
+                        Preferencias.aplicarTema();
+                    }
+                }
+            }
+        }
+    }
+
+    Linha {
         nome: qsTr("Transparência")
         detalhe: qsTr("Fundo desfocado na barra e no menu. Desligue em computadores mais fracos.")
 

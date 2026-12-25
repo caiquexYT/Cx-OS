@@ -48,6 +48,17 @@ Pagina {
         }
     }
 
+    Opcao {
+        nome: qsTr("Suspender o computador depois de")
+        valores: [15, 30, 60, 120, 0]
+        nomes: valores.map(pagina.rotulo)
+        valor: Preferencias.suspenderMin
+        onEscolhido: v => {
+            Preferencias.suspenderMin = v;
+            Preferencias.aplicarEnergia();
+        }
+    }
+
     Linha {
         nome: qsTr("Desligar a tela depois de")
 

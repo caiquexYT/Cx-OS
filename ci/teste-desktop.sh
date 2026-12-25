@@ -17,6 +17,7 @@ hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("/usr/local/bin/cx-geometria"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
@@ -36,7 +37,15 @@ sleep 5
 echo "--- dois monitores"; hyprctl monitors | grep ^Monitor; hyprctl layers | grep -E '^Monitor|cxos'
 hyprctl output remove cx2
 SH
-chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores"
+# Abre a próxima seção dos Ajustes a cada toque (todas, sem depender de onde estão na lista).
+cat > "$R/usr/local/bin/cx-secao" <<'SH'
+#!/bin/sh
+n=$(cat /tmp/cx-secao 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-secao
+secao=$(echo sistema tela som notificacoes energia armazenamento bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre | cut -d' ' -f$((n + 1)))
+echo "secao: $secao" >/dev/ttyS0
+exec qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir "$secao"
+SH
+chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
 cat > "$R/usr/local/bin/cx-medir" <<'SH'
@@ -59,7 +68,7 @@ atual=$(hyprctl activewindow 2>/dev/null | awk '/^\tclass:/{c=$2} /^\tfloating:/
 if [ -n "$atual" ] && [ "${atual%% *}" != "${ultima%% *}" ]; then echo "janela: $atual"; ultima=$atual; fi
 sleep 2
 done
-echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -60
+echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E "WARN|ERROR|Error" | tail -80
 [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
 SH
 cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'

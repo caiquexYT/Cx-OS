@@ -23,7 +23,7 @@ local barra_titulo = 34
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 for nome, tela in pairs(cx_telas or {}) do
-  hl.monitor({ output = nome, mode = tela.modo or "preferred", position = "auto", scale = tela.escala or 1 })
+  hl.monitor({ output = nome, mode = tela.modo or "preferred", position = "auto", scale = tela.escala or 1, transform = tela.giro or 0 })
 end
 
 -- "us:intl" é layout e variante juntos.

@@ -30,6 +30,19 @@ case "${1:-}" in
       *) echo "cxos: uso: cxos wallpaper -f ARQUIVO | -r" >&2; exit 2 ;;
     esac ;;
   ajustes) exec qs -p "$INTERFACE" ipc call ajustes abrir "${2:-sistema}" ;;
+  desinstalar) # ID do app (nome do arquivo .desktop)
+    id="${2:?cxos desinstalar APP}"
+    if flatpak info "$id" >/dev/null 2>&1; then exec flatpak uninstall -y "$id"; fi
+    arquivo=""
+    for d in /usr/share/applications /usr/local/share/applications; do
+      if [ -f "$d/$id.desktop" ]; then arquivo="$d/$id.desktop"; break; fi
+    done
+    [ -n "$arquivo" ] || { echo "cxos: não achei o app: $id" >&2; exit 1; }
+    pacote=$(pacman -Qoq "$arquivo")
+    case " cxos-desktop nautilus gnome-software hyprland quickshell systemd " in
+      *" $pacote "*) echo "cxos: $pacote faz parte do sistema" >&2; exit 1 ;;
+    esac
+    exec pkexec pacman -Rs --noconfirm "$pacote" ;;
   info)
     printf '%s\t%s\n' \
       "Nome do computador" "$(uname -n)" \

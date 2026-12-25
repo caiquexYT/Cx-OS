@@ -14,6 +14,7 @@ Rectangle {
 
     signal clicado
     signal meio
+    signal direito
 
     implicitHeight: 36
     implicitWidth: Math.max(36, conteudo.implicitWidth + 16)
@@ -59,7 +60,7 @@ Rectangle {
 
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-        onClicked: event => event.button === Qt.MiddleButton ? botao.meio() : botao.clicado()
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        onClicked: event => event.button === Qt.MiddleButton ? botao.meio() : event.button === Qt.RightButton ? botao.direito() : botao.clicado()
     }
 }

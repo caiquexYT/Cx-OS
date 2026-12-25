@@ -23,6 +23,8 @@ for s in NetworkManager bluetooth power-profiles-daemon pacman-init; do
   if [ "$s" = pacman-init ]; then origem=../pacman-init.service; fi
   ln -s "$origem" "$A/$U/multi-user.target.wants/$s.service"
 done
+mkdir -p "$A/$U/sockets.target.wants"
+ln -s /usr/lib/systemd/system/cups.socket "$A/$U/sockets.target.wants/cups.socket" # impressoras já funcionam
 
 grep -vE '^\s*(#|$)' "$AQUI/pacotes.txt" > "$P/packages.x86_64"
 

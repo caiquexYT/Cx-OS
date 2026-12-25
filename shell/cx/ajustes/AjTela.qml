@@ -69,6 +69,37 @@ Pagina {
                     onActivated: i => pagina.salvar(monitor.modelData.name, "escala", monitor.escalas[i])
                 }
             }
+
+            Opcao {
+                width: parent.width
+                nome: qsTr("Orientação")
+                valores: [0, 1, 2, 3]
+                nomes: [qsTr("Paisagem"), qsTr("Retrato"), qsTr("Paisagem invertida"), qsTr("Retrato invertido")]
+                valor: monitor.ipc.transform ?? 0
+                onEscolhido: v => pagina.salvar(monitor.modelData.name, "giro", v)
+            }
+        }
+    }
+
+    Liga {
+        nome: qsTr("Luz noturna")
+        detalhe: qsTr("Cores mais quentes à noite.")
+        ligado: Preferencias.luzNoturna
+        onMudou: v => {
+            Preferencias.luzNoturna = v;
+            Preferencias.aplicarLuz();
+        }
+    }
+
+    Opcao {
+        visible: Preferencias.luzNoturna
+        nome: qsTr("Intensidade da luz noturna")
+        valores: [5000, 4500, 4000, 3300, 2700]
+        nomes: [qsTr("Muito suave"), qsTr("Suave"), qsTr("Média"), qsTr("Forte"), qsTr("Muito forte")]
+        valor: Preferencias.temperaturaNoturna
+        onEscolhido: v => {
+            Preferencias.temperaturaNoturna = v;
+            Preferencias.aplicarLuz();
         }
     }
 

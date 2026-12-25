@@ -64,6 +64,16 @@ Singleton {
         aplicarHyprland();
     }
 
+    // Ids gravados sem ".desktop"; comparar ignora maiúsculas (o mesmo app aparece das duas formas).
+    function fixado(id) {
+        return fixados.some(f => f.toLowerCase() === id.toLowerCase());
+    }
+
+    function fixar(id, sim) {
+        const outros = fixados.filter(f => f.toLowerCase() !== id.toLowerCase());
+        fixados = sim ? outros.concat([id]) : outros;
+    }
+
     function aplicarLuz() {
         const liga = luzNoturna ? `exec hyprsunset --temperature ${temperaturaNoturna}` : "true";
         Quickshell.execDetached(["sh", "-c", `pkill -x hyprsunset; sleep 0.3; ${liga}`]);

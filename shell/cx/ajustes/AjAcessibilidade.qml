@@ -1,0 +1,53 @@
+import QtQuick
+import qs.cx
+
+Pagina {
+    titulo: qsTr("Acessibilidade")
+
+    Opcao {
+        nome: qsTr("Tamanho do texto nos apps")
+        detalhe: qsTr("Para aumentar tudo, use o tamanho em Tela.")
+        valores: [1, 1.15, 1.3, 1.5]
+        nomes: ["100%", "115%", "130%", "150%"]
+        valor: Preferencias.textoEscala
+        onEscolhido: v => {
+            Preferencias.textoEscala = v;
+            Preferencias.aplicarAcessibilidade();
+        }
+    }
+
+    Opcao {
+        nome: qsTr("Tamanho do ponteiro")
+        valores: [24, 32, 48, 64]
+        nomes: [qsTr("Normal"), qsTr("Médio"), qsTr("Grande"), qsTr("Muito grande")]
+        valor: Preferencias.cursorTamanho
+        onEscolhido: v => {
+            Preferencias.cursorTamanho = v;
+            Preferencias.aplicarAcessibilidade();
+            Preferencias.aplicarHyprland();
+        }
+    }
+
+    Liga {
+        nome: qsTr("Alto contraste")
+        ligado: Preferencias.altoContraste
+        onMudou: v => {
+            Preferencias.altoContraste = v;
+            Preferencias.aplicarAcessibilidade();
+        }
+    }
+
+    Liga {
+        nome: qsTr("Reduzir movimento")
+        ligado: Preferencias.reduzirMovimento
+        onMudou: v => {
+            Preferencias.reduzirMovimento = v;
+            Preferencias.aplicarHyprland();
+        }
+    }
+
+    Linha {
+        nome: qsTr("Lupa")
+        detalhe: qsTr("Super com = aumenta, Super com - diminui e Super com 0 volta ao normal.")
+    }
+}

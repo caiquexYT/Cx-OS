@@ -8,6 +8,7 @@
 // Substitui aos poucos a interface herdada (shell.qml).
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.cx
 
 ShellRoot {
@@ -21,6 +22,26 @@ ShellRoot {
 
             Papel { screen: tela.modelData }
             Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes }
+        }
+    }
+
+    // Uma vez por sessão: a Loja passa a ver o Flathub e abrem os apps marcados em Ajustes > Ao ligar.
+    Process {
+        running: true
+        command: ["sh", "-c", "m=\"$XDG_RUNTIME_DIR/cxos-inicio\"; [ -e \"$m\" ] && exit 1; touch \"$m\""]
+        onExited: codigo => {
+            if (codigo === 0)
+                aoLigar.start();
+        }
+    }
+    Timer {
+        id: aoLigar
+
+        interval: 4000
+        onTriggered: {
+            Quickshell.execDetached(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]);
+            for (const id of Preferencias.inicio)
+                DesktopEntries.byId(id)?.execute();
         }
     }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import Quickshell
 import Quickshell.Networking
 import qs.cx
 
@@ -103,6 +104,141 @@ Pagina {
                 text: qsTr("Esquecer")
                 onClicked: rede.modelData.forget()
             }
+        }
+    }
+
+    Secao {
+        text: qsTr("Mais opções")
+    }
+
+    Comando {
+        id: radios
+
+        command: ["nmcli", "-t", "-f", "WIFI-HW,WIFI", "radio"]
+    }
+
+    Comando {
+        id: vpns
+
+        command: ["sh", "-c", "nmcli -t -f NAME,TYPE,ACTIVE connection show | awk -F: '$2 == \"vpn\" || $2 == \"wireguard\" { print $1 \"\\t\" $3 }'"]
+    }
+
+    Comando {
+        id: proxy
+
+        command: ["gsettings", "get", "org.gnome.system.proxy", "mode"]
+    }
+
+    Acionar {
+        id: rede2
+
+        onFeito: {
+            radios.repetir();
+            vpns.repetir();
+        }
+    }
+
+    Linha {
+        visible: rede2.resultado !== "" || rede2.running
+        nome: rede2.running ? qsTr("Aguarde…") : rede2.resultado
+        alerta: rede2.falhou
+    }
+
+    Liga {
+        nome: qsTr("Modo avião")
+        detalhe: qsTr("Desliga o Wi-Fi e a rede móvel.")
+        ligado: radios.texto.endsWith(":disabled")
+        onMudou: v => rede2.rodar(["nmcli", "radio", "all", v ? "off" : "on"])
+    }
+
+    Opcao {
+        nome: qsTr("Servidor de nomes (DNS)")
+        detalhe: qsTr("Vale para a conexão em uso.")
+        valores: ["", "1.1.1.1 1.0.0.1", "8.8.8.8 8.8.4.4", "9.9.9.9 149.112.112.112"]
+        nomes: [qsTr("Automático"), "Cloudflare", "Google", "Quad9"]
+        valor: undefined
+        onEscolhido: v => rede2.rodar(["sh", "-c", "c=$(nmcli -g UUID,TYPE connection show --active | awk -F: '$2 !~ /loopback/ { print $1; exit }'); [ -n \"$c\" ] && nmcli connection modify \"$c\" ipv4.ignore-auto-dns \"$([ -n \"$0\" ] && echo yes || echo no)\" ipv4.dns \"$0\" && nmcli connection up \"$c\"", v])
+    }
+
+    Opcao {
+        nome: qsTr("Proxy")
+        detalhe: qsTr("Só se a sua empresa ou escola pedir.")
+        valores: ["'none'", "'manual'"]
+        nomes: [qsTr("Sem proxy"), qsTr("Proxy manual")]
+        valor: proxy.texto
+        onEscolhido: v => {
+            proxy.texto = v;
+            Quickshell.execDetached(["gsettings", "set", "org.gnome.system.proxy", "mode", v]);
+        }
+    }
+
+    Linha {
+        visible: proxy.texto === "'manual'"
+        nome: qsTr("Endereço e porta do proxy")
+
+        Campo {
+            id: servidorProxy
+
+            implicitWidth: 180
+            placeholderText: "proxy.exemplo.com"
+        }
+
+        Campo {
+            id: portaProxy
+
+            implicitWidth: 80
+            placeholderText: "8080"
+        }
+
+        Acao {
+            enabled: servidorProxy.text !== "" && /^[0-9]{1,5}$/.test(portaProxy.text)
+            text: qsTr("Salvar")
+            onClicked: Quickshell.execDetached(["sh", "-c", "for t in http https; do gsettings set org.gnome.system.proxy.$t host \"$0\"; gsettings set org.gnome.system.proxy.$t port \"$1\"; done", servidorProxy.text, portaProxy.text])
+        }
+    }
+
+    Repeater {
+        model: vpns.texto ? vpns.texto.split("\n").map(l => l.split("\t")) : []
+
+        Linha {
+            id: vpn
+
+            required property var modelData
+
+            nome: qsTr("VPN %1").arg(modelData[0])
+            detalhe: modelData[1] === "yes" ? qsTr("Conectada") : ""
+
+            Acao {
+                text: vpn.modelData[1] === "yes" ? qsTr("Desconectar") : qsTr("Conectar")
+                onClicked: rede2.rodar(["nmcli", "connection", vpn.modelData[1] === "yes" ? "down" : "up", "id", vpn.modelData[0]])
+            }
+        }
+    }
+
+    Linha {
+        visible: pagina.wifi !== null
+        nome: qsTr("Compartilhar a internet por Wi-Fi")
+        detalhe: qsTr("Senha com 8 caracteres ou mais.")
+
+        Campo {
+            id: nomePonto
+
+            implicitWidth: 140
+            placeholderText: qsTr("Nome")
+        }
+
+        Campo {
+            id: senhaPonto
+
+            implicitWidth: 140
+            echoMode: TextInput.Password
+            placeholderText: qsTr("Senha")
+        }
+
+        Acao {
+            enabled: nomePonto.text !== "" && senhaPonto.text.length >= 8
+            text: qsTr("Ligar")
+            onClicked: rede2.rodar(["nmcli", "device", "wifi", "hotspot", "ssid", nomePonto.text, "password", senhaPonto.text])
         }
     }
 }

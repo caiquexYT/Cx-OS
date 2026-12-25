@@ -84,16 +84,17 @@ tecla meta_l-p 6;                 foto 32-escala-150
 tecla meta_l-p 6
 tecla meta_l-m 12
 
-# Ajustes: cada seção, o tema claro, o diálogo de senha e as boas-vindas.
-# A janela (960x660) abre no centro da área acima da barra (x 480, y 188); itens laterais de 38 px + 2.
-tecla meta_l-i 6;                 foto 50-ajustes-sistema
+# Ajustes: cada seção (Super+U abre a próxima), o tema escuro pelo mouse, a senha e as boas-vindas.
+# A janela (1020x700) abre no centro da área acima da barra (x 450, y 168).
 k=1
-for secao in tela som rede bluetooth energia aparencia atalhos apps atualizacoes sobre; do
-  usar clicar 600 $((265 + k * 40)); foto "$((50 + k))-ajustes-$secao"; k=$((k + 1))
+for secao in sistema tela som notificacoes energia armazenamento bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre; do
+  tecla meta_l-u 5; foto "$((100 + k))-ajustes-$secao"; k=$((k + 1))
 done
-usar clicar 600 505                   # Aparência
-usar clicar 1376 293;             foto 62-tema-escuro
-usar clicar 1376 293
+tecla alt-f4 4
+tecla meta_l-i 6;                 foto 50-ajustes-abrir
+usar clicar 570 764;              foto 51-ajustes-aparencia
+usar clicar 1406 273;             foto 62-tema-escuro
+usar clicar 1406 273
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin
 tecla esc 3; tecla alt-f4 3
@@ -112,7 +113,7 @@ tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true
 cat "$S"
-for png in "$R"/*.png; do # 50+: ajustes; 33-42: apps
+for png in "$R"/*.png; do # 100+: ajustes; 33-42: apps
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
   echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
 done

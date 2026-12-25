@@ -19,13 +19,12 @@ PanelWindow {
     readonly property var bateria: UPower.displayDevice
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
-    readonly property var fixados: ["org.gnome.Nautilus", "firefox", "libreoffice-writer", "libreoffice-calc", "org.gnome.TextEditor", "org.gnome.Calculator", "cxos-ajustes"]
 
     // Um ícone por app: os fixados primeiro e, depois, os outros que estiverem abertos.
     readonly property var grupos: {
         const tem = DesktopEntries.applications.values.length; // a lista de apps chega depois da barra
         const lista = [];
-        for (const id of fixados) {
+        for (const id of Preferencias.fixados) {
             const app = tem ? DesktopEntries.heuristicLookup(id) : null;
             if (app)
                 lista.push({ chave: app.id, app: app, janelas: [] });
@@ -65,14 +64,21 @@ PanelWindow {
         right: true
         bottom: true
     }
-    implicitHeight: 52
+    // Ocultar: a barra encolhe para uma tira e volta quando o mouse encosta embaixo.
+    readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered
+    implicitHeight: escondida ? 2 : 52
+    exclusionMode: Preferencias.ocultarBarra ? ExclusionMode.Ignore : ExclusionMode.Auto
     color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
 
     SystemClock {
         id: relogio
 
-        precision: SystemClock.Minutes
+        precision: Preferencias.segundos ? SystemClock.Seconds : SystemClock.Minutes
+    }
+
+    HoverHandler {
+        id: sobre
     }
 
     PwObjectTracker {
@@ -86,7 +92,9 @@ PanelWindow {
     }
 
     Row {
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        x: Preferencias.barraCentro ? (parent.width - width) / 2 : 8
+        visible: !barra.escondida
         spacing: 4
 
         Botao {
@@ -113,6 +121,7 @@ PanelWindow {
         }
 
         Rectangle {
+            visible: Preferencias.mostrarPesquisa
             anchors.verticalCenter: parent.verticalCenter
             width: 220
             height: 36
@@ -157,6 +166,12 @@ PanelWindow {
                 ativo: ativoAqui
                 onClicado: barra.clicar(modelData)
                 onMeio: modelData.app?.execute()
+                // Botão direito fixa ou desafixa, como no Windows.
+                onDireito: {
+                    const id = modelData.app?.id;
+                    if (id)
+                        Preferencias.fixar(id, !Preferencias.fixado(id));
+                }
 
                 IconImage {
                     anchors.centerIn: parent
@@ -182,6 +197,7 @@ PanelWindow {
     Row {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
+        visible: !barra.escondida
         spacing: 2
 
         Repeater {
@@ -232,12 +248,13 @@ PanelWindow {
 
             Text {
                 anchors.right: parent.right
-                text: Qt.formatDateTime(relogio.date, "HH:mm")
+                text: Qt.formatDateTime(relogio.date, Preferencias.relogio12h ? (Preferencias.segundos ? "h:mm:ss AP" : "h:mm AP") : (Preferencias.segundos ? "HH:mm:ss" : "HH:mm"))
                 color: Tema.texto
                 font: Tema.fonte
             }
 
             Text {
+                visible: Preferencias.mostrarData
                 anchors.right: parent.right
                 text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
                 color: Tema.texto

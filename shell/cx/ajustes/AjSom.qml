@@ -10,10 +10,12 @@ Pagina {
     readonly property var saidas: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
     readonly property var entradas: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
 
+    readonly property var tocando: Pipewire.nodes.values.filter(n => n.audio && n.isStream)
+
     titulo: qsTr("Som")
 
     PwObjectTracker {
-        objects: pagina.saidas.concat(pagina.entradas)
+        objects: pagina.saidas.concat(pagina.entradas, pagina.tocando)
     }
 
     Repeater {
@@ -60,6 +62,29 @@ Pagina {
                     checked: !(grupo.som?.muted ?? false)
                     onToggled: grupo.som.muted = !checked
                 }
+            }
+        }
+    }
+
+    Secao {
+        visible: pagina.tocando.length > 0
+        text: qsTr("Volume de cada app")
+    }
+
+    Repeater {
+        model: pagina.tocando
+
+        Linha {
+            id: fluxo
+
+            required property var modelData
+
+            nome: modelData.properties["application.name"] || modelData.description || modelData.name
+
+            Deslizante {
+                implicitWidth: 220
+                value: fluxo.modelData.audio?.volume ?? 0
+                onMoved: fluxo.modelData.audio.volume = value
             }
         }
     }

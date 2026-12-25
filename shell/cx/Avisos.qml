@@ -12,7 +12,8 @@ Scope {
         keepOnReload: false
         bodySupported: true
         imageSupported: true
-        onNotification: aviso => aviso.tracked = true
+        // Não incomodar: o aviso chega, mas não aparece.
+        onNotification: aviso => aviso.tracked = !Preferencias.naoPerturbe
     }
 
     LazyLoader {
@@ -88,7 +89,7 @@ Scope {
 
                         Timer {
                             running: true
-                            interval: cartao.modelData.expireTimeout > 0 ? cartao.modelData.expireTimeout * 1000 : 6000
+                            interval: cartao.modelData.expireTimeout > 0 ? cartao.modelData.expireTimeout * 1000 : Preferencias.avisoSegundos * 1000
                             onTriggered: cartao.modelData.expire()
                         }
 

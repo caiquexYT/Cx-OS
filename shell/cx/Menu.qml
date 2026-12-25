@@ -27,7 +27,9 @@ LazyLoader {
 
         // Ferramentas que vêm junto de outros pacotes e só confundem quem usa.
         readonly property var ocultos: ["qv4l2", "qvidcap", "xfce4-about", "footclient", "foot-server"]
-        readonly property var idsFixados: ["org.gnome.Nautilus", "firefox", "libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "org.gnome.TextEditor", "org.gnome.Loupe", "mpv", "org.gnome.Papers", "org.gnome.Calculator", "org.gnome.FileRoller", "cxos-ajustes"]
+        readonly property var idsSugeridos: ["org.gnome.Nautilus", "firefox", "libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "org.gnome.TextEditor", "org.gnome.Loupe", "mpv", "org.gnome.Papers", "org.gnome.Calculator", "org.gnome.Software", "cxos-ajustes"]
+        // Os fixados pela pessoa primeiro; o resto da grade é completado com os sugeridos.
+        readonly property var idsFixados: [...new Set(Preferencias.fixados.concat(idsSugeridos))].slice(0, 18)
         readonly property var fixados: DesktopEntries.applications.values.length ? idsFixados.map(id => DesktopEntries.heuristicLookup(id)).filter(a => a) : []
         property bool todos: false
         readonly property bool listando: todos || busca.text !== ""
@@ -217,12 +219,30 @@ LazyLoader {
                         font: Tema.fonte
                     }
 
+                    // Alfinete: este app está fixado na barra (botão direito muda).
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: Preferencias.fixado(linha.modelData.id)
+                        text: "keep"
+                        color: Tema.textoFraco
+                        font.family: "Material Symbols Outlined"
+                        font.pixelSize: 16
+                    }
+
                     MouseArea {
                         id: toque
 
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: janela.abrir(linha.modelData)
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: event => {
+                            if (event.button === Qt.RightButton)
+                                Preferencias.fixar(linha.modelData.id, !Preferencias.fixado(linha.modelData.id));
+                            else
+                                janela.abrir(linha.modelData);
+                        }
                     }
                 }
             }
@@ -281,7 +301,7 @@ LazyLoader {
             Text {
                 Layout.leftMargin: 12
                 Layout.topMargin: 8
-                visible: !janela.listando && janela.recentes.length > 0
+                visible: !janela.listando && Preferencias.mostrarRecentes && janela.recentes.length > 0
                 text: qsTr("Recentes")
                 color: Tema.texto
                 font.family: Tema.fonte.family
@@ -291,7 +311,7 @@ LazyLoader {
 
             GridLayout {
                 Layout.fillWidth: true
-                visible: !janela.listando
+                visible: !janela.listando && Preferencias.mostrarRecentes
                 columns: 2
                 columnSpacing: 8
                 rowSpacing: 4

@@ -42,7 +42,7 @@ cp -r "$REPO/distro/sistema/." "$R/"   # antes, para o locale-gen do pacstrap j√
 pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}"
 ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
 arch-chroot "$R" useradd -m -G uucp,video,input,wheel cx
-arch-chroot "$R" systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service
+arch-chroot "$R" systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service cups.socket
 bash "$REPO/ci/teste-desktop.sh" "$R"
 echo "--- entradas do menu"; arch-chroot "$R" sh -c 'grep -L "^NoDisplay=true" /usr/share/applications/*.desktop | sed "s|.*/||" | tr "\n" " "' || true; echo
 sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"
