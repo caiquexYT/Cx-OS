@@ -19,7 +19,7 @@ salvo() { resultado "$(gravado "$1" "$2" "${3:-}")" "$1"; }
 tecla meta_l-ctrl-alt-t 12
 G=/tmp/cx-video-uso; gravar_comecar "$V"
 
-legenda "Cx OS ligado numa máquina virtual, sem placa de vídeo"; usar mover 300 300; sleep 6
+legenda "Cx OS numa máquina virtual sem placa de vídeo: as ondas ficam paradas"; usar mover 300 300; sleep 6
 legenda "Tecla Windows: menu iniciar"; tecla meta_l 4; digitar calc; sleep 3
 legenda "Enter abre a calculadora"; tecla ret 8; digitar 12; tecla shift-8 1; digitar 3; tecla ret 3
 tecla alt-f4 4
