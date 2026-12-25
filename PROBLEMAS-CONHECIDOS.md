@@ -15,7 +15,7 @@ Atualizado em 25/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 
 - Wi-Fi, Bluetooth, impressora, touchpad, brilho, bateria, suspensão, luz noturna, monitor externo.
 - Temperatura e ventoinha: a máquina virtual não tem sensor. Em um computador real, use Ajustes > Desempenho > Gravar 1 hora.
-- Instalação em computadores antigos (BIOS): só a inicialização do pendrive foi testada.
+- Computadores antigos (BIOS): a instalação em disco vazio passou em máquina virtual. Ao lado do Windows, nesse modo, não foi testada.
 - Placas NVIDIA: usa o driver livre (nouveau). O driver da NVIDIA não vem nem é oferecido ainda.
 
 ## Fora dos Ajustes por enquanto

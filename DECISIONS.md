@@ -264,7 +264,7 @@ Só foi testado abrir e fechar; abrir arquivos de verdade em cada um fica para a
 
 Ajustes (11 seções), boas-vindas e diálogo de senha são QML próprio sobre os serviços do Quickshell; só ocupam memória abertos. Instalador: Calamares 3.3.14 (último publicado no GitHub; a 3.4 fica no Codeberg, que este ambiente não alcança) com um patch: nada é escrito sem a pessoa digitar o nome de cada disco que será alterado. Tela de entrada com greetd. Sem senha de root; firewall fecha a entrada.
 
-Verificado em 25/12 ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690876), VM UEFI, disco vazio de 30 GB, commit b7377aa5): o instalador gráfico pede para digitar o nome do disco, instala, e o sistema instalado liga pelo disco, mostra a tela de entrada, aceita a senha e abre a área de trabalho com as boas-vindas. Três falhas anteriores foram corrigidas: botão Instalar escondido, conta do pendrive copiada para o sistema instalado, e arquivo de boot do pendrive. Não testado: BIOS, instalação ao lado do Windows, computador real.
+Verificado em 25/12 ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690876), VM UEFI, disco vazio de 30 GB, commit b7377aa5): o instalador gráfico pede para digitar o nome do disco, instala, e o sistema instalado liga pelo disco, mostra a tela de entrada, aceita a senha e abre a área de trabalho com as boas-vindas. Três falhas anteriores foram corrigidas: botão Instalar escondido, conta do pendrive copiada para o sistema instalado, e arquivo de boot do pendrive. Instalação em modo BIOS verificada no mesmo dia ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51785603870), disco vazio, tabela MBR). Não testado: computador real.
 
 ## D28. Visual novo, a seu pedido
 
