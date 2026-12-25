@@ -53,7 +53,7 @@ ShellRoot {
         }
     }
 
-    Menu { id: menuApps; bloqueio: telaBloqueio }
+    Menu { id: menuApps; bloqueio: telaBloqueio; ajustes: janelaAjustes }
 
     // Histórico da área de transferência (Super+V): só quando a pessoa liga; fica neste computador.
     Process {

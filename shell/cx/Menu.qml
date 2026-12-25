@@ -13,6 +13,7 @@ LazyLoader {
     id: menu
 
     required property var bloqueio
+    required property var ajustes
 
     function alternar() {
         active = !active;
@@ -39,6 +40,55 @@ LazyLoader {
             const q = simples(busca.text);
             const comeca = a => simples(a.name).startsWith(q) || simples(a.id).split(".").pop().startsWith(q) ? 0 : 1;
             return DesktopEntries.applications.values.filter(a => !a.noDisplay && !ocultos.includes(a.id) && simples(`${a.name} ${a.genericName} ${a.comment} ${a.id} ${a.keywords.join(" ")}`).includes(q)).sort((a, b) => comeca(a) - comeca(b) || a.name.localeCompare(b.name));
+        }
+
+        // Busca: conta, apps, ajustes e arquivos da pasta pessoal (sem indexador: procura na hora).
+        property var arquivos: []
+        readonly property var resultados: {
+            const q = simples(busca.text).trim();
+            if (q === "")
+                return apps;
+            const conta = calcular(busca.text);
+            const contas = conta === "" ? [] : [{ id: "", name: `= ${conta}`, icon: "accessories-calculator", dica: qsTr("Copiar resultado"), execute: () => Quickshell.execDetached(["wl-copy", conta]) }];
+            const achados = q.length < 2 ? [] : (menu.ajustes?.indice ?? []).filter(s => simples(`${s.nome} ${s.termos}`).includes(q)).slice(0, 4)
+                .map(s => ({ id: "", name: s.nome, icon: "preferences-system", dica: qsTr("Ajustes"), execute: () => menu.ajustes.abrir(s.id) }));
+            return [...contas, ...apps, ...achados, ...arquivos];
+        }
+
+        // Só números e + - * / ( ): no Brasil "1.500" é mil e quinhentos e a vírgula é o decimal.
+        function calcular(texto) {
+            const conta = texto.replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1").replace(/,/g, ".").replace(/x/g, "*").trim();
+            if (!/^[\d\s.()+*\/-]+$/.test(conta) || !/[\d)]\s*[+*\/-]\s*[\d(-]/.test(conta) || /\/\/|\/\*|\*\*/.test(conta))
+                return "";
+            try {
+                const r = Number(Function(`return (${conta});`)());
+                return Number.isFinite(r) ? String(Math.round(r * 1e10) / 1e10).replace(".", ",") : "";
+            } catch (e) {
+                return "";
+            }
+        }
+
+        Timer {
+            id: esperaBusca
+
+            interval: 300
+            onTriggered: {
+                const q = busca.text.trim().replace(/[\\*?\[\]]/g, "\\$&");
+                procurarArquivos.running = false;
+                if (q.length < 3)
+                    return;
+                const casa = Quickshell.env("HOME");
+                procurarArquivos.command = ["find", casa, "-mindepth", "1", "-maxdepth", "4", "-name", ".*", "-prune", "-o", "-iname", `*${q}*`, "-print"];
+                procurarArquivos.running = true;
+            }
+        }
+
+        Process {
+            id: procurarArquivos
+
+            stdout: StdioCollector {
+                onStreamFinished: janela.arquivos = text.split("\n").filter(c => c).slice(0, 6).map(c => ({ id: "", name: c.split("/").pop(), icon: "text-x-generic", dica: c.replace(Quickshell.env("HOME"), "~"), execute: () => Quickshell.execDetached(["xdg-open", c]) }))
+            }
         }
 
         function simples(texto) {
@@ -149,10 +199,14 @@ LazyLoader {
                     color: Tema.texto
                     font.family: Tema.fonte.family
                     font.pixelSize: 14
-                    onTextChanged: lista.currentIndex = 0
+                    onTextChanged: {
+                        lista.currentIndex = 0;
+                        janela.arquivos = [];
+                        esperaBusca.restart();
+                    }
                     onAccepted: {
                         if (janela.listando)
-                            janela.abrir(janela.apps[lista.currentIndex]);
+                            janela.abrir(janela.resultados[lista.currentIndex]);
                     }
                     Keys.onEscapePressed: menu.fechar()
                     Keys.onDownPressed: lista.incrementCurrentIndex()
@@ -162,7 +216,7 @@ LazyLoader {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: busca.text === ""
-                        text: qsTr("Pesquisar apps")
+                        text: qsTr("Pesquisar apps, arquivos, ajustes ou contas")
                         color: Tema.textoFraco
                         font: busca.font
                     }
@@ -196,7 +250,7 @@ LazyLoader {
                 Layout.fillHeight: true
                 visible: janela.listando
                 clip: true
-                model: janela.apps
+                model: janela.resultados
                 keyNavigationWraps: true
 
                 delegate: Rectangle {
@@ -220,9 +274,26 @@ LazyLoader {
                     Text {
                         x: 48
                         anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width / 2 - 56
+                        elide: Text.ElideRight
+                        textFormat: Text.PlainText
                         text: linha.modelData.name
                         color: Tema.texto
                         font: Tema.fonte
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, parent.width / 2)
+                        visible: linha.modelData.id === ""
+                        text: linha.modelData.dica ?? ""
+                        textFormat: Text.PlainText
+                        elide: Text.ElideMiddle
+                        color: Tema.textoFraco
+                        font.family: Tema.fonte.family
+                        font.pixelSize: 11
                     }
 
                     // Alfinete: este app está fixado na barra (botão direito muda).
@@ -244,7 +315,7 @@ LazyLoader {
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: event => {
-                            if (event.button === Qt.RightButton)
+                            if (event.button === Qt.RightButton && linha.modelData.id !== "")
                                 Preferencias.fixar(linha.modelData.id, !Preferencias.fixado(linha.modelData.id));
                             else
                                 janela.abrir(linha.modelData);
