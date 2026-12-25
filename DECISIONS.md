@@ -225,13 +225,34 @@ Escolha: não aparar a interface atual peça por peça; escrever a barra, o menu
 Meta: o sistema parado abaixo dos 999 MiB medidos no KDE Plasma, com as funções prontas.
 Limite: a barra mínima não tem menu, notificações, bloqueio nem configurações; o produto completo vai custar mais que ela. Confiança: média.
 
-## D25. Primeira versão do desktop (F3, em andamento)
+## D25. Desktop leve (F3, em andamento)
 
-Verificado em VM em 24/12/2026, usando só o teclado ([execuções 51681715965 e 51683174166](https://github.com/caiquexYT/Cx-OS/actions/runs/51683174166), capturas em `capturas/f3/`):
-Super abre o menu; a busca abre o app com Enter; Super+E abre os arquivos; barra de título com minimizar, maximizar e fechar (hyprbars no commit 2e03a09, o indicado para a 0.57.2); encaixe à esquerda; maximizar; Super+D esconde e devolve as janelas; Alt+F4 fecha.
-RAM usada no sistema com essa interface: 805 e 814 MiB em duas rodadas (999 no KDE Plasma, 1325 no shell herdado).
-Ainda não testado: cliques com o mouse (botões da barra de título e da barra de tarefas), arrastar para as bordas, bandeja, som, vários monitores.
-Falta: bloqueio de tela (Super+L), notificações, Alt+Tab com prévia, arrastar para o topo ou bordas para encaixar, configurações, volume e rede na bandeja.
+Verificado em VM sem GPU em 24/12/2026 ([execução 51690768947](https://github.com/caiquexYT/Cx-OS/actions/runs/51690768947), capturas em `capturas/f3/`):
+
+- **Teclado:** Super abre o menu; a busca abre o app com Enter; Super+E abre os arquivos; encaixe, maximizar, Super+D e Alt+F4.
+- **Alt+Tab** com prévia de cada janela (solta o Alt para escolher), **visão geral** (Super+Tab) com as janelas por área, Super+Shift+2 leva a janela para a área 2.
+- **Bloqueio** (Super+L): senha errada recusada, certa destrava. **Notificações** no canto.
+- **Telas:** escala de 150% e um segundo monitor virtual (a barra e o papel de parede aparecem nos dois). Monitor físico não testado.
+- **RAM usada no sistema:** 891 MiB (999 no KDE Plasma, 1325 no shell herdado). CPU ociosa 0,03% de um núcleo.
+
+Dez apps comuns, cada um aberto pelo menu (janela flutuante com barra de título) e fechado com Alt+F4:
+
+| App | Resultado |
+|---|---|
+| Firefox | Abre em português, sem assistente inicial nem conteúdo patrocinado |
+| LibreOffice Writer | Abre em português, tema escuro, sem boas-vindas; fecha |
+| Thunar (arquivos) | Abre e fecha |
+| Mousepad (editor) | Abre e fecha |
+| Foot (terminal) | Abre e fecha |
+| Loupe (imagens) | Abre e fecha (em inglês nesta execução) |
+| Papers (PDF) | Abre e fecha (em inglês nesta execução) |
+| Calculadora | Abre e fecha (em inglês nesta execução) |
+| mpv (vídeo) | Abre e fecha |
+| File Roller (compactados) | Abre e fecha (em inglês nesta execução) |
+
+Só foi testado abrir e fechar; abrir arquivos de verdade em cada um fica para a próxima rodada. O inglês vinha da imagem Docker, que descartava as traduções (`NoExtract`); já corrigido, falta rever na captura.
+
+**Ainda sem evidência:** cliques do mouse. Na execução acima os cliques chegaram ao Hyprland, mas a barra não reagia por um erro de QML (`menu: menu` apontava para a própria propriedade), corrigido no commit 87572c0b e em teste. Também faltam: som e rede de verdade, Bluetooth, hardware real.
 
 ## Componentes do desktop
 
