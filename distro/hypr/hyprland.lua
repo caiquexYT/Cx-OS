@@ -2,6 +2,11 @@
 -- Escolhas feitas nos Ajustes (arquivo gerado pela interface; não existe no primeiro uso).
 pcall(dofile, os.getenv("HOME") .. "/.config/hypr/cxos-usuario.lua")
 local atalhos = cx_atalhos or {}
+local entrada = cx_entrada or {}
+local function ou(valor, padrao)
+  if valor == nil then return padrao end
+  return valor
+end
 -- Layout escolhido na instalação (o instalador grava o arquivo do X11); ABNT2 se não houver.
 local function teclado_do_sistema()
   local f = io.open("/etc/X11/xorg.conf.d/00-keyboard.conf")
@@ -21,6 +26,12 @@ for nome, tela in pairs(cx_telas or {}) do
   hl.monitor({ output = nome, mode = tela.modo or "preferred", position = "auto", scale = tela.escala or 1 })
 end
 
+-- "us:intl" é layout e variante juntos.
+local teclado = {}
+for parte in ((cx_teclado or teclado_do_sistema()) .. ""):gmatch("[^:]+") do
+  table.insert(teclado, parte)
+end
+
 hl.config({
   general = {
     gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8,
@@ -30,8 +41,28 @@ hl.config({
   animations = { enabled = not cx_sem_animacao },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
-  input = { kb_layout = cx_teclado or teclado_do_sistema(), follow_mouse = 2, float_switch_override_focus = 0 },
+  input = {
+    kb_layout = teclado[1], kb_variant = teclado[2] or "", follow_mouse = 2, float_switch_override_focus = 0,
+    repeat_rate = ou(entrada.repetirTaxa, 25), repeat_delay = ou(entrada.repetirAtraso, 600), numlock_by_default = ou(entrada.numlock, false),
+    sensitivity = ou(entrada.sensibilidade, 0), accel_profile = entrada.precisao == false and "flat" or "",
+    left_handed = ou(entrada.canhoto, false), natural_scroll = ou(entrada.rolagemNatural, false), scroll_factor = ou(entrada.velocidadeRolagem, 1),
+    touchpad = {
+      natural_scroll = ou(entrada.toqueNatural, true), tap_to_click = ou(entrada.tocar, true), disable_while_typing = ou(entrada.semDigitar, true),
+    },
+  },
 })
+if cx_cursor and cx_cursor ~= 24 then
+  hl.env("XCURSOR_SIZE", tostring(cx_cursor))
+end
+-- Lupa: Super com + e - aumentam e diminuem a tela (Super e 0 voltam ao normal).
+local zoom = 1
+local function lupa(passo)
+  zoom = passo and math.max(1, math.min(4, zoom + passo)) or 1
+  hl.config({ cursor = { zoom_factor = zoom } })
+end
+hl.bind("SUPER + equal", function() lupa(0.5) end)
+hl.bind("SUPER + minus", function() lupa(-0.5) end)
+hl.bind("SUPER + 0", function() lupa(nil) end)
 -- Movimento curto (150 ms); "reduzir movimento" desliga de vez.
 hl.animation({ leaf = "global", enabled = true, speed = 1.5, bezier = "default" })
 

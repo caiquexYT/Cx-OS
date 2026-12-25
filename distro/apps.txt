@@ -11,3 +11,8 @@ papers
 gnome-calculator
 mpv
 file-roller
+flatpak
+gnome-software
+hyprsunset
+cups
+system-config-printer

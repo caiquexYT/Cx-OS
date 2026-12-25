@@ -23,6 +23,25 @@ Singleton {
     property alias telaMin: dados.telaMin
     property alias telas: dados.telas
     property alias atalhos: dados.atalhos
+    property alias destaque: dados.destaque
+    property alias altoContraste: dados.altoContraste
+    property alias cursorTamanho: dados.cursorTamanho
+    property alias textoEscala: dados.textoEscala
+    property alias luzNoturna: dados.luzNoturna
+    property alias temperaturaNoturna: dados.temperaturaNoturna
+    property alias suspenderMin: dados.suspenderMin
+    property alias naoPerturbe: dados.naoPerturbe
+    property alias avisoSegundos: dados.avisoSegundos
+    property alias barraCentro: dados.barraCentro
+    property alias mostrarPesquisa: dados.mostrarPesquisa
+    property alias mostrarData: dados.mostrarData
+    property alias segundos: dados.segundos
+    property alias relogio12h: dados.relogio12h
+    property alias ocultarBarra: dados.ocultarBarra
+    property alias fixados: dados.fixados
+    property alias mostrarRecentes: dados.mostrarRecentes
+    property alias entrada: dados.entrada
+    property alias inicio: dados.inicio
 
     // Valores de fábrica dos atalhos que a pessoa pode trocar (hyprland.lua usa os mesmos).
     readonly property var atalhosPadrao: ({
@@ -32,6 +51,30 @@ Singleton {
             visaoGeral: "SUPER + Tab",
             ajustes: "SUPER + I"
         })
+
+    // Cor de destaque: valor usado pela interface e o nome que os apps (libadwaita) entendem.
+    readonly property var destaques: [["#2f6bd8", "blue", qsTr("Azul")], ["#7b57c9", "purple", qsTr("Roxo")], ["#c94a64", "pink", qsTr("Rosa")], ["#c4612a", "orange", qsTr("Laranja")], ["#2f8a4a", "green", qsTr("Verde")], ["#5b6472", "slate", qsTr("Cinza")]]
+
+    function mudar(chave, objeto) {
+        root[chave] = Object.assign({}, root[chave], objeto);
+    }
+
+    function mudarEntrada(objeto) {
+        mudar("entrada", objeto);
+        aplicarHyprland();
+    }
+
+    function aplicarLuz() {
+        const liga = luzNoturna ? `exec hyprsunset --temperature ${temperaturaNoturna}` : "true";
+        Quickshell.execDetached(["sh", "-c", `pkill -x hyprsunset; sleep 0.3; ${liga}`]);
+    }
+
+    function aplicarAcessibilidade() {
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "text-scaling-factor", `${textoEscala}`]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", `${cursorTamanho}`]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.a11y.interface", "high-contrast", `${altoContraste}`]);
+        Quickshell.execDetached(["hyprctl", "setcursor", "Adwaita", `${cursorTamanho}`]);
+    }
 
     function atalho(nome) {
         return atalhos[nome] ?? atalhosPadrao[nome];
@@ -45,19 +88,21 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${!transparencia}`, `cx_sem_animacao = ${reduzirMovimento}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${!transparencia}`, `cx_sem_animacao = ${reduzirMovimento}`, `cx_entrada = ${lua(entrada)}`, `cx_cursor = ${cursorTamanho}`, ""].join("\n"));
     }
 
     function aplicarTema() {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", escuro ? "prefer-dark" : "default"]);
         gtk.setText(`[Settings]\ngtk-application-prefer-dark-theme=${escuro}\ngtk-decoration-layout=:\n`);
+        const nome = destaques.find(d => d[0] === destaque)?.[1] ?? "blue";
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "accent-color", nome]);
         aplicarHyprland();
     }
 
     function aplicarEnergia() {
         const ouvinte = (minutos, faz, desfaz) => minutos ? `listener {\n    timeout = ${minutos * 60}\n    on-timeout = ${faz}\n${desfaz ? `    on-resume = ${desfaz}\n` : ""}}\n` : "";
         const tela = acao => `hyprctl dispatch 'hl.dsp.dpms({ action = "${acao}" })'`;
-        hypridle.setText(`general {\n    lock_cmd = ${comando} lock lock\n    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = ${tela("on")}\n}\n` + ouvinte(bloquearMin, "loginctl lock-session", "") + ouvinte(telaMin, tela("off"), tela("on")));
+        hypridle.setText(`general {\n    lock_cmd = ${comando} lock lock\n    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = ${tela("on")}\n}\n` + ouvinte(bloquearMin, "loginctl lock-session", "") + ouvinte(telaMin, tela("off"), tela("on")) + ouvinte(suspenderMin, "systemctl suspend", ""));
     }
 
     Component.onCompleted: preparar.running = true
@@ -66,7 +111,11 @@ Singleton {
         id: preparar
 
         command: ["mkdir", "-p", `${root.config}/cxos`, `${root.config}/hypr`, `${root.config}/gtk-3.0`]
-        onExited: root.aplicarEnergia()
+        onExited: {
+            root.aplicarEnergia();
+            if (root.luzNoturna)
+                root.aplicarLuz();
+        }
     }
 
     FileView {
@@ -87,6 +136,25 @@ Singleton {
             property int telaMin: 15
             property var telas: ({})
             property var atalhos: ({})
+            property string destaque: "#2f6bd8"
+            property bool altoContraste: false
+            property int cursorTamanho: 24
+            property real textoEscala: 1
+            property bool luzNoturna: false
+            property int temperaturaNoturna: 4000
+            property int suspenderMin: 0
+            property bool naoPerturbe: false
+            property int avisoSegundos: 6
+            property bool barraCentro: true
+            property bool mostrarPesquisa: true
+            property bool mostrarData: true
+            property bool segundos: false
+            property bool relogio12h: false
+            property bool ocultarBarra: false
+            property var fixados: ["org.gnome.Nautilus", "firefox", "libreoffice-writer", "libreoffice-calc", "org.gnome.TextEditor", "org.gnome.Calculator", "cxos-ajustes"]
+            property bool mostrarRecentes: true
+            property var entrada: ({})
+            property var inicio: []
         }
     }
 
