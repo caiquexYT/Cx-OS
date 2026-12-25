@@ -24,58 +24,41 @@ Scope {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"${0%/*}\" && touch \"$0\"", marca]);
     }
 
-    // Na sessão ao vivo (pendrive): instalar ou só experimentar.
+    // Na sessão ao vivo (pendrive): uma faixa no topo, sem tapar a área de trabalho.
     LazyLoader {
-        id: aoVivo
-
         active: Preferencias.aoVivo
 
-        FloatingWindow {
-            title: qsTr("Cx OS")
-            implicitWidth: 480
-            implicitHeight: 220
-            color: Tema.fundo
+        PanelWindow {
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+            implicitHeight: 48
+            color: Tema.cartao
 
             Paleta {
                 anchors.fill: parent
+                background: null
 
-                ColumnLayout {
+                RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 24
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 16
                     spacing: 12
 
                     Text {
-                        text: qsTr("Bem-vindo ao Cx OS")
-                        color: Tema.texto
-                        font.family: Tema.fonte.family
-                        font.pixelSize: 24
-                    }
-
-                    Text {
                         Layout.fillWidth: true
-                        text: qsTr("Você está usando o Cx OS direto do pendrive. Nada no computador foi alterado.")
-                        wrapMode: Text.Wrap
-                        color: Tema.textoFraco
+                        text: qsTr("Você está usando o Cx OS sem instalar. Nada neste computador foi alterado.")
+                        elide: Text.ElideRight
+                        color: Tema.texto
                         font: Tema.fonte
                     }
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignRight
-                        spacing: 8
-
-                        Acao {
-                            text: qsTr("Só experimentar")
-                            onClicked: aoVivo.active = false
-                        }
-
-                        Acao {
-                            highlighted: true
-                            text: qsTr("Instalar o Cx OS")
-                            onClicked: {
-                                Quickshell.execDetached(["cxos-instalar"]);
-                                aoVivo.active = false;
-                            }
-                        }
+                    Acao {
+                        highlighted: true
+                        text: qsTr("Instalar")
+                        onClicked: Quickshell.execDetached(["cxos-instalar"])
                     }
                 }
             }
@@ -97,7 +80,8 @@ Scope {
         FloatingWindow {
             id: tela
 
-            readonly property var passos: [teclado, rede, aparencia, atualizacoes, privacidade]
+            // Uma pergunta por tela.
+            readonly property var passos: [teclado, idioma, rede, aparencia, atualizacoes, privacidade]
 
             title: qsTr("Boas-vindas")
             implicitWidth: 760
@@ -109,6 +93,12 @@ Scope {
 
                 Pagina {
                     titulo: qsTr("Bem-vindo ao Cx OS")
+
+                    Marca {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.bottomMargin: 16
+                        tamanho: 96
+                    }
 
                     Linha {
                         nome: qsTr("Teclado")
@@ -126,6 +116,23 @@ Scope {
                         }
                     }
 
+                    Text {
+                        Layout.topMargin: 16
+                        Layout.fillWidth: true
+                        text: qsTr("Os próximos passos podem ser pulados e tudo fica em Ajustes.")
+                        wrapMode: Text.Wrap
+                        color: Tema.textoFraco
+                        font: Tema.fonte
+                    }
+                }
+            }
+
+            Component {
+                id: idioma
+
+                Pagina {
+                    titulo: qsTr("Em que idioma abrir os aplicativos?")
+
                     Linha {
                         nome: qsTr("Idioma dos aplicativos")
                         detalhe: qsTr("Vale depois de sair e entrar de novo. Os menus do Cx OS continuam em português.")
@@ -139,20 +146,31 @@ Scope {
                             onActivated: i => Quickshell.execDetached(["sh", "-c", "printf 'LANG=%s\\n' \"$0\" > \"$1\"", idiomas[i], `${Preferencias.config}/locale.conf`])
                         }
                     }
-
-                    Text {
-                        Layout.topMargin: 16
-                        Layout.fillWidth: true
-                        text: qsTr("Os próximos passos podem ser pulados e tudo fica em Ajustes.")
-                        wrapMode: Text.Wrap
-                        color: Tema.textoFraco
-                        font: Tema.fonte
-                    }
                 }
             }
 
             Component { id: rede; AjRede {} }
-            Component { id: aparencia; AjAparencia {} }
+            Component {
+                id: aparencia
+
+                Pagina {
+                    titulo: qsTr("Claro ou escuro?")
+
+                    Linha {
+                        nome: qsTr("Tema")
+                        detalhe: qsTr("Automático fica escuro à noite. Cor, papel de parede e o resto ficam em Ajustes.")
+
+                        Escolha {
+                            readonly property var temas: ["auto", "claro", "escuro"]
+
+                            implicitWidth: 240
+                            model: [qsTr("Automático"), qsTr("Claro"), qsTr("Escuro")]
+                            atual: temas.indexOf(Preferencias.tema)
+                            onActivated: i => Preferencias.tema = temas[i]
+                        }
+                    }
+                }
+            }
             Component { id: atualizacoes; AjAtualizacoes {} }
 
             Component {
@@ -186,7 +204,8 @@ Scope {
                     spacing: 0
 
                     Loader {
-                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.preferredWidth: Math.min(760, tela.width)
                         Layout.fillHeight: true
                         sourceComponent: tela.passos[root.passo]
                     }
@@ -211,7 +230,7 @@ Scope {
                         Text {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
-                            text: qsTr("%1 de %2").arg(root.passo + 1).arg(5)
+                            text: qsTr("%1 de %2").arg(root.passo + 1).arg(tela.passos.length)
                             color: Tema.textoFraco
                             font: Tema.fonte
                         }
@@ -224,8 +243,10 @@ Scope {
 
                         Acao {
                             highlighted: true
-                            text: root.passo === 4 ? qsTr("Concluir") : qsTr("Próximo")
-                            onClicked: root.passo === 4 ? root.concluir() : root.passo++
+                            readonly property bool ultimo: root.passo === tela.passos.length - 1
+
+                            text: ultimo ? qsTr("Concluir") : qsTr("Próximo")
+                            onClicked: ultimo ? root.concluir() : root.passo++
                         }
                     }
                 }

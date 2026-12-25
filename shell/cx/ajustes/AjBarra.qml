@@ -27,6 +27,14 @@ Pagina {
         onEscolhido: v => Preferencias.barraCentro = v
     }
 
+    Opcao {
+        nome: qsTr("Posição da barra")
+        valores: [false, true]
+        nomes: [qsTr("Embaixo"), qsTr("Em cima")]
+        valor: Preferencias.barraTopo
+        onEscolhido: v => Preferencias.barraTopo = v
+    }
+
     Liga {
         nome: qsTr("Caixa de pesquisa na barra")
         ligado: Preferencias.mostrarPesquisa

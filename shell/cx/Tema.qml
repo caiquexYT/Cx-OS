@@ -1,25 +1,43 @@
 pragma Singleton
 
-// Os mesmos valores para todas as superfícies (D8, D9), no tema escuro ou claro.
+// Os mesmos valores para todas as superfícies (D8, D9). Cores, raios e tempos vêm de
+// design/tokens.json (Tokens.qml é gerado); aqui se escolhe o tema, o material e o movimento.
 import QtQuick
 import Quickshell
 import qs.cx
 
 Singleton {
     readonly property bool escuro: Preferencias.escuro
-    readonly property color fundo: escuro ? "#242428" : "#f6f7f9"
-    readonly property color lateral: escuro ? "#1e1e22" : "#eef0f3"
-    readonly property color cartao: escuro ? "#2e2e33" : "#ffffff"
+    readonly property var cores: escuro ? Tokens.escuro : Tokens.claro
+    readonly property color fundo: cores.fundo
+    readonly property color lateral: cores.lateral
+    readonly property color cartao: cores.cartao
+    readonly property color fundoAlto: cores.fundoAlto
+    readonly property color linha: Preferencias.altoContraste ? texto : cores.linha
+    readonly property color linhaForte: Preferencias.altoContraste ? texto : cores.linhaForte
+    readonly property color texto: Preferencias.altoContraste ? (escuro ? "#ffffff" : "#000000") : cores.texto
+    readonly property color textoFraco: Preferencias.altoContraste ? texto : cores.textoFraco
+    readonly property color textoInativo: cores.textoInativo
+    readonly property color sucesso: cores.sucesso
+    readonly property color aviso: cores.aviso
+    readonly property color perigo: cores.perigo
+    // "Preto e branco" (o padrão): preto no tema claro, branco no escuro.
+    readonly property bool neutro: Preferencias.destaque === Tokens.destaques[0][0]
+    readonly property color destaque: neutro && escuro ? Tokens.destaques[0][3] : Preferencias.destaque
+    readonly property color destaqueContraste: neutro && escuro ? "#0b0c0f" : "#ffffff" // sobre o destaque
+    // No escuro o destaque clareia, para o foco e os links continuarem legíveis.
+    readonly property color destaqueTexto: escuro ? (Tokens.destaques.find(d => d[0] === Preferencias.destaque)?.[3] ?? Qt.lighter(destaque, 1.7)) : Qt.darker(destaque, 1.2)
+    readonly property color foco: escuro ? destaqueTexto : destaque
     readonly property color selecao: Qt.alpha(destaque, escuro ? 0.35 : 0.16)
-    // Barra e menu deixam ver o fundo desfocado, a não ser que a transparência esteja desligada.
-    readonly property color vidro: Preferencias.transparencia ? (escuro ? "#d91e1e22" : "#d9f3f4f7") : (escuro ? "#1e1e22" : "#f3f4f7")
-    readonly property color fundoAlto: escuro ? "#34343a" : "#eceef2"
-    readonly property color linha: Preferencias.altoContraste ? texto : escuro ? "#44444b" : "#e0e3e8"
-    readonly property color texto: escuro ? "#ffffff" : Preferencias.altoContraste ? "#000000" : "#1d1f23"
-    readonly property color textoFraco: Preferencias.altoContraste ? texto : escuro ? "#b4b7bf" : "#5d626b"
-    readonly property color destaque: Preferencias.destaque
-    readonly property color destaqueTexto: escuro ? Qt.lighter(destaque, 1.7) : Qt.darker(destaque, 1.2) // erros e links: 4,5:1 ou mais
-    readonly property int raio: 8
-    readonly property int duracao: Preferencias.reduzirMovimento ? 0 : 150
-    readonly property font fonte: Qt.font({ family: "Inter", pixelSize: 13 })
+    // Barra e menu: sólido (padrão), tingido pela cor do papel de parede, ou vidro (desfocado).
+    readonly property color superficie: escuro ? cores.lateral : cores.fundo
+    readonly property color vidro: Preferencias.materialAtivo === "vidro" ? Qt.alpha(superficie, 0.85) : Preferencias.materialAtivo === "tingido" ? Qt.tint(superficie, Qt.alpha(Preferencias.corPapel, 0.14)) : superficie
+    readonly property real fator: Preferencias.cantos === "quadrado" ? 0.25 : Preferencias.cantos === "arredondado" ? 1.5 : 1
+    readonly property int raio: Tokens.raioControle * fator
+    readonly property int raioJanela: Tokens.raioJanela * fator
+    readonly property int raioDialogo: Tokens.raioDialogo * fator
+    // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
+    readonly property real densidade: Tokens.densidades[Preferencias.densidade] ?? 1
+    readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? Tokens.tempoRapido : Tokens.tempoPadrao
+    readonly property font fonte: Qt.font({ family: Tokens.familia, pixelSize: 13 })
 }

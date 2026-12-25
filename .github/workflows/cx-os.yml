@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [cx-os, cx-os-fundo]
-    paths: ['shell/**', 'distro/**', 'ci/**', '.github/workflows/cx-os.yml']
+    paths: ['shell/**', 'distro/**', 'design/**', 'ci/**', '.github/workflows/cx-os.yml']
 permissions:
   contents: read
 concurrency:
@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Tokens em dia e contraste WCAG AA
+        run: python3 design/gerar.py --checar
       - name: Nome antigo fora da interface
         run: |
           sobras=$(git grep -ni caelestia -- shell distro ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
@@ -61,12 +63,16 @@ jobs:
       - name: Instalar QEMU e firmware UEFI
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools
           sudo chown -R "$USER" out
       - name: Ligar a ISO em BIOS e em UEFI
         run: bash ci/ligar-iso.sh out/iso
       - name: Instalar num disco vazio e entrar no sistema instalado
         run: bash ci/instalar-vm.sh out/iso
+      - name: Instalar ao lado de um Windows falso, sem perder os arquivos dele
+        run: bash ci/instalar-vm.sh out/iso lado
+      - name: Instalar em modo BIOS (computador antigo) e ligar pelo disco
+        run: bash ci/instalar-vm.sh out/iso bios
       - uses: actions/upload-artifact@v4
         if: always()
         with:

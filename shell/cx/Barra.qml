@@ -2,6 +2,7 @@
 // som, relógio e "mostrar a área de trabalho" à direita.
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Services.UPower
@@ -16,6 +17,9 @@ PanelWindow {
 
     required property var menu
     required property var ajustes
+    required property var rapidas
+    required property var central
+    readonly property string idioma: ({ "br": "PT", "pt": "PT", "us": "EN", "us:intl": "EN", "latam": "ES" })[Preferencias.teclado] ?? Preferencias.teclado.slice(0, 2).toUpperCase()
     readonly property var bateria: UPower.displayDevice
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
@@ -62,11 +66,12 @@ PanelWindow {
     anchors {
         left: true
         right: true
-        bottom: true
+        bottom: !Preferencias.barraTopo
+        top: Preferencias.barraTopo
     }
     // Ocultar: a barra encolhe para uma tira e volta quando o mouse encosta embaixo.
     readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered
-    implicitHeight: escondida ? 2 : 52
+    implicitHeight: escondida ? 2 : Math.round(48 * Tema.densidade)
     exclusionMode: Preferencias.ocultarBarra ? ExclusionMode.Ignore : ExclusionMode.Auto
     color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
@@ -86,6 +91,7 @@ PanelWindow {
     }
 
     Rectangle {
+        y: Preferencias.barraTopo ? parent.height - 1 : 0
         width: parent.width
         height: 1
         color: Tema.linha
@@ -98,25 +104,12 @@ PanelWindow {
         spacing: 4
 
         Botao {
-            implicitWidth: 46
-            implicitHeight: 44
+            implicitWidth: 44
+            implicitHeight: 40
             onClicado: barra.menu.alternar()
 
-            Rectangle {
+            Marca {
                 anchors.centerIn: parent
-                width: 28
-                height: 28
-                radius: 8
-                color: Tema.destaque
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Cx"
-                    color: "#ffffff"
-                    font.family: Tema.fonte.family
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
-                }
             }
         }
 
@@ -161,22 +154,33 @@ PanelWindow {
                 required property var modelData
                 readonly property bool ativoAqui: modelData.janelas.some(t => t.activated)
 
-                implicitWidth: 46
-                implicitHeight: 44
+                implicitWidth: 44
+                implicitHeight: 40
                 ativo: ativoAqui
-                onClicado: barra.clicar(modelData)
+                onClicado: {
+                    miniaturas.esconder();
+                    barra.clicar(modelData);
+                }
                 onMeio: modelData.app?.execute()
-                // Botão direito fixa ou desafixa, como no Windows.
+                // Botão direito: janelas do app e ações, como no Windows.
                 onDireito: {
-                    const id = modelData.app?.id;
-                    if (id)
-                        Preferencias.fixar(id, !Preferencias.fixado(id));
+                    miniaturas.esconder();
+                    menuApp.abrir(modelData, entrada);
+                }
+                onSobreChanged: {
+                    if (sobre && modelData.janelas.length > 0 && !menuApp.visible) {
+                        espera.alvo = entrada;
+                        espera.restart();
+                    } else {
+                        espera.stop();
+                        sumir.restart();
+                    }
                 }
 
                 IconImage {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2
-                    implicitSize: 30
+                    implicitSize: 24
                     source: Quickshell.iconPath(entrada.modelData.app?.icon ?? "", "application-x-executable")
                 }
 
@@ -220,14 +224,23 @@ PanelWindow {
 
         Botao {
             simbolo: !barra.ligada ? "wifi_off" : barra.ligada.type === DeviceType.Wifi ? "wifi" : "lan"
-            onClicado: barra.ajustes.abrir("rede")
+            Accessible.name: qsTr("Configurações rápidas")
+            onClicado: barra.rapidas.alternar()
         }
 
-        // Clique abre o som; o botão do meio silencia.
+        Botao {
+            visible: Bluetooth.defaultAdapter?.enabled ?? false
+            simbolo: "bluetooth"
+            Accessible.name: "Bluetooth"
+            onClicado: barra.rapidas.alternar()
+        }
+
+        // Clique abre as configurações rápidas; o botão do meio silencia.
         Botao {
             visible: barra.som !== null
             simbolo: barra.som?.muted ? "volume_off" : "volume_up"
-            onClicado: barra.ajustes.abrir("som")
+            Accessible.name: qsTr("Som")
+            onClicado: barra.rapidas.alternar()
             onMeio: barra.som.muted = !barra.som.muted
         }
 
@@ -235,7 +248,13 @@ PanelWindow {
             visible: barra.bateria?.isLaptopBattery ?? false
             simbolo: "battery_full"
             rotulo: `${Math.round((barra.bateria?.percentage ?? 0) * 100)}%`
-            onClicado: barra.ajustes.abrir("energia")
+            onClicado: barra.rapidas.alternar()
+        }
+
+        Botao {
+            rotulo: barra.idioma
+            Accessible.name: qsTr("Teclado")
+            onClicado: barra.ajustes.abrir("teclado")
         }
 
         Item {
@@ -243,8 +262,13 @@ PanelWindow {
             height: 1
         }
 
+        // Data e hora: abrem a central de notificações.
         Column {
             anchors.verticalCenter: parent.verticalCenter
+
+            TapHandler {
+                onTapped: barra.central.alternar()
+            }
 
             Text {
                 anchors.right: parent.right
@@ -280,6 +304,36 @@ PanelWindow {
                 hoverEnabled: true
                 onClicked: Janelas.mostrarAreaDeTrabalho()
             }
+        }
+    }
+
+    MenuApp {
+        id: menuApp
+    }
+
+    Miniaturas {
+        id: miniaturas
+    }
+
+    // 300 ms parado sobre o app mostra as miniaturas; sair do ícone e delas esconde.
+    Timer {
+        id: espera
+
+        property Item alvo
+
+        interval: 300
+        onTriggered: miniaturas.mostrar(alvo.modelData, alvo)
+    }
+
+    Timer {
+        id: sumir
+
+        interval: 250
+        onTriggered: {
+            if (!miniaturas.sobre && !(miniaturas.alvo?.sobre ?? false))
+                miniaturas.esconder();
+            else
+                restart();
         }
     }
 }

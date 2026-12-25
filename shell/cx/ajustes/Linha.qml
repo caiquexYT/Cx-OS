@@ -16,8 +16,8 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.topMargin: 10
-        Layout.bottomMargin: 10
+        Layout.topMargin: 10 * Tema.densidade
+        Layout.bottomMargin: 10 * Tema.densidade
         spacing: 16
 
         ColumnLayout {

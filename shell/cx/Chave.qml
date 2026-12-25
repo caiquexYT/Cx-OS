@@ -23,7 +23,7 @@ Switch {
             width: 16
             height: 16
             radius: 8
-            color: chave.checked ? "#ffffff" : Tema.textoFraco
+            color: chave.checked ? Tema.destaqueContraste : Tema.textoFraco
 
             Behavior on x {
                 NumberAnimation {

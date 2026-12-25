@@ -9,3 +9,5 @@ Cx OS - distro Linux baseada em Arch + Hyprland, com shell Cx OS (fork do Caeles
 - "Secure Boot" desligado na tela de configuração da placa-mãe (BIOS). O Cx OS ainda não tem assinatura para ligar com ele.
 
 Ainda em desenvolvimento: foi testado só em máquina virtual, não em computador real.
+
+Os limites conhecidos estão em [PROBLEMAS-CONHECIDOS.md](PROBLEMAS-CONHECIDOS.md) e os testes em [HARDWARE.md](HARDWARE.md).

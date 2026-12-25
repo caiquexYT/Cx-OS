@@ -1,0 +1,8 @@
+#!/bin/sh
+# Super+Shift+S: escolhe uma área da tela, copia e guarda em Imagens/Capturas.
+area=$(slurp) || exit 0
+pasta="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Capturas"
+mkdir -p "$pasta"
+arquivo="$pasta/captura-$(date +%Y-%m-%d_%H-%M-%S).png"
+grim -g "$area" "$arquivo" && wl-copy --type image/png < "$arquivo" &&
+  notify-send "Captura guardada" "Copiada e salva em Imagens/Capturas"

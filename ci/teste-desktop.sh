@@ -13,19 +13,25 @@ install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
 hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)
-hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
 hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("/usr/local/bin/cx-geometria"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("/usr/local/bin/cx-material"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd("/usr/local/bin/cx-copiar"))
 hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
+<<<<<<< HEAD
 hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
 hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
 hl.bind("SUPER + C", hl.dsp.exec_cmd("/usr/local/bin/cx-cores"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
+=======
+hl.bind("SUPER + X", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
+>>>>>>> cx-os
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
@@ -35,6 +41,40 @@ LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
 chmod 755 "$R/usr/local/bin/cx-geometria"
+# O que o portal conta aos apps sobre o visual (claro/escuro, cor, contraste).
+cat > "$R/usr/local/bin/cx-portal" <<'SH'
+#!/bin/sh
+for k in color-scheme accent-color contrast; do
+  echo "portal $k: $(gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
+    --method org.freedesktop.portal.Settings.ReadOne org.freedesktop.appearance $k 2>&1)" >/dev/ttyS0
+done
+SH
+echo "cxos-compatibilidade >/dev/ttyS0" >>"$R/usr/local/bin/cx-portal"
+chmod 755 "$R/usr/local/bin/cx-portal"
+# Histórico ligado e um texto copiado, para a captura do Super+V.
+cat > "$R/usr/local/bin/cx-copiar" <<'SH'
+#!/bin/sh
+pkill -x qs; sleep 1
+echo '{"historicoCopia":true}' > "$HOME/.config/cxos/ajustes.json"
+qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+sleep 6
+printf 'Texto copiado no teste' | wl-copy
+SH
+chmod 755 "$R/usr/local/bin/cx-copiar"
+# Materiais da barra (tingido, depois vidro, tema escuro): troca os Ajustes e reabre a interface.
+cat > "$R/usr/local/bin/cx-material" <<'SH'
+#!/bin/sh
+n=$(cat /tmp/cx-material 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-material
+case $n in
+  0) j='{"material":"tingido","tema":"claro"}' ;;
+  *) j='{"material":"vidro","tema":"escuro"}' ;;
+esac
+pkill -x qs; sleep 1
+echo "$j" > "$HOME/.config/cxos/ajustes.json"
+echo "material: $j" >/dev/ttyS0
+qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+SH
+chmod 755 "$R/usr/local/bin/cx-material"
 cat > "$R/usr/local/bin/cx-monitores" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
@@ -90,11 +130,13 @@ cat > "$R/usr/local/bin/cx-cores" <<'SH'
 #!/bin/sh
 n=$(cat /tmp/cx-cor 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-cor
 case $n in
-  0) j='{"escuro":true}' ;;
-  1) j='{"destaque":"#c4612a"}' ;;
-  2) j='{"escuro":true,"destaque":"#7b57c9"}' ;;
-  3) j='{"corFundo":"#808080"}' ;;
-  *) j='{"corFundo":"#2f8a4a","corTexto":"#ffffff"}' ;;
+  0) j='{}' ;; # preto de fábrica
+  1) j='{"tema":"claro","destaque":"#a8531f"}' ;;
+  2) j='{"tema":"escuro","destaque":"#7455b5"}' ;;
+  3) j='{"tema":"claro","corFundo":"#808080"}' ;;
+  4) j='{"tema":"claro","corFundo":"#2f8a4a","corTexto":"#ffffff"}' ;;
+  5) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp"}' ;; # dia e hora sobre uma foto
+  *) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp","mostrarDiaHora":false}' ;;
 esac
 pkill -x qs; sleep 1
 echo "$j" > "$HOME/.config/cxos/ajustes.json"

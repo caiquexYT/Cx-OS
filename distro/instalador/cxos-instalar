@@ -1,4 +1,8 @@
 #!/bin/sh
 # Abre o instalador como administrador (só na sessão ao vivo, que não pede senha) e guarda o registro
-# em /tmp/cxos-instalador.log (e na porta serial, quando houver, para os testes).
+# em /tmp/cxos-instalador.log (e na porta serial, quando houver, para os testes). Antes, mostra o que
+# vai funcionar neste computador; o instalador abre quando a pessoa continua ("--agora").
+if [ "${1:-}" != --agora ]; then
+  qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call compatibilidade abrir && exit 0
+fi
 exec sudo -E sh -c 'calamares -d 2>&1 | tee /tmp/cxos-instalador.log /dev/ttyS0 >/dev/null'

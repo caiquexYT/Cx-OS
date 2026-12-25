@@ -165,7 +165,7 @@ Hardware de referência: não definido. Confiança: média-baixa.
 
 Secure Boot: sem suporte; precisa ser desligado. O releng não tem modo de boot assinado.
 Persistência no pendrive: fora do escopo da primeira versão.
-Instalar ao lado do Windows: o Calamares reconhece NTFS e BitLocker. Orientação provisória: desligar Inicialização Rápida, suspender ou remover BitLocker e, de preferência, reduzir a partição pelo próprio Windows. Os limites reais são NÃO VERIFICADO até o teste em VM.
+Instalar ao lado do Windows: testado em VM com um Windows falso em 25/12 ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51776700673)): os documentos e o boot do Windows ficaram iguais, o Windows aparece no menu de boot e o Cx OS liga. Faltou no início o pacote ntfsprogs (a base o separou do ntfs-3g), sem o qual a opção não aparecia, e o menu de boot ignorava o detector de outros sistemas; os dois corrigidos. O Calamares reconhece NTFS e BitLocker. Orientação provisória: desligar Inicialização Rápida, suspender ou remover BitLocker e, de preferência, reduzir a partição pelo próprio Windows. Os limites reais são NÃO VERIFICADO até o teste em VM.
 
 ## D21. Aplicativos
 
@@ -264,7 +264,7 @@ Só foi testado abrir e fechar; abrir arquivos de verdade em cada um fica para a
 
 Ajustes (11 seções), boas-vindas e diálogo de senha são QML próprio sobre os serviços do Quickshell; só ocupam memória abertos. Instalador: Calamares 3.3.14 (último publicado no GitHub; a 3.4 fica no Codeberg, que este ambiente não alcança) com um patch: nada é escrito sem a pessoa digitar o nome de cada disco que será alterado. Tela de entrada com greetd. Sem senha de root; firewall fecha a entrada.
 
-Verificado em 25/12 ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690876), VM UEFI, disco vazio de 30 GB, commit b7377aa5): o instalador gráfico pede para digitar o nome do disco, instala, e o sistema instalado liga pelo disco, mostra a tela de entrada, aceita a senha e abre a área de trabalho com as boas-vindas. Três falhas anteriores foram corrigidas: botão Instalar escondido, conta do pendrive copiada para o sistema instalado, e arquivo de boot do pendrive. Não testado: BIOS, instalação ao lado do Windows, computador real.
+Verificado em 25/12 ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690876), VM UEFI, disco vazio de 30 GB, commit b7377aa5): o instalador gráfico pede para digitar o nome do disco, instala, e o sistema instalado liga pelo disco, mostra a tela de entrada, aceita a senha e abre a área de trabalho com as boas-vindas. Três falhas anteriores foram corrigidas: botão Instalar escondido, conta do pendrive copiada para o sistema instalado, e arquivo de boot do pendrive. Instalação em modo BIOS verificada no mesmo dia ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51785603870), disco vazio, tabela MBR). Não testado: computador real.
 
 ## D28. Visual novo, a seu pedido
 
@@ -293,6 +293,10 @@ Problemas relatados por terceiros, não reproduzidos aqui: quickshell [#1158](ht
 Como se mede: `ci/resistencia.sh` usa o desktop sem parar numa VM (menu, Ajustes, apps, vídeo, avisos, áreas de trabalho) e anota memória e processador a cada minuto e depois de cada rodada, parado. Ajustes > Desempenho mostra o mesmo num computador real e grava 1 hora num arquivo.
 
 Resultado do teste de 3 h (25/12, [execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51715242273), 30 rodadas, código anterior às correções abaixo; VM sem GPU): a memória da interface oscila e **não cresce** sem parar (2 GB: 390 a 533 MiB; 4 GB: 417 a 594 MiB); o Hyprland ficou em 219 a 256 MiB (2 GB) e subiu pouco no fim em 4 GB (263 para cerca de 280 MiB, não conclusivo); processador parado 0,0 a 0,3%; nenhum processo zumbi. A Loja ficava presa na memória (216 a 363 MiB) depois de fechada. A execução aparece como falha por um erro do próprio teste (procurava o processo pelo nome errado), já corrigido.
+
+Segunda rodada de 3 h, com a Loja encerrada quando fechada ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690868)): em 2 GB a interface parada ficou entre 291 e 397 MiB e o sistema usou 753 a 882 MiB (antes chegava a 1250); em 4 GB a interface ficou entre 532 e 592 MiB, sem crescimento claro, e o sistema em 1,2 a 1,3 GiB; processador parado 0,1 a 0,4%; nenhum zumbi. O GNOME Software fechou com falha (SIGSEGV) 2 vezes em 2 GB e 1 vez em 4 GB.
+
+Terceira rodada ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51769533797)): interface parada entre 285 e 476 MiB em 2 GB e entre 510 e 605 MiB em 4 GB (a última medição chegou a 649), sem crescimento constante; processador parado 0,1%; nenhum zumbi; o GNOME Software fechou com falha de novo. O passo de vídeo falhou por um defeito real, corrigido depois: sem driver 3D o mpv não abria vídeo nenhum (agora usa `vo=gpu-next,gpu,wlshm`).
 
 Mudanças: a Loja é encerrada quando fechada e parada (continuava na memória); memória comprimida (zram) e `fstrim.timer` no sistema instalado.
 

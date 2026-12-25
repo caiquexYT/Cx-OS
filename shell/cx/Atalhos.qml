@@ -13,6 +13,31 @@ Scope {
     required property var alternador
     required property var ajustes
     required property var boasVindas
+    required property var compatibilidade
+    required property var rapidas
+    required property var central
+    required property var copiados
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "rapidas"
+        description: qsTr("Configurações rápidas")
+        onPressed: root.rapidas.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "central"
+        description: qsTr("Central de notificações")
+        onPressed: root.central.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "copiados"
+        description: qsTr("Histórico da área de transferência")
+        onPressed: root.copiados.alternar()
+    }
 
     GlobalShortcut {
         appid: "cxos"
@@ -35,6 +60,14 @@ Scope {
         }
 
         target: "boasvindas"
+    }
+
+    IpcHandler {
+        function abrir(): void {
+            root.compatibilidade.abrir();
+        }
+
+        target: "compatibilidade"
     }
 
     GlobalShortcut {

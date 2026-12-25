@@ -1,19 +1,19 @@
 /* Instalador com o mesmo visual do sistema: fundo neutro, uma cor de destaque, um canto pequeno. */
-QWidget { background-color: #f6f7f9; color: #1d1f23; selection-background-color: #2f6bd8; selection-color: #ffffff; }
+QWidget { background-color: #0b0c0f; color: #f2f3f5; selection-background-color: #e8e8ea; selection-color: #0b0c0f; }
 QLabel, QRadioButton, QCheckBox, QGroupBox { background: transparent; }
-QPushButton { background-color: #ffffff; border: 1px solid #d5d8de; border-radius: 8px; padding: 6px 16px; }
-QPushButton:hover { background-color: #d5d8de; }
-QPushButton:default, QPushButton:focus { border-color: #2f6bd8; }
-QPushButton:default { background-color: #2f6bd8; color: #ffffff; }
-QPushButton:disabled { background-color: #f6f7f9; color: #a3a7ae; border-color: #ffffff; }
-QLineEdit, QComboBox, QSpinBox { background-color: #ffffff; border: 1px solid #d5d8de; border-radius: 8px; padding: 4px 8px; }
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #2f6bd8; }
-QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #ffffff; alternate-background-color: #ffffff; border: 1px solid #d5d8de; }
-QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #5d626b; }
+QPushButton { background-color: #16171b; border: 1px solid #2a2b31; border-radius: 8px; padding: 6px 16px; }
+QPushButton:hover { background-color: #2a2b31; }
+QPushButton:default, QPushButton:focus { border-color: #e8e8ea; }
+QPushButton:default { background-color: #e8e8ea; color: #0b0c0f; }
+QPushButton:disabled { background-color: #0b0c0f; color: #5f626a; border-color: #16171b; }
+QLineEdit, QComboBox, QSpinBox { background-color: #16171b; border: 1px solid #2a2b31; border-radius: 8px; padding: 4px 8px; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #e8e8ea; }
+QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #16171b; alternate-background-color: #16171b; border: 1px solid #2a2b31; }
+QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #74767e; }
 QRadioButton::indicator { border-radius: 8px; }
 QCheckBox::indicator { border-radius: 2px; }
-QRadioButton::indicator:checked, QCheckBox::indicator:checked { background-color: #2f6bd8; border-color: #2f6bd8; }
-QRadioButton::indicator:disabled { border-color: #d5d8de; }
-QProgressBar { background-color: #ffffff; border: none; border-radius: 8px; text-align: center; }
-QProgressBar::chunk { background-color: #2f6bd8; border-radius: 8px; }
-QToolTip { background-color: #ffffff; color: #1d1f23; border: 1px solid #d5d8de; }
+QRadioButton::indicator:checked, QCheckBox::indicator:checked { background-color: #e8e8ea; border-color: #e8e8ea; }
+QRadioButton::indicator:disabled { border-color: #2a2b31; }
+QProgressBar { background-color: #16171b; border: none; border-radius: 8px; text-align: center; }
+QProgressBar::chunk { background-color: #e8e8ea; border-radius: 8px; }
+QToolTip { background-color: #16171b; color: #f2f3f5; border: 1px solid #2a2b31; }

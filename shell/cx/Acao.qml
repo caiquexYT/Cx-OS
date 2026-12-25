@@ -10,19 +10,18 @@ Button {
     leftPadding: 14
     rightPadding: 14
     font: Tema.fonte
-    opacity: enabled ? 1 : 0.45
 
     background: Rectangle {
         radius: Tema.raio
-        color: acao.highlighted ? Tema.destaque : acao.hovered ? Tema.linha : acao.flat ? "transparent" : Tema.fundoAlto
-        border.width: acao.visualFocus ? 1 : 0
-        border.color: Tema.texto
+        color: !acao.enabled ? Tema.fundoAlto : acao.highlighted ? (acao.down ? Qt.darker(Tema.destaque, 1.15) : Tema.destaque) : acao.down ? Tema.linhaForte : acao.hovered ? Tema.linha : acao.flat ? "transparent" : Tema.fundoAlto
+        border.width: acao.visualFocus ? 2 : 0
+        border.color: Tema.foco
     }
 
     contentItem: Text {
         text: acao.text
         font: acao.font
-        color: acao.highlighted ? "#ffffff" : Tema.texto
+        color: !acao.enabled ? Tema.textoInativo : acao.highlighted ? Tema.destaqueContraste : Tema.texto
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

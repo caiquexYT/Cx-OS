@@ -1,5 +1,6 @@
 // Tela de bloqueio. Só trava; destravar é sempre com a senha (não há comando para isso).
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pam
@@ -52,17 +53,30 @@ Scope {
         WlSessionLockSurface {
             color: Tema.fundo
 
+            // As ondas paradas, ou a foto escolhida, desfocada uma vez.
             OndasDesenho {
                 anchors.fill: parent
                 visible: !Preferencias.papel
             }
 
             Image {
+                id: papel
+
                 anchors.fill: parent
-                visible: !!Preferencias.papel
+                visible: !!Preferencias.papel && GraphicsInfo.api === GraphicsInfo.Software
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: width
                 source: Preferencias.papel ? "file://" + Preferencias.papel : ""
+            }
+
+            MultiEffect {
+                anchors.fill: papel
+                visible: !!Preferencias.papel && !papel.visible
+                source: papel
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blur: 1
+                blurMax: 48
             }
 
             // Escurece o papel para o texto branco ter contraste em qualquer foto.
@@ -109,7 +123,7 @@ Scope {
                     Text {
                         anchors.centerIn: parent
                         text: (Quickshell.env("USER") ?? "").charAt(0).toUpperCase()
-                        color: "#ffffff"
+                        color: Tema.destaqueContraste
                         font.family: Tema.fonte.family
                         font.pixelSize: 36
                     }

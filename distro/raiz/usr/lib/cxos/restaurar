@@ -1,0 +1,16 @@
+#!/bin/sh
+# Volta o sistema a uma cópia feita antes de uma mudança. Os arquivos pessoais (/home) não mudam.
+# Uso: restaurar NÚMERO (como administrador). Vale depois de reiniciar.
+set -eu
+n=${1:-}
+case $n in '' | *[!0-9]*) echo "uso: $0 NÚMERO" >&2; exit 2 ;; esac
+# /.snapshots é sempre o disco de verdade, mesmo quando se ligou por uma cópia (aí a raiz é outra).
+disco=$(findmnt -no SOURCE /.snapshots | sed 's/\[.*//')
+topo=$(mktemp -d)
+mount -o subvolid=5 "$disco" "$topo"
+trap 'umount "$topo"; rmdir "$topo"' EXIT
+copia=$topo/@snapshots/$n/snapshot
+[ -d "$copia" ] || { echo "a cópia $n não existe" >&2; exit 1; }
+antes=$topo/@antes-$(date +%Y%m%d-%H%M%S)
+mv "$topo/@" "$antes" # o sistema de agora fica guardado; nada é apagado
+btrfs subvolume snapshot "$copia" "$topo/@" || { mv "$antes" "$topo/@"; exit 1; }

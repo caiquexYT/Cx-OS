@@ -25,9 +25,10 @@ Item {
 
         property real tempo: desenho.tempo
         property real proporcao: width / Math.max(1, height)
-        property color sombra: desenho.tingir(desenho.escuro ? "#030405" : "#000000", 0.12)
-        property color meio: desenho.tingir(desenho.escuro ? "#15171c" : "#808080", desenho.escuro ? 0.3 : 0.45)
-        property color luz: desenho.tingir(desenho.escuro ? "#383c45" : "#ffffff", desenho.escuro ? 0.4 : 0.12)
+        // No escuro, quase preto (o céu fica perto do fundo do sistema).
+        property color sombra: desenho.tingir("#000000", 0.12)
+        property color meio: desenho.tingir(desenho.escuro ? "#0c0d10" : "#808080", desenho.escuro ? 0.3 : 0.45)
+        property color luz: desenho.tingir(desenho.escuro ? "#25262b" : "#ffffff", desenho.escuro ? 0.4 : 0.12)
         fragmentShader: "file://" + Quickshell.shellPath("cx/fundo/ondas.frag.qsb")
     }
 }

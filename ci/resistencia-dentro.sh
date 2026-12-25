@@ -3,6 +3,7 @@
 # Prefixos na serial: AM (amostra por minuto), REPOUSO (parado, fim de cada ciclo), SOBROU, ABRIU, ERRO, CICLO.
 exec >/dev/ttyS0 2>&1
 set -u
+ffmpeg -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -t 60 -pix_fmt yuv420p /tmp/video.mp4 # vídeo de teste
 minutos=$(sed -n 's/.*cx\.resistencia=\([0-9]*\).*/\1/p' /proc/cmdline)
 QS=(qs -p /etc/xdg/quickshell/cxos/cx.qml)
 SECOES="sistema tela som notificacoes energia armazenamento desempenho bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre"
@@ -65,7 +66,7 @@ while [ "$(date +%s)" -lt "$fim" ]; do
   dsp 'hl.dsp.focus({ workspace = 2 })'; sleep 1; dsp 'hl.dsp.focus({ workspace = 1 })'; sleep 1
   fechar
   echo video >/tmp/fase
-  dsp 'hl.dsp.exec_cmd([[mpv --no-audio --length=60 --log-file=/tmp/mpv.log av://lavfi:testsrc=size=1280x720:rate=30]])'; sleep 30
+  dsp 'hl.dsp.exec_cmd([[mpv --no-audio --length=60 --log-file=/tmp/mpv.log /tmp/video.mp4]])'; sleep 30
   echo "ABRIU video janelas=$(janelas)"
   [ "$(janelas)" != 0 ] || { echo "ERRO o vídeo não abriu:"; grep -E '\[(e|f)\]|rror|ailed' /tmp/mpv.log | head -8; }
   sleep 35; fechar
