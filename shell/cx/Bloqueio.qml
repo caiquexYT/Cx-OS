@@ -51,19 +51,29 @@ Scope {
         id: trava
 
         WlSessionLockSurface {
+            id: superficie
+
             color: Tema.fundo
 
-            // As ondas paradas, ou a foto escolhida, desfocada uma vez.
+            // As ondas paradas, a foto escolhida desfocada uma vez, ou uma cor lisa.
+            readonly property bool comFoto: Preferencias.bloqueioFundo === "area" && !!Preferencias.papel
+
             OndasDesenho {
                 anchors.fill: parent
-                visible: !Preferencias.papel
+                visible: !superficie.comFoto && Preferencias.bloqueioFundo !== "cor"
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                visible: Preferencias.bloqueioFundo === "cor"
+                color: Preferencias.corFundo || "#0b0c0f"
             }
 
             Image {
                 id: papel
 
                 anchors.fill: parent
-                visible: !!Preferencias.papel && GraphicsInfo.api === GraphicsInfo.Software
+                visible: superficie.comFoto && GraphicsInfo.api === GraphicsInfo.Software
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: width
                 source: Preferencias.papel ? "file://" + Preferencias.papel : ""
@@ -71,7 +81,7 @@ Scope {
 
             MultiEffect {
                 anchors.fill: papel
-                visible: !!Preferencias.papel && !papel.visible
+                visible: superficie.comFoto && !papel.visible
                 source: papel
                 autoPaddingEnabled: false
                 blurEnabled: true
@@ -97,16 +107,17 @@ Scope {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: Qt.formatDateTime(relogio.date, "HH:mm")
+                    text: Qt.formatDateTime(relogio.date, Preferencias.relogio12h ? "h:mm AP" : "HH:mm")
                     color: "#ffffff"
                     font.family: Tema.fonte.family
-                    font.pixelSize: 96
+                    font.pixelSize: Preferencias.bloqueioRelogio === "grande" ? 144 : 96
                     font.weight: Font.DemiBold
                 }
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: 32
+                    visible: Preferencias.bloqueioData
                     text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
                     color: "#ffffff"
                     font.family: Tema.fonte.family
@@ -117,6 +128,7 @@ Scope {
                     Layout.alignment: Qt.AlignHCenter
                     implicitWidth: 88
                     implicitHeight: 88
+                    visible: Preferencias.bloqueioAvatar
                     radius: 44
                     color: Tema.destaque
 

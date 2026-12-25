@@ -125,4 +125,22 @@ Rectangle {
             }
         }
     }
+
+    // Widgets ligados, no lugar em que ficam.
+    Repeater {
+        model: [[previa.v.mostrarUso, previa.v.usoX, previa.v.usoY], [previa.v.mostrarNotas, previa.v.notasX, previa.v.notasY]]
+
+        Rectangle {
+            required property var modelData
+
+            visible: modelData[0]
+            x: Math.min(previa.width - width - 2, previa.width * modelData[1])
+            y: previa.height * modelData[2]
+            width: 24
+            height: 18
+            radius: previa.canto / 2
+            color: previa.cores.cartao
+            border.color: previa.cores.linha
+        }
+    }
 }

@@ -24,6 +24,8 @@ PanelWindow {
     color: Tema.fundo
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "cxos-papel"
+    // Só com as notas na tela o papel aceita teclado (ao clicar nelas).
+    WlrLayershell.keyboardFocus: Preferencias.mostrarNotas ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     FileView {
         id: escolha
@@ -141,6 +143,20 @@ PanelWindow {
                 if (event.button === Qt.RightButton)
                     papel.menuRelogio.abrir(papel.screen, widget.x, widget.x + widget.width, widget.y);
             }
+        }
+    }
+
+    Loader {
+        active: Preferencias.mostrarUso
+        sourceComponent: UsoPc {
+            area: papel.contentItem
+        }
+    }
+
+    Loader {
+        active: Preferencias.mostrarNotas
+        sourceComponent: Notas {
+            area: papel.contentItem
         }
     }
 }

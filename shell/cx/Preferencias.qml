@@ -67,6 +67,17 @@ Singleton {
     property alias blocos: dados.blocos // ordem das configurações rápidas
     property alias historicoCopia: dados.historicoCopia
     property alias avisoSegundos: dados.avisoSegundos
+    property alias mostrarNotas: dados.mostrarNotas
+    property alias mostrarUso: dados.mostrarUso
+    property alias notasX: dados.notasX
+    property alias notasY: dados.notasY
+    property alias usoX: dados.usoX
+    property alias usoY: dados.usoY
+    property alias notas: dados.notas // texto da pessoa: fica fora dos modelos
+    property alias bloqueioFundo: dados.bloqueioFundo
+    property alias bloqueioData: dados.bloqueioData
+    property alias bloqueioAvatar: dados.bloqueioAvatar
+    property alias bloqueioRelogio: dados.bloqueioRelogio
     property alias barraCentro: dados.barraCentro
     property alias mostrarPesquisa: dados.mostrarPesquisa
     property alias mostrarData: dados.mostrarData
@@ -121,14 +132,18 @@ Singleton {
             barraTopo: false, barraCentro: true, barraAltura: "normal", iconeTamanho: "normal", mostrarPesquisa: true, mostrarData: true, segundos: false, ocultarBarra: false, mostrarRecentes: true,
             cantos: "padrao", sombras: true, material: "solido", opacidadeVidro: 0.85, opacidadeJanelas: 1, movimento: "normal", densidade: "normal",
             borda: 1, bordaDestaque: false, tituloAltura: "normal", botoesEsquerda: false, tituloCentro: false,
-            fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5 })
+            fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5,
+            mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.05, usoX: 0.015, usoY: 0.05,
+            bloqueioFundo: "area", bloqueioData: true, bloqueioAvatar: true, bloqueioRelogio: "normal" })
     // Listas de valores, faixas de números ou o formato de textos; o resto só confere o tipo.
     readonly property var regras: ({ tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"],
             densidade: ["compacta", "normal", "confortavel"], cantos: ["quadrado", "padrao", "arredondado"], barraAltura: ["pequena", "normal", "grande"],
             iconeTamanho: ["pequeno", "normal", "grande"], tituloAltura: ["pequena", "normal", "grande"], fonte: fontes, relogioEstilo: ["tracado", "fina", "forte", "mono"],
             destaque: /^#[0-9a-f]{6}$/i, corFundo: /^(#[0-9a-f]{6})?$/i, corTexto: /^(#[0-9a-f]{6})?$/i, papel: /^(\/[^\n]*)?$/,
             textoEscala: { de: 1, ate: 2 }, relogioTamanho: { de: 0.6, ate: 1.8 }, relogioOpacidade: { de: 0.25, ate: 1 }, relogioX: { de: 0, ate: 1 }, relogioY: { de: 0, ate: 1 },
-            opacidadeVidro: { de: 0.5, ate: 1 }, opacidadeJanelas: { de: 0.7, ate: 1 }, cursorTamanho: { de: 24, ate: 64 }, borda: { de: 0, ate: 3 }, avisoSegundos: { de: 2, ate: 30 } })
+            opacidadeVidro: { de: 0.5, ate: 1 }, opacidadeJanelas: { de: 0.7, ate: 1 }, cursorTamanho: { de: 24, ate: 64 }, borda: { de: 0, ate: 3 }, avisoSegundos: { de: 2, ate: 30 },
+            notasX: { de: 0, ate: 1 }, notasY: { de: 0, ate: 1 }, usoX: { de: 0, ate: 1 }, usoY: { de: 0, ate: 1 },
+            bloqueioFundo: ["area", "ondas", "cor"], bloqueioRelogio: ["normal", "grande"] })
 
     function valorValido(chave, v) {
         if (!(chave in fabrica) || typeof v !== typeof fabrica[chave])
@@ -449,6 +464,17 @@ Singleton {
             property var blocos: ["wifi", "bluetooth", "foco", "economia", "luz"]
             property bool historicoCopia: false
             property int avisoSegundos: 5
+            property bool mostrarNotas: false
+            property bool mostrarUso: false
+            property real notasX: 0.84
+            property real notasY: 0.05
+            property real usoX: 0.015
+            property real usoY: 0.05
+            property string notas: ""
+            property string bloqueioFundo: "area"
+            property bool bloqueioData: true
+            property bool bloqueioAvatar: true
+            property string bloqueioRelogio: "normal"
             property bool barraCentro: true
             property bool mostrarPesquisa: true
             property bool mostrarData: true

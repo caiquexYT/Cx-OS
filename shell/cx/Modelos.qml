@@ -331,7 +331,7 @@ LazyLoader {
                         spacing: 2
 
                         Repeater {
-                            model: [["cores", qsTr("Cores")], ["fundo", qsTr("Fundo")], ["relogio", qsTr("Dia e hora")], ["barra", qsTr("Barra e menu")], ["janelas", qsTr("Janelas")], ["letras", qsTr("Letras e ponteiro")]]
+                            model: [["cores", qsTr("Cores")], ["fundo", qsTr("Fundo")], ["relogio", qsTr("Dia e hora")], ["widgets", qsTr("Widgets")], ["bloqueio", qsTr("Tela de bloqueio")], ["barra", qsTr("Barra e menu")], ["janelas", qsTr("Janelas")], ["letras", qsTr("Letras e ponteiro")]]
 
                             Botao {
                                 required property var modelData
@@ -366,7 +366,7 @@ LazyLoader {
                                 id: opcoes
 
                                 width: parent.width - 14
-                                sourceComponent: ({ cores: abaCores, fundo: abaFundo, relogio: abaRelogio, barra: abaBarra, janelas: abaJanelas, letras: abaLetras })[modelos.aba]
+                                sourceComponent: ({ cores: abaCores, fundo: abaFundo, relogio: abaRelogio, widgets: abaWidgets, bloqueio: abaBloqueio, barra: abaBarra, janelas: abaJanelas, letras: abaLetras })[modelos.aba]
                                 onSourceComponentChanged: rolagem.contentY = 0
                             }
                         }
@@ -450,6 +450,59 @@ LazyLoader {
                 OpcoesRelogio {
                     Layout.fillWidth: true
                     visible: Preferencias.mostrarDiaHora
+                }
+            }
+        }
+
+        Component {
+            id: abaWidgets
+
+            ColumnLayout {
+                spacing: 0
+
+                Chavinha {
+                    nome: qsTr("Notas")
+                    detalhe: qsTr("Um bloco para escrever na área de trabalho. Arraste pelo título.")
+                    chave: "mostrarNotas"
+                }
+
+                Chavinha {
+                    nome: qsTr("Uso do computador")
+                    detalhe: qsTr("Processador e memória, conferidos a cada 2 segundos.")
+                    chave: "mostrarUso"
+                }
+            }
+        }
+
+        Component {
+            id: abaBloqueio
+
+            ColumnLayout {
+                spacing: 0
+
+                Escolher {
+                    nome: qsTr("Fundo do bloqueio")
+                    chave: "bloqueioFundo"
+                    valores: ["area", "ondas", "cor"]
+                    nomes: [qsTr("Igual à área de trabalho"), qsTr("Ondas paradas"), qsTr("Cor lisa")]
+                }
+
+                Escolher {
+                    nome: qsTr("Tamanho da hora")
+                    chave: "bloqueioRelogio"
+                    valores: ["normal", "grande"]
+                    nomes: [qsTr("Normal"), qsTr("Grande")]
+                }
+
+                Chavinha {
+                    nome: qsTr("Mostrar a data")
+                    chave: "bloqueioData"
+                }
+
+                Chavinha {
+                    nome: qsTr("Mostrar a inicial do nome")
+                    detalhe: qsTr("Super+L bloqueia para ver.")
+                    chave: "bloqueioAvatar"
                 }
             }
         }

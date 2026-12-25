@@ -239,4 +239,18 @@ Pagina {
         Layout.fillWidth: true
         visible: Preferencias.mostrarDiaHora
     }
+
+    Liga {
+        nome: qsTr("Notas")
+        detalhe: qsTr("Um bloco para escrever na área de trabalho.")
+        ligado: Preferencias.mostrarNotas
+        onMudou: v => Preferencias.mostrarNotas = v
+    }
+
+    Liga {
+        nome: qsTr("Uso do computador")
+        detalhe: qsTr("Processador e memória na área de trabalho.")
+        ligado: Preferencias.mostrarUso
+        onMudou: v => Preferencias.mostrarUso = v
+    }
 }
