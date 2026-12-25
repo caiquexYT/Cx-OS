@@ -36,7 +36,7 @@ mandar("")
 _, achou = esperar(rb"login: |\$ $")
 if b"login" in achou.group(0):
     mandar("cx")
-    esperar(rb"assword: ")
+    esperar(rb"(assword|enha): ")  # em pt-BR o login pergunta "Senha:"
     mandar(senha)
     esperar(rb"\$ ")
 mandar(f"stty -echo; export SYSTEMD_PAGER=cat; s() {{ echo {senha} | sudo -S -p '' \"$@\"; }}; echo CX''PRONTO")
