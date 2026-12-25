@@ -264,7 +264,7 @@ LazyLoader {
 
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
-                        implicitHeight: 92
+                        implicitHeight: 100
                         radius: Tema.raio
                         color: area.containsMouse ? Tema.cartao : "transparent"
 
@@ -280,6 +280,8 @@ LazyLoader {
                             y: 64
                             width: parent.width - 8
                             horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
                             elide: Text.ElideRight
                             text: fixado.modelData.name
                             color: Tema.texto
