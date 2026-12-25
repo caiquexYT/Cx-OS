@@ -5,6 +5,9 @@ import calamares.slideshow 1.0
 Presentation {
     id: apresentacao
 
+    // Sem isto a área de instalação fica branca no meio do instalador preto.
+    Rectangle { anchors.fill: parent; color: "#0b0c0f" }
+
     Slide {
         Text {
             anchors.centerIn: parent
@@ -12,6 +15,7 @@ Presentation {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             font.pixelSize: 18
+            color: "#f2f3f5"
             text: "Instalando o Cx OS.\nNão desligue o computador."
         }
     }
