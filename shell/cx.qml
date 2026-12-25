@@ -70,5 +70,6 @@ ShellRoot {
     Autorizacao {}
     BoasVindas { id: primeiraVez }
     Compatibilidade { id: esteComputador }
-    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; rapidas: painelRapido; central: centralAvisos; copiados: historico }
+    ProgramaWindows { id: programaDoWindows }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; programaWindows: programaDoWindows; rapidas: painelRapido; central: centralAvisos; copiados: historico }
 }

@@ -106,6 +106,7 @@ PanelWindow {
         Botao {
             implicitWidth: 44
             implicitHeight: 40
+            nome: qsTr("Menu Cx")
             onClicado: barra.menu.alternar()
 
             Marca {
@@ -157,6 +158,7 @@ PanelWindow {
                 implicitWidth: 44
                 implicitHeight: 40
                 ativo: ativoAqui
+                nome: modelData.app?.name ?? ""
                 onClicado: {
                     miniaturas.esconder();
                     barra.clicar(modelData);
@@ -212,6 +214,7 @@ PanelWindow {
 
                 required property var modelData
 
+                nome: modelData.title || modelData.id
                 onClicado: modelData.activate()
 
                 IconImage {
@@ -248,6 +251,7 @@ PanelWindow {
             visible: barra.bateria?.isLaptopBattery ?? false
             simbolo: "battery_full"
             rotulo: `${Math.round((barra.bateria?.percentage ?? 0) * 100)}%`
+            nome: qsTr("Bateria %1").arg(rotulo)
             onClicado: barra.rapidas.alternar()
         }
 

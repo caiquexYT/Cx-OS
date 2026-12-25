@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Programa do Windows
+Comment=Explica como tentar abrir um programa do Windows
+Exec=qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call windows abrir %f
+Icon=application-x-executable
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-ne-executable;

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.cx
 
 Pagina {
@@ -42,6 +43,16 @@ Pagina {
         ligado: Preferencias.reduzirMovimento
         onMudou: v => {
             Preferencias.movimento = v ? "reduzido" : "normal";
+        }
+    }
+
+    Linha {
+        nome: qsTr("Leitor de tela")
+        detalhe: qsTr("Fala o que está na tela (Orca). Também com Super + Alt + S.")
+
+        Acao {
+            text: qsTr("Ligar ou desligar")
+            onClicked: Quickshell.execDetached(["cxos-leitor"])
         }
     }
 

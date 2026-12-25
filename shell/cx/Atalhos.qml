@@ -14,6 +14,7 @@ Scope {
     required property var ajustes
     required property var boasVindas
     required property var compatibilidade
+    required property var programaWindows
     required property var rapidas
     required property var central
     required property var copiados
@@ -68,6 +69,14 @@ Scope {
         }
 
         target: "compatibilidade"
+    }
+
+    IpcHandler {
+        function abrir(caminho: string): void {
+            root.programaWindows.abrir(caminho);
+        }
+
+        target: "windows"
     }
 
     GlobalShortcut {

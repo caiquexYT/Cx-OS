@@ -3,6 +3,9 @@
 set -eu
 install -m644 /usr/share/cxos-instalador/greetd.toml /etc/greetd/config.toml
 install -m644 /usr/share/cxos-instalador/nftables.conf /etc/nftables.conf
+# Achar impressoras na rede (mDNS), sem anunciar este computador.
+sed -i '/^hosts:/ s/resolve/mdns_minimal [NOTFOUND=return] resolve/' /etc/nsswitch.conf
+sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' /etc/avahi/avahi-daemon.conf
 pacman-key --init
 pacman-key --populate archlinux
 pacman -Rns --noconfirm calamares-cxos mkinitcpio-archiso syslinux memtest86+ memtest86+-efi

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Liga ou desliga o leitor de tela (Orca). Super + Alt + S, ou Ajustes > Acessibilidade.
+if pkill -f '(^|/)orca( |$)'; then
+  gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled false
+else
+  gsettings set org.gnome.desktop.interface toolkit-accessibility true
+  gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled true
+  exec orca
+fi

@@ -153,6 +153,7 @@ hl.bind("SUPER + A", hl.dsp.global("cxos:rapidas"))
 hl.bind("SUPER + N", hl.dsp.global("cxos:central"))
 hl.bind("SUPER + V", hl.dsp.global("cxos:copiados"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("cxos-captura"))
+hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("cxos-leitor"))
 hl.bind("ALT + F4", hl.dsp.window.close())
 -- Alt+Tab: o Alt solto escolhe. "transparent" faz o soltar disparar mesmo depois do Tab.
 hl.bind("ALT + Tab", hl.dsp.global("cxos:alternar"))

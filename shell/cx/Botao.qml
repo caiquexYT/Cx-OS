@@ -11,6 +11,11 @@ Rectangle {
     property string rotulo
     property bool ativo: false
     property bool apagado: false
+    property string nome: rotulo // lido pelo leitor de tela
+
+    Accessible.role: Accessible.Button
+    Accessible.name: nome
+    Accessible.onPressAction: clicado()
 
     readonly property alias sobre: area.containsMouse
     signal clicado
