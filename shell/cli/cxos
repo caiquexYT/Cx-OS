@@ -86,6 +86,16 @@ case "${1:-}" in
         while [ "$(date +%s)" -lt "$fim" ]; do medir >>"$arquivo"; sleep 29; done ;;
       *) echo "cxos: uso: cxos medir [gravar MINUTOS]" >&2; exit 2 ;;
     esac ;;
+  loja-encerrar) # fechada, a Loja segue na memória (centenas de MB): encerra quando parar de trabalhar
+    gasto() { local p t=0; for p in $(pgrep -x gnome-software); do t=$((t + $(sed 's/.*) //' "${CXOS_PROC:-/proc}/$p/stat" 2>/dev/null | awk '{print $12 + $13}'))); done; echo "$t"; }
+    parada=0
+    while pgrep -x gnome-software >/dev/null; do
+      if hyprctl clients | grep -q 'class: org.gnome.Software'; then exit 0; fi
+      antes=$(gasto); sleep 60; depois=$(gasto)
+      # Instalando ou atualizando ela gasta processador; só encerra depois de 3 minutos quase sem gastar.
+      if [ $((depois - antes)) -lt 100 ]; then parada=$((parada + 1)); else parada=0; fi
+      if [ "$parada" -ge 3 ]; then exec gnome-software --quit; fi
+    done ;;
   info)
     printf '%s\t%s\n' \
       "Nome do computador" "$(uname -n)" \

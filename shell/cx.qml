@@ -9,6 +9,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.cx
 
 ShellRoot {
@@ -23,6 +24,13 @@ ShellRoot {
             Papel { screen: tela.modelData }
             Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes }
         }
+    }
+
+    // Fechada, a Loja continua na memória; quando a janela dela some, pede para encerrar.
+    readonly property bool lojaAberta: Hyprland.toplevels.values.some(t => t.wayland?.appId === "org.gnome.Software")
+    onLojaAbertaChanged: {
+        if (!lojaAberta)
+            Quickshell.execDetached(["cxos", "loja-encerrar"]);
     }
 
     // Uma vez por sessão: a Loja passa a ver o Flathub e abrem os apps marcados em Ajustes > Ao ligar.
