@@ -66,7 +66,7 @@ cat > "$R/usr/local/bin/cx-coberto" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
 sleep 5
-echo "--- fundo com janela maximizada"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+echo "--- fundo com uma janela aberta"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
 echo CX-COBERTO
 SH
 chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"

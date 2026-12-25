@@ -1,5 +1,5 @@
-// Fundo de ondas com o dia e a hora. Só se mexe com placa de vídeo de verdade e quando dá para ver:
-// para com janela maximizada ou em tela cheia, na bateria, sem ninguém usando e com "reduzir movimento".
+// Fundo de ondas com o dia e a hora. Só se mexe com placa de vídeo de verdade e com a área de trabalho
+// livre: para com qualquer janela aberta, na bateria, sem ninguém usando e com "reduzir movimento".
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -14,7 +14,7 @@ Item {
     property var tela
     property bool placa: false
     property real tempo: 0 // uma volta de 24 s
-    readonly property bool animar: placa && Preferencias.animarFundo && !Preferencias.reduzirMovimento && !UPower.onBattery && !parado.isIdle && !(Hyprland.monitorFor(tela)?.activeWorkspace?.hasFullscreen ?? false)
+    readonly property bool animar: placa && Preferencias.animarFundo && !Preferencias.reduzirMovimento && !UPower.onBattery && !parado.isIdle && !(Hyprland.monitorFor(tela)?.activeWorkspace?.toplevels.values.length > 0)
 
     // Sem 3D o processador desenharia cada quadro: aí fica a imagem parada. CXOS_ANIMAR é para testes.
     Process {

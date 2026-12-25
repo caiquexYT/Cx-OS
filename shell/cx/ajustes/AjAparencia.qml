@@ -92,7 +92,7 @@ Pagina {
 
     Linha {
         nome: qsTr("Animar o fundo")
-        detalhe: qsTr("As ondas se mexem devagar. Param com janela maximizada, na bateria e sem placa de vídeo.")
+        detalhe: qsTr("As ondas se mexem devagar com a área de trabalho livre. Param na bateria e sem placa de vídeo.")
 
         Chave {
             checked: Preferencias.animarFundo
