@@ -165,7 +165,7 @@ Hardware de referência: não definido. Confiança: média-baixa.
 
 Secure Boot: sem suporte; precisa ser desligado. O releng não tem modo de boot assinado.
 Persistência no pendrive: fora do escopo da primeira versão.
-Instalar ao lado do Windows: o Calamares reconhece NTFS e BitLocker. Orientação provisória: desligar Inicialização Rápida, suspender ou remover BitLocker e, de preferência, reduzir a partição pelo próprio Windows. Os limites reais são NÃO VERIFICADO até o teste em VM.
+Instalar ao lado do Windows: testado em VM com um Windows falso em 25/12 ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51776700673)): os documentos e o boot do Windows ficaram iguais, o Windows aparece no menu de boot e o Cx OS liga. Faltou no início o pacote ntfsprogs (a base o separou do ntfs-3g), sem o qual a opção não aparecia, e o menu de boot ignorava o detector de outros sistemas; os dois corrigidos. O Calamares reconhece NTFS e BitLocker. Orientação provisória: desligar Inicialização Rápida, suspender ou remover BitLocker e, de preferência, reduzir a partição pelo próprio Windows. Os limites reais são NÃO VERIFICADO até o teste em VM.
 
 ## D21. Aplicativos
 

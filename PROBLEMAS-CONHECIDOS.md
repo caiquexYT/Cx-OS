@@ -6,7 +6,7 @@ Atualizado em 25/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 
 - **Atualizar pode tirar a barra de título das janelas.** O Cx OS ainda não tem repositório próprio. Quando a base atualizar o Hyprland, o complemento que desenha os botões de fechar e minimizar deixa de carregar. Dá para fechar com Alt+F4. A interface do Cx OS também não recebe atualizações por enquanto. Decisão pendente do dono: onde publicar os pacotes (D4 e D22).
 - **Secure Boot** precisa estar desligado.
-- **Ao lado do Windows:** antes, desligue a Inicialização Rápida do Windows e suspenda o BitLocker. Faça cópia dos seus arquivos.
+- **Ao lado do Windows:** testado só com um Windows falso (arquivos de boot e documentos). Antes, desligue a Inicialização Rápida do Windows e suspenda o BitLocker. Faça cópia dos seus arquivos.
 - **Atualização sem volta:** não há cópia do sistema antes de atualizar.
 - A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
 - O pacote Quickshell da base foi compilado para uma versão anterior do Qt e avisa que pode travar. Não travou nos testes.
