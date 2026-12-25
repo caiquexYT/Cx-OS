@@ -22,6 +22,8 @@ hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
+hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
+hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
@@ -47,7 +49,27 @@ secao=$(echo sistema tela som notificacoes energia armazenamento desempenho blue
 echo "secao: $secao" >/dev/ttyS0
 exec qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir "$secao"
 SH
-chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao"
+# Fundo animado: a VM não tem 3D, então o processador desenha (pior caso). Mede no começo e 7 minutos
+# depois; a diferença de memória mostra se há vazamento (quickshell #1158). Depois, com janela maximizada.
+cat > "$R/usr/local/bin/cx-fundo" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+pkill -x qs; sleep 2
+CXOS_ANIMAR=1 qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+sleep 30
+echo "--- fundo animado"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+sleep 330
+echo "--- fundo animado, 7 min depois"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+echo CX-FUNDO
+SH
+cat > "$R/usr/local/bin/cx-coberto" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+sleep 5
+echo "--- fundo com janela maximizada"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+echo CX-COBERTO
+SH
+chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
 cat > "$R/usr/local/bin/cx-medir" <<'SH'
@@ -78,7 +100,7 @@ cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
 [Unit]
 ConditionKernelCommandLine=!cx.resistencia
 [Service]
-ExecStart=/bin/sh -c 'sleep 1500; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
+ExecStart=/bin/sh -c 'sleep 2400; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]
 WantedBy=multi-user.target
 CONF

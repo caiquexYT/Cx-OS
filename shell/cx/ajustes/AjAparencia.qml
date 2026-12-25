@@ -90,6 +90,16 @@ Pagina {
         }
     }
 
+    Linha {
+        nome: qsTr("Animar o fundo")
+        detalhe: qsTr("As ondas se mexem devagar. Param com janela maximizada, na bateria e sem placa de vídeo.")
+
+        Chave {
+            checked: Preferencias.animarFundo
+            onToggled: Preferencias.animarFundo = checked
+        }
+    }
+
     Text {
         Layout.topMargin: 16
         Layout.bottomMargin: 8
@@ -103,7 +113,7 @@ Pagina {
         spacing: 8
 
         Repeater {
-            model: [""].concat(pagina.fotos)
+            model: ["", Quickshell.shellPath("assets/wallpaper.webp")].concat(pagina.fotos)
 
             Rectangle {
                 id: foto
@@ -122,7 +132,7 @@ Pagina {
                     asynchronous: true
                     sourceSize.width: 336
                     fillMode: Image.PreserveAspectCrop
-                    source: foto.modelData ? "file://" + foto.modelData : Quickshell.shellPath("assets/wallpaper.webp")
+                    source: "file://" + (foto.modelData || Quickshell.shellPath("assets/ondas.webp"))
                 }
 
                 MouseArea {

@@ -78,7 +78,7 @@ ShellRoot {
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: width
-            source: Quickshell.shellPath("assets/wallpaper.webp")
+            source: Quickshell.shellPath("assets/ondas.webp")
         }
 
         Rectangle {

@@ -2,7 +2,7 @@
 """Usa o mouse e o teclado da VM pelo QMP, como uma pessoa faria.
 
 entrada.py SOQUETE ação ...
-  clicar X Y | duplo X Y | arrastar X1 Y1 X2 Y2 | baixar TECLA | soltar TECLA | tocar TECLA | esperar S
+  clicar X Y | duplo X Y | mover X Y | arrastar X1 Y1 X2 Y2 | baixar TECLA | soltar TECLA | tocar TECLA | esperar S
 """
 import json
 import socket
@@ -65,6 +65,8 @@ def main(soquete, acoes):
             if acao == "duplo":
                 time.sleep(0.05)
                 clique()
+        elif acao == "mover":
+            mover(int(next(fila)), int(next(fila)))
         elif acao == "arrastar":
             x1, y1, x2, y2 = (int(next(fila)) for _ in range(4))
             mover(x1, y1)

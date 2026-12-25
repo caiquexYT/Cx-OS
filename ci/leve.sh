@@ -109,6 +109,14 @@ for app in firefox writer nautilus text foot loupe papers calculator mpv filerol
   tecla meta_l-j 2
   n=$((n + 1))
 done
+# Fundo animado, com o mouse mexendo para não contar como parado.
+tecla meta_l-g 40; foto 70-fundo-a; sleep 8; foto 71-fundo-b
+for i in $(seq 8); do sleep 55; usar mover $((900 + i * 10)) 200; done
+esperar '^CX-FUNDO' 60 || falhou=1
+tecla meta_l-e 8; tecla meta_l-up 3; tecla meta_l-h 3
+esperar '^CX-COBERTO' 60 || falhou=1
+foto 72-fundo-coberto
+tecla alt-f4 4
 tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true

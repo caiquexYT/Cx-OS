@@ -4,8 +4,14 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.cx
+import qs.cx.fundo
 
 PanelWindow {
+    id: papel
+
+    // Vazio = o fundo de ondas do Cx OS.
+    readonly property string foto: Preferencias.papel || escolha.text().trim()
+
     anchors {
         top: true
         bottom: true
@@ -26,13 +32,20 @@ PanelWindow {
         onFileChanged: reload()
     }
 
+    Loader {
+        anchors.fill: parent
+        active: !papel.foto
+
+        sourceComponent: Ondas {
+            tela: papel.screen
+        }
+    }
+
     Image {
         anchors.fill: parent
+        visible: !!papel.foto
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: width
-        source: {
-            const caminho = Preferencias.papel || escolha.text().trim();
-            return caminho ? "file://" + caminho : Quickshell.shellPath("assets/wallpaper.webp");
-        }
+        source: papel.foto ? "file://" + papel.foto : ""
     }
 }

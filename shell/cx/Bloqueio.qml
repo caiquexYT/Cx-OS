@@ -55,7 +55,7 @@ Scope {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: width
-                source: Preferencias.papel ? "file://" + Preferencias.papel : Quickshell.shellPath("assets/wallpaper.webp")
+                source: Preferencias.papel ? "file://" + Preferencias.papel : Quickshell.shellPath("assets/ondas.webp")
             }
 
             // Escurece o papel para o texto branco ter contraste em qualquer foto.

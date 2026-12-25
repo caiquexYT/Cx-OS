@@ -15,7 +15,7 @@ depends=(
   ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 )
-makedepends=(git)
+makedepends=(git qt6-shadertools)
 _plugins=2e03a09a92ba8b0adcd2840a69d84ffc2174b886 # o indicado para o Hyprland 0.57.2
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins#commit=$_plugins")
 sha256sums=(SKIP) # o commit fixado já garante o conteúdo
@@ -36,7 +36,8 @@ package() {
   install -d "$conf/assets"
   cp -r "$repo/shell/cx" "$conf/"
   cp -r "$repo/shell/assets/pam.d" "$conf/assets/"
-  install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/logo.svg" "$conf/assets/"
+  install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/ondas.webp" "$repo/shell/assets/logo.svg" "$conf/assets/"
+  /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" -o "$conf/cx/fundo/ondas.frag.qsb" "$repo/shell/cx/fundo/ondas.frag"
   install -m644 "$repo/shell/cx.qml" "$repo/shell/entrada.qml" "$conf/"
   install -Dm644 "$repo/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm755 "$repo/shell/cli/cxos" "$pkgdir/usr/bin/cxos"
