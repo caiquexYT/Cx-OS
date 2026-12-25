@@ -100,6 +100,7 @@ tecla meta_l-i 6;                 foto 50-ajustes-abrir
 tecla meta_l-o 5;                 foto 51-ajustes-aparencia
 # Tema: abre a lista, escolhe "Escuro" e depois volta para "Automático".
 usar clicar 1360 273; tecla down 1; tecla down 1; tecla ret 3; foto 62-tema-escuro
+tecla meta_l-g 3 # no registro serial: o que o portal diz no tema escuro
 usar clicar 1360 273; tecla up 1; tecla up 1; tecla ret 3
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin

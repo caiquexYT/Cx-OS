@@ -24,6 +24,7 @@ hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
+hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
@@ -33,6 +34,15 @@ LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
 chmod 755 "$R/usr/local/bin/cx-geometria"
+# O que o portal conta aos apps sobre o visual (claro/escuro, cor, contraste).
+cat > "$R/usr/local/bin/cx-portal" <<'SH'
+#!/bin/sh
+for k in color-scheme accent-color contrast; do
+  echo "portal $k: $(gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
+    --method org.freedesktop.portal.Settings.ReadOne org.freedesktop.appearance $k 2>&1)" >/dev/ttyS0
+done
+SH
+chmod 755 "$R/usr/local/bin/cx-portal"
 # Histórico ligado e um texto copiado, para a captura do Super+V.
 cat > "$R/usr/local/bin/cx-copiar" <<'SH'
 #!/bin/sh
