@@ -3,9 +3,7 @@
 # para comparar, o KDE Plasma, ou o do Cx OS (shell/ deste repositório), numa imagem de disco (modo "disco") ou numa ISO releng (modo "iso").
 set -euxo pipefail
 MODO=${1:?disco ou iso}
-DESKTOP=${2:-shell}                                     # shell, plasma, cx ou leve
-PLUGINS_REV=2e03a09a92ba8b0adcd2840a69d84ffc2174b886    # hyprland-plugins para o Hyprland 0.57.2 (hyprpm.toml)
-ours() { [ "$DESKTOP" = cx ] || [ "$DESKTOP" = leve ]; }   # o shell deste repositório
+DESKTOP=${2:-shell}                                     # shell, plasma ou cx
 SHELL_TAG=v2.6.0
 M3SHAPES_REV=32ad9ce328bb77ed349b40a3be10ee9ea610b8ab   # o mesmo do flake.lock do v2.6.0
 CAVA_TAG=1.0.0                                          # LukashonakV/cava (libcava)
@@ -21,20 +19,11 @@ else
     pipewire wireplumber networkmanager brightnessctl ddcutil lm_sensors libqalculate aubio fftw iniparser swappy
     wl-clipboard fish power-profiles-daemon upower libnotify libxml2 xkeyboard-config mesa
     ttf-material-symbols-variable ttf-cascadia-code-nerd)
-  if [ "$DESKTOP" = leve ]; then
-    # Os dez apps comuns do teste da F3 (todos dos repositórios oficiais), mais fontes e ícones.
-    RUNTIME+=(firefox libreoffice-fresh thunar mousepad foot loupe papers gnome-calculator mpv file-roller
-      inter-font adwaita-icon-theme noto-fonts
-      # Português e portais (tema escuro e diálogos de arquivo para os apps).
-      firefox-i18n-pt-br libreoffice-fresh-pt-br xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
-      # Ajustes: energia e bloqueio ao ficar parado, Bluetooth, atualizações e dados do computador.
-      hypridle bluez pacman-contrib pciutils)
-  fi
   pacman -Syu --noconfirm --needed base-devel git cmake ninja meson qt6-shadertools arch-install-scripts archiso "${RUNTIME[@]}"
   mkdir -p /src && cd /src
   git clone -q --depth 1 --branch "$CAVA_TAG" https://github.com/LukashonakV/cava
   git clone -q https://github.com/soramanew/m3shapes && git -C m3shapes checkout -q "$M3SHAPES_REV"
-  if ours; then
+  if [ "$DESKTOP" = cx ]; then
     cp -r /repo/shell shell
     versao=(-DVERSION=0.1.0 "-DGIT_REVISION=$(git -c safe.directory=/repo -C /repo rev-parse HEAD)")
   else
@@ -46,16 +35,10 @@ else
   cmake --build m3shapes/build
   cmake -S shell -B shell/build -G Ninja "${versao[@]}" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/ -DINSTALL_QMLDIR=usr/lib/qt6/qml
   cmake --build shell/build
-  if [ "$DESKTOP" = leve ]; then
-    git clone -q https://github.com/hyprwm/hyprland-plugins && git -C hyprland-plugins checkout -q "$PLUGINS_REV"
-    git -C hyprland-plugins apply /repo/distro/patches/hyprbars-soltar.patch
-    make -C hyprland-plugins/hyprbars
-  fi
   instalar() { # destino
     meson install -C cava/build --destdir "$1"
     DESTDIR="$1" cmake --install m3shapes/build
     DESTDIR="$1" cmake --install shell/build
-    if [ "$DESKTOP" = leve ]; then install -Dm755 hyprland-plugins/hyprbars/hyprbars.so "$1/usr/lib/cxos/hyprbars.so"; fi
   }
 fi
 
@@ -70,20 +53,11 @@ fi
 
 R=/rootfs
 mkdir -p "$R"
-# A imagem Docker do Arch descarta traduções (NoExtract); o sistema instalado precisa delas.
-sed -i '/^NoExtract/d' /etc/pacman.conf
 pacstrap -K "$R" base linux mkinitcpio "${RUNTIME[@]}"
 instalar "$R"
-if [ "$DESKTOP" = leve ]; then
-  # Padrões do Cx OS: português, tema escuro e apps sem telas de boas-vindas.
-  cp -r /repo/distro/raiz/. "$R/"
-  arch-chroot "$R" locale-gen
-  arch-chroot "$R" glib-compile-schemas /usr/share/glib-2.0/schemas
-  ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
-fi
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 # O sistema se apresenta como Cx OS (e não como a distribuição de base) onde o shell lê o os-release.
-if ours; then rm "$R/etc/os-release"; cp /repo/distro/os-release "$R/etc/os-release"; fi
+if [ "$DESKTOP" = cx ]; then rm "$R/etc/os-release"; cp /repo/distro/raiz/usr/share/cxos/os-release "$R/etc/os-release"; fi
 arch-chroot "$R" useradd -m -G uucp,video,input cx
 
 mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/home/cx/.config"
@@ -104,7 +78,7 @@ if [ "$DESKTOP" = plasma ]; then
   printf '[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[AC][SuspendAndShutdown]\nAutoSuspendAction=0\n' > "$R/home/cx/.config/powerdevilrc"
 else
   sessao=start-hyprland
-  nome=caelestia; if ours; then nome=cxos; fi
+  nome=caelestia; [ "$DESKTOP" = cx ] && nome=cxos
   mkdir -p "$R/home/cx/.config/hypr" "$R/home/cx/.config/$nome"
   echo '{"general":{"idle":{"timeouts":[]}}}' > "$R/home/cx/.config/$nome/shell.json"
   cat > "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
@@ -115,36 +89,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("/usr/local/bin/cx-medir")
 end)
 LUA
-  if [ "$DESKTOP" = leve ]; then
-    cp /repo/distro/hypr/hyprland.lua "$R/home/cx/.config/hypr/hyprland.lua"
-    cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
--- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
-hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)
-hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
-hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
-hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
-hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
-hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
-hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
-hl.bind("SUPER + P", function()
-  local m = hl.get_active_monitor()
-  hl.monitor({ output = "", mode = "preferred", position = "auto", scale = m.scale == 1 and 1.5 or 1 })
-end)
-LUA
-    printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
-    cat > "$R/usr/local/bin/cx-monitores" <<'SH'
-#!/bin/sh
-exec >/dev/ttyS0 2>&1
-hyprctl output create headless cx2
-sleep 5
-echo "--- dois monitores"; hyprctl monitors | grep ^Monitor; hyprctl layers | grep -E '^Monitor|cxos'
-hyprctl output remove cx2
-SH
-    chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores"
-    mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
-    echo 'cx:teste123' | arch-chroot "$R" chpasswd  # senha só da imagem de teste, para destravar a tela
-  elif [ "$DESKTOP" = cx ]; then
+  if [ "$DESKTOP" = cx ]; then
     sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
     cp /repo/ci/cx-shell /repo/ci/cx-perfil "$R/usr/local/bin/" && chmod 755 "$R/usr/local/bin/cx-shell" "$R/usr/local/bin/cx-perfil"
     cp -r /repo/ci/minimo "$R/usr/local/share/cx-minimo"
@@ -201,39 +146,8 @@ echo "--- log do shell"; qs -c cxos log 2>&1 | tail -80
 [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
 SH
 fi
-if [ "$DESKTOP" = leve ]; then
-  # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
-  cat > "$R/usr/local/bin/cx-medir" <<'SH'
-#!/usr/bin/env bash
-exec >/dev/ttyS0 2>&1
-ok=nao
-for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-barra' && { ok=sim; break; }; sleep 1; done
-echo "shell_visivel: $ok"
-sleep 60
-bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs|quickshell)$'
-echo "--- erros de configuracao"; hyprctl configerrors
-echo "--- plugins"; hyprctl plugin list
-echo "--- ponteiros"; hyprctl devices | sed -n '/^mice:/,/^Keyboards:/p'
-echo CX-PRONTO
-# Cada vez que a janela ativa muda, registra qual é e se está flutuando.
-ultima=
-for _ in $(seq 600); do
-  [ -e /tmp/cx-fim ] && break
-  atual=$(hyprctl activewindow 2>/dev/null | awk '/^\tclass:/{c=$2} /^\tfloating:/{f=$2} /^\tsize:/{s=$2} END{if (c) print c" floating="f" tamanho="s}')
-  if [ -n "$atual" ] && [ "${atual%% *}" != "${ultima%% *}" ]; then echo "janela: $atual"; ultima=$atual; fi
-  sleep 2
-done
-echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -60
-[ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
-SH
-fi
 chmod 755 "$R/usr/local/bin/cx-medir"
-[ "$DESKTOP" = leve ] && sed -i 's/sleep 720;/sleep 1500;/' "$R/etc/systemd/system/cx-limite.service" || true
 arch-chroot "$R" systemctl enable cx-limite.service NetworkManager.service
-if [ "$DESKTOP" = leve ]; then
-  arch-chroot "$R" systemctl enable bluetooth.service power-profiles-daemon.service
-  arch-chroot "$R" usermod -aG wheel cx # administra o computador (senha pedida pelo diálogo de autorização)
-fi
 arch-chroot "$R" chown -R cx:cx /home/cx
 
 sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"

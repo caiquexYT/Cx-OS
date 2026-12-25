@@ -1,0 +1,13 @@
+# O pacote filesystem recria /etc/os-release; o Cx OS volta a se apresentar depois de cada instalação
+# ou atualização dele (ou deste pacote).
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = cxos-desktop
+
+[Action]
+Description = Identificando o sistema como Cx OS...
+When = PostTransaction
+Exec = /usr/bin/cp --remove-destination /usr/share/cxos/os-release /etc/os-release

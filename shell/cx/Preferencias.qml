@@ -9,6 +9,8 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // No pendrive o usuário não tem senha, então a tela nunca trava (ficaria sem destravar).
+    readonly property bool aoVivo: Quickshell.env("CXOS_AO_VIVO") === "1"
     readonly property string config: `${Quickshell.env("HOME")}/.config`
     readonly property string comando: `qs -p ${Quickshell.shellPath("cx.qml")} ipc call`
 

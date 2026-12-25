@@ -160,6 +160,7 @@ LazyLoader {
                 spacing: 4
 
                 Botao {
+                    visible: !Preferencias.aoVivo
                     simbolo: "lock"
                     rotulo: qsTr("Bloquear")
                     onClicado: {

@@ -1,0 +1,52 @@
+# Área de trabalho do Cx OS: interface, padrões e a barra de título (hyprbars com o nosso patch).
+pkgname=cxos-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Área de trabalho do Cx OS"
+arch=(x86_64)
+url="https://github.com/caiquexYT/Cx-OS"
+license=(GPL-3.0-only BSD-3-Clause)
+depends=(
+  hyprland quickshell qt6-base qt6-declarative qt6-imageformats qt6-svg qt6-wayland mesa
+  pipewire wireplumber pipewire-pulse pipewire-alsa
+  networkmanager bluez upower power-profiles-daemon brightnessctl hypridle polkit
+  libnotify xkeyboard-config pacman-contrib pciutils
+  ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme
+  xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+)
+makedepends=(git)
+_plugins=2e03a09a92ba8b0adcd2840a69d84ffc2174b886 # o indicado para o Hyprland 0.57.2
+source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins#commit=$_plugins")
+sha256sums=(SKIP) # o commit fixado já garante o conteúdo
+
+prepare() {
+  cd hyprland-plugins
+  git apply "$startdir/../../patches/hyprbars-soltar.patch"
+}
+
+build() {
+  make -C hyprland-plugins/hyprbars
+}
+
+package() {
+  local repo="$startdir/../../.."
+  local conf="$pkgdir/etc/xdg/quickshell/cxos"
+
+  install -d "$conf/assets"
+  cp -r "$repo/shell/cx" "$conf/"
+  cp -r "$repo/shell/assets/pam.d" "$conf/assets/"
+  install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/logo.svg" "$conf/assets/"
+  install -m644 "$repo/shell/cx.qml" "$conf/"
+  install -Dm644 "$repo/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm755 "$repo/shell/cli/cxos" "$pkgdir/usr/bin/cxos"
+
+  install -Dm755 hyprland-plugins/hyprbars/hyprbars.so "$pkgdir/usr/lib/cxos/hyprbars.so"
+  install -Dm644 hyprland-plugins/LICENSE "$pkgdir/usr/share/licenses/$pkgname/hyprbars-LICENSE"
+
+  cp -r --no-preserve=ownership "$repo/distro/raiz/." "$pkgdir/"
+  install -Dm644 "$repo/distro/hypr/hyprland.lua" "$pkgdir/etc/xdg/cxos/hyprland.lua"
+  install -Dm644 /dev/stdin "$pkgdir/etc/skel/.config/hypr/hyprland.lua" <<'LUA'
+-- Configuração do Cx OS (atualizada junto com o sistema). Acrescente as suas depois desta linha.
+dofile("/etc/xdg/cxos/hyprland.lua")
+LUA
+}

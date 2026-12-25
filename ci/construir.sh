@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Roda como root num container archlinux privilegiado. Empacota o Cx OS e monta:
+#   disco  uma imagem de disco para o teste do desktop (ci/leve.sh), com atalhos de teste
+#   iso    a ISO ao vivo (BIOS e UEFI), a partir do perfil releng do archiso
+set -euxo pipefail
+MODO=${1:?disco ou iso}
+REPO=/repo
+mkdir -p /out/resultado /localrepo
+
+# A imagem Docker do Arch descarta traduções (NoExtract); o sistema instalado precisa delas.
+sed -i '/^NoExtract/d' /etc/pacman.conf
+pacman -Syu --noconfirm --needed base-devel git arch-install-scripts archiso hyprland sudo
+
+# makepkg não roda como root.
+useradd -m montador
+echo 'montador ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/montador
+cp -r "$REPO" /home/montador/repo
+chown -R montador:montador /home/montador/repo /localrepo
+su montador -c 'cd /home/montador/repo/distro/pkg/cxos-desktop && PKGDEST=/localrepo makepkg -s --noconfirm'
+repo-add /localrepo/cxos.db.tar.gz /localrepo/*.pkg.tar.zst
+sed -i 's/^#SigLevel.*/&/' /etc/pacman.conf
+printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = file:///localrepo\n' >> /etc/pacman.conf
+
+mapfile -t APPS < <(grep -vE '^\s*(#|$)' "$REPO/distro/apps.txt")
+
+if [ "$MODO" = iso ]; then
+  bash "$REPO/distro/iso/perfil.sh" /prof
+  printf '%s\n' cxos-desktop "${APPS[@]}" >> /prof/packages.x86_64
+  cp /etc/pacman.conf /prof/pacman.conf
+  mkarchiso -v -w /work -o /out /prof >/out/resultado/mkarchiso.log 2>&1 || { tail -100 /out/resultado/mkarchiso.log; exit 1; }
+  ( cd /out && sha256sum ./*.iso > resultado/SHA256SUMS && stat -c '%s %n' ./*.iso | tee resultado/iso-tamanho.txt )
+  pacman --root /work/x86_64/airootfs --dbpath /work/x86_64/airootfs/var/lib/pacman -Qe > /out/resultado/pacotes.txt || true
+  exit 0
+fi
+
+R=/rootfs
+mkdir -p "$R/etc"
+cp -r "$REPO/distro/sistema/." "$R/"   # antes, para o locale-gen do pacstrap já usar o locale.gen
+pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}"
+ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
+arch-chroot "$R" useradd -m -G uucp,video,input,wheel cx
+arch-chroot "$R" systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service
+bash "$REPO/ci/teste-desktop.sh" "$R"
+sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"
+arch-chroot "$R" mkinitcpio -P
+cp "$R/boot/vmlinuz-linux" "$R/boot/initramfs-linux.img" /out/
+pacman --root "$R" --dbpath "$R/var/lib/pacman" -Q cxos-desktop hyprland quickshell qt6-base linux mesa firefox libreoffice-fresh | tee /out/resultado/versoes.txt
+mke2fs -q -t ext4 -d "$R" /out/root.img 9G

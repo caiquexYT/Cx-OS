@@ -1,0 +1,22 @@
+# Base de partida e instalação (a área de trabalho e os apps vêm de cxos-desktop e apps.txt).
+base
+linux
+linux-firmware
+linux-firmware-marvell
+mkinitcpio
+mkinitcpio-archiso
+syslinux
+memtest86+
+memtest86+-efi
+intel-ucode
+amd-ucode
+efibootmgr
+grub
+os-prober
+dosfstools
+e2fsprogs
+btrfs-progs
+ntfs-3g
+mtools
+exfatprogs
+sudo

@@ -13,6 +13,8 @@ Scope {
     property string erro
 
     function bloquear() {
+        if (Preferencias.aoVivo)
+            return;
         erro = "";
         trava.locked = true;
     }

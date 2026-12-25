@@ -1,0 +1,15 @@
+firefox
+firefox-i18n-pt-br
+libreoffice-fresh
+libreoffice-fresh-pt-br
+thunar
+thunar-volman
+gvfs
+tumbler
+mousepad
+foot
+loupe
+papers
+gnome-calculator
+mpv
+file-roller

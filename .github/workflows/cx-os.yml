@@ -1,4 +1,4 @@
-# Compila o shell do Cx OS, liga numa VM Arch com KVM e captura as telas. So le o repositorio.
+# Empacota o Cx OS, testa o desktop numa VM com KVM e monta a ISO. Só lê o repositório.
 name: cx-os
 on:
   workflow_dispatch:
@@ -11,38 +11,15 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  telas:
+  nome:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Nome antigo fora da interface
         run: |
-          sobras=$(git grep -ni caelestia -- shell ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
+          sobras=$(git grep -ni caelestia -- shell distro ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
             | grep -vE 'Modificado para o Cx OS|Based on the Caelestia shell|caelestia-dots' || true)
           echo "$sobras"; test -z "$sobras"
-      - name: Liberar KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sleep 2; test -w /dev/kvm
-      - name: Montar disco com o shell do Cx OS
-        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/cx:/out" archlinux:base-devel bash /repo/ci/montar.sh disco cx
-      - name: Instalar QEMU
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat imagemagick
-          sudo chown -R "$USER" out
-      - name: Capturar as telas
-        run: bash ci/fotos.sh out/cx
-      - name: Memória por variante do shell
-        run: bash ci/perfil.sh out/cx
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: telas
-          path: out/cx/resultado
   desktop:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -54,17 +31,42 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           sleep 2; test -w /dev/kvm
-      - name: Montar disco com a interface leve
-        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/montar.sh disco leve
+      - name: Montar disco de teste
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
       - name: Instalar QEMU
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 socat imagemagick
           sudo chown -R "$USER" out
-      - name: Usar o desktop pelo teclado e capturar
+      - name: Usar o desktop pelo teclado e mouse e capturar
         run: bash ci/leve.sh out/leve
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: desktop
           path: out/leve/resultado
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar a ISO
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" archlinux:base-devel bash /repo/ci/construir.sh iso
+      - name: Instalar QEMU e firmware UEFI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick ovmf
+          sudo chown -R "$USER" out
+      - name: Ligar a ISO em BIOS e em UEFI
+        run: bash ci/ligar-iso.sh out/iso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iso-telas
+          path: out/iso/resultado
