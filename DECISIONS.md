@@ -274,11 +274,25 @@ Barra e menu: entre barra no estilo Windows 11 e dock no estilo Mac (prévias), 
 
 ## D29. Ajustes completos, sem terminal
 
-Pedido em 25/12: configurações completas, em que dê para mudar tudo. 24 seções em grupos (Sistema, Dispositivos, Rede, Personalização, Apps, Contas, Geral), com busca. O que pede administrador usa o pedido de senha do sistema (polkit); senhas vão pela entrada do comando, nunca pela linha de comando. Entram: nautilus, gnome-software com Flatpak (o Flathub é adicionado na primeira entrada, o que faz um acesso a flathub.org), hyprsunset (luz noturna), cups e system-config-printer.
+Pedido em 25/12: configurações completas, em que dê para mudar tudo. 24 seções (25 com Desempenho, D30) em grupos (Sistema, Dispositivos, Rede, Personalização, Apps, Contas, Geral), com busca. O que pede administrador usa o pedido de senha do sistema (polkit); senhas vão pela entrada do comando, nunca pela linha de comando. Entram: nautilus, gnome-software com Flatpak (o Flathub é adicionado na primeira entrada, o que faz um acesso a flathub.org), hyprsunset (luz noturna), cups e system-config-printer.
 
 Ficaram de fora: instalar driver de placa de vídeo, leitor de tela, teclas de aderência, contas on-line, controle dos pais, cópia de segurança e restauração, rede com IP manual, importar arquivo de VPN e papel de parede escolhido em qualquer pasta (só a pasta Imagens).
 
 Só dá para testar em computador real: Wi-Fi, ponto de acesso, Bluetooth, impressora, touchpad, brilho, bateria, suspensão, luz noturna com GPU, monitor externo.
+
+## D30. Leveza: medir o uso por horas
+
+Pedido em 25/12: não esquentar nem ficar mais lento com as horas, em qualquer PC. Mínimo decidido: **4 GB de memória** (o teste de 2 GB serve só de informação).
+
+Conferido: o que vai no sistema instalado é `shell/cx`; nenhum QML ou C++ do Caelestia é instalado (PKGBUILD e imports). Não há animação sem fim nem processo que rode sozinho em intervalo curto.
+
+Problemas relatados por terceiros, não reproduzidos aqui: quickshell [#1158](https://github.com/quickshell-mirror/quickshell/issues/1158) (vazamento ligado a redesenho contínuo), [#1183](https://github.com/quickshell-mirror/quickshell/issues/1183) e [#1033](https://github.com/quickshell-mirror/quickshell/issues/1033); Caelestia [#1603](https://github.com/caelestia-dots/shell/issues/1603) e [#2376](https://github.com/caelestia-dots/shell/issues/2376) (redesenho contínuo que gasta processador ou GPU). Regra que sai daí: nada anima para sempre na interface.
+
+Como se mede: `ci/resistencia.sh` usa o desktop sem parar numa VM (menu, Ajustes, apps, vídeo, avisos, áreas de trabalho) e anota memória e processador a cada minuto e depois de cada rodada, parado. Ajustes > Desempenho mostra o mesmo num computador real e grava 1 hora num arquivo.
+
+Mudanças: a Loja é encerrada quando fechada e parada (continuava na memória); memória comprimida (zram) e `fstrim.timer` no sistema instalado.
+
+Aquecimento só se confirma em computador real: a VM não tem GPU nem sensor de temperatura.
 
 ## Componentes do desktop
 
@@ -289,7 +303,7 @@ Só dá para testar em computador real: Wi-Fi, ponto de acesso, Bluetooth, impre
 | Barra inferior | código novo sobre os serviços do shell |
 | Menu de apps com busca | launcher do shell, redesenhado |
 | Bandeja, relógio, notificações, OSD, bloqueio, papel de parede | shell |
-| Configurações | Ajustes próprio, 24 seções (D29) |
+| Configurações | Ajustes próprio, 25 seções (D29, D30) |
 | Alt+Tab, mostrar área de trabalho, visão geral | código novo |
 | Boas-vindas | código novo |
 | Autenticação | diálogo novo sobre o Polkit do Quickshell |

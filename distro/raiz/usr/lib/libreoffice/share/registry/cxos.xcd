@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Cx OS: o LibreOffice abre direto no documento, sem boas-vindas, novidades nem dica do dia. -->
 <oor:data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- Sem isto o LibreOffice pode ler este arquivo antes do esquema dele e ignorar tudo. -->
+  <dependency file="main"/>
   <oor:component-data oor:package="org.openoffice" oor:name="Setup">
     <node oor:name="Product"><prop oor:name="WhatsNew"><value>false</value></prop><prop oor:name="WhatsNewDialog"><value>false</value></prop></node>
   </oor:component-data>
