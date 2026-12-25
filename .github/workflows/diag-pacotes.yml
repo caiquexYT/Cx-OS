@@ -1,0 +1,23 @@
+name: diag-pacotes
+on:
+  push:
+    branches: [cx-os-diag2]
+permissions:
+  contents: read
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar a base
+        run: |
+          docker run --rm archlinux:base bash -c '
+            pacman -Sy --noconfirm archiso >/dev/null
+            echo "--- releng"; grep -v "^#" /usr/share/archiso/configs/releng/packages.x86_64 | tr "\n" " "; echo
+            echo "--- candidatos"
+            for p in sof-firmware wireless-regdb alsa-ucm-conf intel-media-driver libva-intel-driver vulkan-intel vulkan-radeon gvfs-mtp gvfs-gphoto2 gvfs-afc gvfs-smb 7zip unrar ttf-liberation ttf-carlito ttf-caladea broadcom-wl broadcom-wl-dkms; do
+              pacman -Si $p 2>/dev/null | awk -v p=$p "/^Repository/{r=\$3} /^Installed Size/{s=\$4\" \"\$5} END{if(r) print p, r, s}" || true
+              pacman -Si $p >/dev/null 2>&1 || echo "$p NAO EXISTE"
+            done
+            echo "--- hunspell"; pacman -Ss "hunspell|mythes|hyphen" | grep -v "^ "
+            echo "--- dependencias que ja trazem"; pacman -Si alsa-lib linux networkmanager libreoffice-fresh mpv file-roller nautilus | grep -E "^(Name|Depends On|Optional Deps)|^ "
+          '
