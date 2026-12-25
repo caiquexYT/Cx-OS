@@ -36,14 +36,6 @@ digitar() { local i; for ((i = 0; i < ${#1}; i++)); do tecla "${1:i:1}" 0.3; don
 usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 2; }
 foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
 desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
-# Centro de uma palavra na tela (leitura por OCR); sem achar, devolve a posição reserva.
-procurar() { # palavra x y
-  monitor "screendump /tmp/ocr.png -f png"; sleep 1
-  local achado
-  achado=$(tesseract /tmp/ocr.png - -l por tsv 2>/dev/null | awk -F'\t' -v w="$1" 'tolower($12) == w { print int($7 + $9 / 2), int($8 + $10 / 2); exit }')
-  echo "OCR $1: ${achado:-não achou}" >&2
-  echo "${achado:-$2 $3}"
-}
 
 # O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
 SENHA=kx7qv2mn9p
@@ -56,10 +48,9 @@ proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
 if [ "$MODO" = lado ]; then
-  read -r _ y <<<"$(procurar lado 300 108)"
-  usar clicar 206 "$y"; sleep 8;     foto 06-lado
-  read -r _ y <<<"$(procurar atual: 100 921)"
-  usar clicar 1074 "$y"; sleep 8;    foto 06-lado-particao
+  # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
+  usar clicar 206 108; sleep 8;      foto 06-lado
+  usar clicar 1074 831; sleep 8;     foto 06-lado-particao
 else
   usar clicar 206 108; sleep 3;      foto 06-apagar
 fi
@@ -89,4 +80,7 @@ for png in "$R"/[01]*.png; do
 done
 echo "--- registro do instalador (fim)"
 grep -aE "ERROR|WARNING|Job|failed|Failed" "$R/instalacao.log" | tail -80 || true
+if [ "$MODO" = lado ]; then # por que a opção lado a lado apareceu ou não
+  grep -aiE "resiz|insufficient|available|sectorsUsed|osprober|os-prober|ntfs|mounted|replace action" "$R/instalacao.log" | head -150 || true
+fi
 [ "${instalou:-sim}" = sim ]
