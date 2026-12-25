@@ -146,4 +146,23 @@ tecla audiomute 2;  atalho "tecla de mudo" 'som=Volume: [0-9.]* \[MUTED\]'; tecl
 tecla meta_l-alt-k 2; atalho "Super+Alt+K silencia o microfone" 'mic=Volume: [0-9.]* \[MUTED\]'; tecla meta_l-alt-k 2
 for _ in 1 2 3 4; do tecla alt-f4 3; done; tecla esc 2
 tecla alt-f4 3; atalho "Alt+F4 sem janela oferece desligar" 'camadas=[^=]*cxos-menu'; foto 102-alt-f4; tecla esc 2
+
+# --- Modelos visuais (Super+C).
+tecla meta_l-ctrl-alt-c 10
+tecla meta_l-c 4;    atalho "Super+C abre os modelos" 'cxos-modelos'; foto 104-modelos
+toque 932 290;       gravado "modelos: + cria o meu" '"modeloAtual":"m[0-9]+"'; foto 105-meu-modelo
+toque 549 570; toque 1308 584; tecla down 1; tecla ret 3; gravado "modelos: barra grande" '"barraAltura":"grande"'
+toque 1308 478; tecla down 1; tecla ret 3;               gravado "modelos: barra em cima" '"barraTopo":true'; foto 106-barra-em-cima
+toque 549 608; toque 1308 852; tecla down 1; tecla ret 3; gravado "modelos: botões à esquerda" '"botoesEsquerda":true'
+toque 742 290;       gravado "modelos: Claro aplica" '"tema":"claro"'
+gravado "modelos: Claro volta a barra para baixo" '"barraTopo":false'; foto 107-claro
+toque 932 290;       gravado "modelos: o meu volta como estava" '"barraTopo":true'
+tecla esc 2;         atalho "Esc fecha os modelos" 'cxos-modelos' nao
+tecla meta_l-e 8;    foto 108-janela-do-modelo; tecla alt-f4 3
+tecla meta_l-ctrl-alt-s 8
+gravado "modelos: continua depois de reabrir" '"botoesEsquerda":true'; foto 109-modelo-depois-de-reabrir
+tecla meta_l-c 4; toque 1012 406; toque 1012 406
+gravado "modelos: apagar volta ao Escuro" '"modeloAtual":"escuro"'
+gravado "modelos: apagado some da lista" '"modelos":\[\]'
+tecla esc 2
 tecla meta_l-l 4; foto 103-bloqueio; digitar teste123; tecla ret 4

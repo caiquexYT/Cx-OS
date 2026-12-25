@@ -19,7 +19,10 @@ end
 local cores = cx_claro == true -- preto por padrão
     and { barra = "rgb(ffffff)", texto = "rgb(1b1d21)", botao = "rgb(e8eaef)", borda = "rgb(dfe2e7)" }
   or { barra = "rgb(16171b)", texto = "rgb(f2f3f5)", botao = "rgb(1f2025)", borda = "rgb(2a2b31)" }
-local barra_titulo = 36
+local barra_titulo = cx_titulo or 36
+local fonte = cx_fonte or "Inter"
+-- Borda das janelas: da cor do tema ou da cor de destaque.
+local borda = cx_borda_cor and ("rgb(" .. cx_borda_cor .. ")") or cores.borda
 -- "normal", "reduzido" (só esmaecer) ou "nenhum".
 local movimento = cx_movimento or "normal"
 
@@ -36,10 +39,10 @@ end
 
 hl.config({
   general = {
-    gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8,
-    col = { active_border = cores.borda, inactive_border = cores.borda },
+    gaps_in = 0, gaps_out = 0, border_size = cx_borda or 1, resize_on_border = true, extend_border_grab_area = 8,
+    col = { active_border = borda, inactive_border = cores.borda },
   },
-  decoration = { rounding = ({ quadrado = 3, arredondado = 18 })[cx_cantos] or 12, blur = { enabled = cx_opaco == false, size = 8, passes = 2 }, shadow = { enabled = cx_sombras ~= false, range = 18, render_power = 3, color = "rgba(10182e44)" } },
+  decoration = { active_opacity = cx_opacidade or 1, inactive_opacity = cx_opacidade or 1, rounding = ({ quadrado = 3, arredondado = 18 })[cx_cantos] or 12, blur = { enabled = cx_opaco == false, size = 8, passes = 2 }, shadow = { enabled = cx_sombras ~= false, range = 18, render_power = 3, color = "rgba(10182e44)" } },
   animations = { enabled = movimento ~= "nenhum" },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
@@ -100,16 +103,17 @@ if hl.plugin.hyprbars ~= nil then
     bar_height = barra_titulo,
     bar_color = cores.barra,
     col = { text = cores.texto },
-    bar_text_font = "Inter",
+    bar_text_font = fonte,
     bar_text_size = 11,
-    bar_text_align = "left",
+    bar_text_align = cx_titulo_centro and "center" or "left",
+    bar_buttons_alignment = cx_botoes or "right",
     bar_padding = 10,
     bar_button_padding = 8,
     bar_precedence_over_border = true,
     on_double_click = maximizar,
     on_drag_end = "hyprctl eval 'cx_soltar()'", -- patch do Cx OS (distro/patches)
   } } })
-  -- O primeiro botão fica mais à direita.
+  -- O primeiro botão fica na ponta (direita, como no Windows, ou esquerda).
   for _, b in ipairs({
     { "×", "hyprctl dispatch 'hl.dsp.window.close()'" },
     { "□", maximizar },
@@ -201,6 +205,7 @@ hl.bind("SUPER + P", interface("ajustes abrir tela"))
 hl.bind("SUPER + Pause", interface("ajustes abrir sobre"))
 hl.bind("SUPER + ALT + D", hl.dsp.global("cxos:diaHora"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("cxos-captura"))
+hl.bind("SUPER + C", hl.dsp.global("cxos:modelos"))
 hl.bind("Print", hl.dsp.exec_cmd("cxos-captura"))
 hl.bind("SUPER + Print", hl.dsp.exec_cmd("cxos-captura tela"))
 hl.bind("ALT + Print", hl.dsp.exec_cmd("cxos-captura janela"))

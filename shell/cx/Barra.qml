@@ -24,6 +24,10 @@ PanelWindow {
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
 
+    readonly property int altura: ({ pequena: 40, normal: 48, grande: 58 })[Preferencias.barraAltura] ?? 48
+    readonly property int botaoApp: altura - 8
+    readonly property int icone: ({ pequeno: 20, normal: 24, grande: 30 })[Preferencias.iconeTamanho] ?? 24
+
     anchors {
         left: true
         right: true
@@ -32,7 +36,7 @@ PanelWindow {
     }
     // Ocultar: a barra encolhe para uma tira e volta quando o mouse encosta embaixo.
     readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered
-    implicitHeight: escondida ? 2 : Math.round(48 * Tema.densidade)
+    implicitHeight: escondida ? 2 : Math.round(altura * Tema.densidade)
     exclusionMode: Preferencias.ocultarBarra ? ExclusionMode.Ignore : ExclusionMode.Auto
     color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
@@ -65,13 +69,14 @@ PanelWindow {
         spacing: 4
 
         Botao {
-            implicitWidth: 44
-            implicitHeight: 40
+            implicitWidth: barra.botaoApp + 4
+            implicitHeight: barra.botaoApp
             nome: qsTr("Menu Cx")
             onClicado: barra.menu.alternar()
 
             Marca {
                 anchors.centerIn: parent
+                tamanho: barra.icone
             }
         }
 
@@ -116,8 +121,8 @@ PanelWindow {
                 required property var modelData
                 readonly property bool ativoAqui: modelData.janelas.some(t => t.activated)
 
-                implicitWidth: 44
-                implicitHeight: 40
+                implicitWidth: barra.botaoApp + 4
+                implicitHeight: barra.botaoApp
                 ativo: ativoAqui
                 nome: modelData.app?.name ?? ""
                 onClicado: {
@@ -143,7 +148,7 @@ PanelWindow {
                 IconImage {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2
-                    implicitSize: 24
+                    implicitSize: barra.icone
                     source: Quickshell.iconPath(entrada.modelData.app?.icon ?? "", "application-x-executable")
                 }
 

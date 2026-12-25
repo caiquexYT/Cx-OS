@@ -12,7 +12,7 @@ Column {
     property bool sobreFoto: false
     readonly property real escala: referencia * Preferencias.relogioTamanho
     readonly property string estilo: Preferencias.relogioEstilo
-    readonly property string letra: estilo === "mono" ? "Noto Sans Mono" : "Inter"
+    readonly property string letra: estilo === "mono" ? "Noto Sans Mono" : Preferencias.fonte
     // Cor escolhida; senão branca sobre foto e, sobre as ondas, conforme o tema.
     readonly property color cor: Preferencias.corTexto || (sobreFoto ? "#ffffff" : Qt.tint(Preferencias.escuro ? "#ffffff" : "#1d1e21", Qt.alpha(Preferencias.corFundo || Preferencias.destaque, Preferencias.escuro ? 0.18 : 0.35)))
     readonly property bool clara: cor.hslLightness > 0.55

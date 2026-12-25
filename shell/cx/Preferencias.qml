@@ -35,7 +35,8 @@ Singleton {
     property alias relogioTravado: dados.relogioTravado
 
     function restaurarRelogio() {
-        Object.assign(dados, { mostrarDiaHora: true, relogioDia: true, relogioData: true, relogioHora: true, relogioSegundos: false, relogio12h: false, relogioEstilo: "tracado", relogioTamanho: 1, relogioOpacidade: 1, relogioSombra: true, relogioX: 0.5, relogioY: 0.37, relogioTravado: false, corTexto: "" });
+        for (const c of ["mostrarDiaHora", "relogioDia", "relogioData", "relogioHora", "relogioSegundos", "relogio12h", "relogioEstilo", "relogioTamanho", "relogioOpacidade", "relogioSombra", "relogioX", "relogioY", "relogioTravado", "corTexto"])
+            root[c] = fabrica[c];
     }
     property alias material: dados.material // "solido", "tingido" ou "vidro"
     property alias movimento: dados.movimento // "normal", "reduzido" ou "nenhum"
@@ -76,6 +77,19 @@ Singleton {
     property alias mostrarRecentes: dados.mostrarRecentes
     property alias entrada: dados.entrada
     property alias inicio: dados.inicio
+    property alias barraAltura: dados.barraAltura // "pequena", "normal" ou "grande"
+    property alias iconeTamanho: dados.iconeTamanho
+    property alias fonte: dados.fonte
+    property alias opacidadeVidro: dados.opacidadeVidro
+    property alias opacidadeJanelas: dados.opacidadeJanelas
+    property alias borda: dados.borda // largura da borda das janelas, em pontos
+    property alias bordaDestaque: dados.bordaDestaque
+    property alias tituloAltura: dados.tituloAltura
+    property alias botoesEsquerda: dados.botoesEsquerda
+    property alias tituloCentro: dados.tituloCentro
+    property alias modeloAtual: dados.modeloAtual
+    property alias modelos: dados.modelos // [{ id, nome, valores }]
+    readonly property var fontes: ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"] // todas vêm instaladas
 
     // Valores de fábrica dos atalhos que a pessoa pode trocar (hyprland.lua usa os mesmos).
     readonly property var atalhosPadrao: ({
@@ -100,13 +114,33 @@ Singleton {
         })
     property var anterior: null // estado antes da última mudança, para desfazer
 
+    // Modelos visuais (Super+C): tudo o que muda o visual. Estes são os valores de fábrica.
+    readonly property var fabrica: ({ tema: "escuro", destaque: "#2b2d31", altoContraste: false, papel: "", animarFundo: true, corFundo: "",
+            mostrarDiaHora: true, relogioDia: true, relogioData: true, relogioHora: true, relogioSegundos: false, relogio12h: false,
+            relogioEstilo: "tracado", relogioTamanho: 1, relogioOpacidade: 1, relogioSombra: true, relogioX: 0.5, relogioY: 0.37, relogioTravado: false, corTexto: "",
+            barraTopo: false, barraCentro: true, barraAltura: "normal", iconeTamanho: "normal", mostrarPesquisa: true, mostrarData: true, segundos: false, ocultarBarra: false, mostrarRecentes: true,
+            cantos: "padrao", sombras: true, material: "solido", opacidadeVidro: 0.85, opacidadeJanelas: 1, movimento: "normal", densidade: "normal",
+            borda: 1, bordaDestaque: false, tituloAltura: "normal", botoesEsquerda: false, tituloCentro: false,
+            fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5 })
+    // Listas de valores, faixas de números ou o formato de textos; o resto só confere o tipo.
+    readonly property var regras: ({ tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"],
+            densidade: ["compacta", "normal", "confortavel"], cantos: ["quadrado", "padrao", "arredondado"], barraAltura: ["pequena", "normal", "grande"],
+            iconeTamanho: ["pequeno", "normal", "grande"], tituloAltura: ["pequena", "normal", "grande"], fonte: fontes, relogioEstilo: ["tracado", "fina", "forte", "mono"],
+            destaque: /^#[0-9a-f]{6}$/i, corFundo: /^(#[0-9a-f]{6})?$/i, corTexto: /^(#[0-9a-f]{6})?$/i, papel: /^(\/[^\n]*)?$/,
+            textoEscala: { de: 1, ate: 2 }, relogioTamanho: { de: 0.6, ate: 1.8 }, relogioOpacidade: { de: 0.25, ate: 1 }, relogioX: { de: 0, ate: 1 }, relogioY: { de: 0, ate: 1 },
+            opacidadeVidro: { de: 0.5, ate: 1 }, opacidadeJanelas: { de: 0.7, ate: 1 }, cursorTamanho: { de: 24, ate: 64 }, borda: { de: 0, ate: 3 }, avisoSegundos: { de: 2, ate: 30 } })
+
     function valorValido(chave, v) {
-        const listas = { tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"], densidade: ["compacta", "normal", "confortavel"], cantos: ["quadrado", "padrao", "arredondado"], destaque: destaques.map(d => d[0]) };
-        if (typeof v !== typeof aparenciaPadrao[chave])
+        if (!(chave in fabrica) || typeof v !== typeof fabrica[chave])
             return false;
-        if (chave === "textoEscala")
-            return v >= 1 && v <= 2;
-        return !(chave in listas) || listas[chave].includes(v);
+        const r = regras[chave];
+        if (!r)
+            return true;
+        if (Array.isArray(r))
+            return r.includes(v);
+        if (r instanceof RegExp)
+            return r.test(v);
+        return v >= r.de && v <= r.ate;
     }
 
     function aparenciaAtual() {
@@ -129,6 +163,97 @@ Singleton {
     function desfazer() {
         if (anterior)
             aplicarAparencia(anterior);
+    }
+
+    readonly property var modelosProntos: [
+        { id: "escuro", nome: qsTr("Escuro"), valores: fabrica },
+        { id: "claro", nome: qsTr("Claro"), valores: Object.assign({}, fabrica, { tema: "claro" }) }
+    ]
+    readonly property var todosModelos: modelosProntos.concat(modelos)
+    property bool aplicando: false
+
+    function modelo(id) {
+        return todosModelos.find(m => m.id === id) ?? null;
+    }
+
+    function meuModelo(id) {
+        return modelos.some(m => m.id === id);
+    }
+
+    function valoresAtuais() {
+        const v = {};
+        for (const c of Object.keys(fabrica))
+            v[c] = root[c];
+        return v;
+    }
+
+    // Aplica um modelo inteiro; o que ele não tiver (ou vier inválido) fica de fábrica.
+    function aplicarModelo(id) {
+        const m = modelo(id);
+        if (!m)
+            return;
+        anterior = aparenciaAtual();
+        aplicando = true;
+        modeloAtual = id;
+        for (const c of Object.keys(fabrica))
+            root[c] = c in m.valores && valorValido(c, m.valores[c]) ? m.valores[c] : fabrica[c];
+        aplicando = false;
+        aplicarTema();
+        aplicarAcessibilidade();
+    }
+
+    // Um modelo seu em uso guarda cada mudança na hora; os prontos (Escuro e Claro) nunca mudam.
+    readonly property string retrato: JSON.stringify(valoresAtuais())
+    onRetratoChanged: {
+        if (pronto && !aplicando && meuModelo(modeloAtual))
+            modelos = modelos.map(m => m.id === modeloAtual ? { id: m.id, nome: m.nome, valores: valoresAtuais() } : m);
+    }
+
+    function guardarModelo(nome, valores) {
+        const id = "m" + Date.now() + Math.floor(Math.random() * 1000);
+        modelos = modelos.concat([{ id: id, nome: nome, valores: valores }]);
+        return id;
+    }
+
+    function criarModelo() {
+        modeloAtual = guardarModelo(qsTr("Meu modelo %1").arg(modelos.length + 1), valoresAtuais());
+        return modeloAtual;
+    }
+
+    function duplicarModelo(id) {
+        const m = modelo(id);
+        if (m)
+            aplicarModelo(guardarModelo(qsTr("%1 (cópia)").arg(m.nome), Object.assign({}, m.valores)));
+    }
+
+    function renomearModelo(id, nome) {
+        const n = nome.trim().slice(0, 40);
+        if (n)
+            modelos = modelos.map(m => m.id === id ? { id: m.id, nome: n, valores: m.valores } : m);
+    }
+
+    function apagarModelo(id) {
+        const atual = modeloAtual === id;
+        modelos = modelos.filter(m => m.id !== id);
+        if (atual)
+            aplicarModelo("escuro");
+    }
+
+    // Arquivo de modelo (só dados): devolve o id ou "" se não for um modelo válido.
+    function importarModelo(texto) {
+        try {
+            const d = JSON.parse(texto);
+            if (d.cxos !== "modelo" || typeof d.nome !== "string" || typeof d.valores !== "object")
+                return "";
+            const nome = d.nome.trim().slice(0, 40) || qsTr("Importado");
+            const valores = {};
+            for (const c of Object.keys(fabrica))
+                valores[c] = c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : fabrica[c];
+            const igual = modelos.find(m => m.nome === nome && JSON.stringify(m.valores) === JSON.stringify(valores));
+            return igual ? igual.id : guardarModelo(nome, valores);
+        } catch (e) {
+            return "";
+        }
     }
 
     function mudar(chave, objeto) {
@@ -159,6 +284,7 @@ Singleton {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "text-scaling-factor", `${textoEscala}`]);
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", `${cursorTamanho}`]);
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.a11y.interface", "high-contrast", `${altoContraste}`]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "font-name", `${fonte} 11`]);
         Quickshell.execDetached(["hyprctl", "setcursor", "Adwaita", `${cursorTamanho}`]);
     }
 
@@ -174,7 +300,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua(destaque.slice(1)) : "nil"}`, `cx_titulo = ${({ pequena: 30, normal: 36, grande: 44 })[tituloAltura]}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -199,6 +325,17 @@ Singleton {
     onMaterialAtivoChanged: if (pronto) aplicarHyprland()
     onCantosChanged: if (pronto) aplicarHyprland()
     onSombrasChanged: if (pronto) aplicarHyprland()
+    onFonteChanged: if (pronto) { aplicarAcessibilidade(); aplicarHyprland(); }
+    onTextoEscalaChanged: if (pronto) aplicarAcessibilidade()
+    onCursorTamanhoChanged: if (pronto) aplicarAcessibilidade()
+    onAltoContrasteChanged: if (pronto) aplicarAcessibilidade()
+    onDestaqueChanged: if (pronto) aplicarTema()
+    onOpacidadeJanelasChanged: if (pronto) aplicarHyprland()
+    onBordaChanged: if (pronto) aplicarHyprland()
+    onBordaDestaqueChanged: if (pronto) aplicarHyprland()
+    onTituloAlturaChanged: if (pronto) aplicarHyprland()
+    onBotoesEsquerdaChanged: if (pronto) aplicarHyprland()
+    onTituloCentroChanged: if (pronto) aplicarHyprland()
     onEconomiaChanged: {
         if (economia && pronto)
             Quickshell.execDetached(["notify-send", qsTr("Economia ligada"), qsTr("Pouca bateria ou memória: vidro e animações reduzidos até melhorar.")]);
@@ -301,6 +438,18 @@ Singleton {
             property bool mostrarRecentes: true
             property var entrada: ({})
             property var inicio: []
+            property string barraAltura: "normal"
+            property string iconeTamanho: "normal"
+            property string fonte: "Inter"
+            property real opacidadeVidro: 0.85
+            property real opacidadeJanelas: 1
+            property int borda: 1
+            property bool bordaDestaque: false
+            property string tituloAltura: "normal"
+            property bool botoesEsquerda: false
+            property bool tituloCentro: false
+            property string modeloAtual: "escuro"
+            property var modelos: []
         }
     }
 

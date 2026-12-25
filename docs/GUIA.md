@@ -13,6 +13,7 @@ No pendrive dá para usar o Cx OS sem instalar. O botão **Instalar**, na faixa 
 
 ## Primeiros passos
 - **Menu Cx** (botão do símbolo ou tecla do Windows): abre apps e acha arquivos, ajustes e contas.
+- **Modelos visuais** (Super+C): troque o visual inteiro entre Escuro e Claro, ou crie o seu no "+" e mude cores, fundo, barra, janelas e letras.
 - **Os atalhos são os do Windows**: Super+E arquivos, Super+I Ajustes, Super+A configurações rápidas, Super+X sair e desligar, Alt+Tab, Super+setas. A lista completa está em [ATALHOS.md](ATALHOS.md) e em Ajustes > Atalhos.
 - **Dia e hora na área de trabalho**: arraste para mudar de lugar; o botão direito neles abre as opções (o que aparece, letras, tamanho, cor, travar). O mesmo está em Ajustes > Aparência.
 

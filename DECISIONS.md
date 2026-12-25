@@ -389,3 +389,7 @@ Conferido fora da VM com cliques de verdade sobre telas de mentira (abrir, arras
 
 A fonte é a lista oficial da Microsoft (support.microsoft.com, "Keyboard shortcuts in Windows", lida em 25/12). Tudo o que tem função equivalente no Cx OS ganhou o mesmo atalho; o que não tem fica listado em Ajustes > Atalhos e em docs/ATALHOS.md, sem atalho de enfeite. Mudou: Super+1 a 4 deixou de trocar de área de trabalho (no Windows abre o app da barra), e a lupa volta ao normal com Super+Esc. Entraram gnome-system-monitor (Ctrl+Shift+Esc) e gnome-characters (Super+ponto), e as teclas de volume, brilho e música do teclado, que não estavam ligadas. Os atalhos do teste da VM usam Super+Ctrl+Alt, que o Windows não usa.
 
+## D38. Modelos visuais no Super+C (pedido de 25/12)
+
+Um modelo guarda tudo o que muda o visual (cores, fundo, dia e hora, barra, janelas, fonte, ponteiro e tempo dos avisos). Há dois prontos, Escuro e Claro, que nunca mudam; o "+" cria um seu a partir do visual atual, e um modelo seu em uso guarda cada mudança na hora. Arquivos exportados (modelo-cx-*.json em Documentos) são só dados: cada valor é conferido ao importar e o que não couber fica de fábrica. Ficaram fora por não existirem no sistema: sons, temas de ícones e de ponteiro, e outros widgets. O Super+C do Windows é o Copilot, que o Cx OS não tem.
+

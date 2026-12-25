@@ -4,12 +4,9 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.cx
-import qs.cx.fundo
 
 Pagina {
     id: pagina
-
-    property var fotos: []
 
     titulo: qsTr("Aparência")
 
@@ -17,8 +14,17 @@ Pagina {
         Preferencias.aplicarAparencia({ [chave]: valor });
     }
 
+    Linha {
+        nome: qsTr("Modelos visuais")
+        detalhe: qsTr("Trocar o visual inteiro ou criar o seu (Super+C).")
+
+        Acao {
+            text: qsTr("Abrir")
+            onClicked: Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("cx.qml"), "ipc", "call", "modelos", "abrir"])
+        }
+    }
+
     Secao {
-        Layout.topMargin: 0
         text: qsTr("Temas prontos")
     }
 
@@ -201,54 +207,9 @@ Pagina {
         font: Tema.fonte
     }
 
-    Flow {
+    Fundos {
         Layout.fillWidth: true
-        spacing: 8
-
-        Repeater {
-            model: ["", Quickshell.shellPath("assets/wallpaper.webp"), Quickshell.shellPath("assets/amanhecer.webp")].concat(pagina.fotos)
-
-            Rectangle {
-                id: foto
-
-                required property string modelData
-
-                width: 168
-                height: 100
-                color: Tema.fundoAlto
-                border.width: Preferencias.papel === modelData ? 2 : 1
-                border.color: Preferencias.papel === modelData ? Tema.destaque : Tema.linha
-
-                Image {
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    asynchronous: true
-                    sourceSize.width: 336
-                    fillMode: Image.PreserveAspectCrop
-                    source: foto.modelData ? "file://" + foto.modelData : ""
-                }
-
-                // As ondas nas cores atuais.
-                OndasDesenho {
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    visible: foto.modelData === ""
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: pagina.mudar("papel", foto.modelData)
-                }
-            }
-        }
-    }
-
-    Text {
-        Layout.topMargin: 8
-        visible: pagina.fotos.length === 0
-        text: qsTr("Fotos na pasta Imagens aparecem aqui.")
-        color: Tema.textoFraco
-        font: Tema.fonte
+        onEscolhido: caminho => pagina.mudar("papel", caminho)
     }
 
     // Cores das ondas e do dia e hora. "Automática" segue o tema escuro e a cor de destaque.

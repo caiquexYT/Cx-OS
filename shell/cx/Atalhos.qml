@@ -21,6 +21,7 @@ Scope {
     required property var central
     required property var copiados
     required property var menuRapido
+    required property var modelos
     readonly property var musica: Mpris.players.values[0] ?? null
 
     // Super+1 a 0 e Super+Shift+1 a 0.
@@ -62,6 +63,21 @@ Scope {
         name: "rapido"
         description: qsTr("Menu rápido: sair, desligar e ferramentas")
         onPressed: root.menuRapido.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "modelos"
+        description: qsTr("Modelos visuais")
+        onPressed: root.modelos.alternar()
+    }
+
+    IpcHandler {
+        function abrir(): void {
+            root.modelos.abrir();
+        }
+
+        target: "modelos"
     }
 
     GlobalShortcut {

@@ -7,6 +7,7 @@ Column {
 
     property string valor // "" = automática
     property var opcoes // [[cor, nome]]
+    property bool semAutomatica: false
     signal escolhido(string cor)
 
     spacing: 8
@@ -17,6 +18,7 @@ Column {
 
         Botao {
             anchors.verticalCenter: parent.verticalCenter
+            visible: !escolha.semAutomatica
             rotulo: qsTr("Automática")
             ativo: escolha.valor === ""
             onClicado: escolha.escolhido("")
@@ -34,7 +36,7 @@ Column {
                 width: 24
                 height: 24
                 radius: 12
-                color: modelData[0]
+                color: modelData[2] ?? modelData[0] // cor mostrada, se diferente da gravada
                 border.width: escolha.valor === modelData[0] || activeFocus ? 3 : 1
                 border.color: activeFocus ? Tema.foco : escolha.valor === modelData[0] ? Tema.destaque : Tema.linha
 
