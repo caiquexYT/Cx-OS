@@ -402,3 +402,6 @@ O arquivo de ajustes é gravado na hora (`blockWrites`) e uma vez por leva de mu
 
 ## D40. Kernel sem "buracos" no disco instalado (25/12)
 O sistema instalado em btrfs parava no menu do GRUB (`fim de arquivo prematuro /@/boot/vmlinuz-linux`). Causa medida no CI com `grub-fstest` (GRUB 2:2.16-1): um arquivo terminando em bloco não alocado, como o que o `rsync -S` do Calamares grava, não é lido pelo GRUB; a compressão não influi. `final.sh` regrava sem buracos `/boot/*` e `/usr/lib/modules/*/vmlinuz`. Antes as instalações de teste caíam em ext4 e o problema não aparecia.
+
+## D41. crc32c-intel no initramfs (25/12)
+A instalação falhava em CPU Intel: o Calamares 3.3.14 põe `crc32c-intel` em MODULES quando a raiz é btrfs, o kernel 7.3.10 não tem esse módulo e o `mkinitcpio` termina com erro (`module not found: 'crc32c_intel'`, visto no CI). `calamares-crc32c.patch` usa sempre `crc32c`, que já passava nos testes em CPU AMD.

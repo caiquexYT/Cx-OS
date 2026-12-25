@@ -17,6 +17,7 @@ prepare() {
   cd calamares
   git apply "$startdir/../../patches/calamares-disco.patch"
   git apply "$startdir/../../patches/calamares-kpmcore.patch" # sem isto o KPMcore 26.12 faz o instalador usar ext4
+  git apply "$startdir/../../patches/calamares-crc32c.patch" # sem isto a instalação em btrfs falha em todo PC Intel
 }
 
 build() {

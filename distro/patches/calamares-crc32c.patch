@@ -1,0 +1,14 @@
+diff --git a/src/modules/initcpiocfg/main.py b/src/modules/initcpiocfg/main.py
+index a70d4ffe9..59ea52dfc 100644
+--- a/src/modules/initcpiocfg/main.py
++++ b/src/modules/initcpiocfg/main.py
+@@ -243,7 +243,8 @@ def find_initcpio_features(partitions, root_mount_point):
+         hooks.extend(["filesystems"])
+ 
+     if uses_btrfs:
+-        modules.append("crc32c-intel" if cpuinfo().is_intel else "crc32c")
++        # O kernel atual não tem mais o módulo crc32c-intel: com ele o mkinitcpio falha em todo PC Intel.
++        modules.append("crc32c")
+     else:
+         hooks.append("fsck")
+ 
