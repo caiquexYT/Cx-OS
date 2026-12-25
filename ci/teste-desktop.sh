@@ -24,7 +24,14 @@ hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
-hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
+<<<<<<< HEAD
+hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
+hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
+hl.bind("SUPER + C", hl.dsp.exec_cmd("/usr/local/bin/cx-cores"))
+hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
+=======
+hl.bind("SUPER + X", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
+>>>>>>> cx-os
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
@@ -84,7 +91,60 @@ secao=$(echo sistema tela som notificacoes energia armazenamento desempenho blue
 echo "secao: $secao" >/dev/ttyS0
 exec qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir "$secao"
 SH
-chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao"
+# Fundo animado: a VM não tem 3D, então o processador desenha (pior caso). Mede no começo e 7 minutos
+# depois; a diferença de memória mostra se há vazamento (quickshell #1158). Depois, com janela maximizada.
+cat > "$R/usr/local/bin/cx-fundo" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+pkill -x qs; sleep 2
+CXOS_ANIMAR=1 qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+sleep 30
+echo "--- fundo animado"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+sleep 330
+echo "--- fundo animado, 7 min depois"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+echo CX-FUNDO
+SH
+cat > "$R/usr/local/bin/cx-coberto" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+sleep 5
+echo "--- fundo com uma janela aberta"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
+echo CX-COBERTO
+SH
+# Um vídeo de verdade tocando (sem 3D, como em PC sem driver de vídeo): abriu janela? o que o mpv disse?
+cat > "$R/usr/local/bin/cx-video" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+ffmpeg -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -t 10 -preset ultrafast -pix_fmt yuv420p /tmp/video.mp4
+mpv --no-audio --loop --log-file=/tmp/mpv.log /tmp/video.mp4 >/tmp/mpv.saida 2>&1 &
+sleep 20
+echo "--- video: janelas=$(hyprctl clients | grep -c 'class: mpv') mpv=$(pgrep -cx mpv)"
+cat /tmp/mpv.saida | head -30
+grep -E '\[(e|f|w)\]' /tmp/mpv.log | head -30
+echo "--- fim do mpv.log"; tail -25 /tmp/mpv.log | cut -c1-200
+echo CX-VIDEO
+SH
+chmod 755 "$R/usr/local/bin/cx-video"
+# Cada toque troca as cores nos Ajustes (claro, escuro, destaques e à mão) e reabre a interface.
+cat > "$R/usr/local/bin/cx-cores" <<'SH'
+#!/bin/sh
+n=$(cat /tmp/cx-cor 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-cor
+case $n in
+  0) j='{}' ;; # preto de fábrica
+  1) j='{"tema":"claro","destaque":"#a8531f"}' ;;
+  2) j='{"tema":"escuro","destaque":"#7455b5"}' ;;
+  3) j='{"tema":"claro","corFundo":"#808080"}' ;;
+  4) j='{"tema":"claro","corFundo":"#2f8a4a","corTexto":"#ffffff"}' ;;
+  5) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp"}' ;; # dia e hora sobre uma foto
+  *) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp","mostrarDiaHora":false}' ;;
+esac
+pkill -x qs; sleep 1
+echo "$j" > "$HOME/.config/cxos/ajustes.json"
+echo "cores: $j" >/dev/ttyS0
+qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+SH
+chmod 755 "$R/usr/local/bin/cx-cores"
+chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
 cat > "$R/usr/local/bin/cx-medir" <<'SH'
@@ -115,7 +175,7 @@ cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
 [Unit]
 ConditionKernelCommandLine=!cx.resistencia
 [Service]
-ExecStart=/bin/sh -c 'sleep 1500; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
+ExecStart=/bin/sh -c 'sleep 2700; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]
 WantedBy=multi-user.target
 CONF

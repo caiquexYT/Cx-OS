@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.cx
+import qs.cx.fundo
 
 Scope {
     id: root
@@ -52,20 +53,25 @@ Scope {
         WlSessionLockSurface {
             color: Tema.fundo
 
-            // Desfocado uma vez (a imagem não muda): não custa nada depois.
+            // As ondas paradas, ou a foto escolhida, desfocada uma vez.
+            OndasDesenho {
+                anchors.fill: parent
+                visible: !Preferencias.papel
+            }
+
             Image {
                 id: papel
 
                 anchors.fill: parent
-                visible: GraphicsInfo.api === GraphicsInfo.Software
+                visible: !!Preferencias.papel && GraphicsInfo.api === GraphicsInfo.Software
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: width
-                source: Preferencias.papel ? "file://" + Preferencias.papel : Quickshell.shellPath("assets/wallpaper.webp")
+                source: Preferencias.papel ? "file://" + Preferencias.papel : ""
             }
 
             MultiEffect {
                 anchors.fill: papel
-                visible: !papel.visible
+                visible: !!Preferencias.papel && !papel.visible
                 source: papel
                 autoPaddingEnabled: false
                 blurEnabled: true

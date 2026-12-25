@@ -18,6 +18,10 @@ Singleton {
     property alias tema: dados.tema // "auto" (claro de dia, escuro das 18h às 6h), "claro" ou "escuro"
     readonly property bool escuro: tema === "escuro" || (tema === "auto" && (hora.hours < 6 || hora.hours >= 18))
     property alias papel: dados.papel
+    property alias animarFundo: dados.animarFundo
+    property alias corFundo: dados.corFundo // vazio = a cor de destaque
+    property alias corTexto: dados.corTexto // vazio = conforme o tema
+    property alias mostrarDiaHora: dados.mostrarDiaHora
     property alias material: dados.material // "solido", "tingido" ou "vidro"
     property alias movimento: dados.movimento // "normal", "reduzido" ou "nenhum"
     property alias densidade: dados.densidade // "compacta", "normal" ou "confortavel"
@@ -235,6 +239,10 @@ Singleton {
 
             property string tema: "escuro"
             property string papel: ""
+            property bool animarFundo: true
+            property string corFundo: ""
+            property string corTexto: ""
+            property bool mostrarDiaHora: true
             property string material: "solido"
             property string movimento: "normal"
             property string densidade: "normal"

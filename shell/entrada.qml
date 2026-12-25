@@ -82,7 +82,7 @@ ShellRoot {
             visible: GraphicsInfo.api === GraphicsInfo.Software
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: width
-            source: Quickshell.shellPath("assets/wallpaper.webp")
+            source: Quickshell.shellPath("assets/ondas.webp")
         }
 
         MultiEffect {

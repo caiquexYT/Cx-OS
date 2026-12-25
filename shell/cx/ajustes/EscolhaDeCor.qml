@@ -1,0 +1,63 @@
+// Bolinhas de cor, com "Automática" na frente. A barra de matiz dá qualquer outra cor.
+import QtQuick
+import qs.cx
+
+Column {
+    id: escolha
+
+    property string valor // "" = automática
+    property var opcoes // [[cor, nome]]
+    signal escolhido(string cor)
+
+    spacing: 8
+
+    Row {
+        anchors.right: parent.right
+        spacing: 8
+
+        Botao {
+            anchors.verticalCenter: parent.verticalCenter
+            rotulo: qsTr("Automática")
+            ativo: escolha.valor === ""
+            onClicado: escolha.escolhido("")
+        }
+
+        Repeater {
+            model: escolha.opcoes
+
+            Rectangle {
+                id: bolinha
+
+                required property var modelData
+
+                anchors.verticalCenter: parent.verticalCenter
+                width: 24
+                height: 24
+                radius: 12
+                color: modelData[0]
+                border.width: escolha.valor === modelData[0] ? 3 : 1
+                border.color: escolha.valor === modelData[0] ? Tema.destaque : Tema.linha
+
+                Accessible.name: modelData[1]
+                Accessible.role: Accessible.Button
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: escolha.escolhido(bolinha.modelData[0])
+                }
+            }
+        }
+    }
+
+    Deslizante {
+        readonly property color atual: escolha.valor || "#808080"
+
+        anchors.right: parent.right
+        width: 220
+        from: 0
+        to: 1
+        value: Math.max(0, atual.hslHue)
+        onMoved: escolha.escolhido(Qt.hsla(value, 0.6, 0.5, 1).toString())
+        Accessible.name: qsTr("Outra cor")
+    }
+}

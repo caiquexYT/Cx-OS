@@ -100,7 +100,7 @@ tecla meta_l-i 6;                 foto 50-ajustes-abrir
 tecla meta_l-o 5;                 foto 51-ajustes-aparencia
 # Tema: abre a lista, escolhe "Escuro" e depois volta para "Automático".
 usar clicar 1305 332; tecla down 1; tecla down 1; tecla ret 3; foto 62-tema-escuro
-tecla meta_l-g 3 # no registro serial: o que o portal diz no tema escuro
+tecla meta_l-x 3 # no registro serial: o que o portal diz no tema escuro
 usar clicar 1305 332; tecla up 1; tecla up 1; tecla ret 3
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin
@@ -118,6 +118,20 @@ for app in firefox writer nautilus text foot loupe papers calculator mpv filerol
   tecla meta_l-j 2
   n=$((n + 1))
 done
+# Fundo animado, com o mouse mexendo para não contar como parado.
+tecla meta_l-g 40; foto 70-fundo-a; sleep 8; foto 71-fundo-b
+for i in $(seq 8); do sleep 55; usar mover $((900 + i * 10)) 200; done
+esperar '^CX-FUNDO' 60 || falhou=1
+tecla meta_l-e 8; tecla meta_l-h 3 # janela comum, sem maximizar
+esperar '^CX-COBERTO' 60 || falhou=1
+foto 72-fundo-coberto
+tecla alt-f4 4
+tecla meta_l-b 60; foto 75-video
+tecla alt-f4 4
+# Cores do fundo e do texto conforme o tema (1: preto de fábrica); dia e hora sobre uma foto e desligados.
+for i in 1 2 3 4 5; do tecla meta_l-c 10; foto "79-cor-$i"; done
+tecla meta_l-c 10; foto 76-dia-sobre-foto
+tecla meta_l-c 10; foto 78-sem-dia
 # Materiais: tingido (claro) e vidro (escuro), com o menu aberto.
 for m in 80-tingido 81-vidro; do tecla meta_l-r 10; tecla meta_l 3; foto "$m"; tecla esc 2; done
 # Histórico da área de transferência e captura de uma área.
