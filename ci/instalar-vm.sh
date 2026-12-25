@@ -51,7 +51,7 @@ desligar
 ligar instalado
 sleep 75;                           foto 13-entrada
 digitar teste123; tecla ret 30;     foto 14-area
-usar clicar 22 1058; sleep 2;       foto 15-menu
+usar clicar 673 1054; sleep 2;       foto 15-menu
 desligar
 
 for png in "$R"/[01]*.png; do

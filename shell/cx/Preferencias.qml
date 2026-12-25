@@ -16,6 +16,7 @@ Singleton {
 
     property alias escuro: dados.escuro
     property alias papel: dados.papel
+    property alias transparencia: dados.transparencia
     property alias reduzirMovimento: dados.reduzirMovimento
     property alias teclado: dados.teclado
     property alias bloquearMin: dados.bloquearMin
@@ -44,7 +45,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_sem_animacao = ${reduzirMovimento}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${!transparencia}`, `cx_sem_animacao = ${reduzirMovimento}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -79,6 +80,7 @@ Singleton {
 
             property bool escuro: false
             property string papel: ""
+            property bool transparencia: true
             property bool reduzirMovimento: false
             property string teclado: "br"
             property int bloquearMin: 10

@@ -26,7 +26,7 @@ hl.config({
     gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8,
     col = { active_border = cores.borda, inactive_border = cores.borda },
   },
-  decoration = { rounding = 10, blur = { enabled = false }, shadow = { enabled = true, range = 18, render_power = 3, color = "rgba(10182e44)" } },
+  decoration = { rounding = 10, blur = { enabled = not cx_opaco, size = 8, passes = 2 }, shadow = { enabled = true, range = 18, render_power = 3, color = "rgba(10182e44)" } },
   animations = { enabled = not cx_sem_animacao },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
@@ -34,6 +34,8 @@ hl.config({
 })
 -- Movimento curto (150 ms); "reduzir movimento" desliga de vez.
 hl.animation({ leaf = "global", enabled = true, speed = 1.5, bezier = "default" })
+
+hl.layer_rule({ name = "cx-desfoque", match = { namespace = "^cxos-(barra|menu)$" }, blur = true, ignore_alpha = 0.5 })
 
 hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true, center = true })
 

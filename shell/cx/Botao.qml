@@ -1,4 +1,4 @@
-// Botão da barra: ícone, símbolo ou texto; a linha embaixo marca a janela ativa.
+// Botão da barra e do menu: ícone, símbolo ou texto; o fundo marca o que está sob o mouse ou em uso.
 import QtQuick
 import Quickshell.Widgets
 import qs.cx
@@ -18,7 +18,7 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: Math.max(36, conteudo.implicitWidth + 16)
     radius: Tema.raio
-    color: area.containsMouse || ativo ? Tema.fundoAlto : "transparent"
+    color: area.containsMouse || ativo ? Tema.cartao : "transparent"
     opacity: apagado ? 0.55 : 1
 
     Row {
@@ -52,15 +52,6 @@ Rectangle {
             color: Tema.texto
             font: Tema.fonte
         }
-    }
-
-    Rectangle {
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        visible: botao.ativo
-        width: parent.width - 12
-        height: 2
-        color: Tema.destaque
     }
 
     MouseArea {

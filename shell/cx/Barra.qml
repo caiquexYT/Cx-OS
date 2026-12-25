@@ -1,7 +1,6 @@
-// Barra de tarefas, embaixo: menu, apps fixados, janelas abertas, bandeja, som, relógio e
-// "mostrar a área de trabalho" no canto.
+// Barra de tarefas no estilo do Windows 11: iniciar, pesquisa e apps no centro; bandeja, rede,
+// som, relógio e "mostrar a área de trabalho" à direita.
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Networking
@@ -9,6 +8,7 @@ import Quickshell.Services.UPower
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.cx
 
 PanelWindow {
@@ -18,16 +18,55 @@ PanelWindow {
     required property var ajustes
     readonly property var bateria: UPower.displayDevice
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
-    readonly property var fixados: ["org.gnome.Nautilus", "firefox", "org.gnome.TextEditor", "foot"]
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
+    readonly property var fixados: ["org.gnome.Nautilus", "firefox", "libreoffice-writer", "libreoffice-calc", "org.gnome.TextEditor", "org.gnome.Calculator", "cxos-ajustes"]
+
+    // Um ícone por app: os fixados primeiro e, depois, os outros que estiverem abertos.
+    readonly property var grupos: {
+        const tem = DesktopEntries.applications.values.length; // a lista de apps chega depois da barra
+        const lista = [];
+        for (const id of fixados) {
+            const app = tem ? DesktopEntries.heuristicLookup(id) : null;
+            if (app)
+                lista.push({ chave: app.id, app: app, janelas: [] });
+        }
+        for (const t of Hyprland.toplevels.values) {
+            if (!(Janelas.minimizada(t) || t.workspace === Hyprland.focusedWorkspace))
+                continue;
+            let classe = t.wayland?.appId ?? "";
+            if (classe === "org.quickshell")
+                classe = "cxos-ajustes"; // as janelas do próprio Cx OS
+            const app = tem ? DesktopEntries.heuristicLookup(classe) : null;
+            const chave = app?.id ?? classe;
+            let grupo = lista.find(g => g.chave === chave);
+            if (!grupo)
+                lista.push(grupo = { chave: chave, app: app, janelas: [] });
+            grupo.janelas.push(t);
+        }
+        return lista;
+    }
+
+    function clicar(grupo) {
+        if (grupo.janelas.length === 0) {
+            grupo.app.execute();
+        } else if (grupo.janelas.length === 1) {
+            Janelas.clicar(grupo.janelas[0]);
+        } else {
+            const proxima = grupo.janelas[(grupo.janelas.findIndex(t => t.activated) + 1) % grupo.janelas.length];
+            if (Janelas.minimizada(proxima))
+                Janelas.restaurar(proxima);
+            else
+                Janelas.focar(proxima);
+        }
+    }
 
     anchors {
         left: true
         right: true
         bottom: true
     }
-    implicitHeight: 44
-    color: Tema.fundo
+    implicitHeight: 52
+    color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
 
     SystemClock {
@@ -46,65 +85,120 @@ PanelWindow {
         color: Tema.linha
     }
 
-    RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: 6
+    Row {
+        anchors.centerIn: parent
         spacing: 4
 
         Botao {
-            rotulo: "Cx"
+            implicitWidth: 46
+            implicitHeight: 44
             onClicado: barra.menu.alternar()
-        }
 
-        Repeater {
-            model: barra.fixados
+            Rectangle {
+                anchors.centerIn: parent
+                width: 28
+                height: 28
+                radius: 8
+                color: Tema.destaque
 
-            Botao {
-                required property string modelData
-                // A lista de apps chega depois da barra; ler o tamanho dela refaz a busca quando chegar.
-                readonly property var app: DesktopEntries.applications.values.length ? DesktopEntries.heuristicLookup(modelData) : null
-
-                visible: app !== null
-                icone: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
-                onClicado: app.execute()
+                Text {
+                    anchors.centerIn: parent
+                    text: "Cx"
+                    color: "#ffffff"
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                }
             }
         }
 
         Rectangle {
-            implicitWidth: 1
-            implicitHeight: 20
-            color: Tema.linha
-        }
+            anchors.verticalCenter: parent.verticalCenter
+            width: 220
+            height: 36
+            radius: 18
+            color: Tema.cartao
+            border.color: Tema.linha
 
-        Repeater {
-            model: Hyprland.toplevels
+            Text {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: "search"
+                color: Tema.textoFraco
+                font.family: "Material Symbols Outlined"
+                font.pixelSize: 18
+            }
 
-            Botao {
-                required property var modelData
-                readonly property var app: DesktopEntries.heuristicLookup(modelData.wayland?.appId ?? "")
+            Text {
+                x: 40
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Pesquisar")
+                color: Tema.textoFraco
+                font: Tema.fonte
+            }
 
-                visible: Janelas.minimizada(modelData) || modelData.workspace === Hyprland.focusedWorkspace
-                icone: Quickshell.iconPath(app?.icon ?? "", "application-x-executable")
-                rotulo: modelData.title
-                ativo: modelData.activated
-                apagado: Janelas.minimizada(modelData)
-                onClicado: Janelas.clicar(modelData)
-                onMeio: modelData.wayland?.close()
+            MouseArea {
+                anchors.fill: parent
+                onClicked: barra.menu.alternar()
             }
         }
 
-        Item {
-            Layout.fillWidth: true
+        Repeater {
+            model: barra.grupos
+
+            Botao {
+                id: icone
+
+                required property var modelData
+                readonly property bool ativoAqui: modelData.janelas.some(t => t.activated)
+
+                implicitWidth: 46
+                implicitHeight: 44
+                ativo: ativoAqui
+                onClicado: barra.clicar(modelData)
+                onMeio: modelData.app?.execute()
+
+                IconImage {
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: -2
+                    implicitSize: 30
+                    source: Quickshell.iconPath(icone.modelData.app?.icon ?? "", "application-x-executable")
+                }
+
+                // Aberto: traço curto; em uso: traço largo na cor de destaque.
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    visible: icone.modelData.janelas.length > 0
+                    width: icone.ativoAqui ? 18 : 7
+                    height: 3
+                    radius: 2
+                    color: icone.ativoAqui ? Tema.destaque : Tema.textoFraco
+                }
+            }
         }
+    }
+
+    Row {
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
 
         Repeater {
             model: SystemTray.items
 
             Botao {
+                id: bandeja
+
                 required property var modelData
 
-                icone: modelData.icon
                 onClicado: modelData.activate()
+
+                IconImage {
+                    anchors.centerIn: parent
+                    implicitSize: 18
+                    source: bandeja.modelData.icon
+                }
             }
         }
 
@@ -128,8 +222,13 @@ PanelWindow {
             onClicado: barra.ajustes.abrir("energia")
         }
 
+        Item {
+            width: 8
+            height: 1
+        }
+
         Column {
-            Layout.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
 
             Text {
                 anchors.right: parent.right
@@ -141,15 +240,20 @@ PanelWindow {
             Text {
                 anchors.right: parent.right
                 text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
-                color: Tema.textoFraco
+                color: Tema.texto
                 font.family: Tema.fonte.family
-                font.pixelSize: 11
+                font.pixelSize: 12
             }
         }
 
+        Item {
+            width: 10
+            height: 1
+        }
+
         Rectangle {
-            Layout.fillHeight: true
-            implicitWidth: 10
+            width: 8
+            height: barra.height
             color: canto.containsMouse ? Tema.linha : "transparent"
 
             MouseArea {

@@ -29,7 +29,7 @@ tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
 foto 01-area
 tecla meta_l 5;    foto 02-menu
-digitar mouse;     sleep 2; foto 03-busca
+digitar editor;    sleep 2; foto 03-busca
 tecla ret 8;       foto 04-editor
 tecla meta_l-e 8;  foto 05-arquivos
 tecla meta_l-left; foto 06-encaixe
@@ -43,9 +43,10 @@ tecla meta_l-l 4;  foto 12-bloqueio
 digitar errada;    tecla ret 4; foto 13-senha-errada
 digitar teste123;  tecla ret 4; foto 14-destravada
 # Mouse: botão do menu, barra de título, borda, barra de tarefas e encaixe arrastando.
-usar clicar 22 1058;              foto 15-mouse-menu
+# Barra central: iniciar em x 673, editor (5º fixado) em x 1147; o menu abre com o 1º resultado em y 441.
+usar clicar 673 1054;             foto 15-mouse-menu
 digitar text; sleep 2
-usar clicar 120 548; sleep 5;     foto 16-mouse-abriu
+usar clicar 960 441; sleep 5;     foto 16-mouse-abriu
 # A posição da janela vem da própria VM: X Y largura altura (a barra de título fica 34 px acima).
 janela() {
   local antes depois
@@ -61,7 +62,7 @@ janela; usar arrastar "$((X + W + 3))" "$((Y + H / 2))" "$((X + W + 203))" "$((Y
 janela; usar duplo "$CX" "$TY";                        foto 19-mouse-duplo-maximiza
 janela; usar duplo 600 "$TY";                          foto 20-mouse-duplo-restaura
 janela; usar clicar "$((X + W - 76))" "$TY";           foto 21-mouse-minimizar
-usar clicar 300 1058;                                  foto 22-mouse-barra-devolve
+usar clicar 1147 1054;                                 foto 22-mouse-barra-devolve
 janela; usar arrastar "$CX" "$TY" 0 500;               foto 23-mouse-metade
 janela; usar arrastar "$CX" "$TY" 960 0;               foto 24-mouse-topo
 janela; usar arrastar 600 "$TY" 1919 0;                foto 25-mouse-quarto

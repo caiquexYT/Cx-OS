@@ -33,6 +33,19 @@ Pagina {
     }
 
     Linha {
+        nome: qsTr("Transparência")
+        detalhe: qsTr("Fundo desfocado na barra e no menu. Desligue em computadores mais fracos.")
+
+        Chave {
+            checked: Preferencias.transparencia
+            onToggled: {
+                Preferencias.transparencia = checked;
+                Preferencias.aplicarHyprland();
+            }
+        }
+    }
+
+    Linha {
         nome: qsTr("Reduzir movimento")
         detalhe: qsTr("Sem animações nas janelas e na interface.")
 

@@ -1,8 +1,10 @@
-// Menu de apps com busca e os botões de sair, reiniciar e desligar. Só existe enquanto está aberto.
+// Menu iniciar no estilo do Windows 11: pesquisa, apps fixados, arquivos recentes e, embaixo,
+// a pessoa e os botões de bloquear, sair, reiniciar e desligar. Só existe enquanto está aberto.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.cx
@@ -25,6 +27,11 @@ LazyLoader {
 
         // Ferramentas que vêm junto de outros pacotes e só confundem quem usa.
         readonly property var ocultos: ["qv4l2", "qvidcap", "xfce4-about", "footclient", "foot-server"]
+        readonly property var idsFixados: ["org.gnome.Nautilus", "firefox", "libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "org.gnome.TextEditor", "org.gnome.Loupe", "mpv", "org.gnome.Papers", "org.gnome.Calculator", "org.gnome.FileRoller", "cxos-ajustes"]
+        readonly property var fixados: DesktopEntries.applications.values.length ? idsFixados.map(id => DesktopEntries.heuristicLookup(id)).filter(a => a) : []
+        property bool todos: false
+        readonly property bool listando: todos || busca.text !== ""
+        property var recentes: []
         // Sem acentos e sem maiúsculas; vale o nome, a descrição, as palavras-chave e o id ("calc" acha a calculadora).
         readonly property var apps: {
             const q = simples(busca.text);
@@ -43,19 +50,50 @@ LazyLoader {
             menu.fechar();
         }
 
-        anchors {
-            left: true
-            bottom: true
+        function abrirArquivo(caminho) {
+            Quickshell.execDetached(["xdg-open", caminho]);
+            menu.fechar();
         }
-        margins {
-            left: 8
-            bottom: 8
+
+        // Os recentes que os apps GTK gravam (padrão freedesktop).
+        function lerRecentes(xbel) {
+            const itens = [];
+            for (const m of xbel.matchAll(/<bookmark href="file:\/\/([^"]+)"[^>]*?modified="([^"]+)"[\s\S]*?<\/bookmark>/g)) {
+                const tipo = m[0].match(/mime-type type="([^"]+)"/)?.[1] ?? "text/plain";
+                let caminho = m[1].replace(/&amp;/g, "&").replace(/&apos;/g, "'");
+                try {
+                    caminho = decodeURIComponent(caminho);
+                } catch (e) {}
+                itens.push({ caminho: caminho, nome: caminho.split("/").pop(), tipo: tipo, quando: new Date(m[2]) });
+            }
+            return itens.sort((a, b) => b.quando - a.quando).slice(0, 6);
         }
-        implicitWidth: 480
-        implicitHeight: 560
-        color: Tema.fundo
+
+        function quandoFoi(data) {
+            const min = Math.floor((Date.now() - data) / 60000);
+            if (min < 1)
+                return qsTr("agora");
+            if (min < 60)
+                return qsTr("há %1 min").arg(min);
+            if (min < 24 * 60)
+                return qsTr("há %1 h").arg(Math.floor(min / 60));
+            return Qt.formatDateTime(data, "dd/MM");
+        }
+
+        anchors.bottom: true
+        margins.bottom: 12
+        implicitWidth: 640
+        implicitHeight: Math.min(700, (screen?.height ?? 800) - 80)
+        exclusionMode: ExclusionMode.Normal
+        color: "transparent"
         WlrLayershell.namespace: "cxos-menu"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+        FileView {
+            path: `${Quickshell.env("HOME")}/.local/share/recently-used.xbel`
+            printErrors: false
+            onLoaded: janela.recentes = janela.lerRecentes(text())
+        }
 
         HyprlandFocusGrab {
             windows: [janela]
@@ -65,43 +103,82 @@ LazyLoader {
 
         Rectangle {
             anchors.fill: parent
-            color: "transparent"
+            radius: 14
+            color: Tema.vidro
             border.color: Tema.linha
-            border.width: 1
         }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: 24
             spacing: 12
-
-            TextInput {
-                id: busca
-
-                Layout.fillWidth: true
-                focus: true
-                color: Tema.texto
-                font.family: Tema.fonte.family
-                font.pixelSize: 16
-                onTextChanged: lista.currentIndex = 0
-                onAccepted: janela.abrir(janela.apps[lista.currentIndex])
-                Keys.onEscapePressed: menu.fechar()
-                Keys.onDownPressed: lista.incrementCurrentIndex()
-                Keys.onUpPressed: lista.decrementCurrentIndex()
-                Component.onCompleted: forceActiveFocus()
-
-                Text {
-                    visible: busca.text === ""
-                    text: qsTr("Procurar apps")
-                    color: Tema.textoFraco
-                    font: busca.font
-                }
-            }
 
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: 1
-                color: Tema.linha
+                implicitHeight: 40
+                radius: 20
+                color: Tema.cartao
+                border.color: busca.activeFocus ? Tema.destaque : Tema.linha
+
+                Text {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "search"
+                    color: Tema.textoFraco
+                    font.family: "Material Symbols Outlined"
+                    font.pixelSize: 18
+                }
+
+                TextInput {
+                    id: busca
+
+                    anchors.fill: parent
+                    anchors.leftMargin: 42
+                    anchors.rightMargin: 16
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    focus: true
+                    color: Tema.texto
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 14
+                    onTextChanged: lista.currentIndex = 0
+                    onAccepted: {
+                        if (janela.listando)
+                            janela.abrir(janela.apps[lista.currentIndex]);
+                    }
+                    Keys.onEscapePressed: menu.fechar()
+                    Keys.onDownPressed: lista.incrementCurrentIndex()
+                    Keys.onUpPressed: lista.decrementCurrentIndex()
+                    Component.onCompleted: forceActiveFocus()
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: busca.text === ""
+                        text: qsTr("Pesquisar apps")
+                        color: Tema.textoFraco
+                        font: busca.font
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+
+                Text {
+                    Layout.fillWidth: true
+                    text: busca.text !== "" ? qsTr("Resultados") : janela.todos ? qsTr("Todos os apps") : qsTr("Fixados")
+                    color: Tema.texto
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                }
+
+                Botao {
+                    visible: busca.text === ""
+                    rotulo: janela.todos ? qsTr("‹  Voltar") : qsTr("Todos os apps  ›")
+                    onClicado: janela.todos = !janela.todos
+                }
             }
 
             ListView {
@@ -109,6 +186,7 @@ LazyLoader {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                visible: janela.listando
                 clip: true
                 model: janela.apps
                 keyNavigationWraps: true
@@ -122,17 +200,17 @@ LazyLoader {
                     width: ListView.view.width
                     height: 40
                     radius: Tema.raio
-                    color: ListView.isCurrentItem || toque.containsMouse ? Tema.fundoAlto : "transparent"
+                    color: ListView.isCurrentItem || toque.containsMouse ? Tema.cartao : "transparent"
 
                     IconImage {
-                        x: 8
+                        x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         implicitSize: 24
                         source: Quickshell.iconPath(linha.modelData.icon, "application-x-executable")
                     }
 
                     Text {
-                        x: 44
+                        x: 48
                         anchors.verticalCenter: parent.verticalCenter
                         text: linha.modelData.name
                         color: Tema.texto
@@ -149,6 +227,132 @@ LazyLoader {
                 }
             }
 
+            GridLayout {
+                Layout.fillWidth: true
+                visible: !janela.listando
+                columns: 6
+                columnSpacing: 0
+                rowSpacing: 4
+
+                Repeater {
+                    model: janela.fixados
+
+                    Rectangle {
+                        id: fixado
+
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        implicitHeight: 92
+                        radius: Tema.raio
+                        color: area.containsMouse ? Tema.cartao : "transparent"
+
+                        IconImage {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 12
+                            implicitSize: 44
+                            source: Quickshell.iconPath(fixado.modelData.icon, "application-x-executable")
+                        }
+
+                        Text {
+                            x: 4
+                            y: 64
+                            width: parent.width - 8
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideRight
+                            text: fixado.modelData.name
+                            color: Tema.texto
+                            font.family: Tema.fonte.family
+                            font.pixelSize: 12
+                        }
+
+                        MouseArea {
+                            id: area
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: janela.abrir(fixado.modelData)
+                        }
+                    }
+                }
+            }
+
+            Text {
+                Layout.leftMargin: 12
+                Layout.topMargin: 8
+                visible: !janela.listando && janela.recentes.length > 0
+                text: qsTr("Recentes")
+                color: Tema.texto
+                font.family: Tema.fonte.family
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                visible: !janela.listando
+                columns: 2
+                columnSpacing: 8
+                rowSpacing: 4
+
+                Repeater {
+                    model: janela.recentes
+
+                    Rectangle {
+                        id: recente
+
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        implicitHeight: 48
+                        radius: Tema.raio
+                        color: sobre.containsMouse ? Tema.cartao : "transparent"
+
+                        IconImage {
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitSize: 32
+                            source: Quickshell.iconPath(recente.modelData.tipo.replace("/", "-"), "text-x-generic")
+                        }
+
+                        Text {
+                            x: 52
+                            y: 7
+                            width: parent.width - 60
+                            elide: Text.ElideMiddle
+                            text: recente.modelData.nome
+                            textFormat: Text.PlainText
+                            color: Tema.texto
+                            font: Tema.fonte
+                        }
+
+                        Text {
+                            x: 52
+                            y: 27
+                            text: janela.quandoFoi(recente.modelData.quando)
+                            color: Tema.textoFraco
+                            font.family: Tema.fonte.family
+                            font.pixelSize: 11
+                        }
+
+                        MouseArea {
+                            id: sobre
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: janela.abrirArquivo(recente.modelData.caminho)
+                        }
+                    }
+                }
+            }
+
+            Item {
+                Layout.fillHeight: true
+                visible: !janela.listando
+            }
+
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 1
@@ -156,8 +360,32 @@ LazyLoader {
             }
 
             RowLayout {
-                Layout.alignment: Qt.AlignRight
+                Layout.fillWidth: true
                 spacing: 4
+
+                Rectangle {
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    radius: 16
+                    color: Tema.destaque
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: (Quickshell.env("USER") ?? "").charAt(0).toUpperCase()
+                        color: "#ffffff"
+                        font.family: Tema.fonte.family
+                        font.weight: Font.DemiBold
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 8
+                    elide: Text.ElideRight
+                    text: Quickshell.env("USER") ?? ""
+                    color: Tema.texto
+                    font: Tema.fonte
+                }
 
                 Botao {
                     visible: !Preferencias.aoVivo

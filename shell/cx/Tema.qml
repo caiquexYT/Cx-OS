@@ -11,6 +11,8 @@ Singleton {
     readonly property color lateral: escuro ? "#1e1e22" : "#eef0f3"
     readonly property color cartao: escuro ? "#2e2e33" : "#ffffff"
     readonly property color selecao: escuro ? "#2d3a55" : "#dde7fa"
+    // Barra e menu deixam ver o fundo desfocado, a não ser que a transparência esteja desligada.
+    readonly property color vidro: Preferencias.transparencia ? (escuro ? "#d91e1e22" : "#d9f3f4f7") : (escuro ? "#1e1e22" : "#f3f4f7")
     readonly property color fundoAlto: escuro ? "#34343a" : "#eceef2"
     readonly property color linha: escuro ? "#44444b" : "#e0e3e8"
     readonly property color texto: escuro ? "#ffffff" : "#1d1f23"
