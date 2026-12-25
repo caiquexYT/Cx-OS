@@ -38,7 +38,7 @@ usar clicar 1130 590; sleep 40;     foto 02-instalador
 proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
-usar clicar 660 420; sleep 3;       foto 06-apagar
+usar clicar 654 288; sleep 3;       foto 06-apagar
 proximo 8;                          foto 07-usuarios
 digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar teste123; tecla tab 1; digitar teste123
 sleep 3;                            foto 08-usuarios-preenchido
