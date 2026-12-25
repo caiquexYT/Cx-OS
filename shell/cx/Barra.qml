@@ -35,11 +35,42 @@ PanelWindow {
         top: Preferencias.barraTopo
     }
     // Ocultar: a barra encolhe para uma tira e volta quando o mouse encosta embaixo.
-    readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered
+    readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered && !teclado
     implicitHeight: escondida ? 2 : Math.round(altura * Tema.densidade)
     exclusionMode: Preferencias.ocultarBarra ? ExclusionMode.Ignore : ExclusionMode.Auto
     color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
+    WlrLayershell.keyboardFocus: teclado ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // Pelo teclado (Super+T e Super+B): setas ou Tab andam, Enter abre, Esc devolve o teclado.
+    property bool teclado: false
+
+    function andar(linha, frente) {
+        linha.Window.activeFocusItem?.nextItemInFocusChain(frente).forceActiveFocus();
+    }
+
+    function soltar(evento) {
+        if (evento.key === Qt.Key_Return || evento.key === Qt.Key_Enter || evento.key === Qt.Key_Space)
+            barra.teclado = false;
+    }
+
+    Connections {
+        target: Janelas
+
+        function onFocarBarra(bandeja) {
+            if (Hyprland.focusedMonitor && barra.screen.name !== Hyprland.focusedMonitor.name)
+                return;
+            barra.teclado = !barra.teclado;
+            if (barra.teclado)
+                (bandeja ? direita : centro).nextItemInFocusChain(true).forceActiveFocus();
+        }
+    }
+
+    HyprlandFocusGrab {
+        windows: [barra]
+        active: barra.teclado
+        onCleared: barra.teclado = false
+    }
 
     SystemClock {
         id: relogio
@@ -63,10 +94,16 @@ PanelWindow {
     }
 
     Row {
+        id: centro
+
         anchors.verticalCenter: parent.verticalCenter
         x: Preferencias.barraCentro ? (parent.width - width) / 2 : 8
         visible: !barra.escondida
         spacing: 4
+        Keys.onEscapePressed: barra.teclado = false
+        Keys.onLeftPressed: barra.andar(centro, false)
+        Keys.onRightPressed: barra.andar(centro, true)
+        Keys.onReleased: evento => barra.soltar(evento)
 
         Botao {
             implicitWidth: barra.botaoApp + 4
@@ -167,10 +204,16 @@ PanelWindow {
     }
 
     Row {
+        id: direita
+
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         visible: !barra.escondida
         spacing: 2
+        Keys.onEscapePressed: barra.teclado = false
+        Keys.onLeftPressed: barra.andar(direita, false)
+        Keys.onRightPressed: barra.andar(direita, true)
+        Keys.onReleased: evento => barra.soltar(evento)
 
         Repeater {
             model: SystemTray.items

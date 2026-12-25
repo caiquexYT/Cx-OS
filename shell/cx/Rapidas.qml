@@ -131,6 +131,19 @@ LazyLoader {
                             Accessible.name: dados.nome
                             Accessible.checked: dados.ligado
 
+                            // Também pelo teclado: Tab chega, Espaço ou Enter liga e desliga.
+                            activeFocusOnTab: true
+                            border.width: activeFocus ? 2 : 1
+                            function acionar() {
+                                if (janela.organizando)
+                                    janela.moverAntes(modelData);
+                                else if (dados.pode)
+                                    dados.fazer();
+                            }
+                            Keys.onSpacePressed: acionar()
+                            Keys.onReturnPressed: acionar()
+                            Keys.onEnterPressed: acionar()
+
                             Column {
                                 anchors.centerIn: parent
                                 spacing: 2
@@ -154,12 +167,7 @@ LazyLoader {
 
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: {
-                                    if (janela.organizando)
-                                        janela.moverAntes(bloco.modelData);
-                                    else if (bloco.dados.pode)
-                                        bloco.dados.fazer();
-                                }
+                                onClicked: bloco.acionar()
                             }
                         }
                     }

@@ -40,6 +40,7 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 | Teclas | O que faz |
 |---|---|
 | Super + Tab ou Ctrl + Alt + Tab | Ver todas as janelas |
+| Super + T / Super + B | Andar pela barra com as setas (Enter abre, Esc sai) |
 | Super + Ctrl + D | Nova área de trabalho |
 | Super + Ctrl + ← / → | Área anterior ou próxima |
 | Super + Ctrl + F4 | Fechar a área de trabalho |
@@ -67,6 +68,6 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 
 ## Sem equivalente
 
-Do Windows e ainda sem equivalente aqui: ditado por voz (Super + H), transmitir para a TV (Super + K), gravar a tela (Super + Shift + R), extrair texto da imagem (Super + Shift + T), layouts de encaixe (Super + Z), widgets (Super + W), barra de jogos (Super + G), andar pela barra com o teclado (Super + T e Super + B), HDR (Super + Alt + B), filtros de cor (Super + Ctrl + C), ajuda remota (Super + Ctrl + Q), procurar na rede (Super + Ctrl + F) e girar travado (Super + O).
+Do Windows e ainda sem equivalente aqui: ditado por voz (Super + H), transmitir para a TV (Super + K), gravar a tela (Super + Shift + R), extrair texto da imagem (Super + Shift + T), layouts de encaixe (Super + Z), widgets (Super + W), barra de jogos (Super + G), HDR (Super + Alt + B), filtros de cor (Super + Ctrl + C), ajuda remota (Super + Ctrl + Q), procurar na rede (Super + Ctrl + F) e girar travado (Super + O).
 
 As teclas de volume, mudo, brilho e música do teclado também funcionam.

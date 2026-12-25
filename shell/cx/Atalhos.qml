@@ -67,6 +67,20 @@ Scope {
 
     GlobalShortcut {
         appid: "cxos"
+        name: "barra"
+        description: qsTr("Andar pela barra com o teclado")
+        onPressed: Janelas.focarBarra(false)
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "bandeja"
+        description: qsTr("Andar pelos ícones perto do relógio")
+        onPressed: Janelas.focarBarra(true)
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
         name: "modelos"
         description: qsTr("Modelos visuais")
         onPressed: root.modelos.alternar()

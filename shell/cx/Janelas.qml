@@ -112,6 +112,9 @@ Singleton {
             clicarGrupo(grupo);
     }
 
+    // Super+T e Super+B: a barra do monitor em uso recebe o teclado.
+    signal focarBarra(bool bandeja)
+
     function mostrarAreaDeTrabalho() {
         const aqui = Hyprland.toplevels.values.filter(t => t.workspace === Hyprland.focusedWorkspace);
         if (aqui.length) {

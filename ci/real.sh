@@ -5,6 +5,10 @@ confere "sessão ativa: suspender sem senha" "$(grep '^POLKIT: org.freedesktop.l
 confere "sessão ativa: entrar numa rede sem senha de administrador" "$(grep '^POLKIT: org.freedesktop.NetworkManager.network-control' "$S" | tail -1 | tr -d '\r')" ' sim$'
 confere "a tela bloqueia sozinha (hypridle rodando)" "$(grep '^HYPRIDLE:' "$S" | tail -1 | tr -d '\r')" 'HYPRIDLE: 1'
 
+# A barra só pelo teclado.
+tecla meta_l-t 2; tecla ret 3; atalho "Super+T e Enter abrem o menu pela barra" 'camadas=[^=]*cxos-menu'; foto 129-barra-teclado; tecla esc 2
+tecla meta_l-b 2; tecla ret 3; atalho "Super+B e Enter abrem pela bandeja" 'camadas=[^=]*cxos-menu'; tecla esc 2
+
 # Pendrive ligado com o computador em uso.
 monitor "drive_add 0 if=none,id=pen,format=raw,file=/tmp/cx-pen.img"; monitor "device_add usb-storage,bus=xhci.0,drive=pen,id=pendrive"
 tecla meta_l-ctrl-alt-d 2; esperar '^PENDRIVE:' 40 || true
