@@ -165,9 +165,19 @@ Singleton {
             aplicarAparencia(anterior);
     }
 
+    // Escuro e Claro não mexem no que é acessibilidade: letra grande continua grande.
+    readonly property var acessibilidade: ["altoContraste", "textoEscala", "cursorTamanho", "movimento", "avisoSegundos"]
+
+    function semAcessibilidade(valores) {
+        const v = Object.assign({}, valores);
+        for (const c of acessibilidade)
+            delete v[c];
+        return v;
+    }
+
     readonly property var modelosProntos: [
-        { id: "escuro", nome: qsTr("Escuro"), valores: fabrica },
-        { id: "claro", nome: qsTr("Claro"), valores: Object.assign({}, fabrica, { tema: "claro" }) }
+        { id: "escuro", nome: qsTr("Escuro"), valores: semAcessibilidade(fabrica) },
+        { id: "claro", nome: qsTr("Claro"), valores: semAcessibilidade(Object.assign({}, fabrica, { tema: "claro" })) }
     ]
     readonly property var todosModelos: modelosProntos.concat(modelos)
     property bool aplicando: false
@@ -193,10 +203,21 @@ Singleton {
         if (!m)
             return;
         anterior = aparenciaAtual();
+        // O que a pessoa mudou em cima do Escuro ou do Claro não se perde na troca.
+        const base = modelosProntos.find(p => p.id === modeloAtual);
+        if (base && id !== modeloAtual && Object.keys(base.valores).some(c => root[c] !== base.valores[c])) {
+            const atual = valoresAtuais();
+            if (!modelos.some(x => JSON.stringify(x.valores) === JSON.stringify(atual)))
+                guardarModelo(qsTr("Antes da troca"), atual);
+        }
         aplicando = true;
         modeloAtual = id;
-        for (const c of Object.keys(fabrica))
-            root[c] = c in m.valores && valorValido(c, m.valores[c]) ? m.valores[c] : fabrica[c];
+        for (const c of Object.keys(fabrica)) {
+            if (c in m.valores && valorValido(c, m.valores[c]))
+                root[c] = m.valores[c];
+            else if (!acessibilidade.includes(c))
+                root[c] = fabrica[c];
+        }
         aplicando = false;
         aplicarTema();
         aplicarAcessibilidade();
@@ -248,7 +269,7 @@ Singleton {
             const nome = d.nome.trim().slice(0, 40) || qsTr("Importado");
             const valores = {};
             for (const c of Object.keys(fabrica))
-                valores[c] = c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : fabrica[c];
+                valores[c] = c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : acessibilidade.includes(c) ? root[c] : fabrica[c];
             const igual = modelos.find(m => m.nome === nome && JSON.stringify(m.valores) === JSON.stringify(valores));
             return igual ? igual.id : guardarModelo(nome, valores);
         } catch (e) {
