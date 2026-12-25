@@ -346,3 +346,20 @@ Como o menu foi medido: tecla solta, e a tela da VM amostrada de fora a cada 9 a
 Limites: sem GPU o processador desenha tudo, o que pesa mais em interfaces com efeitos (inferência); compare só entre colunas. Nada disso foi medido em hardware real, com apps instalados ou no Cx OS modificado. As VMs não tinham som, Bluetooth nem bateria.
 
 Duas medições anteriores foram descartadas: uma com dois monitores virtuais e outra em que o shell bloqueou e apagou a tela no meio.
+
+## D32. Visual preto e minimalista, símbolo Órbita
+
+Pedido em 25/12: "minimalista, preto", e sem o "Cx" como logotipo. Tema escuro quase preto de fábrica (substitui "claro por padrão" da especificação de design), destaque preto e branco, ícones dos Ajustes sem cor, tela de ligar do GRUB em preto com o símbolo, tela de entrada e instalador em preto. O símbolo escolhido por você é a Órbita (planeta com anel), em preto ou branco. É um desenho comum: pesquisar no INPI antes de publicar. O nome continua "Cx OS".
+
+## D33. Cópias do sistema e volta pelo menu de inicialização
+
+Documento mestre, seções 4 e 7. O instalador usa btrfs (subvolumes @, @home, @cache, @log e @snapshots); snapper + snap-pac copiam o sistema antes de cada transação do pacman; grub-btrfs lista as cópias no menu; `/usr/lib/cxos/restaurar` troca o subvolume @ pela cópia escolhida e guarda o anterior em @antes-DATA (nada é apagado sozinho). Os arquivos pessoais (@home) não voltam. Alternativas: timeshift (mais interface, mas não integra com o pacman da mesma forma) ou nenhuma cópia (não atende o documento).
+
+## D34. Criptografia em LUKS1
+
+O GRUB não abre LUKS2 com Argon2id, que é o que o instalador criava: quem marcasse a opção ficaria sem conseguir ligar. Passa a LUKS1. NÃO TESTADO com criptografia.
+
+## D35. Documento mestre (25/12), sem a comparação com o Windows
+
+Adotado com os padrões da seção 17: Secure Boot desligado com guia, btrfs, Calamares, só canal estável, nenhuma telemetria. A pedido, a comparação com o Windows 11 saiu do documento; por isso não se afirma que o Cx OS é mais leve que o Windows. Repositório próprio assinado (seção 4) depende de publicar pacotes: decisão do dono, ainda pendente. Impressão com CUPS + avahi + ipp-usb; leitor de tela Orca; programas do Windows pelo Bottles, instalado só se a pessoa quiser.
+

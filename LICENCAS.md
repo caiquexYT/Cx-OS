@@ -57,3 +57,9 @@ A política (terms.archlinux.org/docs/trademark-policy) permite dizer "baseado e
 7. LGPD, se qualquer recurso enviar dados (clima, por exemplo).
 8. Semelhança com o Windows: copiamos comportamento, não visual; confirmar que nada de identidade entrou.
 9. Se o projeto virar comercial: a política do Arch deixa de autorizar qualquer uso das marcas.
+
+## Arte própria
+
+- Símbolo Órbita (`shell/assets/marca/`): criado para o Cx OS; a assinatura usa letras da Inter (OFL-1.1) convertidas em curvas.
+- Papel de parede preto e tela de ligar (`distro/arte/papel-preto.py`) e amanhecer (`distro/arte/papel.py`): desenhos próprios, sem imagem de terceiros.
+

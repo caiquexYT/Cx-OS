@@ -1,0 +1,40 @@
+# Cx OS: guia de uso
+
+Sem terminal: tudo se faz pelas telas. O que não foi testado está marcado em [limitações](../PROBLEMAS-CONHECIDOS.md).
+
+## Antes de instalar
+1. Guarde uma cópia dos seus arquivos em outro lugar.
+2. No Windows: desligue a Inicialização Rápida e, se o disco tiver BitLocker, suspenda a proteção.
+3. Na BIOS/UEFI, **desligue o Secure Boot** (o Cx OS ainda não é assinado). Costuma-se entrar na BIOS apertando Del ou F2 logo ao ligar; a tecla e o nome do menu mudam com o fabricante (confira o manual).
+4. Grave a imagem num pendrive (por exemplo, com o Rufus ou o balenaEtcher) e ligue o computador por ele.
+
+## Instalar
+No pendrive dá para usar o Cx OS sem instalar. O botão **Instalar**, na faixa do topo, mostra primeiro o que vai funcionar neste computador. O instalador pergunta idioma, teclado, disco (apagar tudo, ao lado do Windows ou manual), nome e senha, e só mexe no disco depois que você digita o nome dele.
+
+## Primeiros passos
+- **Menu Cx** (botão do símbolo ou tecla do Windows): abre apps e acha arquivos, ajustes e contas.
+- **Super + A**: configurações rápidas. **Super + N**: avisos e calendário. **Super + V**: o que foi copiado (quando ligado).
+- **Super + Shift + S**: capturar uma área. **Super + E**: arquivos. **Super + I**: Ajustes.
+- **Alt + Tab** e **Super + Tab**: trocar de janela e ver tudo.
+
+## Atualizar e voltar atrás
+Ajustes > Atualizações: **Procurar** e **Atualizar agora**. Antes de cada instalação, remoção ou atualização o Cx OS guarda uma cópia do sistema (só em disco preparado pelo instalador, em btrfs). Para voltar:
+- em Ajustes > Atualizações, "Voltar a como estava antes", escolha a data e reinicie; ou
+- se o computador não ligar direito, no menu de inicialização escolha **Voltar a uma cópia anterior**, ligue por uma cópia e depois use o mesmo botão nos Ajustes.
+
+Seus arquivos não mudam quando o sistema volta.
+
+## Impressoras
+Impressoras de rede e USB modernas (IPP Everywhere) aparecem sozinhas. Ajustes > Impressoras abre o gerenciador para as outras. NÃO TESTADO com impressora de verdade.
+
+## Wi-Fi, Bluetooth e som
+Pelos botões da barra ou Super + A. NÃO TESTADO em computador de verdade.
+
+## Placa NVIDIA
+O Cx OS usa o driver livre. O driver da NVIDIA ainda não é oferecido; o desempenho e a suspensão podem ser ruins.
+
+## Programas do Windows
+Ao abrir um .exe, o Cx OS explica os limites e oferece instalar o Bottles. Jogos com anti-cheat de sistema, Office e Adobe em geral não funcionam. NÃO TESTADO com programas reais.
+
+## Leitor de tela
+Super + Alt + S liga e desliga o Orca. NÃO TESTADO por uma pessoa que usa leitor de tela.
