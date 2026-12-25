@@ -4,6 +4,8 @@
     "OverridePostUpdatePage": "",
     "RequestedLocales": ["pt-BR"],
     "DisableTelemetry": true,
+    "DisplayBookmarksToolbar": "never",
+    "NoDefaultBookmarks": true,
     "FirefoxHome": {
       "SponsoredTopSites": false,
       "SponsoredPocket": false,
