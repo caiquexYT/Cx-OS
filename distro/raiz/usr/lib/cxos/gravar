@@ -6,6 +6,7 @@
 #   gravar volume sistema|mic 0..150
 #   gravar fundo iniciar SEGUNDOS -o MONITOR      guarda só os últimos momentos (desligado por padrão)
 #   gravar fundo salvar | parar | estado
+#   gravar pasta | avisar ARQUIVO                 onde salva; aviso com miniatura e ações
 # Opções (variáveis): CXOS_FPS (30), CXOS_QUALIDADE (alta|media|baixa), CXOS_ALTURA (0 = original),
 # CXOS_CODEC (h264|h265), CXOS_FORMATO (mp4|mkv), CXOS_SISTEMA (1), CXOS_MIC (0), CXOS_PASTA, CXOS_VAAPI (1).
 # Pausar encerra um trecho e continuar começa outro; parar junta os trechos sem recodificar.
@@ -191,7 +192,22 @@ fundo_salvar() {
   echo "$s"
 }
 
+avisar() { # arquivo: aviso com miniatura, "Reproduzir" e "Abrir pasta"
+  command -v notify-send >/dev/null || return 0
+  mini=$base/mini.png
+  ffmpeg -loglevel error -nostdin -y -i "$1" -frames:v 1 -vf scale=320:-2 "$mini" 2>/dev/null
+  acao=$(timeout 600 notify-send -a "Cx OS" -h "string:image-path:$mini" -A ver=Reproduzir -A pasta="Abrir pasta" "Gravação concluída" "$(basename "$1")")
+  case $acao in
+    ver) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura previa "$1" ;;
+    pasta) gio open "$(dirname "$1")" ;;
+  esac
+}
+
 # ---- comandos ----
+case ${1:-} in
+  pasta) pasta; exit 0 ;;
+  avisar) avisar "${2:?arquivo}"; exit 0 ;;
+esac
 exec 9>"$base/trava"
 flock -w 20 9 || falha "outra operação de gravação não terminou"
 

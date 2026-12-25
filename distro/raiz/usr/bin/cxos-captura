@@ -4,9 +4,11 @@
 #   cxos-captura tela [MONITOR]                    a tela inteira (Super+PrtScn); sem MONITOR, todos
 #   cxos-captura janela                            a janela em uso (Alt+PrtScn), com a barra de título
 #   cxos-captura congelar PASTA MONITOR...         uma foto por monitor, para a tela de escolha
-#   cxos-captura recorte FOTO X Y L A SAIDA [MASCARA]   recorta em pixels da foto (máscara: forma livre)
+#   cxos-captura recorte FOTO X Y L A SAIDA [MASCARA]   recorta em pixels da foto (máscara: forma livre);
+#                                                  SAIDA "-": já guarda
 #   cxos-captura guardar ARQUIVO                   guarda um recorte pronto (PNG)
-#   cxos-captura texto ARQUIVO                     o texto da imagem, reconhecido neste computador
+#   cxos-captura texto ARQUIVO [X Y L A]           o texto da imagem, reconhecido neste computador
+#   cxos-captura pasta                             onde as capturas são salvas
 # Opções (variáveis): CXOS_PASTA, CXOS_FORMATO (png|jpg), CXOS_SALVAR (1), CXOS_COPIAR (1),
 # CXOS_TITULO (altura da barra de título, 36), CXOS_IDIOMA (por+eng)
 set -u
@@ -77,18 +79,23 @@ case ${1:-} in
     for m in "$@"; do [ -s "$d/$m.png" ] || falha "não deu para capturar o monitor $m"; done
     ;;
   recorte) # FOTO X Y L A SAIDA [MASCARA]
+    s=$7; [ "$s" != - ] || s=$(novo)
     if [ -n "${8:-}" ]; then
       ffmpeg -loglevel error -nostdin -y -i "$2" -i "$8" -filter_complex \
-        "[0]crop=$5:$6:$3:$4,format=rgba[c];[1]scale=$5:$6,format=gray[m];[c][m]alphamerge" -frames:v 1 "$7"
+        "[0]crop=$5:$6:$3:$4,format=rgba[c];[1]scale=$5:$6,format=gray[m];[c][m]alphamerge" -frames:v 1 "$s"
     else
-      ffmpeg -loglevel error -nostdin -y -i "$2" -vf "crop=$5:$6:$3:$4" -frames:v 1 "$7"
+      ffmpeg -loglevel error -nostdin -y -i "$2" -vf "crop=$5:$6:$3:$4" -frames:v 1 "$s"
     fi || falha "não deu para recortar"
+    [ "$7" != - ] || guardar "$s"
     ;;
+  pasta) pasta ;;
   guardar) guardar "${2:?arquivo}" ;;
   texto)
     a=$(novo)
     # Letra pequena de tela é lida melhor ampliada e em tons de cinza.
-    ffmpeg -loglevel error -nostdin -y -i "${2:?arquivo}" -vf "format=gray,scale=iw*3:ih*3:flags=lanczos" -frames:v 1 "$a" || falha "imagem inválida"
+    filtro="format=gray,scale=iw*3:ih*3:flags=lanczos"
+    [ -z "${3:-}" ] || filtro="crop=$5:$6:$3:$4,$filtro"
+    ffmpeg -loglevel error -nostdin -y -i "${2:?arquivo}" -vf "$filtro" -frames:v 1 "$a" || falha "imagem inválida"
     tesseract "$a" stdout -l "${CXOS_IDIOMA:-por+eng}" 2>/dev/null; r=$?
     rm -f "$a"; exit $r
     ;;
