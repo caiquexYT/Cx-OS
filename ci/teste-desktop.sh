@@ -166,6 +166,10 @@ printf '%s\n' '#!/bin/sh' 'pkill -x qs; sleep 2' 'exec qs -p /etc/xdg/quickshell
 chmod 755 "$R/usr/local/bin/cx-estado" "$R/usr/local/bin/cx-gravado" "$R/usr/local/bin/cx-reabrir"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
+# A sessão de teste não é uma sessão "ativa" para o polkit; numa entrada de verdade o udisks já permite isto.
+mkdir -p "$R/etc/polkit-1/rules.d"
+echo 'polkit.addRule(function(a, s) { if (s.user == "cx" && a.id.indexOf("org.freedesktop.udisks2.") == 0) return polkit.Result.YES; });' \
+  > "$R/etc/polkit-1/rules.d/49-cx-teste-discos.rules"
 cat > "$R/usr/local/bin/cx-medir" <<'SH'
 #!/usr/bin/env bash
 exec >/dev/ttyS0 2>&1
