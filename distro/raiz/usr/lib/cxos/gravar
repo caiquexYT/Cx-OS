@@ -102,12 +102,14 @@ argumentos_vaapi() { # arquivo de argumentos (modo software) -> troca para VAAPI
 
 lancar() { # arquivo de argumentos, saída, registro
   set -- "$1" "$2" "$3" "$(cat "$1")"
+  set -f # o filtro tem "*": não é nome de arquivo
   IFS='
 '
   # shellcheck disable=SC2086 # um argumento por linha
   setsid wf-recorder $4 -f "$2" </dev/null >"$3" 2>&1 9>&- &
   echo $!
   unset IFS
+  set +f
 }
 
 # Começa um trecho em $base; tenta a placa de vídeo uma vez.
@@ -165,6 +167,7 @@ fundo_iniciar() { # segundos, alvo, valor
   voltas=$(($1 / 5 + 2))
   echo "$1" >"$base/fundo/segundos"
   setsid sh -c '
+    set -f
     IFS="
 "
     wf-recorder $(cat "$1") -m mpegts -f pipe:1 2>"$2/wf.log" |
