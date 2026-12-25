@@ -49,7 +49,11 @@ jobs:
           path: out/leve/resultado
   iso:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        modo: [vazio, lado, bios] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo
     steps:
       - uses: actions/checkout@v4
       - name: Liberar KVM
@@ -66,15 +70,12 @@ jobs:
           sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools
           sudo chown -R "$USER" out
       - name: Ligar a ISO em BIOS e em UEFI
+        if: matrix.modo == 'vazio'
         run: bash ci/ligar-iso.sh out/iso
-      - name: Instalar num disco vazio e entrar no sistema instalado
-        run: bash ci/instalar-vm.sh out/iso
-      - name: Instalar ao lado de um Windows falso, sem perder os arquivos dele
-        run: bash ci/instalar-vm.sh out/iso lado
-      - name: Instalar em modo BIOS (computador antigo) e ligar pelo disco
-        run: bash ci/instalar-vm.sh out/iso bios
+      - name: Instalar e entrar no sistema instalado
+        run: bash ci/instalar-vm.sh out/iso ${{ matrix.modo }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iso-telas
+          name: iso-telas-${{ matrix.modo }}
           path: out/iso/resultado
