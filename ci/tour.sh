@@ -50,12 +50,12 @@ toque 1346 564; salvo "Letras finas" '"relogioEstilo":"fina"'
 toque 1465 785; salvo "Cor azul" '"corTexto":"#3a6ea8"'
 legenda "Voltar ao padrão"; toque 1393 961; salvo "Voltar ao padrão" '"corTexto":""'
 toque 60 700; legenda "Arrastar o dia e a hora"; usar arrastar 960 420 500 220; salvo "Arrastar muda de lugar" '"relogioX":0\.2'
-usar direito 500 220; sleep 2; legenda "Centralizar"; toque 811 772; salvo "Centralizar" '"relogioX":0\.5,'
+usar direito 500 220; sleep 2; legenda "Centralizar"; toque 857 792; salvo "Centralizar" '"relogioX":0\.5,'
 toque 60 700
 
 legenda "Win+C: modelos visuais"; tecla meta_l-c 4; ok "Win+C abre os modelos" 'cxos-modelos'
 legenda "Os três pontos do modelo Escuro"; toque 670 477; sleep 2
-legenda "Clonar"; toque 578 519; salvo "Clonar o Escuro" '"nome":"Escuro \(c[^"]*pia\)"'
+legenda "Clonar"; toque 578 519; salvo "Clonar o Escuro" '"nome":"Escuro\(c[^"]*pia\)"'
 legenda "Excluir a cópia (pede confirmação)"; toque 1182 394; toque 1090 580; sleep 1; toque 1090 580; salvo "Excluir o modelo" '"modelos":\[\]'
 legenda "+ cria o seu modelo e abre o editor"; toque 1088 530; sleep 2; ok "O editor abre" 'cxos-editor'
 legenda "Cor de destaque azul"; toque 1688 332; salvo "Cor de destaque" '"destaque":"#3a6ea8"'
@@ -95,5 +95,6 @@ fator 1
 for _ in 1 2 3; do tecla alt-f4 3; done; tecla esc 2
 legenda "Alt+F4 sem janela aberta: desligar"; tecla alt-f4 4; ok "Alt+F4 oferece desligar" 'camadas=[^=]*cxos-menu'; tecla esc 2
 legenda "Fim do teste: $certos conferências passaram, $errados não passaram"; sleep 6
+grep -a "^gravado:\|^estado:" "$S" | cut -c1-2000 || true
 gravar_parar "$R/cx-os-uso.mp4"
 echo "TOUR: $certos passaram, $errados não passaram"

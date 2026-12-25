@@ -1,5 +1,6 @@
 # Trechos comuns da gravação: legenda, velocidade, começar, parar e sair pelo registro do CI.
 # shellcheck disable=SC2154
+# No force_style do ffmpeg o alinhamento é o do SSA antigo: 6 = em cima, no meio.
 legenda() { printf '%s' "$1" > "$G/legenda"; }
 fator() { printf '%s' "$1" > "$G/fator"; }
 gravar_comecar() { # soquete QMP só da gravação
@@ -8,7 +9,7 @@ gravar_comecar() { # soquete QMP só da gravação
 }
 gravar_parar() { # arquivo de saída
   touch "$G/parar"; wait "$GRAVADOR"
-  local estilo="FontName=DejaVu Sans,FontSize=11,Alignment=8,BorderStyle=3,Outline=3,Shadow=0,MarginV=6"
+  local estilo="FontName=DejaVu Sans,FontSize=11,Alignment=6,BorderStyle=3,Outline=3,Shadow=0,MarginV=6"
   local tamanho=1280:720 crf
   for crf in 30 34 38; do
     ffmpeg -loglevel error -y -f concat -safe 0 -i "$G/lista.txt" \

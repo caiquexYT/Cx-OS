@@ -418,8 +418,11 @@ Singleton {
     FileView {
         path: `${root.config}/cxos/ajustes.json`
         blockLoading: true
+        // Gravar na hora e uma vez por leva: gravando em segundo plano, o Quickshell relê a versão anterior
+        // no meio de uma sequência de mudanças e desfaz parte delas (visto na VM no "Voltar ao padrão").
+        blockWrites: true
         printErrors: false
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: Qt.callLater(writeAdapter)
 
         JsonAdapter {
             id: dados

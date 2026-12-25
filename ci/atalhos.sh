@@ -33,9 +33,9 @@ toque 1338 785; gravado "cor automática" '"corTexto":""'
 toque 1393 961 # "Voltar ao padrão": com o tamanho de fábrica, o painel abre onde o teste espera
 toque 60 700 # fecha o painel
 usar arrastar 960 420 500 220; gravado "arrastar muda de lugar" '"relogioX":0\.2'; foto 85-relogio-arrastado
-usar direito 500 220; sleep 1 # o painel abre ao lado do relógio: 461 à esquerda e 189 acima
-toque 811 772; gravado "centralizar" '"relogioX":0\.5,"relogioY":0\.37'
-toque 1086 718; gravado "travar" '"relogioTravado":true'
+usar direito 500 220; sleep 1 # o painel abre ao lado do relógio: 415 à esquerda e 169 acima (medido)
+toque 857 792; gravado "centralizar" '"relogioX":0\.5,"relogioY":0\.37'
+toque 1132 738; gravado "travar" '"relogioTravado":true'
 toque 60 700
 usar arrastar 960 420 500 220; gravado "travado não sai do lugar" '"relogioX":0\.5,'
 usar direito 960 420; sleep 1
@@ -43,7 +43,7 @@ toque 1547 907; gravado "destravar" '"relogioTravado":false'
 toque 60 700
 usar arrastar 960 420 500 220
 usar direito 500 220; sleep 1
-toque 932 772; gravado "voltar ao padrão" '"relogioX":0\.5,"relogioY":0\.37'
+toque 978 792; gravado "voltar ao padrão" '"relogioX":0\.5,"relogioY":0\.37'
 toque 60 700
 # O que foi escolhido continua depois de reabrir a interface e de reiniciar o computador.
 usar direito 960 420; sleep 1
@@ -134,7 +134,7 @@ tecla alt-f4 3; atalho "Alt+F4 sem janela oferece desligar" 'camadas=[^=]*cxos-m
 tecla meta_l-ctrl-alt-c 10
 tecla meta_l-c 4;    atalho "Super+C abre os modelos" 'cxos-modelos'; foto 104-modelos
 toque 670 477;       foto 104b-menu-do-escuro
-toque 578 519;       gravado "modelos: clonar o Escuro" '"nome":"Escuro \(c[^"]*pia\)"'
+toque 578 519;       gravado "modelos: clonar o Escuro" '"nome":"Escuro\(c[^"]*pia\)"'
 toque 1182 394; toque 1090 580; toque 1090 580
 gravado "modelos: excluir a cópia" '"modelos":\[\]'
 toque 1088 530;      gravado "modelos: + cria o meu" '"modeloAtual":"m[0-9]+"'; foto 105-editor

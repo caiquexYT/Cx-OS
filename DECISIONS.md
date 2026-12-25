@@ -395,3 +395,7 @@ O Super+C mostra só os modelos; clicar usa, "+" cria e "..." (ou botão direito
 
 Um modelo guarda tudo o que muda o visual (cores, fundo, dia e hora, barra, janelas, fonte, ponteiro e tempo dos avisos). Há dois prontos, Escuro e Claro, que nunca mudam e não mexem na acessibilidade (letra, ponteiro, contraste, movimento e tempo dos avisos); o que a pessoa mudou em cima deles vira o modelo "Antes da troca" ao trocar; o "+" cria um seu a partir do visual atual, e um modelo seu em uso guarda cada mudança na hora. Arquivos exportados (modelo-cx-*.json em Documentos) são só dados: cada valor é conferido ao importar e o que não couber fica de fábrica. O painel também liga os widgets Notas (texto guardado fora dos modelos) e Uso do computador (/proc a cada 2 s) e escolhe o visual da tela de bloqueio. Ficaram fora por não existirem no sistema: sons e temas de ícones e de ponteiro. O Super+C do Windows é o Copilot, que o Cx OS não tem.
 
+## D39. Gravação das preferências (25/12)
+
+O arquivo de ajustes é gravado na hora (`blockWrites`) e uma vez por leva de mudanças. Em segundo plano, o Quickshell 0.3.2, ao começar uma gravação com outra em andamento, relê a anterior e desfazia parte das mudanças: "Voltar ao padrão", trocar de modelo e excluir modelo ficavam pela metade. Achado pelas conferências na VM.
+
