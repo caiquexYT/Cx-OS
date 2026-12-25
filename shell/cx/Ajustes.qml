@@ -12,31 +12,31 @@ LazyLoader {
     property string secao: "sistema"
     // Também usado pela busca do Menu Cx.
     readonly property var indice: [
-        { id: "sistema", grupo: qsTr("Sistema"), icone: "computer", cor: "#5b6472", nome: qsTr("Sobre o computador"), termos: "nome processador memória" },
-        { id: "tela", grupo: qsTr("Sistema"), icone: "desktop_windows", cor: "#2f6bd8", nome: qsTr("Tela"), termos: "resolução escala brilho luz noturna orientação monitor" },
-        { id: "som", grupo: qsTr("Sistema"), icone: "volume_up", cor: "#d4546a", nome: qsTr("Som"), termos: "volume microfone alto-falante" },
-        { id: "notificacoes", grupo: qsTr("Sistema"), icone: "notifications", cor: "#d0673a", nome: qsTr("Notificações"), termos: "avisos não incomodar perturbe central tempo" },
-        { id: "energia", grupo: qsTr("Sistema"), icone: "battery_full", cor: "#3f9d4c", nome: qsTr("Energia"), termos: "bateria suspender bloquear desempenho" },
-        { id: "armazenamento", grupo: qsTr("Sistema"), icone: "hard_drive", cor: "#566374", nome: qsTr("Armazenamento"), termos: "disco espaço lixeira limpar" },
-        { id: "desempenho", grupo: qsTr("Sistema"), icone: "speed", cor: "#b4533c", nome: qsTr("Desempenho"), termos: "lento travando quente esquentando temperatura memória processador" },
-        { id: "bluetooth", grupo: qsTr("Dispositivos"), icone: "bluetooth", cor: "#3b7ddd", nome: qsTr("Bluetooth"), termos: "parear fone" },
-        { id: "mouse", grupo: qsTr("Dispositivos"), icone: "mouse", cor: "#4b7f86", nome: qsTr("Mouse e touchpad"), termos: "ponteiro rolagem canhoto clique" },
-        { id: "teclado", grupo: qsTr("Dispositivos"), icone: "keyboard_alt", cor: "#6b7280", nome: qsTr("Teclado"), termos: "layout abnt2 acentos repetição num lock" },
-        { id: "impressoras", grupo: qsTr("Dispositivos"), icone: "print", cor: "#7a6a4f", nome: qsTr("Impressoras"), termos: "imprimir scanner" },
-        { id: "rede", grupo: qsTr("Rede"), icone: "wifi", cor: "#1d9a8a", nome: qsTr("Rede e internet"), termos: "wifi cabo vpn dns proxy avião ponto de acesso" },
-        { id: "aparencia", grupo: qsTr("Personalização"), icone: "palette", cor: "#8a5bd1", nome: qsTr("Aparência"), termos: "tema escuro claro automático papel de parede cor destaque transparência vidro material sólido tingido movimento animação densidade cantos sombras preset leve acessível desfazer restaurar exportar importar" },
-        { id: "barra", grupo: qsTr("Personalização"), icone: "dock_to_bottom", cor: "#5a63c8", nome: qsTr("Barra e menu"), termos: "barra de tarefas iniciar relógio fixados ocultar centro esquerda cima topo pesquisa data segundos recentes" },
-        { id: "instalados", grupo: qsTr("Apps"), icone: "apps", cor: "#d98a2b", nome: qsTr("Apps instalados"), termos: "desinstalar loja instalar" },
-        { id: "apps", grupo: qsTr("Apps"), icone: "open_in_new", cor: "#b9781f", nome: qsTr("Apps padrão"), termos: "navegador abrir com" },
-        { id: "inicio", grupo: qsTr("Apps"), icone: "rocket_launch", cor: "#a5622a", nome: qsTr("Ao ligar"), termos: "inicialização iniciar sozinho" },
-        { id: "contas", grupo: qsTr("Contas"), icone: "person", cor: "#2f7d9a", nome: qsTr("Contas e senha"), termos: "usuário senha administrador" },
-        { id: "hora", grupo: qsTr("Geral"), icone: "schedule", cor: "#2b8fb8", nome: qsTr("Data e hora"), termos: "fuso relógio 24" },
-        { id: "idioma", grupo: qsTr("Geral"), icone: "language", cor: "#3a7ca8", nome: qsTr("Idioma e região"), termos: "língua português inglês" },
-        { id: "acessibilidade", grupo: qsTr("Geral"), icone: "accessibility_new", cor: "#2f6bd8", nome: qsTr("Acessibilidade"), termos: "texto grande ponteiro cursor contraste alto lupa movimento animação reduzir" },
-        { id: "privacidade", grupo: qsTr("Geral"), icone: "shield", cor: "#3f7d57", nome: qsTr("Privacidade e segurança"), termos: "firewall recentes telemetria" },
-        { id: "atalhos", grupo: qsTr("Geral"), icone: "keyboard", cor: "#6b7280", nome: qsTr("Atalhos"), termos: "teclas" },
-        { id: "atualizacoes", grupo: qsTr("Geral"), icone: "update", cor: "#2b8fb8", nome: qsTr("Atualizações"), termos: "atualizar" },
-        { id: "sobre", grupo: qsTr("Geral"), icone: "info", cor: "#64748b", nome: qsTr("Sobre o Cx OS"), termos: "licença versão" }
+        { id: "sistema", grupo: qsTr("Sistema"), icone: "computer", nome: qsTr("Sobre o computador"), termos: "nome processador memória" },
+        { id: "tela", grupo: qsTr("Sistema"), icone: "desktop_windows", nome: qsTr("Tela"), termos: "resolução escala brilho luz noturna orientação monitor" },
+        { id: "som", grupo: qsTr("Sistema"), icone: "volume_up", nome: qsTr("Som"), termos: "volume microfone alto-falante" },
+        { id: "notificacoes", grupo: qsTr("Sistema"), icone: "notifications", nome: qsTr("Notificações"), termos: "avisos não incomodar perturbe central tempo" },
+        { id: "energia", grupo: qsTr("Sistema"), icone: "battery_full", nome: qsTr("Energia"), termos: "bateria suspender bloquear desempenho" },
+        { id: "armazenamento", grupo: qsTr("Sistema"), icone: "hard_drive", nome: qsTr("Armazenamento"), termos: "disco espaço lixeira limpar" },
+        { id: "desempenho", grupo: qsTr("Sistema"), icone: "speed", nome: qsTr("Desempenho"), termos: "lento travando quente esquentando temperatura memória processador" },
+        { id: "bluetooth", grupo: qsTr("Dispositivos"), icone: "bluetooth", nome: qsTr("Bluetooth"), termos: "parear fone" },
+        { id: "mouse", grupo: qsTr("Dispositivos"), icone: "mouse", nome: qsTr("Mouse e touchpad"), termos: "ponteiro rolagem canhoto clique" },
+        { id: "teclado", grupo: qsTr("Dispositivos"), icone: "keyboard_alt", nome: qsTr("Teclado"), termos: "layout abnt2 acentos repetição num lock" },
+        { id: "impressoras", grupo: qsTr("Dispositivos"), icone: "print", nome: qsTr("Impressoras"), termos: "imprimir scanner" },
+        { id: "rede", grupo: qsTr("Rede"), icone: "wifi", nome: qsTr("Rede e internet"), termos: "wifi cabo vpn dns proxy avião ponto de acesso" },
+        { id: "aparencia", grupo: qsTr("Personalização"), icone: "palette", nome: qsTr("Aparência"), termos: "tema escuro claro automático papel de parede cor destaque transparência vidro material sólido tingido movimento animação densidade cantos sombras preset leve acessível desfazer restaurar exportar importar" },
+        { id: "barra", grupo: qsTr("Personalização"), icone: "dock_to_bottom", nome: qsTr("Barra e menu"), termos: "barra de tarefas iniciar relógio fixados ocultar centro esquerda cima topo pesquisa data segundos recentes" },
+        { id: "instalados", grupo: qsTr("Apps"), icone: "apps", nome: qsTr("Apps instalados"), termos: "desinstalar loja instalar" },
+        { id: "apps", grupo: qsTr("Apps"), icone: "open_in_new", nome: qsTr("Apps padrão"), termos: "navegador abrir com" },
+        { id: "inicio", grupo: qsTr("Apps"), icone: "rocket_launch", nome: qsTr("Ao ligar"), termos: "inicialização iniciar sozinho" },
+        { id: "contas", grupo: qsTr("Contas"), icone: "person", nome: qsTr("Contas e senha"), termos: "usuário senha administrador" },
+        { id: "hora", grupo: qsTr("Geral"), icone: "schedule", nome: qsTr("Data e hora"), termos: "fuso relógio 24" },
+        { id: "idioma", grupo: qsTr("Geral"), icone: "language", nome: qsTr("Idioma e região"), termos: "língua português inglês" },
+        { id: "acessibilidade", grupo: qsTr("Geral"), icone: "accessibility_new", nome: qsTr("Acessibilidade"), termos: "texto grande ponteiro cursor contraste alto lupa movimento animação reduzir" },
+        { id: "privacidade", grupo: qsTr("Geral"), icone: "shield", nome: qsTr("Privacidade e segurança"), termos: "firewall recentes telemetria" },
+        { id: "atalhos", grupo: qsTr("Geral"), icone: "keyboard", nome: qsTr("Atalhos"), termos: "teclas" },
+        { id: "atualizacoes", grupo: qsTr("Geral"), icone: "update", nome: qsTr("Atualizações"), termos: "atualizar" },
+        { id: "sobre", grupo: qsTr("Geral"), icone: "info", nome: qsTr("Sobre o Cx OS"), termos: "licença versão" }
     ]
 
     function abrir(nome) {
@@ -206,12 +206,12 @@ LazyLoader {
                                 width: 24
                                 height: 24
                                 radius: 6
-                                color: item.modelData.cor
+                                color: Tema.fundoAlto
 
                                 Text {
                                     anchors.centerIn: parent
                                     text: item.modelData.icone
-                                    color: "#ffffff"
+                                    color: Tema.texto
                                     font.family: "Material Symbols Outlined"
                                     font.pixelSize: 16
                                 }

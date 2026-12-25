@@ -4,5 +4,5 @@ Name=Instalar o Cx OS
 Comment=Instalar no computador
 Keywords=instalador;install;
 Exec=cxos-instalar
-Icon=system-software-install
+Icon=cxos
 Categories=System;

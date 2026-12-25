@@ -117,7 +117,7 @@ Scope {
                     Text {
                         anchors.centerIn: parent
                         text: (Quickshell.env("USER") ?? "").charAt(0).toUpperCase()
-                        color: "#ffffff"
+                        color: Tema.destaqueContraste
                         font.family: Tema.fonte.family
                         font.pixelSize: 36
                     }

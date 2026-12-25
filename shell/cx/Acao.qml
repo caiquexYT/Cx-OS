@@ -21,7 +21,7 @@ Button {
     contentItem: Text {
         text: acao.text
         font: acao.font
-        color: !acao.enabled ? Tema.textoInativo : acao.highlighted ? "#ffffff" : Tema.texto
+        color: !acao.enabled ? Tema.textoInativo : acao.highlighted ? Tema.destaqueContraste : Tema.texto
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

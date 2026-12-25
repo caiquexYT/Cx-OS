@@ -5,6 +5,13 @@ import qs.cx
 Pagina {
     titulo: qsTr("Sobre")
 
+    Marca {
+        Layout.alignment: Qt.AlignHCenter
+        Layout.topMargin: 8
+        Layout.bottomMargin: 8
+        tamanho: 96
+    }
+
     Linha {
         nome: qsTr("Cx OS")
         detalhe: qsTr("Em desenvolvimento. Software livre sob a licença GPL-3.0.")

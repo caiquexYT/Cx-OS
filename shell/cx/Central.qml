@@ -154,7 +154,7 @@ LazyLoader {
                                 anchors.centerIn: parent
                                 visible: celula.dia > 0
                                 text: celula.dia
-                                color: celula.ehHoje ? "#ffffff" : Tema.texto
+                                color: celula.ehHoje ? Tema.destaqueContraste : Tema.texto
                                 font: Tema.fonte
                             }
                         }

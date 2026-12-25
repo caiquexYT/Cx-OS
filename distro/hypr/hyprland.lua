@@ -16,9 +16,9 @@ local function teclado_do_sistema()
   return texto:match('Option%s+"XkbLayout"%s+"([^"]+)"') or "br"
 end
 -- As cores dos cartões da interface (design/tokens.json), para parecer uma peça só.
-local cores = cx_claro == false
-    and { barra = "rgb(2b2b30)", texto = "rgb(f2f3f5)", botao = "rgb(35353b)", borda = "rgb(404047)" }
-  or { barra = "rgb(ffffff)", texto = "rgb(1b1d21)", botao = "rgb(e8eaef)", borda = "rgb(dfe2e7)" }
+local cores = cx_claro == true -- preto por padrão
+    and { barra = "rgb(ffffff)", texto = "rgb(1b1d21)", botao = "rgb(e8eaef)", borda = "rgb(dfe2e7)" }
+  or { barra = "rgb(16171b)", texto = "rgb(f2f3f5)", botao = "rgb(1f2025)", borda = "rgb(2a2b31)" }
 local barra_titulo = 36
 -- "normal", "reduzido" (só esmaecer) ou "nenhum".
 local movimento = cx_movimento or "normal"

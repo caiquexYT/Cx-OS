@@ -21,7 +21,10 @@ Singleton {
     readonly property color sucesso: cores.sucesso
     readonly property color aviso: cores.aviso
     readonly property color perigo: cores.perigo
-    readonly property color destaque: Preferencias.destaque
+    // "Preto e branco" (o padrão): preto no tema claro, branco no escuro.
+    readonly property bool neutro: Preferencias.destaque === Tokens.destaques[0][0]
+    readonly property color destaque: neutro && escuro ? Tokens.destaques[0][3] : Preferencias.destaque
+    readonly property color destaqueContraste: neutro && escuro ? "#0b0c0f" : "#ffffff" // sobre o destaque
     // No escuro o destaque clareia, para o foco e os links continuarem legíveis.
     readonly property color destaqueTexto: escuro ? (Tokens.destaques.find(d => d[0] === Preferencias.destaque)?.[3] ?? Qt.lighter(destaque, 1.7)) : Qt.darker(destaque, 1.2)
     readonly property color foco: escuro ? destaqueTexto : destaque

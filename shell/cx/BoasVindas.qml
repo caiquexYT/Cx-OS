@@ -94,6 +94,12 @@ Scope {
                 Pagina {
                     titulo: qsTr("Bem-vindo ao Cx OS")
 
+                    Marca {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.bottomMargin: 16
+                        tamanho: 96
+                    }
+
                     Linha {
                         nome: qsTr("Teclado")
 

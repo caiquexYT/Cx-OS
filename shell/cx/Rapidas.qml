@@ -138,7 +138,7 @@ LazyLoader {
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: janela.organizando ? "arrow_back" : bloco.dados.simbolo
-                                    color: bloco.dados.ligado ? "#ffffff" : bloco.dados.pode ? Tema.texto : Tema.textoInativo
+                                    color: bloco.dados.ligado ? Tema.destaqueContraste : bloco.dados.pode ? Tema.texto : Tema.textoInativo
                                     font.family: "Material Symbols Outlined"
                                     font.pixelSize: 20
                                 }
@@ -146,7 +146,7 @@ LazyLoader {
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: bloco.dados.nome
-                                    color: bloco.dados.ligado ? "#ffffff" : bloco.dados.pode ? Tema.texto : Tema.textoInativo
+                                    color: bloco.dados.ligado ? Tema.destaqueContraste : bloco.dados.pode ? Tema.texto : Tema.textoInativo
                                     font.family: Tema.fonte.family
                                     font.pixelSize: 12
                                 }

@@ -108,21 +108,8 @@ PanelWindow {
             implicitHeight: 40
             onClicado: barra.menu.alternar()
 
-            Rectangle {
+            Marca {
                 anchors.centerIn: parent
-                width: 24
-                height: 24
-                radius: 7
-                color: Tema.destaque
-
-                Text {
-                    anchors.centerIn: parent
-                    text: "Cx"
-                    color: "#ffffff"
-                    font.family: Tema.fonte.family
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
-                }
             }
         }
 

@@ -71,7 +71,7 @@ ShellRoot {
             left: true
             right: true
         }
-        color: "#1f3b6e"
+        color: "#0b0c0f"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -109,6 +109,14 @@ ShellRoot {
         ColumnLayout {
             anchors.centerIn: parent
             spacing: 12
+
+            Image {
+                Layout.alignment: Qt.AlignHCenter
+                sourceSize: Qt.size(128, 128)
+                Layout.preferredWidth: 64
+                Layout.preferredHeight: 64
+                source: Quickshell.shellPath("assets/marca/simbolo-branco.svg")
+            }
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
@@ -195,9 +203,9 @@ ShellRoot {
         implicitWidth: 280
         implicitHeight: 40
         radius: 20
-        color: "#f2ffffff"
-        border.width: entrada.activeFocus ? 2 : 0
-        border.color: "#2f6bd8"
+        color: "#e616171b"
+        border.width: entrada.activeFocus ? 2 : 1
+        border.color: entrada.activeFocus ? "#e8e8ea" : "#2a2b31"
 
         TextInput {
             id: entrada
@@ -205,7 +213,7 @@ ShellRoot {
             anchors.fill: parent
             anchors.margins: 12
             echoMode: campo.segredo ? TextInput.Password : TextInput.Normal
-            color: "#1d1f23"
+            color: "#f2f3f5"
             font.family: "Inter"
             font.pixelSize: 13
             onTextEdited: campo.digitado(text)
@@ -215,7 +223,7 @@ ShellRoot {
             Text {
                 visible: entrada.text === ""
                 text: campo.dica
-                color: "#5d626b"
+                color: "#a9abb3"
                 font: entrada.font
             }
         }

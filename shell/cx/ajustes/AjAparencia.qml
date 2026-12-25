@@ -67,11 +67,12 @@ Pagina {
                 id: cor
 
                 required property var modelData
+                required property int index
 
                 implicitWidth: 24
                 implicitHeight: 24
                 radius: 12
-                color: modelData[0]
+                color: index === 0 && Tema.escuro ? modelData[3] : modelData[0] // o primeiro é preto e branco
                 border.width: Preferencias.destaque === modelData[0] ? 3 : 0
                 border.color: Tema.texto
 
@@ -194,7 +195,7 @@ Pagina {
         spacing: 8
 
         Repeater {
-            model: [""].concat(pagina.fotos)
+            model: ["", Quickshell.shellPath("assets/amanhecer.webp")].concat(pagina.fotos)
 
             Rectangle {
                 id: foto

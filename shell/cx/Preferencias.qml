@@ -72,10 +72,10 @@ Singleton {
 
     // Temas: os valores de fábrica da aparência e da barra. Só estas chaves entram em presets,
     // "desfazer" e arquivos de tema (que são só dados: nada é executado).
-    readonly property var aparenciaPadrao: ({ tema: "auto", destaque: "#3a6ea8", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1, barraCentro: true, barraTopo: false, mostrarPesquisa: true, papel: "" })
+    readonly property var aparenciaPadrao: ({ tema: "escuro", destaque: "#2b2d31", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1, barraCentro: true, barraTopo: false, mostrarPesquisa: true, papel: "" })
     // Os presets não trocam o papel de parede nem a barra.
     readonly property var presets: ({
-            "padrao": { tema: "auto", destaque: "#3a6ea8", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1 },
+            "padrao": { tema: "escuro", destaque: "#2b2d31", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1 },
             "leve": { material: "solido", movimento: "nenhum", densidade: "compacta", cantos: "quadrado", sombras: false },
             "acessivel": { material: "solido", movimento: "nenhum", altoContraste: true, textoEscala: 1.25 }
         })
@@ -233,7 +233,7 @@ Singleton {
         JsonAdapter {
             id: dados
 
-            property string tema: "auto"
+            property string tema: "escuro"
             property string papel: ""
             property string material: "solido"
             property string movimento: "normal"
@@ -246,7 +246,7 @@ Singleton {
             property int telaMin: 15
             property var telas: ({})
             property var atalhos: ({})
-            property string destaque: "#3a6ea8"
+            property string destaque: "#2b2d31"
             property bool altoContraste: false
             property int cursorTamanho: 24
             property real textoEscala: 1

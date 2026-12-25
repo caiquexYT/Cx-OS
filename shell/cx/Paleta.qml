@@ -16,11 +16,11 @@ Pane {
     palette.button: Tema.fundoAlto
     palette.buttonText: Tema.texto
     palette.highlight: Tema.destaque
-    palette.highlightedText: "#ffffff"
+    palette.highlightedText: Tema.destaqueContraste
     palette.light: Tema.fundoAlto
     palette.midlight: Tema.linha
     palette.mid: Tema.linha
     palette.dark: Tema.destaque
-    palette.brightText: "#ffffff"
+    palette.brightText: Tema.destaqueContraste
     palette.placeholderText: Tema.textoFraco
 }
