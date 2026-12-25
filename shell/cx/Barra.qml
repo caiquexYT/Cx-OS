@@ -147,7 +147,7 @@ PanelWindow {
             model: barra.grupos
 
             Botao {
-                id: icone
+                id: entrada
 
                 required property var modelData
                 readonly property bool ativoAqui: modelData.janelas.some(t => t.activated)
@@ -162,18 +162,18 @@ PanelWindow {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2
                     implicitSize: 30
-                    source: Quickshell.iconPath(icone.modelData.app?.icon ?? "", "application-x-executable")
+                    source: Quickshell.iconPath(entrada.modelData.app?.icon ?? "", "application-x-executable")
                 }
 
                 // Aberto: traço curto; em uso: traço largo na cor de destaque.
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    visible: icone.modelData.janelas.length > 0
-                    width: icone.ativoAqui ? 18 : 7
+                    visible: entrada.modelData.janelas.length > 0
+                    width: entrada.ativoAqui ? 18 : 7
                     height: 3
                     radius: 2
-                    color: icone.ativoAqui ? Tema.destaque : Tema.textoFraco
+                    color: entrada.ativoAqui ? Tema.destaque : Tema.textoFraco
                 }
             }
         }

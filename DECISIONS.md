@@ -270,7 +270,7 @@ Em 25/12 você pediu barra muito parecida com a do Windows 11 ou a do Mac e apps
 
 Todas as janelas usam a mesma barra de título (hyprbars), na cor da barra dos apps; os botões próprios dos apps foram desligados. Motivo: o Hyprland 0.57.2 ignora o pedido de minimizar feito pelo próprio app, então um botão dele não funcionaria. Não verificado: se os diálogos do libadwaita mantêm o botão de fechar.
 
-Barra e menu: prévias enviadas com duas opções (barra no estilo Windows 11 ou dock no estilo Mac). Sem escolha, segue a do Windows 11.
+Barra e menu: entre barra no estilo Windows 11 e dock no estilo Mac (prévias), você escolheu a do Windows 11 em 25/12.
 
 ## Componentes do desktop
 
