@@ -117,7 +117,7 @@ tecla meta_l-e 8; tecla meta_l-h 3 # janela comum, sem maximizar
 esperar '^CX-COBERTO' 60 || falhou=1
 foto 72-fundo-coberto
 tecla alt-f4 4
-tecla meta_l-b 30; foto 75-video
+tecla meta_l-b 60; foto 75-video
 tecla alt-f4 4
 tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1

@@ -74,8 +74,8 @@ SH
 cat > "$R/usr/local/bin/cx-video" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
-ffmpeg -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -t 60 -pix_fmt yuv420p /tmp/video.mp4
-mpv --no-audio --log-file=/tmp/mpv.log /tmp/video.mp4 >/tmp/mpv.saida 2>&1 &
+ffmpeg -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -t 10 -preset ultrafast -pix_fmt yuv420p /tmp/video.mp4
+mpv --no-audio --loop --log-file=/tmp/mpv.log /tmp/video.mp4 >/tmp/mpv.saida 2>&1 &
 sleep 20
 echo "--- video: janelas=$(hyprctl clients | grep -c 'class: mpv') mpv=$(pgrep -cx mpv)"
 cat /tmp/mpv.saida | head -30
