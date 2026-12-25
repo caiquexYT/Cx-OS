@@ -56,7 +56,7 @@ hl.config({
 if cx_cursor and cx_cursor ~= 24 then
   hl.env("XCURSOR_SIZE", tostring(cx_cursor))
 end
--- Lupa: Super com + e - aumentam e diminuem a tela (Super e 0 voltam ao normal).
+-- Lupa: Super com + e - aumentam e diminuem a tela (Super e Esc voltam ao normal).
 local zoom = 1
 local function lupa(passo)
   zoom = passo and math.max(1, math.min(4, zoom + passo)) or 1
@@ -64,7 +64,7 @@ local function lupa(passo)
 end
 hl.bind("SUPER + equal", function() lupa(0.5) end)
 hl.bind("SUPER + minus", function() lupa(-0.5) end)
-hl.bind("SUPER + 0", function() lupa(nil) end)
+hl.bind("SUPER + Escape", function() lupa(nil) end)
 -- Movimento (design/tokens.json; speed 1 = 100 ms): desacelera no fim, sem quique.
 hl.curve("cx", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } })
 hl.curve("cxSaida", { type = "bezier", points = { { 0.3, 0 }, { 1, 1 } } })
@@ -143,28 +143,126 @@ function cx_soltar()
   end
 end
 
+-- Atalhos do Windows 11 (lista oficial da Microsoft); o que não tem equivalente está em
+-- Ajustes > Atalhos e em docs/ATALHOS.md.
+local function interface(comando)
+  return hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call " .. comando)
+end
+local guardadas = "special:minimized"
+local function janelas_daqui()
+  local w = hl.get_active_workspace()
+  return w, w and hl.get_windows({ workspace = w }) or {}
+end
+local function levar(janela, area, seguir)
+  hl.dispatch(hl.dsp.window.move({ window = janela, workspace = area, follow = seguir == true }))
+end
+local function minimizar_todas(menos)
+  local _, janelas = janelas_daqui()
+  for _, j in ipairs(janelas) do
+    if not menos or j.address ~= menos.address then levar(j, guardadas) end
+  end
+end
+local function restaurar_todas()
+  local w = hl.get_active_workspace()
+  for _, j in ipairs(hl.get_windows({ workspace = guardadas })) do levar(j, w.id) end
+end
+-- Metade de cima (0) ou de baixo (1), na largura toda.
+local function metade(linha)
+  local m = hl.get_active_monitor()
+  local r = m.reserved
+  local altura = math.floor((m.mode.height - r.top - r.bottom) / 2)
+  if not hl.get_active_window() then return end
+  hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
+  hl.dispatch(hl.dsp.window.resize({ x = m.mode.width, y = altura - barra_titulo, relative = false }))
+  hl.dispatch(hl.dsp.window.move({ x = m.x, y = m.y + r.top + linha * altura + barra_titulo, relative = false }))
+end
+
 hl.bind("SUPER + SUPER_L", hl.dsp.global("cxos:launcher"), { release = true })
+hl.bind("CTRL + Escape", hl.dsp.global("cxos:pesquisar"))
+hl.bind("SUPER + S", hl.dsp.global("cxos:pesquisar"))
+hl.bind("SUPER + Q", hl.dsp.global("cxos:pesquisar"))
+hl.bind("SUPER + R", hl.dsp.global("cxos:pesquisar"))
 -- Trocáveis em Ajustes > Atalhos; os de fábrica são os mesmos de Preferencias.qml.
 hl.bind(atalhos.area or "SUPER + D", hl.dsp.global("cxos:mostrarArea"))
 hl.bind(atalhos.bloquear or "SUPER + L", hl.dsp.global("cxos:bloquear"))
 hl.bind(atalhos.arquivos or "SUPER + E", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind(atalhos.ajustes or "SUPER + I", hl.dsp.global("cxos:ajustes"))
 hl.bind("SUPER + A", hl.dsp.global("cxos:rapidas"))
+hl.bind("SUPER + CTRL + V", hl.dsp.global("cxos:rapidas"))
 hl.bind("SUPER + N", hl.dsp.global("cxos:central"))
 hl.bind("SUPER + V", hl.dsp.global("cxos:copiados"))
+hl.bind("SUPER + X", hl.dsp.global("cxos:rapido"))
+hl.bind("CTRL + ALT + Delete", hl.dsp.global("cxos:rapido"))
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("gnome-system-monitor"))
+hl.bind("SUPER + period", hl.dsp.exec_cmd("gnome-characters"))
+hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("gnome-characters"))
+hl.bind("SUPER + U", interface("ajustes abrir acessibilidade"))
+hl.bind("SUPER + P", interface("ajustes abrir tela"))
+hl.bind("SUPER + Pause", interface("ajustes abrir sobre"))
+hl.bind("SUPER + ALT + D", hl.dsp.global("cxos:diaHora"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("cxos-captura"))
+hl.bind("Print", hl.dsp.exec_cmd("cxos-captura"))
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("cxos-captura tela"))
+hl.bind("ALT + Print", hl.dsp.exec_cmd("cxos-captura janela"))
+hl.bind("SUPER + CTRL + Return", hl.dsp.exec_cmd("cxos-leitor"))
 hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("cxos-leitor"))
-hl.bind("ALT + F4", hl.dsp.window.close())
+hl.bind("SUPER + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
+-- Fechar: sem janela, Alt+F4 oferece desligar, como no Windows.
+hl.bind("ALT + F4", function()
+  if hl.get_active_window() then
+    hl.dispatch(hl.dsp.window.close())
+  else
+    hl.dispatch(hl.dsp.global("cxos:rapido"))
+  end
+end)
 -- Alt+Tab: o Alt solto escolhe. "transparent" faz o soltar disparar mesmo depois do Tab.
 hl.bind("ALT + Tab", hl.dsp.global("cxos:alternar"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.global("cxos:alternarVoltar"))
-hl.bind("ALT + Escape", hl.dsp.global("cxos:alternarCancelar"))
+hl.bind("ALT + Escape", hl.dsp.global("cxos:alternarCancelar")) -- fecha o Alt+Tab; sem ele, passa à próxima janela
 hl.bind("ALT + ALT_L", hl.dsp.global("cxos:alternarFim"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 hl.bind(atalhos.visaoGeral or "SUPER + Tab", hl.dsp.global("cxos:visaoGeral"))
-for i = 1, 4 do
-  hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }))
-  hl.bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+hl.bind("CTRL + ALT + Tab", hl.dsp.global("cxos:visaoGeral"))
+-- Super+1 a 0: abre ou mostra o app naquela posição da barra; com Shift, abre outro.
+for i = 1, 10 do
+  hl.bind("SUPER + " .. (i % 10), hl.dsp.global("cxos:app" .. i))
+  hl.bind("SUPER + SHIFT + " .. (i % 10), hl.dsp.global("cxos:novo" .. i))
 end
+-- Áreas de trabalho: criar, andar, fechar. Ctrl+Shift leva a janela junto (extra do Cx OS).
+hl.bind("SUPER + CTRL + D", hl.dsp.focus({ workspace = "emptyn" }))
+hl.bind("SUPER + CTRL + Left", hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("SUPER + CTRL + Right", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("SUPER + CTRL + SHIFT + Left", hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind("SUPER + CTRL + SHIFT + Right", hl.dsp.window.move({ workspace = "r+1" }))
+hl.bind("SUPER + CTRL + F4", function()
+  local w, janelas = janelas_daqui()
+  if not (w and w.id and w.id > 1) then return end
+  for _, j in ipairs(janelas) do levar(j, w.id - 1) end
+  hl.dispatch(hl.dsp.focus({ workspace = w.id - 1 }))
+end)
+-- Janelas.
+hl.bind("SUPER + M", function() minimizar_todas() end)
+hl.bind("SUPER + SHIFT + M", restaurar_todas)
+hl.bind("SUPER + Home", function()
+  local ativa = hl.get_active_window()
+  if not ativa then return end
+  local _, janelas = janelas_daqui()
+  if #janelas > 1 then minimizar_todas(ativa) else restaurar_todas() end
+end)
+-- Super+vírgula segurado mostra a área de trabalho; soltou, as janelas voltam.
+local espiadas = {}
+hl.bind("SUPER + comma", function()
+  local _, janelas = janelas_daqui()
+  for _, j in ipairs(janelas) do
+    table.insert(espiadas, j)
+    levar(j, guardadas)
+  end
+end)
+hl.bind("comma", function()
+  local w = hl.get_active_workspace()
+  for _, j in ipairs(espiadas) do levar(j, w.id) end
+  espiadas = {}
+end, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 hl.bind("SUPER + Left", function() encaixar(0) end)
 hl.bind("SUPER + Right", function() encaixar(1) end)
 hl.bind("SUPER + Up", hl.dsp.window.fullscreen({ mode = "maximized", action = "set" }))
@@ -173,11 +271,39 @@ hl.bind("SUPER + Down", function()
   if w and w.fullscreen ~= 0 then
     hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
   else
-    hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false }))
+    hl.dispatch(hl.dsp.window.move({ workspace = guardadas, follow = false }))
   end
 end)
+hl.bind("SUPER + ALT + Up", function() metade(0) end)
+hl.bind("SUPER + ALT + Down", function() metade(1) end)
+hl.bind("SUPER + SHIFT + Up", function()
+  local w, m = hl.get_active_window(), hl.get_active_monitor()
+  if not w then return end
+  local r = m.reserved
+  local x, largura = w.at.x, w.size.x
+  hl.dispatch(hl.dsp.window.resize({ x = largura, y = m.mode.height - r.top - r.bottom - barra_titulo, relative = false }))
+  hl.dispatch(hl.dsp.window.move({ x = x, y = m.y + r.top + barra_titulo, relative = false }))
+end)
+hl.bind("SUPER + SHIFT + Down", function()
+  hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
+  hl.dispatch(hl.dsp.window.center())
+end)
+hl.bind("SUPER + SHIFT + Left", hl.dsp.window.move({ monitor = "l" }))
+hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- Teclas de som, brilho e música do teclado (funcionam também com a tela bloqueada).
+local tecla = { locked = true, repeating = true }
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 && wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), tecla)
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), tecla)
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -c backlight set 5%+"), tecla)
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -c backlight set 5%-"), tecla)
+hl.bind("XF86AudioPlay", hl.dsp.global("cxos:tocar"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.global("cxos:tocar"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.global("cxos:proxima"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.global("cxos:anterior"), { locked = true })
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")

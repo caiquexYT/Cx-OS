@@ -54,6 +54,7 @@ ShellRoot {
     }
 
     MenuRelogio { id: menuDoRelogio }
+    MenuRapido { id: menuRapido; bloqueio: telaBloqueio; ajustes: janelaAjustes }
     Menu { id: menuApps; bloqueio: telaBloqueio; ajustes: janelaAjustes }
 
     // Histórico da área de transferência (Super+V): só quando a pessoa liga; fica neste computador.
@@ -72,5 +73,5 @@ ShellRoot {
     BoasVindas { id: primeiraVez }
     Compatibilidade { id: esteComputador }
     ProgramaWindows { id: programaDoWindows }
-    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; programaWindows: programaDoWindows; rapidas: painelRapido; central: centralAvisos; copiados: historico }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; programaWindows: programaDoWindows; rapidas: painelRapido; central: centralAvisos; copiados: historico; menuRapido: menuRapido }
 }

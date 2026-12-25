@@ -12,28 +12,33 @@ install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
+-- Super+Ctrl+Alt: combinação que o Windows não usa, para não atropelar os atalhos de verdade.
 hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)
-hl.bind("SUPER + Z", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
-hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
-hl.bind("SUPER + Y", hl.dsp.exec_cmd("/usr/local/bin/cx-geometria"))
-hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
-hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
-hl.bind("SUPER + R", hl.dsp.exec_cmd("/usr/local/bin/cx-material"))
-hl.bind("SUPER + T", hl.dsp.exec_cmd("/usr/local/bin/cx-copiar"))
-hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
-hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
-hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
-hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
-hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
-hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
-hl.bind("SUPER + C", hl.dsp.exec_cmd("/usr/local/bin/cx-cores"))
-hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
-hl.bind("SUPER + X", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
+hl.bind("SUPER + CTRL + ALT + Z", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
+hl.bind("SUPER + CTRL + ALT + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
+hl.bind("SUPER + CTRL + ALT + Y", hl.dsp.exec_cmd("/usr/local/bin/cx-geometria"))
+hl.bind("SUPER + CTRL + ALT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
+hl.bind("SUPER + CTRL + ALT + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("SUPER + CTRL + ALT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-material"))
+hl.bind("SUPER + CTRL + ALT + T", hl.dsp.exec_cmd("/usr/local/bin/cx-copiar"))
+hl.bind("SUPER + CTRL + ALT + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
+hl.bind("SUPER + CTRL + ALT + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
+hl.bind("SUPER + CTRL + ALT + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
+hl.bind("SUPER + CTRL + ALT + K", hl.dsp.exec_cmd("pkexec true"))
+hl.bind("SUPER + CTRL + ALT + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
+hl.bind("SUPER + CTRL + ALT + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
+hl.bind("SUPER + CTRL + ALT + C", hl.dsp.exec_cmd("/usr/local/bin/cx-cores"))
+hl.bind("SUPER + CTRL + ALT + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
+hl.bind("SUPER + CTRL + ALT + X", hl.dsp.exec_cmd("/usr/local/bin/cx-portal"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
-hl.bind("SUPER + P", function()
+hl.bind("SUPER + CTRL + ALT + P", function()
   local m = hl.get_active_monitor()
   hl.monitor({ output = "", mode = "preferred", position = "auto", scale = m.scale == 1 and 1.5 or 1 })
 end)
+hl.bind("SUPER + CTRL + ALT + E", hl.dsp.exec_cmd("/usr/local/bin/cx-estado"))
+hl.bind("SUPER + CTRL + ALT + A", hl.dsp.exec_cmd("/usr/local/bin/cx-gravado"))
+hl.bind("SUPER + CTRL + ALT + S", hl.dsp.exec_cmd("/usr/local/bin/cx-reabrir"))
+hl.bind("SUPER + CTRL + ALT + I", hl.dsp.exec_cmd("systemctl reboot"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -143,6 +148,22 @@ qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
 SH
 chmod 755 "$R/usr/local/bin/cx-cores"
 chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"
+# Relógio fixo (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
+ln -sf /dev/null "$R/etc/systemd/system/systemd-timesyncd.service"
+# Para conferir os atalhos e o painel: o que está aberto e o que ficou gravado.
+cat > "$R/usr/local/bin/cx-estado" <<'SH'
+#!/bin/sh
+area=$(hyprctl activeworkspace | sed -n 's/^workspace ID \(-*[0-9]*\).*/\1/p')
+janela=$(hyprctl activewindow | awk '$1=="class:"{c=$2} $1=="at:"{a=$2} $1=="size:"{s=$2} $1=="fullscreen:"{f=$2} END{print c" at="a" tam="s" cheia="f}')
+clientes=$(hyprctl clients | awk '$1=="workspace:"{w=$2} $1=="class:"{printf "%s@%s;", $2, w}')
+camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')
+som=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>&1 | tr '\n' ' '); mic=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>&1 | tr '\n' ' ')
+capturas=$(ls "$(xdg-user-dir PICTURES)/Capturas" 2>/dev/null | wc -l)
+echo "estado: area=$area janela=$janela clientes=$clientes camadas=$camadas som=$som mic=$mic capturas=$capturas" >/dev/ttyS0
+SH
+printf '%s\n' '#!/bin/sh' 'printf "gravado: %s\n" "$(tr -d "\n " < "$HOME/.config/cxos/ajustes.json")" >/dev/ttyS0' > "$R/usr/local/bin/cx-gravado"
+printf '%s\n' '#!/bin/sh' 'pkill -x qs; sleep 2' 'exec qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d' > "$R/usr/local/bin/cx-reabrir"
+chmod 755 "$R/usr/local/bin/cx-estado" "$R/usr/local/bin/cx-gravado" "$R/usr/local/bin/cx-reabrir"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
 cat > "$R/usr/local/bin/cx-medir" <<'SH'

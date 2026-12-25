@@ -385,3 +385,7 @@ O botão direito no dia e hora abre um painel ao lado dele, e Ajustes > Aparênc
 
 Conferido fora da VM com cliques de verdade sobre telas de mentira (abrir, arrastar, travar, voltar ao padrão). Na VM: capturas 84 e 85 do teste de desktop.
 
+## D37. Os atalhos do Windows 11 (pedido de 25/12)
+
+A fonte é a lista oficial da Microsoft (support.microsoft.com, "Keyboard shortcuts in Windows", lida em 25/12). Tudo o que tem função equivalente no Cx OS ganhou o mesmo atalho; o que não tem fica listado em Ajustes > Atalhos e em docs/ATALHOS.md, sem atalho de enfeite. Mudou: Super+1 a 4 deixou de trocar de área de trabalho (no Windows abre o app da barra), e a lupa volta ao normal com Super+Esc. Entraram gnome-system-monitor (Ctrl+Shift+Esc) e gnome-characters (Super+ponto), e as teclas de volume, brilho e música do teclado, que não estavam ligadas. Os atalhos do teste da VM usam Super+Ctrl+Alt, que o Windows não usa.
+
