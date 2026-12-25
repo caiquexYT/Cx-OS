@@ -267,9 +267,12 @@ LazyLoader {
                         visible: janela.meu
                         width: 240
                         maximumLength: 40
-                        text: janela.escolhido?.nome ?? ""
                         Accessible.name: qsTr("Nome do modelo")
                         onEditingFinished: Preferencias.renomearModelo(Preferencias.modeloAtual, text)
+                        // Digitar desfaz uma ligação de texto; por isso o nome é reposto a cada troca.
+                        readonly property string atual: janela.escolhido?.nome ?? ""
+                        onAtualChanged: text = atual
+                        Component.onCompleted: text = atual
                     }
 
                     Acao {
@@ -296,7 +299,9 @@ LazyLoader {
 
                     Acao {
                         property bool certeza: false
+                        readonly property string alvo: Preferencias.modeloAtual
 
+                        onAlvoChanged: certeza = false
                         visible: janela.meu
                         text: certeza ? qsTr("Apagar mesmo?") : qsTr("Apagar")
                         onVisibleChanged: certeza = false
