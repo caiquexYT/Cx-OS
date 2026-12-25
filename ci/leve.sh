@@ -92,7 +92,7 @@ for secao in sistema tela som notificacoes energia armazenamento desempenho blue
 done
 tecla alt-f4 4
 tecla meta_l-i 6;                 foto 50-ajustes-abrir
-usar clicar 570 764;              foto 51-ajustes-aparencia
+tecla meta_l-o 5;                 foto 51-ajustes-aparencia
 usar clicar 1406 273;             foto 62-tema-escuro
 usar clicar 1406 273
 tecla alt-f4 4
