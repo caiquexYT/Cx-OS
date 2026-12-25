@@ -147,29 +147,38 @@ tecla meta_l-alt-k 2; atalho "Super+Alt+K silencia o microfone" 'mic=Volume: [0-
 for _ in 1 2 3 4; do tecla alt-f4 3; done; tecla esc 2
 tecla alt-f4 3; atalho "Alt+F4 sem janela oferece desligar" 'camadas=[^=]*cxos-menu'; foto 102-alt-f4; tecla esc 2
 
-# --- Modelos visuais (Super+C).
+# --- Modelos visuais (Super+C): a tela de escolher, o menu "..." e o editor ao lado.
 tecla meta_l-ctrl-alt-c 10
 tecla meta_l-c 4;    atalho "Super+C abre os modelos" 'cxos-modelos'; foto 104-modelos
-toque 932 290;       gravado "modelos: + cria o meu" '"modeloAtual":"m[0-9]+"'; foto 105-meu-modelo
-toque 549 646; toque 1308 584; tecla down 1; tecla ret 3; gravado "modelos: barra grande" '"barraAltura":"grande"'
-toque 1308 478; tecla down 1; tecla ret 3;               gravado "modelos: barra em cima" '"barraTopo":true'; foto 106-barra-em-cima
-toque 549 684; toque 1308 852; tecla down 1; tecla ret 3; gravado "modelos: botões à esquerda" '"botoesEsquerda":true'
-toque 549 570; toque 1402 479;  gravado "modelos: notas ligadas" '"mostrarNotas":true'
-toque 1402 534;      gravado "modelos: uso do computador ligado" '"mostrarUso":true'
-tecla esc 2;         toque 1712 200; tecla o 1; tecla i 1; sleep 2
+toque 670 477;       foto 104b-menu-do-escuro
+toque 578 519;       gravado "modelos: clonar o Escuro" '"nome":"Escuro \(c[^"]*pia\)"'
+toque 1182 394; toque 1090 580; toque 1090 580
+gravado "modelos: excluir a cópia" '"modelos":\[\]'
+toque 1088 530;      gravado "modelos: + cria o meu" '"modeloAtual":"m[0-9]+"'; foto 105-editor
+atalho "\"+\" abre o editor" 'cxos-editor'
+toque 1725 172; toque 1740 388; tecla down 1; tecla ret 3; gravado "editor: barra grande" '"barraAltura":"grande"'
+toque 1518 172; toque 1834 283;  gravado "editor: notas ligadas" '"mostrarNotas":true'
+toque 1834 338;                  gravado "editor: uso do computador ligado" '"mostrarUso":true'
+toque 1810 172; toque 1740 656; tecla down 1; tecla ret 3; gravado "editor: botões à esquerda" '"botoesEsquerda":true'
+toque 1725 172; toque 1740 282; tecla down 1; tecla ret 3; gravado "editor: barra em cima" '"barraTopo":true'; foto 106-editor-barra-em-cima
+tecla esc 2;         atalho "Esc no editor volta aos modelos" 'cxos-modelos'
+tecla esc 2;         atalho "Esc fecha os modelos" 'cxos-modelos' nao
+toque 1712 230; tecla o 1; tecla i 1; sleep 2
 gravado "notas: o que se digita fica guardado" '"notas":"oi"'; foto 106b-widgets
 tecla meta_l-c 4
-toque 742 290;       gravado "modelos: Claro aplica" '"tema":"claro"'
+toque 832 447;       gravado "modelos: Claro aplica" '"tema":"claro"'
 gravado "modelos: Claro volta a barra para baixo" '"barraTopo":false'; foto 107-claro
-toque 932 290;       gravado "modelos: o meu volta como estava" '"barraTopo":true'
-tecla esc 2;         atalho "Esc fecha os modelos" 'cxos-modelos' nao
+toque 1088 447;      gravado "modelos: o meu volta como estava" '"barraTopo":true'; foto 107b-modelos-com-o-meu
+tecla esc 2
 tecla meta_l-e 8;    foto 108-janela-do-modelo; tecla alt-f4 3
 tecla meta_l-ctrl-alt-s 8
 gravado "modelos: continua depois de reabrir" '"botoesEsquerda":true'; foto 109-modelo-depois-de-reabrir
-tecla meta_l-c 4; toque 1012 406; toque 1012 406
+tecla meta_l-c 4; toque 1182 394; foto 109b-menu-do-meu
+toque 1090 580; toque 1090 580
 gravado "modelos: apagar volta ao Escuro" '"modeloAtual":"escuro"'
 gravado "modelos: apagado some da lista" '"modelos":\[\]'
-toque 549 608; toque 1308 478; tecla down 1; tecla down 1; tecla ret 3; gravado "bloqueio: cor lisa" '"bloqueioFundo":"cor"'
-toque 1308 531; tecla down 1; tecla ret 3;                             gravado "bloqueio: hora grande" '"bloqueioRelogio":"grande"'
-tecla esc 2
+toque 1088 530;      toque 1614 172
+toque 1740 282; tecla down 1; tecla down 1; tecla ret 3; gravado "bloqueio: cor lisa" '"bloqueioFundo":"cor"'
+toque 1740 335; tecla down 1; tecla ret 3;               gravado "bloqueio: hora grande" '"bloqueioRelogio":"grande"'
+tecla esc 2; tecla esc 2
 tecla meta_l-l 4; foto 103-bloqueio; digitar teste123; tecla ret 4

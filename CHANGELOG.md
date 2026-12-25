@@ -5,7 +5,7 @@
 - Visual preto e minimalista com o símbolo Órbita; o tema claro continua nos Ajustes.
 - Fundo de ondas animado, quase preto, com o dia e a hora à parte; o botão direito neles abre as opções.
 - Widgets Notas e Uso do computador na área de trabalho e opções da tela de bloqueio.
-- Modelos visuais (Super+C): Escuro, Claro e os seus, com exportar e importar. Fotos da pasta Imagens voltam a aparecer no papel de parede.
+- Modelos visuais (Super+C): tela de escolher (Escuro, Claro e os seus, com menu "...") e editor ao lado; exportar e importar. Fotos da pasta Imagens voltam a aparecer no papel de parede.
 - Os atalhos do Windows 11 (veja docs/ATALHOS.md), menu rápido (Super+X) e teclas de volume, brilho e música.
 - Central de avisos com calendário, configurações rápidas, histórico de copiar, captura de área, miniaturas na barra.
 - Ajustes visuais com presets, desfazer, exportar e importar; busca do menu acha arquivos, ajustes e contas.

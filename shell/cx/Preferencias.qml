@@ -133,7 +133,7 @@ Singleton {
             cantos: "padrao", sombras: true, material: "solido", opacidadeVidro: 0.85, opacidadeJanelas: 1, movimento: "normal", densidade: "normal",
             borda: 1, bordaDestaque: false, tituloAltura: "normal", botoesEsquerda: false, tituloCentro: false,
             fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5,
-            mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.05, usoX: 0.015, usoY: 0.05,
+            mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.08, usoX: 0.015, usoY: 0.08,
             bloqueioFundo: "area", bloqueioData: true, bloqueioAvatar: true, bloqueioRelogio: "normal" })
     // Listas de valores, faixas de números ou o formato de textos; o resto só confere o tipo.
     readonly property var regras: ({ tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"],
@@ -258,8 +258,7 @@ Singleton {
 
     function duplicarModelo(id) {
         const m = modelo(id);
-        if (m)
-            aplicarModelo(guardarModelo(qsTr("%1 (cópia)").arg(m.nome), Object.assign({}, m.valores)));
+        return m ? guardarModelo(qsTr("%1 (cópia)").arg(m.nome), Object.assign({}, m.valores)) : "";
     }
 
     function renomearModelo(id, nome) {
@@ -467,9 +466,9 @@ Singleton {
             property bool mostrarNotas: false
             property bool mostrarUso: false
             property real notasX: 0.84
-            property real notasY: 0.05
+            property real notasY: 0.08
             property real usoX: 0.015
-            property real usoY: 0.05
+            property real usoY: 0.08
             property string notas: ""
             property string bloqueioFundo: "area"
             property bool bloqueioData: true
