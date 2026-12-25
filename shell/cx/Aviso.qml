@@ -1,0 +1,80 @@
+// Cartão de uma notificação, usado no canto e na central: título, texto e botões de ação.
+import QtQuick
+import QtQuick.Layouts
+import qs.cx
+
+Rectangle {
+    id: cartao
+
+    required property var aviso
+    signal fechar
+
+    implicitHeight: conteudo.implicitHeight + 24
+    radius: Tema.raioJanela
+    color: Tema.cartao
+    border.color: Tema.linha
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: Avisos.abrir(cartao.aviso)
+    }
+
+    ColumnLayout {
+        id: conteudo
+
+        x: 12
+        y: 12
+        width: parent.width - 24
+        spacing: 4
+
+        RowLayout {
+            Layout.fillWidth: true
+
+            Text {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                text: cartao.aviso.summary
+                textFormat: Text.PlainText
+                color: Tema.texto
+                font.family: Tema.fonte.family
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+
+            Botao {
+                implicitWidth: 28
+                implicitHeight: 24
+                simbolo: "close"
+                Accessible.name: qsTr("Dispensar")
+                onClicado: cartao.fechar()
+            }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            maximumLineCount: 4
+            elide: Text.ElideRight
+            visible: text !== ""
+            text: cartao.aviso.body
+            textFormat: Text.PlainText
+            color: Tema.textoFraco
+            font: Tema.fonte
+        }
+
+        Row {
+            spacing: 8
+
+            Repeater {
+                model: cartao.aviso.actions.filter(a => a.identifier !== "default").slice(0, 3)
+
+                Acao {
+                    required property var modelData
+
+                    text: modelData.text
+                    onClicked: modelData.invoke()
+                }
+            }
+        }
+    }
+}

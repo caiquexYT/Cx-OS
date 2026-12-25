@@ -13,12 +13,13 @@ install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
 hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-medir") end)
-hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização disponível.'"))
 hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("/usr/local/bin/cx-geometria"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
 hl.bind("SUPER + R", hl.dsp.exec_cmd("/usr/local/bin/cx-material"))
+hl.bind("SUPER + T", hl.dsp.exec_cmd("/usr/local/bin/cx-copiar"))
 hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
@@ -32,6 +33,16 @@ LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
 chmod 755 "$R/usr/local/bin/cx-geometria"
+# Histórico ligado e um texto copiado, para a captura do Super+V.
+cat > "$R/usr/local/bin/cx-copiar" <<'SH'
+#!/bin/sh
+pkill -x qs; sleep 1
+echo '{"historicoCopia":true}' > "$HOME/.config/cxos/ajustes.json"
+qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+sleep 6
+printf 'Texto copiado no teste' | wl-copy
+SH
+chmod 755 "$R/usr/local/bin/cx-copiar"
 # Materiais da barra (tingido, depois vidro, tema escuro): troca os Ajustes e reabre a interface.
 cat > "$R/usr/local/bin/cx-material" <<'SH'
 #!/bin/sh

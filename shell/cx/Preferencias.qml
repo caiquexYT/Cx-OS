@@ -40,6 +40,8 @@ Singleton {
     property alias temperaturaNoturna: dados.temperaturaNoturna
     property alias suspenderMin: dados.suspenderMin
     property alias naoPerturbe: dados.naoPerturbe
+    property alias blocos: dados.blocos // ordem das configurações rápidas
+    property alias historicoCopia: dados.historicoCopia
     property alias avisoSegundos: dados.avisoSegundos
     property alias barraCentro: dados.barraCentro
     property alias mostrarPesquisa: dados.mostrarPesquisa
@@ -200,6 +202,8 @@ Singleton {
             property int temperaturaNoturna: 4000
             property int suspenderMin: 0
             property bool naoPerturbe: false
+            property var blocos: ["wifi", "bluetooth", "foco", "economia", "luz"]
+            property bool historicoCopia: false
             property int avisoSegundos: 5
             property bool barraCentro: true
             property bool mostrarPesquisa: true

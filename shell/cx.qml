@@ -22,7 +22,7 @@ ShellRoot {
             required property ShellScreen modelData
 
             Papel { screen: tela.modelData }
-            Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes }
+            Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes; rapidas: painelRapido; central: centralAvisos }
         }
     }
 
@@ -54,11 +54,20 @@ ShellRoot {
     }
 
     Menu { id: menuApps; bloqueio: telaBloqueio }
+
+    // Histórico da área de transferência (Super+V): só quando a pessoa liga; fica neste computador.
+    Process {
+        running: Preferencias.historicoCopia
+        command: ["wl-paste", "--watch", "cliphist", "-max-items", "30", "store"]
+    }
     Bloqueio { id: telaBloqueio }
-    Avisos {}
+    Cantos {}
+    Central { id: centralAvisos }
+    Rapidas { id: painelRapido; ajustes: janelaAjustes }
+    Copiados { id: historico }
     Alternador { id: trocador }
     Ajustes { id: janelaAjustes }
     Autorizacao {}
     BoasVindas { id: primeiraVez }
-    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; rapidas: painelRapido; central: centralAvisos; copiados: historico }
 }

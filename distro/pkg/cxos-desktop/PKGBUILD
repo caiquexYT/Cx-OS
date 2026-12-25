@@ -11,6 +11,7 @@ depends=(
   pipewire wireplumber pipewire-pulse pipewire-alsa
   networkmanager bluez upower power-profiles-daemon brightnessctl hypridle polkit greetd
   libnotify xkeyboard-config pacman-contrib pciutils zram-generator
+  cliphist wl-clipboard grim slurp xdg-user-dirs # Super+V e Super+Shift+S
   nftables ntfs-3g os-prober # ficam quando o instalador sai: firewall, discos do Windows e Windows no menu de boot
   ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk

@@ -38,23 +38,28 @@ tecla meta_l-d 4;  foto 08-mostrar-area
 tecla meta_l-d 4;  foto 09-restauradas
 tecla alt-f4 4;    foto 10-fechada
 tecla alt-f4 4
-tecla meta_l-n 3;  foto 11-notificacao
+tecla meta_l-z 3;  foto 11-notificacao
+tecla meta_l-n 3;  foto 11-central; tecla esc 2
+tecla meta_l-a 3;  foto 11-rapidas; tecla esc 2
 tecla meta_l-l 4;  foto 12-bloqueio
 digitar errada;    tecla ret 4; foto 13-senha-errada
 digitar teste123;  tecla ret 4; foto 14-destravada
 # Mouse: botão do menu, barra de título, borda, barra de tarefas e encaixe arrastando.
-# Barra central: iniciar em x 673, editor (5º fixado) em x 1147; o menu abre com o 1º resultado em y 441.
-usar clicar 673 1054;             foto 15-mouse-menu
+# Barra central: iniciar em x 680, editor (5º fixado) em x 1144; o menu abre com o 1º resultado em y 441.
+usar clicar 680 1054;             foto 15-mouse-menu
 digitar text; sleep 2
 usar clicar 960 441; sleep 5;     foto 16-mouse-abriu
-# A posição da janela vem da própria VM: X Y largura altura (a barra de título fica 34 px acima).
+# Botão direito e mouse parado no ícone do editor: menu do app e miniaturas.
+usar direito 1144 1054; sleep 1;  foto 16b-menu-app; usar clicar 100 500; sleep 1
+usar mover 1144 1054; sleep 3;    foto 16c-miniaturas; usar mover 100 500; sleep 1
+# A posição da janela vem da própria VM: X Y largura altura (a barra de título fica 36 px acima).
 janela() {
   local antes depois
   antes=$(grep -c '^geometria:' "$S" || true)
   tecla meta_l-y 2
   depois=$(grep '^geometria:' "$S" | sed -n "$((antes + 1))p" | tr -d '\r')
   read -r _ X Y W H <<<"$depois"
-  CX=$((X + W / 2)); TY=$((Y - 17))
+  CX=$((X + W / 2)); TY=$((Y - 18))
   echo "$depois"
 }
 janela; usar arrastar "$CX" "$TY" "$((CX + 300))" "$((TY + 100))";  foto 17-mouse-arrastada
@@ -62,7 +67,7 @@ janela; usar arrastar "$((X + W + 3))" "$((Y + H / 2))" "$((X + W + 203))" "$((Y
 janela; usar duplo "$CX" "$TY";                        foto 19-mouse-duplo-maximiza
 janela; usar duplo 600 "$TY";                          foto 20-mouse-duplo-restaura
 janela; usar clicar "$((X + W - 76))" "$TY";           foto 21-mouse-minimizar
-usar clicar 1147 1054;                                 foto 22-mouse-barra-devolve
+usar clicar 1144 1054;                                 foto 22-mouse-barra-devolve
 janela; usar arrastar "$CX" "$TY" 0 500;               foto 23-mouse-metade
 janela; usar arrastar "$CX" "$TY" 960 0;               foto 24-mouse-topo
 janela; usar arrastar 600 "$TY" 1919 0;                foto 25-mouse-quarto
@@ -112,6 +117,9 @@ for app in firefox writer nautilus text foot loupe papers calculator mpv filerol
 done
 # Materiais: tingido (claro) e vidro (escuro), com o menu aberto.
 for m in 80-tingido 81-vidro; do tecla meta_l-r 10; tecla meta_l 3; foto "$m"; tecla esc 2; done
+# Histórico da área de transferência e captura de uma área.
+tecla meta_l-t 12; tecla meta_l-v 3; foto 82-copiados; tecla esc 2
+tecla meta_l-shift-s 2; usar arrastar 200 200 800 600; sleep 3; foto 83-captura
 tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true

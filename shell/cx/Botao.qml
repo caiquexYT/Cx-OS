@@ -12,6 +12,7 @@ Rectangle {
     property bool ativo: false
     property bool apagado: false
 
+    readonly property alias sobre: area.containsMouse
     signal clicado
     signal meio
     signal direito

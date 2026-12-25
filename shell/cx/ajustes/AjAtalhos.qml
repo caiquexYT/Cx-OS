@@ -64,7 +64,7 @@ Pagina {
     }
 
     Repeater {
-        model: [["Super", qsTr("Menu de apps")], ["Alt + Tab", qsTr("Trocar de janela")], ["Alt + F4", qsTr("Fechar a janela")], ["Super + ← / →", qsTr("Metade esquerda ou direita")], ["Super + ↑ / ↓", qsTr("Maximizar ou minimizar")], ["Super + 1 a 4", qsTr("Ir para a área de trabalho")], ["Super + Shift + 1 a 4", qsTr("Levar a janela para a área")]]
+        model: [["Super", qsTr("Menu de apps")], ["Super + A", qsTr("Configurações rápidas")], ["Super + N", qsTr("Central de notificações")], ["Super + V", qsTr("Histórico da área de transferência")], ["Super + Shift + S", qsTr("Capturar uma área da tela")], ["Alt + Tab", qsTr("Trocar de janela")], ["Alt + F4", qsTr("Fechar a janela")], ["Super + ← / →", qsTr("Metade esquerda ou direita")], ["Super + ↑ / ↓", qsTr("Maximizar ou minimizar")], ["Super + 1 a 4", qsTr("Ir para a área de trabalho")], ["Super + Shift + 1 a 4", qsTr("Levar a janela para a área")]]
 
         Linha {
             required property var modelData

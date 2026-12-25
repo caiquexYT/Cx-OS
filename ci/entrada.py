@@ -2,7 +2,8 @@
 """Usa o mouse e o teclado da VM pelo QMP, como uma pessoa faria.
 
 entrada.py SOQUETE ação ...
-  clicar X Y | duplo X Y | arrastar X1 Y1 X2 Y2 | baixar TECLA | soltar TECLA | tocar TECLA | esperar S
+  clicar X Y | direito X Y | duplo X Y | mover X Y | arrastar X1 Y1 X2 Y2 | baixar TECLA | soltar TECLA
+  | tocar TECLA | esperar S
 """
 import json
 import socket
@@ -46,8 +47,8 @@ def main(soquete, acoes):
         ax, ay = absoluto(x, y)
         eventos({"type": "abs", "data": {"axis": "x", "value": ax}}, {"type": "abs", "data": {"axis": "y", "value": ay}})
 
-    def botao(baixo):
-        eventos({"type": "btn", "data": {"down": baixo, "button": "left"}})
+    def botao(baixo, qual="left"):
+        eventos({"type": "btn", "data": {"down": baixo, "button": qual}})
 
     def tecla(nome, baixo):
         eventos({"type": "key", "data": {"down": baixo, "key": {"type": "qcode", "data": nome}}})
@@ -65,6 +66,13 @@ def main(soquete, acoes):
             if acao == "duplo":
                 time.sleep(0.05)
                 clique()
+        elif acao == "direito":
+            mover(int(next(fila)), int(next(fila)))
+            time.sleep(0.5)
+            botao(True, "right")
+            botao(False, "right")
+        elif acao == "mover":
+            mover(int(next(fila)), int(next(fila)))
         elif acao == "arrastar":
             x1, y1, x2, y2 = (int(next(fila)) for _ in range(4))
             mover(x1, y1)
