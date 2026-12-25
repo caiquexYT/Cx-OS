@@ -264,6 +264,14 @@ Só foi testado abrir e fechar; abrir arquivos de verdade em cada um fica para a
 
 Ajustes (11 seções), boas-vindas e diálogo de senha são QML próprio sobre os serviços do Quickshell; só ocupam memória abertos. Instalador: Calamares 3.3.14 (último publicado no GitHub; a 3.4 fica no Codeberg, que este ambiente não alcança) com um patch: nada é escrito sem a pessoa digitar o nome de cada disco que será alterado. Tela de entrada com greetd. Sem senha de root; firewall fecha a entrada.
 
+## D28. Visual novo, a seu pedido
+
+Em 25/12 você pediu barra muito parecida com a do Windows 11 ou a do Mac e apps bem mais profissionais. Isso substitui D8, D10 e D11 onde conflitarem: cantos arredondados, sombra, chaves redondas, azul como cor de destaque, tema claro de fábrica, papel de parede próprio colorido (`distro/arte/papel.py`) e ícones Papirus (GPL-3.0). Arquivos passa a ser o Nautilus e o editor, o GNOME Text Editor, no lugar de Thunar e Mousepad.
+
+Todas as janelas usam a mesma barra de título (hyprbars), na cor da barra dos apps; os botões próprios dos apps foram desligados. Motivo: o Hyprland 0.57.2 ignora o pedido de minimizar feito pelo próprio app, então um botão dele não funcionaria. Não verificado: se os diálogos do libadwaita mantêm o botão de fechar.
+
+Barra e menu: prévias enviadas com duas opções (barra no estilo Windows 11 ou dock no estilo Mac). Sem escolha, segue a do Windows 11.
+
 ## Componentes do desktop
 
 | Componente | De onde vem |
