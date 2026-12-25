@@ -50,6 +50,17 @@ Rectangle {
             }
         }
 
+        // Miniatura (capturas e gravações mandam a imagem).
+        Image {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 120
+            visible: source != ""
+            source: cartao.aviso.image ?? ""
+            fillMode: Image.PreserveAspectFit
+            sourceSize.width: 640
+            asynchronous: true
+        }
+
         Text {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
