@@ -129,8 +129,8 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   tecla down 1; tecla ret 80;         foto 19-ligado-pela-copia
   fator 4; legenda "Ligado pela cópia: voltar o sistema para ela"
   # shellcheck disable=SC2016 # o $(...) roda dentro da VM
-  serial 'findmnt -no FSTYPE / | grep -x overlay' 'pacman -Q gnome-calculator' \
-    's /usr/lib/cxos/restaurar $(snapper -c root --csvout list --columns number,type | grep ",pre" | tail -1 | cut -d, -f1)' \
+  serial 'findmnt -no FSTYPE / | grep -x overlay' 'pacman -Q gnome-calculator' 'cat /proc/cmdline' \
+    's /usr/lib/cxos/restaurar $(grep -o "@snapshots/[0-9]*" /proc/cmdline | cut -d/ -f2)' \
     's systemctl reboot' || instalou=nao
   sleep 90;                           foto 20-entrada-depois-de-voltar
   digitar "$SENHA"; tecla ret 30;     foto 21-area-depois-de-voltar

@@ -20,7 +20,7 @@ No pendrive dá para usar o Cx OS sem instalar. O botão **Instalar**, na faixa 
 ## Atualizar e voltar atrás
 Ajustes > Atualizações: **Procurar** e **Atualizar agora**. Antes de cada instalação, remoção ou atualização o Cx OS guarda uma cópia do sistema (só em disco preparado pelo instalador, em btrfs). Para voltar:
 - em Ajustes > Atualizações, "Voltar a como estava antes", escolha a data e reinicie; ou
-- se o computador não ligar direito, no menu de inicialização escolha **Voltar a uma cópia anterior**, ligue por uma cópia e depois use o mesmo botão nos Ajustes.
+- se o computador não ligar direito, no menu de inicialização escolha **Voltar a uma cópia anterior**, ligue por uma cópia e toque em **Voltar para esta cópia** em Ajustes > Atualizações.
 
 Seus arquivos não mudam quando o sistema volta.
 

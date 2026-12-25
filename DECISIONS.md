@@ -408,3 +408,6 @@ A instalação falhava em CPU Intel: o Calamares 3.3.14 põe `crc32c-intel` em M
 
 ## D42. Voltar a uma cópia deixava o pacman travado (25/12)
 A cópia do snap-pac é feita durante a transação, com `/var/lib/pacman/db.lck` dentro. Depois de `restaurar`, toda instalação falhava ("não foi possível travar a base de dados", visto no CI). `restaurar` agora apaga essa trava na cópia restaurada.
+
+## D43. Voltar quando se ligou por uma cópia (25/12)
+Ligado pelo menu "Voltar a uma cópia anterior", a raiz é um overlay e `snapper list` falha ("query default id failed"), então os Ajustes diziam que não havia cópias (visto no CI). Os Ajustes agora leem o número da cópia em `/proc/cmdline` e oferecem voltar para ela.

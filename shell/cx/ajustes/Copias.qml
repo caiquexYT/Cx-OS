@@ -12,6 +12,14 @@ ColumnLayout {
     property var copias: []
     property bool temCopias: true
     property string aviso
+    // Ligado por uma cópia (pelo menu de inicialização): o snapper não lista nada ali, então o que se oferece
+    // é voltar para a própria cópia em que o computador está.
+    readonly property string ligadaPor: (linhaKernel.text().match(/@snapshots\/(\d+)\/snapshot/) || ["", ""])[1]
+
+    function voltarPara(numero) {
+        voltar.command = ["pkexec", "/usr/lib/cxos/restaurar", numero];
+        voltar.running = true;
+    }
 
     function quando(texto) {
         return Qt.formatDateTime(new Date(texto.replace(" ", "T")), "dd/MM/yyyy HH:mm");
@@ -30,6 +38,13 @@ ColumnLayout {
 
     Layout.fillWidth: true
     spacing: 0
+
+    FileView {
+        id: linhaKernel
+
+        path: "/proc/cmdline"
+        blockLoading: true
+    }
 
     Process {
         id: listar
@@ -57,8 +72,15 @@ ColumnLayout {
     }
 
     Linha {
-        nome: raiz.aviso || (!raiz.temCopias ? qsTr("Este computador não guarda cópias do sistema.") : raiz.copias.length === 0 ? qsTr("Ainda não há cópias. A primeira é feita na próxima mudança.") : qsTr("Os arquivos pessoais não mudam."))
-        detalhe: raiz.temCopias ? qsTr("Se o computador não ligar direito, o menu de inicialização também tem as cópias.") : qsTr("Elas só existem quando o disco foi preparado pelo instalador (btrfs).")
+        nome: raiz.aviso || (raiz.ligadaPor ? qsTr("Você ligou o computador por uma cópia anterior.") : !raiz.temCopias ? qsTr("Este computador não guarda cópias do sistema.") : raiz.copias.length === 0 ? qsTr("Ainda não há cópias. A primeira é feita na próxima mudança.") : qsTr("Os arquivos pessoais não mudam."))
+        detalhe: raiz.ligadaPor ? qsTr("Para ficar com ela, volte o sistema e reinicie. Os arquivos pessoais não mudam.") : raiz.temCopias ? qsTr("Se o computador não ligar direito, o menu de inicialização também tem as cópias.") : qsTr("Elas só existem quando o disco foi preparado pelo instalador (btrfs).")
+
+        Confirmar {
+            visible: raiz.ligadaPor !== "" && !raiz.aviso
+            rotulo: qsTr("Voltar para esta cópia")
+            pergunta: qsTr("Voltar o sistema para esta cópia?")
+            onConfirmado: raiz.voltarPara(raiz.ligadaPor)
+        }
     }
 
     Repeater {
@@ -75,10 +97,7 @@ ColumnLayout {
             Confirmar {
                 rotulo: qsTr("Voltar")
                 pergunta: qsTr("Voltar o sistema para este momento?")
-                onConfirmado: {
-                    voltar.command = ["pkexec", "/usr/lib/cxos/restaurar", copia.modelData.numero];
-                    voltar.running = true;
-                }
+                onConfirmado: raiz.voltarPara(copia.modelData.numero)
             }
         }
     }
