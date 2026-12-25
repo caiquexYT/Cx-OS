@@ -1,4 +1,4 @@
-// Controle deslizante: trilho fino e pegador retangular.
+// Controle deslizante: trilho fino e pegador redondo.
 import QtQuick
 import QtQuick.Controls.Basic
 import qs.cx
@@ -10,12 +10,14 @@ Slider {
         x: deslizante.leftPadding
         y: deslizante.topPadding + (deslizante.availableHeight - height) / 2
         width: deslizante.availableWidth
-        height: 2
+        height: 4
+        radius: 2
         color: Tema.linha
 
         Rectangle {
             width: deslizante.visualPosition * parent.width
-            height: 2
+            height: 4
+            radius: 2
             color: Tema.destaque
         }
     }
@@ -23,9 +25,11 @@ Slider {
     handle: Rectangle {
         x: deslizante.leftPadding + deslizante.visualPosition * (deslizante.availableWidth - width)
         y: deslizante.topPadding + (deslizante.availableHeight - height) / 2
-        implicitWidth: 12
-        implicitHeight: 20
-        radius: Tema.raio
-        color: deslizante.pressed ? Tema.destaque : Tema.texto
+        implicitWidth: 18
+        implicitHeight: 18
+        radius: 9
+        color: Tema.destaque
+        border.width: 3
+        border.color: Tema.cartao
     }
 }

@@ -84,15 +84,15 @@ tecla meta_l-p 6
 tecla meta_l-m 12
 
 # Ajustes: cada seção, o tema claro, o diálogo de senha e as boas-vindas.
-# A janela (900x620) abre no centro da área acima da barra; a lista lateral tem itens de 36 px.
+# A janela (960x660) abre no centro da área acima da barra (x 480, y 188); itens laterais de 38 px + 2.
 tecla meta_l-i 6;                 foto 50-ajustes-sistema
 k=1
 for secao in tela som rede bluetooth energia aparencia atalhos apps atualizacoes sobre; do
-  usar clicar 618 $((234 + k * 36)); foto "$((50 + k))-ajustes-$secao"; k=$((k + 1))
+  usar clicar 600 $((265 + k * 40)); foto "$((50 + k))-ajustes-$secao"; k=$((k + 1))
 done
-usar clicar 618 450                   # Aparência
-usar clicar 1355 297;             foto 62-tema-escuro
-usar clicar 1355 297
+usar clicar 600 505                   # Aparência
+usar clicar 1376 293;             foto 62-tema-escuro
+usar clicar 1376 293
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin
 tecla esc 3; tecla alt-f4 3

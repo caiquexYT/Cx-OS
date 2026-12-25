@@ -8,6 +8,9 @@ import qs.cx
 Singleton {
     readonly property bool escuro: Preferencias.escuro
     readonly property color fundo: escuro ? "#242428" : "#f6f7f9"
+    readonly property color lateral: escuro ? "#1e1e22" : "#eef0f3"
+    readonly property color cartao: escuro ? "#2e2e33" : "#ffffff"
+    readonly property color selecao: escuro ? "#2d3a55" : "#dde7fa"
     readonly property color fundoAlto: escuro ? "#34343a" : "#eceef2"
     readonly property color linha: escuro ? "#44444b" : "#e0e3e8"
     readonly property color texto: escuro ? "#ffffff" : "#1d1f23"

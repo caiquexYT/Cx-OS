@@ -1,4 +1,4 @@
-// Liga e desliga, sem formato de pílula.
+// Liga e desliga.
 import QtQuick
 import QtQuick.Controls.Basic
 import qs.cx
@@ -13,7 +13,7 @@ Switch {
         y: chave.topPadding + (chave.availableHeight - height) / 2
         implicitWidth: 40
         implicitHeight: 22
-        radius: Tema.raio
+        radius: height / 2
         color: chave.checked ? Tema.destaque : "transparent"
         border.color: chave.checked ? Tema.destaque : Tema.textoFraco
 
@@ -22,7 +22,7 @@ Switch {
             y: 3
             width: 16
             height: 16
-            radius: 2
+            radius: 8
             color: chave.checked ? "#ffffff" : Tema.textoFraco
 
             Behavior on x {
