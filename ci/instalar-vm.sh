@@ -2,6 +2,7 @@
 # No runner (com KVM): liga a ISO em UEFI com um disco vazio, instala pelo instalador gráfico (mouse
 # e teclado, como uma pessoa), reinicia pelo disco, entra e captura cada passo.
 # Com "lado" no segundo argumento, o disco já tem um Windows (falso) e a instalação é ao lado dele.
+# Com "bios", a máquina não tem UEFI (computador antigo).
 set -euo pipefail
 D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
@@ -11,16 +12,19 @@ if [ "$MODO" = lado ]; then
   R="$R/lado"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
   bash "$AQUI/windows-falso.sh" criar "$DISCO"
 else
+  [ "$MODO" = bios ] && { R="$R/bios"; mkdir -p "$R"; }
   DISCO=/tmp/disco.qcow2; FORMATO=qcow2
   qemu-img create -q -f qcow2 "$DISCO" 30G
 fi
 cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/ovmf-inst.fd
+FIRMWARE=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/ovmf-inst.fd)
+[ "$MODO" = bios ] && FIRMWARE=() # sem nada, o QEMU usa o SeaBIOS
 
 ligar() { # nome do registro, com ou sem pendrive
   local cd=()
   [ "${2:-}" = iso ] && cd=(-drive "id=cd,file=$ISO,if=none,media=cdrom,readonly=on" -device "ide-cd,drive=cd,bootindex=1")
   qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
-    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/ovmf-inst.fd \
+    "${FIRMWARE[@]}" \
     -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
     -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -nic user,model=virtio-net-pci \
     -device virtio-tablet-pci -display none -serial "file:$R/$1.log" \

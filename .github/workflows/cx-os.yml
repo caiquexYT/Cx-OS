@@ -69,6 +69,8 @@ jobs:
         run: bash ci/instalar-vm.sh out/iso
       - name: Instalar ao lado de um Windows falso, sem perder os arquivos dele
         run: bash ci/instalar-vm.sh out/iso lado
+      - name: Instalar em modo BIOS (computador antigo) e ligar pelo disco
+        run: bash ci/instalar-vm.sh out/iso bios
       - uses: actions/upload-artifact@v4
         if: always()
         with:
