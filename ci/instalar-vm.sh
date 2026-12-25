@@ -30,6 +30,8 @@ usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 2; }
 foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
 desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
 
+# O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
+SENHA=kx7qv2mn9p
 ligar instalacao iso
 sleep 100;                          foto 01-ao-vivo
 # "Próximo" (e "Instalar") ficam sempre no mesmo lugar da janela de 900x600.
@@ -40,17 +42,20 @@ proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
 usar clicar 654 288; sleep 3;       foto 06-apagar
 proximo 8;                          foto 07-usuarios
-digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar teste123; tecla tab 1; digitar teste123
+digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar "$SENHA"; tecla tab 1; digitar "$SENHA"
 sleep 3;                            foto 08-usuarios-preenchido
 proximo 8;                          foto 09-resumo
 proximo 4;                          foto 10-confirmar
 digitar vda; tecla ret 20;          foto 11-instalando
 sleep 420;                          foto 12-fim
 desligar
+# Sem isto o job passa mesmo quando a instalação para no meio do assistente.
+usado=$(du -k /tmp/disco.qcow2 | cut -f1)
+[ "$usado" -gt 2000000 ] || { instalou=nao; echo "ERRO a instalação não gravou o sistema no disco ($usado KiB)"; }
 
 ligar instalado
 sleep 75;                           foto 13-entrada
-digitar teste123; tecla ret 30;     foto 14-area
+digitar "$SENHA"; tecla ret 30;     foto 14-area
 usar clicar 673 1054; sleep 2;       foto 15-menu
 desligar
 
@@ -60,3 +65,4 @@ for png in "$R"/[01]*.png; do
 done
 echo "--- registro do instalador (fim)"
 grep -aE "ERROR|WARNING|Job|failed|Failed" "$R/instalacao.log" | tail -80 || true
+[ "${instalou:-sim}" = sim ]
