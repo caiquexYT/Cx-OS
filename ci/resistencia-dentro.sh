@@ -36,10 +36,10 @@ repouso() { # parado: a CPU tem de voltar a quase zero e a memória não pode cr
   echo repouso >/tmp/fase
   sleep 60
   local q h a b
-  q=$(gasto quickshell); h=$(gasto Hyprland); a=$(head -1 /proc/stat)
+  q=$(gasto 'qs|quickshell'); h=$(gasto Hyprland); a=$(head -1 /proc/stat)
   sleep 30
   b=$(head -1 /proc/stat)
-  echo "REPOUSO,$1,cpu_total=$(printf '%s\n%s\n' "$a" "$b" | awk '{t = 0; for (i = 2; i <= 9; i++) t += $i; o = $5 + $6; if (NR == 1) { t1 = t; o1 = o } else printf "%.1f", 100 * (1 - (o - o1) / (t - t1))}'),cpu_interface_30s=$(($(gasto quickshell) - q)),cpu_compositor_30s=$(($(gasto Hyprland) - h)),zumbis=$(ps -eo stat= | grep -c '^Z'),$(cxos medir)"
+  echo "REPOUSO,$1,cpu_total=$(printf '%s\n%s\n' "$a" "$b" | awk '{t = 0; for (i = 2; i <= 9; i++) t += $i; o = $5 + $6; if (NR == 1) { t1 = t; o1 = o } else printf "%.1f", 100 * (1 - (o - o1) / (t - t1))}'),cpu_interface_30s=$(($(gasto 'qs|quickshell') - q)),cpu_compositor_30s=$(($(gasto Hyprland) - h)),zumbis=$(ps -eo stat= | grep -c '^Z'),$(cxos medir)"
   echo "SOBROU,$1,$(ps -eo rss=,comm= --sort=-rss | awk '$1 > 15000 {n = $1; $1 = ""; sub(/^ /, ""); printf "%s:%d ", $0, n / 1024}')"
 }
 
@@ -65,16 +65,19 @@ while [ "$(date +%s)" -lt "$fim" ]; do
   dsp 'hl.dsp.focus({ workspace = 2 })'; sleep 1; dsp 'hl.dsp.focus({ workspace = 1 })'; sleep 1
   fechar
   echo video >/tmp/fase
-  dsp 'hl.dsp.exec_cmd([[mpv --no-audio --length=60 av://lavfi:testsrc=size=1280x720:rate=30]])'; sleep 30
+  dsp 'hl.dsp.exec_cmd([[mpv --no-audio --length=60 --log-file=/tmp/mpv.log av://lavfi:testsrc=size=1280x720:rate=30]])'; sleep 30
   echo "ABRIU video janelas=$(janelas)"
+  [ "$(janelas)" != 0 ] || { echo "ERRO o vídeo não abriu:"; grep -E '\[(e|f)\]|rror|ailed' /tmp/mpv.log | head -8; }
   sleep 35; fechar
   echo avisos >/tmp/fase
   for i in 1 2 3 4 5; do notify-send "Cx OS" "Aviso $i do ciclo $ciclo"; sleep 1; done
-  pgrep -x quickshell >/dev/null || echo "ERRO a interface caiu no ciclo $ciclo"
+  pgrep -x 'qs|quickshell' >/dev/null || echo "ERRO a interface caiu no ciclo $ciclo"
   repouso "$ciclo"
   echo "CICLO $ciclo fim"
 done
 
+# Cinco minutos parado no fim: o que se encerra sozinho (a Loja) já tem de ter saído.
+echo final >/tmp/fase; sleep 300; repouso final
 kill "$amostrador"
 echo "--- avisos da interface"; "${QS[@]}" log 2>&1 | grep -E 'WARN|ERROR|Error' | sort | uniq -c | sort -rn | head -30
 echo "--- erros do sistema"; journalctl -b -p err --no-pager 2>&1 | tail -30
