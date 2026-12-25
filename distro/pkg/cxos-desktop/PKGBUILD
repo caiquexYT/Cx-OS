@@ -20,6 +20,7 @@ depends=(
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 )
 makedepends=(git qt6-shadertools)
+options=('!debug') # o pacote de depuração não vai para as atualizações
 _plugins=2e03a09a92ba8b0adcd2840a69d84ffc2174b886 # o indicado para o Hyprland 0.57.2
 source=("hyprland-plugins::git+https://github.com/hyprwm/hyprland-plugins#commit=$_plugins")
 sha256sums=(SKIP) # o commit fixado já garante o conteúdo
