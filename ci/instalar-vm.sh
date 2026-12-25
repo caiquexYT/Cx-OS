@@ -2,7 +2,7 @@
 # No runner (com KVM): liga a ISO em UEFI com um disco vazio, instala pelo instalador gráfico (mouse
 # e teclado, como uma pessoa), reinicia pelo disco, entra e captura cada passo.
 # Com "lado" no segundo argumento, o disco já tem um Windows (falso) e a instalação é ao lado dele.
-# Com "bios", a máquina não tem UEFI (computador antigo).
+# Com "bios", a máquina não tem UEFI (computador antigo); "lado-bios" junta os dois.
 set -euo pipefail
 D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
@@ -11,8 +11,9 @@ M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst; V=/tmp/cx-qmp-video-inst; SERIAL=/tmp/cx
 # GRAVAR=1: a instalação em disco vazio vira um vídeo (ci/video.sh).
 legenda() { :; }; fator() { :; }
 [ -n "${GRAVAR:-}" ] && [ "$MODO" = vazio ] && . "$AQUI/video.sh" || GRAVAR=
-if [ "$MODO" = lado ]; then
-  R="$R/lado"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
+if [[ $MODO == lado* ]]; then
+  R="$R/$MODO"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
+  [ "$MODO" = lado-bios ] && export MBR=1
   bash "$AQUI/windows-falso.sh" criar "$DISCO"
 else
   [ "$MODO" = bios ] && { R="$R/bios"; mkdir -p "$R"; }
@@ -21,7 +22,7 @@ else
 fi
 cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/ovmf-inst.fd
 FIRMWARE=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/ovmf-inst.fd)
-[ "$MODO" = bios ] && FIRMWARE=() # sem nada, o QEMU usa o SeaBIOS
+[[ $MODO == *bios ]] && FIRMWARE=() # sem nada, o QEMU usa o SeaBIOS
 
 ligar() { # nome do registro, com ou sem pendrive
   local cd=()
@@ -64,7 +65,7 @@ proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
 legenda "Disco: apagar tudo (é o disco vazio de uma máquina virtual)"
-if [ "$MODO" = lado ]; then
+if [[ $MODO == lado* ]]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
   usar clicar 208 156; sleep 8;      foto 06-lado
   usar clicar 1074 852; sleep 8;     foto 06-lado-particao
@@ -86,7 +87,7 @@ desligar
 usado=$(du -k "$DISCO" | cut -f1)
 [ "$usado" -gt 2000000 ] || { instalou=nao; echo "ERRO a instalação não gravou o sistema no disco ($usado KiB)"; }
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
-if [ "$MODO" = lado ]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
+if [[ $MODO == lado* ]]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
 if [ "$MODO" = vazio ]; then
   # Só neste disco de teste: um login na porta serial, para conferir a volta do sistema.
@@ -164,7 +165,7 @@ for png in "$R"/[012]*.png; do
 done
 echo "--- registro do instalador (fim)"
 grep -aE "ERROR|WARNING|Job|failed|Failed" "$R/instalacao.log" | tail -80 || true
-if [ "$MODO" = lado ]; then # por que a opção lado a lado apareceu ou não
+if [[ $MODO == lado* ]]; then # por que a opção lado a lado apareceu ou não
   grep -aiE "resiz|insufficient|available|sectorsUsed|osprober|os-prober|ntfs|mounted|replace action" "$R/instalacao.log" | head -150 || true
 fi
 [ "${instalou:-sim}" = sim ]

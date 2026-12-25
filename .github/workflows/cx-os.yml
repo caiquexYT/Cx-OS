@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [vazio, lado, bios] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo
+        modo: [vazio, lado, bios, lado-bios] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois
     steps:
       - uses: actions/checkout@v4
       - name: Liberar KVM
