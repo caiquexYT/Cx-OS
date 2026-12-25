@@ -50,7 +50,7 @@ hl.bind("SUPER + CTRL + ALT + F3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cx
 hl.bind("SUPER + CTRL + ALT + F4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
 hl.bind("SUPER + CTRL + ALT + F5", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo-cap"))
 hl.bind("SUPER + CTRL + ALT + F6", hl.dsp.exec_cmd("/usr/local/bin/cx-ocr"))
-hl.bind("SUPER + CTRL + ALT + F7", hl.dsp.exec_cmd("sh -c 'LC_ALL=C nmcli -t -f DEVICE,STATE,CONNECTION dev | grep ^wlan0 | sed s/^/REDE:\\ / >/dev/ttyS0'"))
+hl.bind("SUPER + CTRL + ALT + F7", hl.dsp.exec_cmd("/usr/local/bin/cx-rede"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -270,6 +270,11 @@ ffmpeg -loglevel error -y -f lavfi -i color=white:s=900x90 -vf "drawtext=fontfil
 echo "OCR: $(cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
 echo "DICIONARIO: $(ls /usr/share/hunspell/pt_BR.dic 2>/dev/null) IDIOMAS: $(tesseract --list-langs 2>&1 | tr '\n' ' ')"
 SH
+cat > "$R/usr/local/bin/cx-rede" <<'SH'
+#!/bin/sh
+echo "REDE: $(LC_ALL=C nmcli -t -f DEVICE,STATE,CONNECTION dev | grep ^wlan0)" >/dev/ttyS0
+SH
+chmod 755 "$R/usr/local/bin/cx-rede"
 chmod 755 "$R"/usr/local/bin/cx-cap "$R"/usr/local/bin/cx-editar "$R"/usr/local/bin/cx-fundo-cap "$R"/usr/local/bin/cx-ocr
 chmod 755 "$R"/usr/local/bin/cx-pendrive "$R"/usr/local/bin/cx-impressora "$R"/usr/local/bin/cx-wifi "$R"/usr/local/bin/cx-suspender
 # Relógio fixo (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
