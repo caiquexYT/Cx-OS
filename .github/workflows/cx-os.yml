@@ -3,7 +3,7 @@ name: cx-os
 on:
   workflow_dispatch:
   push:
-    branches: [cx-os]
+    branches: [cx-os, cx-os-fundo]
     paths: ['shell/**', 'distro/**', 'ci/**', '.github/workflows/cx-os.yml']
 permissions:
   contents: read
