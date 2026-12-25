@@ -4,7 +4,7 @@ name: cx-os-video
 on:
   workflow_dispatch:
   push:
-    branches: [cx-os-video]
+    branches: ['cx-os-video*']
 permissions:
   contents: read
 concurrency:
