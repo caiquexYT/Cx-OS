@@ -24,6 +24,7 @@ if [ "$acao" = criar ]; then
   parte 1; sudo mount "$L" "$M"
   sudo mkdir -p "$M/EFI/Microsoft/Boot"
   head -c 65536 /dev/urandom | sudo tee "$M/EFI/Microsoft/Boot/bootmgfw.efi" >/dev/null
+  head -c 4096 /dev/urandom | sudo tee "$M/EFI/Microsoft/Boot/BCD" >/dev/null # o detector exige os dois
   sudo sh -c "cd '$M' && sha256sum EFI/Microsoft/Boot/bootmgfw.efi" >/tmp/windows-efi.sha
   sudo umount "$M"
   parte 3; sudo mount -t ntfs-3g "$L" "$M"
