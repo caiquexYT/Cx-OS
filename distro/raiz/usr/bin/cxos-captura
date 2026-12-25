@@ -1,15 +1,96 @@
 #!/bin/sh
-# Capturas como no Windows: sem argumento (PrtScn, Super+Shift+S) escolhe uma área; "tela" (Super+PrtScn)
-# guarda a tela inteira; "janela" (Alt+PrtScn) pega a janela em uso, com a barra de título.
-pasta="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Capturas"
-case "${1:-}" in
-  tela) area= ;;
-  janela) area=$(hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")} END{if (s[1]) print p[1] "," p[2]-36 " " s[1] "x" s[2]+36}')
-    [ -n "$area" ] || exit 0 ;;
-  *) area=$(slurp) || exit 0 ;;
+# Capturas, como a Ferramenta de Captura do Windows. A escolha na tela é da interface (Super+Shift+S,
+# PrtScn); aqui ficam: tirar a foto, recortar, dar nome, salvar, copiar, avisar e reconhecer texto.
+#   cxos-captura tela [MONITOR]                    a tela inteira (Super+PrtScn); sem MONITOR, todos
+#   cxos-captura janela                            a janela em uso (Alt+PrtScn), com a barra de título
+#   cxos-captura congelar PASTA MONITOR...         uma foto por monitor, para a tela de escolha
+#   cxos-captura recorte FOTO X Y L A SAIDA [MASCARA]   recorta em pixels da foto (máscara: forma livre)
+#   cxos-captura guardar ARQUIVO                   guarda um recorte pronto (PNG)
+#   cxos-captura texto ARQUIVO                     o texto da imagem, reconhecido neste computador
+# Opções (variáveis): CXOS_PASTA, CXOS_FORMATO (png|jpg), CXOS_SALVAR (1), CXOS_COPIAR (1),
+# CXOS_TITULO (altura da barra de título, 36), CXOS_IDIOMA (por+eng)
+set -u
+tmp=${XDG_RUNTIME_DIR:-/tmp}/cxos-captura
+mkdir -p "$tmp"
+falha() { echo "$*" >&2; exit 1; }
+
+pasta() { echo "${CXOS_PASTA:-$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Cx OS/Capturas de tela}"; }
+
+# Um nome que ainda não existe: nunca sobrescreve.
+destino() { # pasta, extensão
+  mkdir -p "$1" || falha "não deu para criar a pasta $1"
+  nome="Captura de tela $(date '+%Y-%m-%d %H%M%S')"
+  f="$1/$nome.$2"; n=2
+  while [ -e "$f" ]; do f="$1/$nome ($n).$2"; n=$((n + 1)); done
+  echo "$f"
+}
+
+# Salva (ou só copia, se o salvamento automático estiver desligado), copia e avisa com ações.
+guardar() {
+  png=$1
+  [ -s "$png" ] || falha "a captura saiu vazia"
+  ext=${CXOS_FORMATO:-png}; [ "$ext" = jpg ] || ext=png
+  if [ "${CXOS_SALVAR:-1}" = 1 ]; then f=$(destino "$(pasta)" "$ext"); else f=$(destino "$tmp" "$ext"); fi
+  if [ "$ext" = jpg ]; then
+    ffmpeg -loglevel error -nostdin -y -i "$png" -q:v 2 "$f" || falha "não deu para salvar em JPEG"
+  else
+    cp "$png" "$f" || falha "não deu para salvar em $f"
+  fi
+  texto="Salva em $(dirname "$f" | sed "s|^$HOME/||")"
+  [ "${CXOS_SALVAR:-1}" = 1 ] || texto="Não foi salva (salvamento automático desligado)"
+  # O wl-copy fica no ar para entregar a imagem: sem soltar as saídas, quem chamou esperaria para sempre.
+  if [ "${CXOS_COPIAR:-1}" = 1 ] && wl-copy --type image/png <"$png" >/dev/null 2>&1; then texto="Copiada. $texto"; fi
+  case $png in "$tmp"/*) [ "$png" = "$f" ] || rm -f "$png" ;; esac
+  echo "$f"
+  avisar "$f" "$texto" >/dev/null 2>&1 </dev/null &
+}
+
+avisar() { # arquivo, texto
+  command -v notify-send >/dev/null || return 0
+  acao=$(timeout 600 notify-send -a "Cx OS" -h "string:image-path:$1" -A editar=Editar -A copiar=Copiar -A pasta="Abrir pasta" "Captura de tela" "$2")
+  case $acao in
+    editar) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura editar "$1" ;;
+    copiar) wl-copy --type "$(case $1 in *.jpg) echo image/jpeg ;; *) echo image/png ;; esac)" <"$1" ;;
+    pasta) gio open "$(dirname "$1")" ;;
+  esac
+}
+
+novo() { echo "$tmp/$$-$(date +%s%N).png"; }
+
+case ${1:-} in
+  tela)
+    a=$(novo)
+    if [ -n "${2:-}" ]; then grim -o "$2" "$a"; else grim "$a"; fi || falha "não deu para capturar a tela"
+    guardar "$a"
+    ;;
+  janela)
+    area=$(hyprctl activewindow | awk -v t="${CXOS_TITULO:-36}" '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")}
+      $1=="fullscreen:"{f=$2} END{if (!s[1]) exit; if (f>0) t=0; print p[1] "," p[2]-t " " s[1] "x" s[2]+t}')
+    [ -n "$area" ] || falha "nenhuma janela em uso"
+    a=$(novo); grim -g "$area" "$a" || falha "não deu para capturar a janela"
+    guardar "$a"
+    ;;
+  congelar)
+    d=${2:?pasta}; mkdir -p "$d"; rm -f "$d"/*.png; shift 2
+    for m in "$@"; do grim -o "$m" "$d/$m.png" & done
+    wait
+    for m in "$@"; do [ -s "$d/$m.png" ] || falha "não deu para capturar o monitor $m"; done
+    ;;
+  recorte) # FOTO X Y L A SAIDA [MASCARA]
+    if [ -n "${8:-}" ]; then
+      ffmpeg -loglevel error -nostdin -y -i "$2" -i "$8" -filter_complex \
+        "[0]crop=$5:$6:$3:$4,format=rgba[c];[1]scale=$5:$6,format=gray[m];[c][m]alphamerge" -frames:v 1 "$7"
+    else
+      ffmpeg -loglevel error -nostdin -y -i "$2" -vf "crop=$5:$6:$3:$4" -frames:v 1 "$7"
+    fi || falha "não deu para recortar"
+    ;;
+  guardar) guardar "${2:?arquivo}" ;;
+  texto)
+    a=$(novo)
+    # Letra pequena de tela é lida melhor ampliada e em tons de cinza.
+    ffmpeg -loglevel error -nostdin -y -i "${2:?arquivo}" -vf "format=gray,scale=iw*3:ih*3:flags=lanczos" -frames:v 1 "$a" || falha "imagem inválida"
+    tesseract "$a" stdout -l "${CXOS_IDIOMA:-por+eng}" 2>/dev/null; r=$?
+    rm -f "$a"; exit $r
+    ;;
+  *) falha "uso: cxos-captura tela|janela|congelar|recorte|guardar|texto" ;;
 esac
-mkdir -p "$pasta"
-arquivo="$pasta/captura-$(date +%Y-%m-%d_%H-%M-%S).png"
-if [ -n "$area" ]; then grim -g "$area" "$arquivo"; else grim "$arquivo"; fi &&
-  wl-copy --type image/png < "$arquivo" &&
-  notify-send "Captura guardada" "Copiada e salva em Imagens/Capturas"

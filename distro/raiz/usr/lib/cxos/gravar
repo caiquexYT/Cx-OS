@@ -1,0 +1,258 @@
+#!/bin/sh
+# Gravação de tela com o wf-recorder (Wayland, wlr-screencopy) e o áudio do PipeWire.
+#   gravar iniciar -g "X,Y LxA" | -o MONITOR     grava uma região ou um monitor
+#   gravar pausar | continuar | parar | cancelar | estado
+#   gravar mic on|off                             liga ou desliga o microfone durante a gravação
+#   gravar volume sistema|mic 0..150
+#   gravar fundo iniciar SEGUNDOS -o MONITOR      guarda só os últimos momentos (desligado por padrão)
+#   gravar fundo salvar | parar | estado
+# Opções (variáveis): CXOS_FPS (30), CXOS_QUALIDADE (alta|media|baixa), CXOS_ALTURA (0 = original),
+# CXOS_CODEC (h264|h265), CXOS_FORMATO (mp4|mkv), CXOS_SISTEMA (1), CXOS_MIC (0), CXOS_PASTA, CXOS_VAAPI (1).
+# Pausar encerra um trecho e continuar começa outro; parar junta os trechos sem recodificar.
+set -u
+
+base=${XDG_RUNTIME_DIR:?}/cxos-gravacao
+fundo=${XDG_CACHE_HOME:-$HOME/.cache}/cxos/fundo # no disco: vários minutos não cabem bem na memória
+mkdir -p "$base"
+
+falha() { echo "$*" >&2; exit 1; }
+vivo() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
+agora() { date +%s; }
+pasta() { echo "${CXOS_PASTA:-$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Vídeos")/Cx OS/Gravações de tela}"; }
+
+# Um nome que ainda não existe: nunca sobrescreve.
+destino() {
+  d=$(pasta); mkdir -p "$d" || falha "não deu para criar a pasta $d"
+  nome="Gravação de tela $(date '+%Y-%m-%d %H%M%S')"
+  f="$d/$nome.${CXOS_FORMATO:-mp4}"; n=2
+  while [ -e "$f" ]; do f="$d/$nome ($n).${CXOS_FORMATO:-mp4}"; n=$((n + 1)); done
+  echo "$f"
+}
+
+# Encerra um grupo de processos (SIGINT faz o gravador fechar o arquivo direito) e espera sair.
+encerrar() {
+  vivo "$1" || return 0
+  p=$(cat "$1")
+  for sinal in INT TERM KILL; do
+    kill -$sinal -- "-$p" 2>/dev/null || kill -$sinal "$p" 2>/dev/null
+    i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 60 ]; do sleep 0.1; i=$((i + 1)); done
+    kill -0 "$p" 2>/dev/null || return 0
+  done
+}
+
+# ---- áudio: um destino virtual que mistura o som do sistema e o microfone ----
+modulo() { pactl load-module "$@"; }
+descarregar() { [ -f "$1" ] && pactl unload-module "$(cat "$1")" 2>/dev/null; rm -f "$1"; }
+# Restos de uma execução que caiu: sem isto ficaria um destino de áudio órfão.
+limpar_audio() { # pasta de estado, nome do destino
+  encerrar "$1/silencio"; rm -f "$1/silencio"
+  for m in "$1/mod-sistema" "$1/mod-mic" "$1/mod-destino"; do descarregar "$m"; done
+  pactl list modules short 2>/dev/null | awk -v s="sink_name=$2" -v l="sink=$2" \
+    '$0 ~ s || $0 ~ l { print $1 }' | while read -r m; do pactl unload-module "$m" 2>/dev/null; done
+}
+ligar_entrada() { # pasta, destino, sistema|mic
+  # A saída padrão lida antes de criar o destino da gravação: senão o som giraria em círculo.
+  if [ "$3" = sistema ]; then fonte="$saida_padrao.monitor"; else fonte=$(pactl get-default-source); fi
+  case $fonte in *cxos_* | auto_null*) return 1 ;; esac # sem placa de som ou sem microfone
+  modulo module-loopback source="$fonte" sink="$2" latency_msec=60 source_dont_move=true sink_dont_move=true \
+    sink_input_properties=media.name="cxos-$3" >"$1/mod-$3" || { rm -f "$1/mod-$3"; return 1; }
+}
+preparar_audio() { # pasta, destino
+  [ "${CXOS_SISTEMA:-1}" = 1 ] || [ "${CXOS_MIC:-0}" = 1 ] || return 0
+  limpar_audio "$1" "$2"
+  saida_padrao=$(pactl get-default-sink 2>/dev/null)
+  modulo module-null-sink sink_name="$2" sink_properties=device.description="$2" >"$1/mod-destino" || falha "o áudio não está disponível"
+  # Silêncio contínuo no destino: sem nada tocando nele o gravador não recebe áudio e nem consegue parar.
+  setsid pacat --playback -d "$2" --raw --latency-msec=200 </dev/zero >/dev/null 2>&1 9>&- &
+  echo $! >"$1/silencio"
+  [ "${CXOS_SISTEMA:-1}" != 1 ] || ligar_entrada "$1" "$2" sistema || echo "sem o som do sistema" >&2
+  [ "${CXOS_MIC:-0}" != 1 ] || ligar_entrada "$1" "$2" mic || echo "sem microfone" >&2
+}
+
+# ---- argumentos do wf-recorder, um por linha ----
+argumentos() { # alvo: -g "x,y LxA" | -o nome ; destino de áudio
+  alvo=$1 valor=$2 som=$3
+  if [ "$alvo" = -g ]; then # o H.264 pede largura e altura pares
+    valor=$(echo "$valor" | awk '{split($1,p,","); split($2,t,"x"); printf "%d,%d %dx%d", p[1], p[2], t[1]-t[1]%2, t[2]-t[2]%2}')
+  fi
+  printf '%s\n' "$alvo" "$valor" -D -r "${CXOS_FPS:-30}"
+  if [ -n "$som" ]; then
+    printf '%s\n' "--audio=$som.monitor"
+    wf-recorder --help 2>&1 | grep -q -- --audio-backend && echo --audio-backend=pulse
+    printf '%s\n' -C aac
+  fi
+  case ${CXOS_QUALIDADE:-media} in alta) crf=19 ;; baixa) crf=29 ;; *) crf=23 ;; esac
+  filtro="scale=trunc(iw/2)*2:trunc(ih/2)*2"
+  [ "${CXOS_ALTURA:-0}" -gt 0 ] 2>/dev/null && filtro="scale=-2:trunc(min(ih\\,$CXOS_ALTURA)/2)*2"
+  codec=libx264; [ "${CXOS_CODEC:-h264}" = h265 ] && codec=libx265
+  printf '%s\n' -c "$codec" -p preset=veryfast -p "crf=$crf" -x yuv420p -F "$filtro"
+}
+
+# Placa de vídeo primeiro (VAAPI); se o wf-recorder não abrir com ela, grava pelo processador.
+argumentos_vaapi() { # arquivo de argumentos (modo software) -> troca para VAAPI
+  nome=h264_vaapi; grep -qx libx265 "$1" && nome=hevc_vaapi
+  awk -v n="$nome" 'prox=="-c"{print n; print "-d"; print "/dev/dri/renderD128"; prox=""; next}
+    prox=="-p"{prox=""; if ($0 ~ /^preset=/) next; if ($0 ~ /^crf=/) {sub("crf","qp"); print "-p"; print; next} print "-p"; print; next}
+    prox=="-x"{prox=""; next}
+    prox=="-F"{prox=""; h=$0; print "-F"; if (h ~ /min\(ih/) {match(h, /,[0-9]+\)/); a=substr(h, RSTART+1, RLENGTH-2); print "format=nv12,hwupload,scale_vaapi=w=-2:h=" a} else print "format=nv12,hwupload"; next}
+    $0=="-c"||$0=="-p"||$0=="-x"||$0=="-F"{prox=$0; if ($0=="-c") print; next}
+    {print}' "$1"
+}
+
+lancar() { # arquivo de argumentos, saída, registro
+  set -- "$1" "$2" "$3" "$(cat "$1")"
+  IFS='
+'
+  # shellcheck disable=SC2086 # um argumento por linha
+  setsid wf-recorder $4 -f "$2" </dev/null >"$3" 2>&1 9>&- &
+  echo $!
+  unset IFS
+}
+
+# Começa um trecho em $base; tenta a placa de vídeo uma vez.
+trecho() {
+  n=$(ls "$base"/parte-*.mkv 2>/dev/null | wc -l)
+  saida=$(printf '%s/parte-%03d.mkv' "$base" $((n + 1)))
+  if [ "${CXOS_VAAPI:-1}" = 1 ] && [ -e /dev/dri/renderD128 ] && [ ! -f "$base/sem-vaapi" ]; then
+    argumentos_vaapi "$base/args" >"$base/args-vaapi"
+    lancar "$base/args-vaapi" "$saida" "$base/wf.log" >"$base/pid"
+    sleep 1
+    vivo "$base/pid" && { echo vaapi >"$base/codificador"; return 0; }
+    touch "$base/sem-vaapi"; rm -f "$saida"
+  fi
+  lancar "$base/args" "$saida" "$base/wf.log" >"$base/pid"
+  sleep 0.6
+  vivo "$base/pid" || { tail -5 "$base/wf.log" >&2; return 1; }
+  echo software >"$base/codificador"
+}
+
+estado() {
+  s=parado t=0
+  if [ -f "$base/estado" ]; then
+    s=$(cat "$base/estado"); t=$(cat "$base/acumulado" 2>/dev/null || echo 0)
+    if [ "$s" = gravando ]; then
+      t=$((t + $(agora) - $(cat "$base/desde")))
+      vivo "$base/pid" || s=falhou # o gravador caiu; "parar" ainda salva o que ficou
+    fi
+  fi
+  echo "$s $t"
+}
+
+saida_padrao=$(pactl get-default-sink 2>/dev/null) # "mic on" durante a gravação usa a mesma regra
+
+zerar() { limpar_audio "$base" cxos_gravacao; rm -f "$base"/parte-*.mkv "$base"/args* "$base/estado" "$base/pid" "$base/sem-vaapi" "$base/desde" "$base/acumulado" "$base/lista"; }
+
+juntar() { # saída, arquivos...
+  s=$1; shift
+  lista=$(mktemp "$base/lista.XXXXXX")
+  for f in "$@"; do [ -s "$f" ] && printf "file '%s'\n" "$f" >>"$lista"; done
+  [ -s "$lista" ] || { rm -f "$lista"; return 1; }
+  case $s in *.mp4) faststart="-movflags +faststart" ;; *) faststart= ;; esac
+  # shellcheck disable=SC2086
+  ffmpeg -loglevel error -nostdin -f concat -safe 0 -i "$lista" -c copy $faststart "$s"; r=$?
+  rm -f "$lista"; return $r
+}
+
+# ---- gravação em segundo plano: trechos curtos num anel ----
+fundo_iniciar() { # segundos, alvo, valor
+  vivo "$base/fundo.pid" && falha "a gravação em segundo plano já está ligada"
+  rm -rf "$fundo"; mkdir -p "$fundo" "$base/fundo"
+  preparar_audio "$base/fundo" cxos_fundo
+  som=; [ -f "$base/fundo/mod-destino" ] && som=cxos_fundo
+  CXOS_CODEC=h264 argumentos "$2" "$3" "$som" >"$base/fundo/args"
+  printf '%s\n' -p "g=${CXOS_FPS:-30}" >>"$base/fundo/args" # um quadro-chave por segundo, para cortar certo
+  voltas=$(($1 / 5 + 2))
+  echo "$1" >"$base/fundo/segundos"
+  setsid sh -c '
+    IFS="
+"
+    wf-recorder $(cat "$1") -m mpegts -f pipe:1 2>"$2/wf.log" |
+      ffmpeg -loglevel error -f mpegts -i - -c copy -f segment -segment_time 5 -segment_wrap "$3" -reset_timestamps 1 "$2/%03d.ts"
+  ' sh "$base/fundo/args" "$fundo" "$voltas" </dev/null >"$fundo/ffmpeg.log" 2>&1 9>&- &
+  echo $! >"$base/fundo.pid"
+  sleep 1
+  vivo "$base/fundo.pid" || { tail -5 "$fundo/wf.log" >&2; fundo_parar; falha "não deu para ligar a gravação em segundo plano"; }
+}
+fundo_parar() {
+  encerrar "$base/fundo.pid"
+  limpar_audio "$base/fundo" cxos_fundo
+  rm -rf "$fundo" "$base/fundo" "$base/fundo.pid"
+}
+fundo_salvar() {
+  vivo "$base/fundo.pid" || falha "a gravação em segundo plano está desligada"
+  s=$(CXOS_FORMATO=${CXOS_FORMATO:-mp4} destino)
+  # Do mais antigo ao mais novo (o mais novo ainda está sendo escrito; MPEG-TS aguenta o corte).
+  # shellcheck disable=SC2046
+  IFS='
+'
+  set -- $(ls -1tr "$fundo"/*.ts 2>/dev/null)
+  unset IFS
+  juntar "$s" "$@" || falha "ainda não há nada para salvar"
+  echo "$s"
+}
+
+# ---- comandos ----
+exec 9>"$base/trava"
+flock -w 20 9 || falha "outra operação de gravação não terminou"
+
+case ${1:-estado} in
+  iniciar)
+    [ -n "${2:-}" ] && [ -n "${3:-}" ] || falha "uso: gravar iniciar -g \"X,Y LxA\" | -o MONITOR"
+    vivo "$base/pid" && falha "já está gravando"
+    zerar
+    preparar_audio "$base" cxos_gravacao
+    som=; [ -f "$base/mod-destino" ] && som=cxos_gravacao
+    argumentos "$2" "$3" "$som" >"$base/args"
+    echo "${CXOS_FORMATO:-mp4}" >"$base/formato"
+    trecho || { zerar; falha "não deu para começar a gravação"; }
+    echo 0 >"$base/acumulado"; agora >"$base/desde"; echo gravando >"$base/estado"
+    ;;
+  pausar)
+    [ "$(cat "$base/estado" 2>/dev/null)" = gravando ] || falha "não está gravando"
+    encerrar "$base/pid"
+    echo $(($(cat "$base/acumulado") + $(agora) - $(cat "$base/desde"))) >"$base/acumulado"
+    echo pausado >"$base/estado"
+    ;;
+  continuar)
+    [ "$(cat "$base/estado" 2>/dev/null)" = pausado ] || falha "não está pausado"
+    trecho || falha "não deu para continuar; o que foi gravado está guardado (use parar)"
+    agora >"$base/desde"; echo gravando >"$base/estado"
+    ;;
+  parar)
+    [ -f "$base/estado" ] || falha "não está gravando"
+    encerrar "$base/pid"
+    s=$(CXOS_FORMATO=$(cat "$base/formato") destino)
+    juntar "$s" "$base"/parte-*.mkv || { echo "os trechos estão em $base" >&2; falha "não deu para salvar a gravação"; }
+    zerar
+    echo "$s"
+    ;;
+  cancelar)
+    encerrar "$base/pid"; zerar
+    ;;
+  mic)
+    vivo "$base/pid" || [ "$(cat "$base/estado" 2>/dev/null)" = pausado ] || vivo "$base/fundo.pid" || falha "não está gravando"
+    for par in "$base cxos_gravacao" "$base/fundo cxos_fundo"; do
+      d=${par% *} nome=${par#* }
+      [ -f "$d/mod-destino" ] || continue
+      descarregar "$d/mod-mic"
+      [ "${2:-on}" != on ] || ligar_entrada "$d" "$nome" mic || falha "nenhum microfone"
+    done
+    [ -f "$base/mod-destino" ] || [ -f "$base/fundo/mod-destino" ] || falha "esta gravação começou sem som"
+    ;;
+  volume)
+    case ${2:-} in sistema | mic) ;; *) falha "uso: gravar volume sistema|mic 0..150" ;; esac
+    ids=$(pactl list sink-inputs | awk -v n="media.name = \"cxos-$2\"" '/^Sink Input #/{id=substr($3,2)} index($0,n){print id}')
+    [ -n "$ids" ] || falha "essa entrada de som não está na gravação"
+    for id in $ids; do pactl set-sink-input-volume "$id" "${3:-100}%"; done
+    ;;
+  estado) estado ;;
+  fundo)
+    case ${2:-estado} in
+      iniciar) fundo_iniciar "${3:-60}" "${4:?}" "${5:?}" ;;
+      salvar) fundo_salvar ;;
+      parar) fundo_parar ;;
+      estado) if vivo "$base/fundo.pid"; then echo "ligado $(cat "$base/fundo/segundos")"; else echo "desligado 0"; fi ;;
+    esac
+    ;;
+  *) falha "comando desconhecido: $1" ;;
+esac
