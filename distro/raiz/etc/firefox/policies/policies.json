@@ -4,6 +4,13 @@
     "OverridePostUpdatePage": "",
     "RequestedLocales": ["pt-BR"],
     "DisableTelemetry": true,
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredPocket": false,
+      "SponsoredStories": false,
+      "Weather": false,
+      "Widgets": { "Blocked": ["weather"] }
+    },
     "UserMessaging": {
       "SkipOnboarding": true,
       "ExtensionRecommendations": false,

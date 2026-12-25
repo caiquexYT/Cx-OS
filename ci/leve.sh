@@ -22,6 +22,10 @@ usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 3; }
 
 falhou=0
 esperar '^CX-PRONTO' 150 || falhou=1
+# O QEMU entrega os botões ao último mouse ativado; garantir que seja o tablet (posição absoluta).
+ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r'); echo "$ratos"
+tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
+[ -n "$tablet" ] && monitor "mouse_set $tablet"
 foto 01-area
 tecla meta_l 5;    foto 02-menu
 digitar mouse;     sleep 2; foto 03-busca

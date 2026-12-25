@@ -68,6 +68,8 @@ fi
 
 R=/rootfs
 mkdir -p "$R"
+# A imagem Docker do Arch descarta traduções (NoExtract); o sistema instalado precisa delas.
+sed -i '/^NoExtract/d' /etc/pacman.conf
 pacstrap -K "$R" base linux mkinitcpio "${RUNTIME[@]}"
 instalar "$R"
 if [ "$DESKTOP" = leve ]; then
@@ -120,6 +122,7 @@ hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização
 hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
   hl.monitor({ output = "", mode = "preferred", position = "auto", scale = m.scale == 1 and 1.5 or 1 })
@@ -205,6 +208,7 @@ sleep 60
 bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs|quickshell)$'
 echo "--- erros de configuracao"; hyprctl configerrors
 echo "--- plugins"; hyprctl plugin list
+echo "--- ponteiros"; hyprctl devices | sed -n '/^mice:/,/^Keyboards:/p'
 echo CX-PRONTO
 # Cada vez que a janela ativa muda, registra qual é e se está flutuando.
 ultima=
