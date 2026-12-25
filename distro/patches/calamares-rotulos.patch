@@ -1,0 +1,14 @@
+diff --git a/src/modules/partition/gui/PartitionLabelsView.cpp b/src/modules/partition/gui/PartitionLabelsView.cpp
+index e338da252..85ef95020 100644
+--- a/src/modules/partition/gui/PartitionLabelsView.cpp
++++ b/src/modules/partition/gui/PartitionLabelsView.cpp
+@@ -360,7 +360,8 @@ PartitionLabelsView::drawLabel( QPainter* painter,
+                                 const QPoint& pos,
+                                 bool selected )
+ {
+-    painter->setPen( Qt::black );
++    // A cor do texto do tema: com o preto fixo, os nomes das partições somem no instalador escuro.
++    painter->setPen( palette().windowText().color() );
+     int vertOffset = 0;
+     int width = 0;
+     for ( const QString& textLine : text )
