@@ -1,0 +1,98 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import qs.cx
+
+Pagina {
+    id: pagina
+
+    property var fotos: []
+
+    titulo: qsTr("Aparência")
+
+    Process {
+        running: true
+        command: ["sh", "-c", "find \"$HOME/Imagens\" \"$HOME/Pictures\" /usr/share/backgrounds -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) 2>/dev/null | head -60"]
+        stdout: StdioCollector {
+            onStreamFinished: pagina.fotos = text.trim().split("\n").filter(l => l)
+        }
+    }
+
+    Linha {
+        nome: qsTr("Tema escuro")
+
+        Switch {
+            checked: Preferencias.escuro
+            onToggled: {
+                Preferencias.escuro = checked;
+                Preferencias.aplicarTema();
+            }
+        }
+    }
+
+    Linha {
+        nome: qsTr("Reduzir movimento")
+        detalhe: qsTr("Sem animações nas janelas e na interface.")
+
+        Switch {
+            checked: Preferencias.reduzirMovimento
+            onToggled: {
+                Preferencias.reduzirMovimento = checked;
+                Preferencias.aplicarHyprland();
+            }
+        }
+    }
+
+    Text {
+        Layout.topMargin: 16
+        Layout.bottomMargin: 8
+        text: qsTr("Papel de parede")
+        color: Tema.texto
+        font: Tema.fonte
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        spacing: 8
+
+        Repeater {
+            model: [""].concat(pagina.fotos)
+
+            Rectangle {
+                id: foto
+
+                required property string modelData
+
+                width: 168
+                height: 100
+                color: Tema.fundoAlto
+                border.width: Preferencias.papel === modelData ? 2 : 1
+                border.color: Preferencias.papel === modelData ? Tema.destaque : Tema.linha
+
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    asynchronous: true
+                    sourceSize.width: 336
+                    fillMode: Image.PreserveAspectCrop
+                    source: foto.modelData ? "file://" + foto.modelData : Quickshell.shellPath("assets/wallpaper.webp")
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: Preferencias.papel = foto.modelData
+                }
+            }
+        }
+    }
+
+    Text {
+        Layout.topMargin: 8
+        visible: pagina.fotos.length === 0
+        text: qsTr("Fotos na pasta Imagens aparecem aqui.")
+        color: Tema.textoFraco
+        font: Tema.fonte
+    }
+}

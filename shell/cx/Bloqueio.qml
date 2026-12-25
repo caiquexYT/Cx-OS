@@ -114,7 +114,7 @@ Scope {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.erro
-                    color: Tema.destaque
+                    color: Tema.destaqueTexto
                     font: Tema.fonte
                 }
             }

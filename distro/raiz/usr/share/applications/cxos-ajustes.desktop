@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustes
+Name[en]=Settings
+Comment=Tela, som, rede, aparência e atualizações
+Keywords=configurações;preferências;settings;wifi;bluetooth;
+Exec=cxos ajustes
+Icon=preferences-system
+Categories=Settings;

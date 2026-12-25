@@ -1,12 +1,26 @@
 -- Cx OS: janelas como no Windows (flutuantes, com barra de título) e os atalhos conhecidos.
+-- Escolhas feitas nos Ajustes (arquivo gerado pela interface; não existe no primeiro uso).
+pcall(dofile, os.getenv("HOME") .. "/.config/hypr/cxos-usuario.lua")
+local atalhos = cx_atalhos or {}
+local cores = cx_claro
+    and { barra = "rgb(e8e4db)", texto = "rgb(1c1b19)", botao = "rgb(d2ccc0)", borda = "rgb(d2ccc0)" }
+  or { barra = "rgb(24231f)", texto = "rgb(ece8e1)", botao = "rgb(3a3833)", borda = "rgb(3a3833)" }
+
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+for nome, tela in pairs(cx_telas or {}) do
+  hl.monitor({ output = nome, mode = tela.modo or "preferred", position = "auto", scale = tela.escala or 1 })
+end
 
 hl.config({
-  general = { gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8 },
+  general = {
+    gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8,
+    col = { active_border = cores.borda, inactive_border = cores.borda },
+  },
   decoration = { rounding = 4, blur = { enabled = false }, shadow = { enabled = false } },
+  animations = { enabled = not cx_sem_animacao },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
-  input = { kb_layout = "br", follow_mouse = 2, float_switch_override_focus = 0 },
+  input = { kb_layout = cx_teclado or "br", follow_mouse = 2, float_switch_override_focus = 0 },
 })
 
 hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true, center = true })
@@ -19,8 +33,8 @@ hl.plugin.load("/usr/lib/cxos/hyprbars.so")
 if hl.plugin.hyprbars ~= nil then
   hl.config({ plugin = { hyprbars = {
     bar_height = 30,
-    bar_color = "rgb(24231f)",
-    col = { text = "rgb(ece8e1)" },
+    bar_color = cores.barra,
+    col = { text = cores.texto },
     bar_text_font = "Inter",
     bar_text_size = 10,
     bar_text_align = "left",
@@ -36,7 +50,7 @@ if hl.plugin.hyprbars ~= nil then
     { "□", maximizar },
     { "–", minimizar },
   }) do
-    hl.plugin.hyprbars.add_button({ bg_color = "rgb(3a3833)", fg_color = "rgb(ece8e1)", size = 16, icon = b[1], action = b[2] })
+    hl.plugin.hyprbars.add_button({ bg_color = cores.botao, fg_color = cores.texto, size = 16, icon = b[1], action = b[2] })
   end
 end
 
@@ -65,16 +79,18 @@ function cx_soltar()
 end
 
 hl.bind("SUPER + SUPER_L", hl.dsp.global("cxos:launcher"), { release = true })
-hl.bind("SUPER + D", hl.dsp.global("cxos:mostrarArea"))
-hl.bind("SUPER + L", hl.dsp.global("cxos:bloquear"))
-hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar"))
+-- Trocáveis em Ajustes > Atalhos; os de fábrica são os mesmos de Preferencias.qml.
+hl.bind(atalhos.area or "SUPER + D", hl.dsp.global("cxos:mostrarArea"))
+hl.bind(atalhos.bloquear or "SUPER + L", hl.dsp.global("cxos:bloquear"))
+hl.bind(atalhos.arquivos or "SUPER + E", hl.dsp.exec_cmd("thunar"))
+hl.bind(atalhos.ajustes or "SUPER + I", hl.dsp.global("cxos:ajustes"))
 hl.bind("ALT + F4", hl.dsp.window.close())
 -- Alt+Tab: o Alt solto escolhe. "transparent" faz o soltar disparar mesmo depois do Tab.
 hl.bind("ALT + Tab", hl.dsp.global("cxos:alternar"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.global("cxos:alternarVoltar"))
 hl.bind("ALT + Escape", hl.dsp.global("cxos:alternarCancelar"))
 hl.bind("ALT + ALT_L", hl.dsp.global("cxos:alternarFim"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
-hl.bind("SUPER + Tab", hl.dsp.global("cxos:visaoGeral"))
+hl.bind(atalhos.visaoGeral or "SUPER + Tab", hl.dsp.global("cxos:visaoGeral"))
 for i = 1, 4 do
   hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }))
   hl.bind("SUPER + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))

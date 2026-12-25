@@ -1,0 +1,64 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import Quickshell.Services.UPower
+import qs.cx
+
+Pagina {
+    id: pagina
+
+    readonly property var bateria: UPower.displayDevice
+    readonly property var minutos: [1, 2, 5, 10, 15, 30, 60, 0]
+
+    function rotulo(m) {
+        return m ? qsTr("%1 min").arg(m) : qsTr("Nunca");
+    }
+
+    titulo: qsTr("Energia")
+
+    Linha {
+        visible: pagina.bateria?.isLaptopBattery ?? false
+        nome: qsTr("Bateria")
+        detalhe: `${Math.round((pagina.bateria?.percentage ?? 0) * 100)}%`
+    }
+
+    Linha {
+        nome: qsTr("Modo de energia")
+
+        ComboBox {
+            readonly property var modos: PowerProfiles.hasPerformanceProfile ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance] : [PowerProfile.PowerSaver, PowerProfile.Balanced]
+
+            implicitWidth: 220
+            model: [qsTr("Economia de energia"), qsTr("Equilibrado"), qsTr("Desempenho")].slice(0, modos.length)
+            currentIndex: modos.indexOf(PowerProfiles.profile)
+            onActivated: i => PowerProfiles.profile = modos[i]
+        }
+    }
+
+    Linha {
+        nome: qsTr("Bloquear a tela depois de")
+
+        ComboBox {
+            implicitWidth: 220
+            model: pagina.minutos.map(pagina.rotulo)
+            currentIndex: pagina.minutos.indexOf(Preferencias.bloquearMin)
+            onActivated: i => {
+                Preferencias.bloquearMin = pagina.minutos[i];
+                Preferencias.aplicarEnergia();
+            }
+        }
+    }
+
+    Linha {
+        nome: qsTr("Desligar a tela depois de")
+
+        ComboBox {
+            implicitWidth: 220
+            model: pagina.minutos.map(pagina.rotulo)
+            currentIndex: pagina.minutos.indexOf(Preferencias.telaMin)
+            onActivated: i => {
+                Preferencias.telaMin = pagina.minutos[i];
+                Preferencias.aplicarEnergia();
+            }
+        }
+    }
+}

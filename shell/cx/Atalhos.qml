@@ -11,6 +11,31 @@ Scope {
     required property var menu
     required property var bloqueio
     required property var alternador
+    required property var ajustes
+    required property var boasVindas
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "ajustes"
+        description: qsTr("Abrir os Ajustes")
+        onPressed: root.ajustes.abrir()
+    }
+
+    IpcHandler {
+        function abrir(secao: string): void {
+            root.ajustes.abrir(secao);
+        }
+
+        target: "ajustes"
+    }
+
+    IpcHandler {
+        function abrir(): void {
+            root.boasVindas.abrir();
+        }
+
+        target: "boasvindas"
+    }
 
     GlobalShortcut {
         appid: "cxos"

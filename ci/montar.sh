@@ -26,7 +26,9 @@ else
     RUNTIME+=(firefox libreoffice-fresh thunar mousepad foot loupe papers gnome-calculator mpv file-roller
       inter-font adwaita-icon-theme noto-fonts
       # Português e portais (tema escuro e diálogos de arquivo para os apps).
-      firefox-i18n-pt-br libreoffice-fresh-pt-br xdg-desktop-portal-hyprland xdg-desktop-portal-gtk)
+      firefox-i18n-pt-br libreoffice-fresh-pt-br xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+      # Ajustes: energia e bloqueio ao ficar parado, Bluetooth, atualizações e dados do computador.
+      hypridle bluez pacman-contrib pciutils)
   fi
   pacman -Syu --noconfirm --needed base-devel git cmake ninja meson qt6-shadertools arch-install-scripts archiso "${RUNTIME[@]}"
   mkdir -p /src && cd /src
@@ -122,6 +124,8 @@ hl.bind("SUPER + N", hl.dsp.exec_cmd("notify-send 'Cx OS' 'Há uma atualização
 hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
+hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
   local m = hl.get_active_monitor()
@@ -138,6 +142,7 @@ echo "--- dois monitores"; hyprctl monitors | grep ^Monitor; hyprctl layers | gr
 hyprctl output remove cx2
 SH
     chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores"
+    mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
     echo 'cx:teste123' | arch-chroot "$R" chpasswd  # senha só da imagem de teste, para destravar a tela
   elif [ "$DESKTOP" = cx ]; then
     sed -i 's/caelestia/cxos/g; s|"qs -c cxos -n -d"|"/usr/local/bin/cx-shell"|' "$R/home/cx/.config/hypr/hyprland.lua"
@@ -225,6 +230,10 @@ fi
 chmod 755 "$R/usr/local/bin/cx-medir"
 [ "$DESKTOP" = leve ] && sed -i 's/sleep 720;/sleep 1500;/' "$R/etc/systemd/system/cx-limite.service" || true
 arch-chroot "$R" systemctl enable cx-limite.service NetworkManager.service
+if [ "$DESKTOP" = leve ]; then
+  arch-chroot "$R" systemctl enable bluetooth.service power-profiles-daemon.service
+  arch-chroot "$R" usermod -aG wheel cx # administra o computador (senha pedida pelo diálogo de autorização)
+fi
 arch-chroot "$R" chown -R cx:cx /home/cx
 
 sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"

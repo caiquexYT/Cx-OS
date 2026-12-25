@@ -1,0 +1,66 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import Quickshell.Services.Pipewire
+import qs.cx
+
+Pagina {
+    id: pagina
+
+    readonly property var saidas: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
+    readonly property var entradas: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
+
+    titulo: qsTr("Som")
+
+    PwObjectTracker {
+        objects: pagina.saidas.concat(pagina.entradas)
+    }
+
+    Repeater {
+        model: [
+            { nome: qsTr("Saída"), volume: qsTr("Volume"), lista: pagina.saidas, atual: Pipewire.defaultAudioSink, chave: "preferredDefaultAudioSink" },
+            { nome: qsTr("Microfone"), volume: qsTr("Volume do microfone"), lista: pagina.entradas, atual: Pipewire.defaultAudioSource, chave: "preferredDefaultAudioSource" }
+        ]
+
+        Column {
+            id: grupo
+
+            required property var modelData
+            readonly property var som: modelData.atual?.audio ?? null
+
+            Layout.fillWidth: true
+
+            Linha {
+                width: parent.width
+                nome: grupo.modelData.nome
+                detalhe: grupo.modelData.lista.length ? "" : qsTr("Nenhum dispositivo encontrado")
+
+                ComboBox {
+                    visible: grupo.modelData.lista.length > 0
+                    implicitWidth: 280
+                    model: grupo.modelData.lista.map(n => n.description || n.name)
+                    currentIndex: grupo.modelData.lista.indexOf(grupo.modelData.atual)
+                    onActivated: i => Pipewire[grupo.modelData.chave] = grupo.modelData.lista[i]
+                }
+            }
+
+            Linha {
+                width: parent.width
+                visible: grupo.som !== null
+                nome: grupo.modelData.volume
+
+                Slider {
+                    implicitWidth: 220
+                    value: grupo.som?.volume ?? 0
+                    onMoved: grupo.som.volume = value
+                }
+
+                Switch {
+                    text: qsTr("Ligado")
+                    checked: !(grupo.som?.muted ?? false)
+                    onToggled: grupo.som.muted = !checked
+                }
+            }
+        }
+    }
+}

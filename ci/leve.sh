@@ -72,6 +72,22 @@ tecla meta_l-p 6;                 foto 32-escala-150
 tecla meta_l-p 6
 tecla meta_l-m 12
 
+# Ajustes: cada seção, o tema claro, o diálogo de senha e as boas-vindas.
+# A janela (900x620) abre no centro da área acima da barra; a lista lateral tem itens de 36 px.
+tecla meta_l-i 6;                 foto 50-ajustes-sistema
+k=1
+for secao in tela som rede bluetooth energia aparencia atalhos apps atualizacoes sobre; do
+  usar clicar 618 $((234 + k * 36)); foto "$((50 + k))-ajustes-$secao"; k=$((k + 1))
+done
+usar clicar 618 450                   # Aparência
+usar clicar 1355 297;             foto 62-tema-claro
+usar clicar 1355 297
+tecla alt-f4 4
+tecla meta_l-k 6;                 foto 63-senha-admin
+tecla esc 3; tecla alt-f4 3
+tecla meta_l-w 6;                 foto 64-boas-vindas
+tecla alt-f4 4
+
 # Os dez apps: abre pelo menu, espera, captura, fecha e anota o que ficou aberto.
 n=33
 for app in firefox writer thunar mousepad foot loupe papers calculator mpv fileroller; do
@@ -84,7 +100,7 @@ tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true
 cat "$S"
-for png in "$R"/*.png; do
+for png in "$R"/*.png; do # 50+: ajustes; 33-42: apps
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
   echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
 done

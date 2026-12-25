@@ -4,6 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Networking
+import Quickshell.Services.UPower
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Wayland
@@ -13,6 +15,9 @@ PanelWindow {
     id: barra
 
     required property var menu
+    required property var ajustes
+    readonly property var bateria: UPower.displayDevice
+    readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var fixados: ["thunar", "firefox", "org.xfce.mousepad", "foot"]
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
 
@@ -104,9 +109,23 @@ PanelWindow {
         }
 
         Botao {
+            simbolo: !barra.ligada ? "wifi_off" : barra.ligada.type === DeviceType.Wifi ? "wifi" : "lan"
+            onClicado: barra.ajustes.abrir("rede")
+        }
+
+        // Clique abre o som; o botão do meio silencia.
+        Botao {
             visible: barra.som !== null
             simbolo: barra.som?.muted ? "volume_off" : "volume_up"
-            onClicado: barra.som.muted = !barra.som.muted
+            onClicado: barra.ajustes.abrir("som")
+            onMeio: barra.som.muted = !barra.som.muted
+        }
+
+        Botao {
+            visible: barra.bateria?.isLaptopBattery ?? false
+            simbolo: "battery_full"
+            rotulo: `${Math.round((barra.bateria?.percentage ?? 0) * 100)}%`
+            onClicado: barra.ajustes.abrir("energia")
         }
 
         Column {

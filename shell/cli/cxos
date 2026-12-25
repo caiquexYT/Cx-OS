@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Comando do Cx OS: controla o shell e o papel de parede. Cobre só o que o shell chama.
+# Comando do Cx OS: controla o shell e o papel de parede e informa o computador à interface.
 set -euo pipefail
 VERSAO=0.1.0
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/cxos"
 PADRAO=/etc/xdg/quickshell/cxos/assets/wallpaper.webp
+INTERFACE=/etc/xdg/quickshell/cxos/cx.qml
 
 papel() { # arquivo
   [ -f "$1" ] || { echo "cxos: arquivo não encontrado: $1" >&2; return 1; }
@@ -28,5 +29,14 @@ case "${1:-}" in
         papel "${sorteado:-$PADRAO}" ;;
       *) echo "cxos: uso: cxos wallpaper -f ARQUIVO | -r" >&2; exit 2 ;;
     esac ;;
+  ajustes) exec qs -p "$INTERFACE" ipc call ajustes abrir "${2:-sistema}" ;;
+  info)
+    printf '%s\t%s\n' \
+      "Nome do computador" "$(uname -n)" \
+      "Processador" "$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -1)" \
+      "Memória" "$(awk '/^MemTotal/{printf "%.1f GB", $2 / 1048576}' /proc/meminfo)" \
+      "Armazenamento" "$(df -h --output=used,size / | awk 'NR==2{print $1 " usados de " $2}')" \
+      "Gráficos" "$({ lspci 2>/dev/null || true; } | sed -nE 's/.*(VGA|3D|Display)[^:]*: //p' | paste -sd ',' -)" \
+      "Kernel" "$(uname -r)" ;;
   *) echo "cxos: comando não disponível: ${1:-(nenhum)}" >&2; exit 2 ;;
 esac

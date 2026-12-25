@@ -31,7 +31,7 @@ PanelWindow {
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: width
         source: {
-            const caminho = escolha.text().trim();
+            const caminho = Preferencias.papel || escolha.text().trim();
             return caminho ? "file://" + caminho : Quickshell.shellPath("assets/wallpaper.webp");
         }
     }

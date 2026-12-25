@@ -3,8 +3,8 @@
 //@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=1
 //@ pragma IconTheme Adwaita
 
-// Interface leve do Cx OS (D24): papel de parede, barra de tarefas, menu de apps,
-// notificações e bloqueio de tela.
+// Interface leve do Cx OS (D24): papel de parede, barra de tarefas, menu de apps, troca de
+// janelas, notificações, bloqueio de tela, ajustes, autorização e boas-vindas.
 // Substitui aos poucos a interface herdada (shell.qml).
 import QtQuick
 import Quickshell
@@ -20,7 +20,7 @@ ShellRoot {
             required property ShellScreen modelData
 
             Papel { screen: tela.modelData }
-            Barra { screen: tela.modelData; menu: menu }
+            Barra { screen: tela.modelData; menu: menu; ajustes: ajustes }
         }
     }
 
@@ -28,5 +28,8 @@ ShellRoot {
     Bloqueio { id: telaBloqueio }
     Avisos {}
     Alternador { id: alternador }
-    Atalhos { menu: menu; bloqueio: telaBloqueio; alternador: alternador }
+    Ajustes { id: ajustes }
+    Autorizacao {}
+    BoasVindas { id: boasVindas }
+    Atalhos { menu: menu; bloqueio: telaBloqueio; alternador: alternador; ajustes: ajustes; boasVindas: boasVindas }
 }
