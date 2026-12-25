@@ -11,7 +11,7 @@ depends=(
   pipewire wireplumber pipewire-pulse pipewire-alsa
   networkmanager bluez upower power-profiles-daemon brightnessctl hypridle polkit greetd
   libnotify xkeyboard-config pacman-contrib pciutils
-  ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme
+  ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 )
 makedepends=(git)
@@ -35,7 +35,7 @@ package() {
   install -d "$conf/assets"
   cp -r "$repo/shell/cx" "$conf/"
   cp -r "$repo/shell/assets/pam.d" "$conf/assets/"
-  install -m644 "$repo"/shell/assets/wallpaper{,-claro}.webp "$repo/shell/assets/logo.svg" "$conf/assets/"
+  install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/logo.svg" "$conf/assets/"
   install -m644 "$repo/shell/cx.qml" "$repo/shell/entrada.qml" "$conf/"
   install -Dm644 "$repo/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm755 "$repo/shell/cli/cxos" "$pkgdir/usr/bin/cxos"

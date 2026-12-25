@@ -1,6 +1,0 @@
-/* A seleção usa a cor de destaque do Cx OS em vez do azul do Adwaita. */
-*:selected,
-*:selected:focus {
-  background-color: #b4552d;
-  color: #ffffff;
-}

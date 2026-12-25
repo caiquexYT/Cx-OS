@@ -44,32 +44,32 @@ digitar errada;    tecla ret 4; foto 13-senha-errada
 digitar teste123;  tecla ret 4; foto 14-destravada
 # Mouse: botão do menu, barra de título, borda, barra de tarefas e encaixe arrastando.
 usar clicar 22 1058;              foto 15-mouse-menu
-digitar mousepad; sleep 2
+digitar text; sleep 2
 usar clicar 120 548; sleep 5;     foto 16-mouse-abriu
-# A posição da janela vem da própria VM: X Y largura altura (a barra de título fica 30 px acima).
+# A posição da janela vem da própria VM: X Y largura altura (a barra de título fica 34 px acima).
 janela() {
   local antes depois
   antes=$(grep -c '^geometria:' "$S" || true)
   tecla meta_l-y 2
   depois=$(grep '^geometria:' "$S" | sed -n "$((antes + 1))p" | tr -d '\r')
   read -r _ X Y W H <<<"$depois"
-  CX=$((X + W / 2)); TY=$((Y - 15))
+  CX=$((X + W / 2)); TY=$((Y - 17))
   echo "$depois"
 }
 janela; usar arrastar "$CX" "$TY" "$((CX + 300))" "$((TY + 100))";  foto 17-mouse-arrastada
 janela; usar arrastar "$((X + W + 3))" "$((Y + H / 2))" "$((X + W + 203))" "$((Y + H / 2))"; foto 18-mouse-redimensionada
 janela; usar duplo "$CX" "$TY";                        foto 19-mouse-duplo-maximiza
 janela; usar duplo 600 "$TY";                          foto 20-mouse-duplo-restaura
-janela; usar clicar "$((X + W - 70))" "$TY";           foto 21-mouse-minimizar
+janela; usar clicar "$((X + W - 76))" "$TY";           foto 21-mouse-minimizar
 usar clicar 300 1058;                                  foto 22-mouse-barra-devolve
 janela; usar arrastar "$CX" "$TY" 0 500;               foto 23-mouse-metade
 janela; usar arrastar "$CX" "$TY" 960 0;               foto 24-mouse-topo
 janela; usar arrastar 600 "$TY" 1919 0;                foto 25-mouse-quarto
-janela; usar clicar "$((X + W - 18))" "$TY";           foto 26-mouse-fechar
+janela; usar clicar "$((X + W - 20))" "$TY";           foto 26-mouse-fechar
 tecla meta_l-j
 
 # Alt+Tab com prévia, áreas de trabalho e visão geral.
-tecla meta_l 3; digitar mousepad; sleep 1; tecla ret 8
+tecla meta_l 3; digitar text; sleep 1; tecla ret 8
 tecla meta_l-e 8
 usar baixar alt tocar tab;        foto 27-alttab
 usar soltar alt;                  foto 28-alttab-escolhido
@@ -91,7 +91,7 @@ for secao in tela som rede bluetooth energia aparencia atalhos apps atualizacoes
   usar clicar 618 $((234 + k * 36)); foto "$((50 + k))-ajustes-$secao"; k=$((k + 1))
 done
 usar clicar 618 450                   # Aparência
-usar clicar 1355 297;             foto 62-tema-claro
+usar clicar 1355 297;             foto 62-tema-escuro
 usar clicar 1355 297
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin
@@ -101,7 +101,7 @@ tecla alt-f4 4
 
 # Os dez apps: abre pelo menu, espera, captura, fecha e anota o que ficou aberto.
 n=33
-for app in firefox writer thunar mousepad foot loupe papers calculator mpv fileroller; do
+for app in firefox writer nautilus text foot loupe papers calculator mpv fileroller; do
   tecla meta_l 3; digitar "$app"; sleep 1; tecla ret 20; foto "$n-app-$app"; tecla alt-f4 5
   [ "$app" = writer ] && { foto "$n-app-$app-depois-de-fechar"; tecla alt-f4 5; }
   tecla meta_l-j 2

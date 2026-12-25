@@ -18,7 +18,7 @@ PanelWindow {
     required property var ajustes
     readonly property var bateria: UPower.displayDevice
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
-    readonly property var fixados: ["thunar", "firefox", "org.xfce.mousepad", "foot"]
+    readonly property var fixados: ["org.gnome.Nautilus", "firefox", "org.gnome.TextEditor", "foot"]
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
 
     anchors {

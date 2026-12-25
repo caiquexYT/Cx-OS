@@ -49,7 +49,7 @@ Singleton {
 
     function aplicarTema() {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", escuro ? "prefer-dark" : "default"]);
-        gtk.setText(`[Settings]\ngtk-application-prefer-dark-theme=${escuro}\n`);
+        gtk.setText(`[Settings]\ngtk-application-prefer-dark-theme=${escuro}\ngtk-decoration-layout=:\n`);
         aplicarHyprland();
     }
 
@@ -77,7 +77,7 @@ Singleton {
         JsonAdapter {
             id: dados
 
-            property bool escuro: true
+            property bool escuro: false
             property string papel: ""
             property bool reduzirMovimento: false
             property string teclado: "br"

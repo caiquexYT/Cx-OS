@@ -1,7 +1,7 @@
 //@ pragma Env QS_CRASHREPORT_URL=https://github.com/caiquexYT/Cx-OS/issues/new
 //@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
 //@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=1
-//@ pragma IconTheme Adwaita
+//@ pragma IconTheme Papirus
 
 // Interface leve do Cx OS (D24): papel de parede, barra de tarefas, menu de apps, troca de
 // janelas, notificações, bloqueio de tela, ajustes, autorização e boas-vindas.

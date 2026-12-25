@@ -24,7 +24,7 @@ LazyLoader {
         id: janela
 
         // Ferramentas que vêm junto de outros pacotes e só confundem quem usa.
-        readonly property var ocultos: ["qv4l2", "qvidcap", "xfce4-about", "thunar-bulk-rename", "footclient", "foot-server"]
+        readonly property var ocultos: ["qv4l2", "qvidcap", "xfce4-about", "footclient", "foot-server"]
         // Sem acentos e sem maiúsculas; vale o nome, a descrição, as palavras-chave e o id ("calc" acha a calculadora).
         readonly property var apps: {
             const q = simples(busca.text);

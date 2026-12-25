@@ -1,4 +1,8 @@
 [org.gnome.desktop.interface]
-color-scheme='prefer-dark'
-icon-theme='Adwaita'
+color-scheme='default'
+icon-theme='Papirus'
 font-name='Inter 10'
+
+# Os botões de janela são os do Cx OS (um só lugar para todos os apps).
+[org.gnome.desktop.wm.preferences]
+button-layout=':'

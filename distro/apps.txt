@@ -2,11 +2,9 @@ firefox
 firefox-i18n-pt-br
 libreoffice-fresh
 libreoffice-fresh-pt-br
-thunar
-thunar-volman
+nautilus
 gvfs
-tumbler
-mousepad
+gnome-text-editor
 foot
 loupe
 papers

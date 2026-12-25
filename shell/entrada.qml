@@ -1,4 +1,5 @@
 //@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
+//@ pragma IconTheme Papirus
 
 // Tela de entrada (greetd): nome e senha, e a área de trabalho começa. Roda como o usuário do
 // greetd, por isso não usa as preferências de ninguém.

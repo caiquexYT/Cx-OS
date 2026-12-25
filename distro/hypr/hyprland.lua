@@ -10,9 +10,11 @@ local function teclado_do_sistema()
   f:close()
   return texto:match('Option%s+"XkbLayout"%s+"([^"]+)"') or "br"
 end
-local cores = cx_claro
-    and { barra = "rgb(e8e4db)", texto = "rgb(1c1b19)", botao = "rgb(d2ccc0)", borda = "rgb(d2ccc0)" }
-  or { barra = "rgb(24231f)", texto = "rgb(ece8e1)", botao = "rgb(3a3833)", borda = "rgb(3a3833)" }
+-- As mesmas cores da barra dos apps (libadwaita), para parecer uma peça só.
+local cores = cx_claro == false
+    and { barra = "rgb(2e2e32)", texto = "rgb(ffffff)", botao = "rgb(45454a)", borda = "rgb(47474d)" }
+  or { barra = "rgb(ffffff)", texto = "rgb(1d1f23)", botao = "rgb(eceef2)", borda = "rgb(d5d8de)" }
+local barra_titulo = 34
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 for nome, tela in pairs(cx_telas or {}) do
@@ -24,7 +26,7 @@ hl.config({
     gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8,
     col = { active_border = cores.borda, inactive_border = cores.borda },
   },
-  decoration = { rounding = 4, blur = { enabled = false }, shadow = { enabled = false } },
+  decoration = { rounding = 10, blur = { enabled = false }, shadow = { enabled = true, range = 18, render_power = 3, color = "rgba(10182e44)" } },
   animations = { enabled = not cx_sem_animacao },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
@@ -42,14 +44,14 @@ local minimizar = [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:
 hl.plugin.load("/usr/lib/cxos/hyprbars.so")
 if hl.plugin.hyprbars ~= nil then
   hl.config({ plugin = { hyprbars = {
-    bar_height = 30,
+    bar_height = barra_titulo,
     bar_color = cores.barra,
     col = { text = cores.texto },
     bar_text_font = "Inter",
-    bar_text_size = 10,
+    bar_text_size = 11,
     bar_text_align = "left",
     bar_padding = 10,
-    bar_button_padding = 10,
+    bar_button_padding = 8,
     bar_precedence_over_border = true,
     on_double_click = maximizar,
     on_drag_end = "hyprctl eval 'cx_soltar()'", -- patch do Cx OS (distro/patches)
@@ -60,7 +62,7 @@ if hl.plugin.hyprbars ~= nil then
     { "□", maximizar },
     { "–", minimizar },
   }) do
-    hl.plugin.hyprbars.add_button({ bg_color = cores.botao, fg_color = cores.texto, size = 16, icon = b[1], action = b[2] })
+    hl.plugin.hyprbars.add_button({ bg_color = cores.botao, fg_color = cores.texto, size = 20, icon = b[1], action = b[2] })
   end
 end
 
@@ -72,8 +74,8 @@ local function encaixar(coluna, linha, m)
   local altura = m.mode.height - r.top - r.bottom
   if linha then altura = math.floor(altura / 2) end
   hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset" }))
-  hl.dispatch(hl.dsp.window.resize({ x = largura, y = altura - 30, relative = false }))
-  hl.dispatch(hl.dsp.window.move({ x = m.x + coluna * largura, y = m.y + r.top + (linha or 0) * altura + 30, relative = false }))
+  hl.dispatch(hl.dsp.window.resize({ x = largura, y = altura - barra_titulo, relative = false }))
+  hl.dispatch(hl.dsp.window.move({ x = m.x + coluna * largura, y = m.y + r.top + (linha or 0) * altura + barra_titulo, relative = false }))
 end
 
 -- Soltar uma janela numa borda, como no Windows: topo maximiza, lados viram metades, cantos viram quartos.
@@ -92,7 +94,7 @@ hl.bind("SUPER + SUPER_L", hl.dsp.global("cxos:launcher"), { release = true })
 -- Trocáveis em Ajustes > Atalhos; os de fábrica são os mesmos de Preferencias.qml.
 hl.bind(atalhos.area or "SUPER + D", hl.dsp.global("cxos:mostrarArea"))
 hl.bind(atalhos.bloquear or "SUPER + L", hl.dsp.global("cxos:bloquear"))
-hl.bind(atalhos.arquivos or "SUPER + E", hl.dsp.exec_cmd("thunar"))
+hl.bind(atalhos.arquivos or "SUPER + E", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind(atalhos.ajustes or "SUPER + I", hl.dsp.global("cxos:ajustes"))
 hl.bind("ALT + F4", hl.dsp.window.close())
 -- Alt+Tab: o Alt solto escolhe. "transparent" faz o soltar disparar mesmo depois do Tab.
