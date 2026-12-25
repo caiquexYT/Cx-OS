@@ -23,6 +23,7 @@ hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc 
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
 hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
+hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
@@ -69,6 +70,20 @@ sleep 5
 echo "--- fundo com uma janela aberta"; bash /usr/local/bin/medir-linha-de-base.sh 30 '^(Hyprland|qs)$'
 echo CX-COBERTO
 SH
+# Um vídeo de verdade tocando (sem 3D, como em PC sem driver de vídeo): abriu janela? o que o mpv disse?
+cat > "$R/usr/local/bin/cx-video" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+ffmpeg -loglevel error -y -f lavfi -i testsrc=size=1280x720:rate=30 -t 60 -pix_fmt yuv420p /tmp/video.mp4
+mpv --no-audio --log-file=/tmp/mpv.log /tmp/video.mp4 >/tmp/mpv.saida 2>&1 &
+sleep 20
+echo "--- video: janelas=$(hyprctl clients | grep -c 'class: mpv') mpv=$(pgrep -cx mpv)"
+cat /tmp/mpv.saida | head -30
+grep -E '\[(e|f|w)\]' /tmp/mpv.log | head -30
+echo "--- fim do mpv.log"; tail -25 /tmp/mpv.log | cut -c1-200
+echo CX-VIDEO
+SH
+chmod 755 "$R/usr/local/bin/cx-video"
 chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
