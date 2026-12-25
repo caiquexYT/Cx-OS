@@ -42,7 +42,7 @@ Pagina {
             onRead: linha => pagina.anotar(linha)
         }
         onExited: codigo => {
-            pagina.mensagem = codigo === 0 ? qsTr("Atualizado. Reinicie para usar as novidades.") : codigo === 126 || codigo === 127 ? qsTr("Atualização cancelada.") : qsTr("A atualização falhou. Nada deve ser desligado agora; veja os detalhes abaixo.");
+            pagina.mensagem = codigo === 0 ? qsTr("Atualizado. Reinicie para usar as novidades.") : codigo === 126 || codigo === 127 ? qsTr("Atualização cancelada.") : /'hyprland=[^\n]*cxos-desktop/.test(pagina.registro) ? qsTr("A base lançou uma versão nova que o Cx OS ainda está preparando. Nada foi alterado; tente de novo amanhã.") : qsTr("A atualização falhou. Nada deve ser desligado agora; veja os detalhes abaixo.");
             if (codigo === 0)
                 pagina.lista = [];
         }

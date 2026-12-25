@@ -34,6 +34,9 @@ build() {
 }
 
 package() {
+  # A barra de título só carrega no Hyprland para o qual foi compilada: sem isto uma atualização a faz sumir.
+  # O pacman espera o Cx OS ser publicado de novo para a versão nova.
+  depends+=("hyprland=$(pkg-config --modversion hyprland)")
   local repo="$startdir/../../.."
   local conf="$pkgdir/etc/xdg/quickshell/cxos"
 

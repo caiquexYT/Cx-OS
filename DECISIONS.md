@@ -411,3 +411,6 @@ A cópia do snap-pac é feita durante a transação, com `/var/lib/pacman/db.lck
 
 ## D43. Voltar quando se ligou por uma cópia (25/12)
 Ligado pelo menu "Voltar a uma cópia anterior", a raiz é um overlay e `snapper list` falha ("query default id failed"), então os Ajustes diziam que não havia cópias (visto no CI). Os Ajustes agora leem o número da cópia em `/proc/cmdline` e oferecem voltar para ela.
+
+## D44. Repositório de atualizações nas Releases do GitHub (25/12, autorizado pelo dono)
+`.github/workflows/cx-os-repo.yml` publica o pacote `cxos-desktop` e o índice na release `repo`; o sistema instalado o usa (`final.sh`). O pacote exige a versão exata do Hyprland para a qual foi compilado: quando a base avança antes de uma nova publicação, a atualização para com aviso em vez de tirar a barra de título. Pendências: **os pacotes não têm assinatura** (a proteção é o HTTPS e a conta do GitHub; assinar pede uma chave guardada fora dele) e a publicação para um Hyprland novo pode exigir atualizar o commit do complemento (`_plugins`).

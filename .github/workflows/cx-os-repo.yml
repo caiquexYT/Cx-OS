@@ -1,0 +1,42 @@
+# Publica o repositório de atualizações do Cx OS na release "repo": é dali que os computadores instalados
+# recebem o Cx OS novo. Publica só o que for enviado ao ramo cx-os-repo (ou chamado à mão).
+name: cx-os-repo
+on:
+  workflow_dispatch:
+  push:
+    branches: [cx-os-repo]
+permissions:
+  contents: write
+concurrency:
+  group: cx-os-repo
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Montar os pacotes e o índice
+        run: |
+          docker run --rm -e CXOS_REV="$(git rev-list --count HEAD)" -e CXOS_REL="$((GITHUB_RUN_NUMBER + 1))" \
+            -v "$PWD:/repo:ro" -v "$PWD/out/repo:/out" archlinux:base-devel bash /repo/ci/construir.sh repo
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notas="Repositório de atualizações do Cx OS (beta), usado pelo próprio sistema. Não é um instalador.
+          Código destes pacotes: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA
+          Licenças: GPL-3.0-only (Cx OS) e BSD-3-Clause (hyprbars, com o nosso patch)."
+          gh release view repo >/dev/null 2>&1 || gh release create repo --target "$GITHUB_SHA" --prerelease --title "Atualizações do Cx OS (beta)" --notes "$notas"
+          gh release edit repo --notes "$notas"
+          gh release upload repo out/repo/*.pkg.tar.zst --clobber # os pacotes antes do índice que aponta para eles
+          gh release upload repo out/repo/cxos.db out/repo/cxos.files --clobber
+      - name: Conferir que o endereço público entrega o pacote
+        run: |
+          docker run --rm archlinux:base bash -ec "
+            printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = https://github.com/$GITHUB_REPOSITORY/releases/download/repo\n' >> /etc/pacman.conf
+            pacman -Sy
+            pacman -Swdd --noconfirm cxos-desktop
+            ls -l /var/cache/pacman/pkg/cxos-desktop-*
+            pacman -Si cxos-desktop | grep -E 'Vers|Depend'"

@@ -11,7 +11,7 @@ O Cx OS não coleta nem envia dados. Não há telemetria, conta Cx nem relatóri
 | Medição de desempenho | arquivo em Documentos, só quando você pede | mandar a quem for ajudar | apagar o arquivo |
 
 ## Com quem o computador fala
-Procurar atualizações e a Loja acessam os servidores da base (Arch Linux) e do Flathub, que veem seu endereço IP. O Firefox vem sem telemetria, mas os termos da Mozilla valem.
+Procurar atualizações e a Loja acessam os servidores da base (Arch Linux), do Flathub e do GitHub (atualizações do Cx OS), que veem seu endereço IP. O Firefox vem sem telemetria, mas os termos da Mozilla valem.
 
 Medido na máquina virtual em 25/12/2026, capturando a rede durante a instalação e o primeiro uso do sistema instalado, sem ninguém abrir programa:
 

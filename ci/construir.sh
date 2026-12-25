@@ -2,8 +2,9 @@
 # Roda como root num container archlinux privilegiado. Empacota o Cx OS e monta:
 #   disco  uma imagem de disco para o teste do desktop (ci/leve.sh), com atalhos de teste
 #   iso    a ISO ao vivo (BIOS e UEFI), a partir do perfil releng do archiso
+#   repo   o repositório de atualizações (pacotes e índice) que vai para as Releases
 set -euxo pipefail
-MODO=${1:?disco ou iso}
+MODO=${1:?disco, iso ou repo}
 REPO=/repo
 mkdir -p /out/resultado /localrepo
 
@@ -16,12 +17,22 @@ useradd -m montador
 echo 'montador ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/montador
 cp -r "$REPO" /home/montador/repo
 chown -R montador:montador /home/montador/repo /localrepo
+# Versão crescente para as atualizações: número de commits e da publicação (CXOS_REV e CXOS_REL).
+if [ -n "${CXOS_REV:-}" ]; then
+  sed -i "s/^pkgver=.*/pkgver=0.1.0.r$CXOS_REV/; s/^pkgrel=.*/pkgrel=${CXOS_REL:-1}/" /home/montador/repo/distro/pkg/cxos-desktop/PKGBUILD
+fi
 pacotes=(cxos-desktop)
 if [ "$MODO" = iso ]; then pacotes+=(calamares-cxos); fi
 for p in "${pacotes[@]}"; do
   su montador -c "cd /home/montador/repo/distro/pkg/$p && PKGDEST=/localrepo makepkg -s --noconfirm"
 done
 repo-add /localrepo/cxos.db.tar.gz /localrepo/*.pkg.tar.zst
+if [ "$MODO" = repo ]; then
+  cp /localrepo/*.pkg.tar.zst /out/
+  cp --remove-destination /localrepo/cxos.db.tar.gz /out/cxos.db # o pacman pede cxos.db; nas Releases não há atalhos
+  cp --remove-destination /localrepo/cxos.files.tar.gz /out/cxos.files
+  exit 0
+fi
 printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = file:///localrepo\n' >> /etc/pacman.conf
 
 mapfile -t APPS < <(grep -vE '^\s*(#|$)' "$REPO/distro/apps.txt")

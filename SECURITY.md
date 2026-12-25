@@ -3,12 +3,13 @@
 ## O que o Cx OS protege
 - Rede: firewall (nftables) bloqueia o que entra, menos respostas, ping e a descoberta de impressoras (mDNS). O computador não se anuncia na rede.
 - Contas: senha obrigatória, sem senha vazia; o administrador (root) não tem senha e não entra; mudanças pedem a sua senha.
-- Pacotes: só dos repositórios oficiais da base, com assinatura conferida pelo pacman. A interface sempre faz a atualização completa, nunca parcial.
+- Pacotes: os da base vêm dos repositórios oficiais, com assinatura conferida pelo pacman. A interface sempre faz a atualização completa, nunca parcial.
 - Tela bloqueia sozinha e ao suspender.
 
 ## O que não protege
 - Quem tem o computador na mão e não há criptografia de disco (opção do instalador, em LUKS1; NÃO TESTADA).
 - Secure Boot: não há cadeia de boot assinada; precisa estar desligado.
+- O pacote do Cx OS ainda **não é assinado**: quem controlar a conta do GitHub do projeto pode publicar uma atualização falsa. A conta deve ter verificação em duas etapas.
 - Programas do Windows rodados no Bottles e apps do Flatpak com permissões amplas.
 
 ## Auditoria

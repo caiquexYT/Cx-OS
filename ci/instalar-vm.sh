@@ -143,10 +143,15 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     's ss -tulnp | cut -c1-90' 's pacman -Sy --noconfirm --needed lynis >/dev/null' \
     's lynis audit system --quick --no-colors | grep -E "Hardening index|Warning|^  - " | head -60' \
     's grep -E "^(warning|suggestion)" /var/log/lynis-report.dat | cut -c1-200' || true
-  # Atualizar o kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava.
-  serial 's pacman -S --noconfirm linux' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização do kernel falhou"; }
-  sleep 90
-  if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs'; then echo "KERNEL ATUALIZADO: ligou"; else instalou=nao; echo "ERRO depois de atualizar o kernel"; fi
+  # Atualizar como o botão dos Ajustes (o Cx OS vem do repositório publicado, o resto da base), regravar o
+  # kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava e a barra de título carregar.
+  serial 'pacman -Q cxos-desktop' 's pacman -Syu --noconfirm' 'pacman -Q cxos-desktop | grep "\.r[0-9]"' \
+    's pacman -S --noconfirm linux' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }
+  sleep 90; digitar "$SENHA"; tecla ret 30; foto 22-area-depois-de-atualizar
+  # shellcheck disable=SC2016 # o $(id -u) roda dentro da VM
+  if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' \
+    'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
+    echo "ATUALIZADO: ligou com a barra de título"; else instalou=nao; echo "ERRO depois de atualizar"; fi
 fi
 # Se a instalação falhou antes do teste da volta, o vídeo sai mesmo assim, mostrando a falha.
 if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6; gravar_parar "$R/cx-os-instalacao.mp4"; fi

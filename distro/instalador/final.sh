@@ -8,6 +8,9 @@ sed -i '/^hosts:/ s/resolve/mdns_minimal [NOTFOUND=return] resolve/' /etc/nsswit
 sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' /etc/avahi/avahi-daemon.conf
 pacman-key --init
 pacman-key --populate archlinux
+# Atualizações do Cx OS. shortcut: pacotes sem assinatura própria, a proteção é o HTTPS e a conta do GitHub;
+# assinar quando houver uma chave guardada fora do GitHub (D44).
+printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = https://github.com/caiquexYT/Cx-OS/releases/download/repo\n' >>/etc/pacman.conf
 pacman -Rns --noconfirm calamares-cxos mkinitcpio-archiso syslinux memtest86+ memtest86+-efi
 # O GRUB não lê, no btrfs, um arquivo que termina num "buraco" (o instalador copia com rsync -S, que os cria):
 # o sistema instalado parava no menu com "fim de arquivo prematuro". Regrava inteiro o que o GRUB carrega
