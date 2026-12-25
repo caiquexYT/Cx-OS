@@ -296,6 +296,8 @@ Resultado do teste de 3 h (25/12, [execução](https://github.com/caiquexYT/Cx-O
 
 Segunda rodada de 3 h, com a Loja encerrada quando fechada ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51739690868)): em 2 GB a interface parada ficou entre 291 e 397 MiB e o sistema usou 753 a 882 MiB (antes chegava a 1250); em 4 GB a interface ficou entre 532 e 592 MiB, sem crescimento claro, e o sistema em 1,2 a 1,3 GiB; processador parado 0,1 a 0,4%; nenhum zumbi. O GNOME Software fechou com falha (SIGSEGV) 2 vezes em 2 GB e 1 vez em 4 GB.
 
+Terceira rodada ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51769533797)): interface parada entre 285 e 476 MiB em 2 GB e entre 510 e 605 MiB em 4 GB (a última medição chegou a 649), sem crescimento constante; processador parado 0,1%; nenhum zumbi; o GNOME Software fechou com falha de novo. O passo de vídeo falhou por um defeito real, corrigido depois: sem driver 3D o mpv não abria vídeo nenhum (agora usa `vo=gpu-next,gpu,wlshm`).
+
 Mudanças: a Loja é encerrada quando fechada e parada (continuava na memória); memória comprimida (zram) e `fstrim.timer` no sistema instalado.
 
 Aquecimento só se confirma em computador real: a VM não tem GPU nem sensor de temperatura.
