@@ -35,4 +35,5 @@ package() {
   install -m755 "$i/limpar.sh" "$i/final.sh" "$pkgdir/usr/share/cxos-instalador/"
   install -m644 "$i/greetd.toml" "$i/nftables.conf" "$pkgdir/usr/share/cxos-instalador/"
   install -Dm644 "$i/cxos-instalar.desktop" "$pkgdir/usr/share/applications/cxos-instalar.desktop"
+  install -Dm755 "$i/cxos-instalar" "$pkgdir/usr/bin/cxos-instalar"
 }

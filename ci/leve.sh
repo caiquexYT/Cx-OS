@@ -11,6 +11,7 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
   -device virtio-tablet-pci -qmp "unix:$Q,server,nowait" \
+  -audiodev none,id=som -device intel-hda -device hda-duplex,audiodev=som \
   -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
 
 esperar() { for _ in $(seq "$2"); do grep -qE "$1" "$S" 2>/dev/null && return 0; sleep 2; done; echo "faltou: $1"; return 1; }
@@ -45,16 +46,26 @@ digitar teste123;  tecla ret 4; foto 14-destravada
 usar clicar 22 1058;              foto 15-mouse-menu
 digitar mousepad; sleep 2
 usar clicar 120 548; sleep 5;     foto 16-mouse-abriu
-usar arrastar 800 263 1100 363;   foto 17-mouse-arrastada
-usar arrastar 1582 600 1782 600;  foto 18-mouse-redimensionada
-usar duplo 1100 363;              foto 19-mouse-duplo-maximiza
-usar duplo 600 15;                foto 20-mouse-duplo-restaura
-usar clicar 1710 363;             foto 21-mouse-minimizar
-usar clicar 300 1058;             foto 22-mouse-barra-devolve
-usar arrastar 1100 363 0 500;     foto 23-mouse-metade
-usar arrastar 400 15 960 0;       foto 24-mouse-topo
-usar arrastar 600 15 1919 0;      foto 25-mouse-quarto
-usar clicar 1902 15;              foto 26-mouse-fechar
+# A posição da janela vem da própria VM: X Y largura altura (a barra de título fica 30 px acima).
+janela() {
+  local antes depois
+  antes=$(grep -c '^geometria:' "$S" || true)
+  tecla meta_l-y 2
+  depois=$(grep '^geometria:' "$S" | sed -n "$((antes + 1))p" | tr -d '\r')
+  read -r _ X Y W H <<<"$depois"
+  CX=$((X + W / 2)); TY=$((Y - 15))
+  echo "$depois"
+}
+janela; usar arrastar "$CX" "$TY" "$((CX + 300))" "$((TY + 100))";  foto 17-mouse-arrastada
+janela; usar arrastar "$((X + W + 3))" "$((Y + H / 2))" "$((X + W + 203))" "$((Y + H / 2))"; foto 18-mouse-redimensionada
+janela; usar duplo "$CX" "$TY";                        foto 19-mouse-duplo-maximiza
+janela; usar duplo 600 "$TY";                          foto 20-mouse-duplo-restaura
+janela; usar clicar "$((X + W - 70))" "$TY";           foto 21-mouse-minimizar
+usar clicar 300 1058;                                  foto 22-mouse-barra-devolve
+janela; usar arrastar "$CX" "$TY" 0 500;               foto 23-mouse-metade
+janela; usar arrastar "$CX" "$TY" 960 0;               foto 24-mouse-topo
+janela; usar arrastar 600 "$TY" 1919 0;                foto 25-mouse-quarto
+janela; usar clicar "$((X + W - 18))" "$TY";           foto 26-mouse-fechar
 tecla meta_l-j
 
 # Alt+Tab com prévia, áreas de trabalho e visão geral.

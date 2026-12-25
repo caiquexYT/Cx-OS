@@ -61,10 +61,12 @@ jobs:
       - name: Instalar QEMU e firmware UEFI
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat imagemagick ovmf
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf
           sudo chown -R "$USER" out
       - name: Ligar a ISO em BIOS e em UEFI
         run: bash ci/ligar-iso.sh out/iso
+      - name: Instalar num disco vazio e entrar no sistema instalado
+        run: bash ci/instalar-vm.sh out/iso
       - uses: actions/upload-artifact@v4
         if: always()
         with:

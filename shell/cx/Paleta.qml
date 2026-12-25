@@ -20,6 +20,7 @@ Pane {
     palette.light: Tema.fundoAlto
     palette.midlight: Tema.linha
     palette.mid: Tema.linha
-    palette.dark: Tema.textoFraco
+    palette.dark: Tema.destaque
+    palette.brightText: "#ffffff"
     palette.placeholderText: Tema.textoFraco
 }

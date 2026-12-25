@@ -72,7 +72,7 @@ Scope {
                             highlighted: true
                             text: qsTr("Instalar o Cx OS")
                             onClicked: {
-                                Quickshell.execDetached(["sudo", "-E", "calamares"]);
+                                Quickshell.execDetached(["cxos-instalar"]);
                                 aoVivo.active = false;
                             }
                         }

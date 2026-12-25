@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# No runner (com KVM): liga a ISO em UEFI com um disco vazio, instala pelo instalador gráfico (mouse
+# e teclado, como uma pessoa), reinicia pelo disco, entra e captura cada passo.
+set -euo pipefail
+D=$(realpath "${1:?pasta com a ISO}")
+R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
+ISO=$(ls "$D"/*.iso)
+M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst
+qemu-img create -q -f qcow2 /tmp/disco.qcow2 30G
+cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/ovmf-inst.fd
+
+ligar() { # nome do registro, com ou sem pendrive
+  local cd=()
+  [ "${2:-}" = iso ] && cd=(-drive "id=cd,file=$ISO,if=none,media=cdrom,readonly=on" -device "ide-cd,drive=cd,bootindex=1")
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
+    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/ovmf-inst.fd \
+    -drive "id=hd,file=/tmp/disco.qcow2,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
+    -vga none -device virtio-gpu-pci,xres=1920,yres=1080 -nic user,model=virtio-net-pci \
+    -device virtio-tablet-pci -display none -serial "file:$R/$1.log" \
+    -qmp "unix:$Q,server,nowait" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
+  sleep 5
+  local tablet
+  tablet=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r' | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
+  [ -n "$tablet" ] && monitor "mouse_set $tablet" || true
+}
+monitor() { echo "$1" | socat - "UNIX-CONNECT:$M" >/dev/null; }
+tecla() { monitor "sendkey $1 60"; sleep "${2:-2}"; }
+digitar() { local i; for ((i = 0; i < ${#1}; i++)); do tecla "${1:i:1}" 0.3; done; }
+usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 2; }
+foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
+desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
+
+ligar instalacao iso
+sleep 100;                          foto 01-ao-vivo
+usar clicar 1130 590; sleep 40;     foto 02-instalador
+tecla alt-p 5;                      foto 03-local
+tecla alt-p 5;                      foto 04-teclado
+tecla alt-p 15;                     foto 05-particao
+usar clicar 640 330; sleep 3;       foto 06-apagar
+tecla alt-p 8;                      foto 07-usuarios
+digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar teste123; tecla tab 1; digitar teste123
+sleep 3;                            foto 08-usuarios-preenchido
+tecla alt-p 8;                      foto 09-resumo
+tecla alt-i 4;                      foto 10-confirmar
+digitar vda; tecla ret 20;          foto 11-instalando
+sleep 420;                          foto 12-fim
+desligar
+
+ligar instalado
+sleep 75;                           foto 13-entrada
+digitar teste123; tecla ret 30;     foto 14-area
+usar clicar 22 1058; sleep 2;       foto 15-menu
+desligar
+
+for png in "$R"/[01]*.png; do
+  convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
+  echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
+done
+echo "--- registro do instalador (fim)"
+grep -aE "ERROR|WARNING|Job|failed|Failed" "$R/instalacao.log" | tail -80 || true
