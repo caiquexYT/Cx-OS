@@ -191,7 +191,9 @@ exec >/dev/ttyS0 2>&1
 ippeveprinter -v -p 8631 "Cx Teste" >/tmp/ipp.log 2>&1 &
 for i in $(seq 30); do p=$(lpstat -e 2>/dev/null | grep -i cx_teste | head -1); [ -n "$p" ] && break; sleep 1; done
 echo "IMPRESSORA-ACHADA: $p"
-echo "página de teste do Cx OS" >/tmp/teste.txt; lp -d "$p" /tmp/teste.txt
+echo "página de teste do Cx OS" >/tmp/teste.txt
+# A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
+for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA: tentativa $t falhou"; sleep 5; done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
 if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; tail -8 /tmp/ipp.log; fi
 pkill -x ippeveprinter
