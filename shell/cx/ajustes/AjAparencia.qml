@@ -23,7 +23,7 @@ Pagina {
     Linha {
         nome: qsTr("Tema escuro")
 
-        Switch {
+        Chave {
             checked: Preferencias.escuro
             onToggled: {
                 Preferencias.escuro = checked;
@@ -36,7 +36,7 @@ Pagina {
         nome: qsTr("Reduzir movimento")
         detalhe: qsTr("Sem animações nas janelas e na interface.")
 
-        Switch {
+        Chave {
             checked: Preferencias.reduzirMovimento
             onToggled: {
                 Preferencias.reduzirMovimento = checked;

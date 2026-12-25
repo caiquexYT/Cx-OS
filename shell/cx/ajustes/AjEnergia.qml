@@ -24,7 +24,7 @@ Pagina {
     Linha {
         nome: qsTr("Modo de energia")
 
-        ComboBox {
+        Escolha {
             readonly property var modos: PowerProfiles.hasPerformanceProfile ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance] : [PowerProfile.PowerSaver, PowerProfile.Balanced]
 
             implicitWidth: 220
@@ -37,7 +37,7 @@ Pagina {
     Linha {
         nome: qsTr("Bloquear a tela depois de")
 
-        ComboBox {
+        Escolha {
             implicitWidth: 220
             model: pagina.minutos.map(pagina.rotulo)
             currentIndex: pagina.minutos.indexOf(Preferencias.bloquearMin)
@@ -51,7 +51,7 @@ Pagina {
     Linha {
         nome: qsTr("Desligar a tela depois de")
 
-        ComboBox {
+        Escolha {
             implicitWidth: 220
             model: pagina.minutos.map(pagina.rotulo)
             currentIndex: pagina.minutos.indexOf(Preferencias.telaMin)

@@ -35,7 +35,7 @@ Pagina {
                 nome: grupo.modelData.nome
                 detalhe: grupo.modelData.lista.length ? "" : qsTr("Nenhum dispositivo encontrado")
 
-                ComboBox {
+                Escolha {
                     visible: grupo.modelData.lista.length > 0
                     implicitWidth: 280
                     model: grupo.modelData.lista.map(n => n.description || n.name)
@@ -49,13 +49,13 @@ Pagina {
                 visible: grupo.som !== null
                 nome: grupo.modelData.volume
 
-                Slider {
+                Deslizante {
                     implicitWidth: 220
                     value: grupo.som?.volume ?? 0
                     onMoved: grupo.som.volume = value
                 }
 
-                Switch {
+                Chave {
                     text: qsTr("Ligado")
                     checked: !(grupo.som?.muted ?? false)
                     onToggled: grupo.som.muted = !checked

@@ -51,13 +51,13 @@ Pagina {
     Linha {
         nome: atualizar.running ? qsTr("Atualizando… não desligue o computador.") : procurar.running ? qsTr("Procurando…") : pagina.mensagem
 
-        Button {
+        Acao {
             enabled: !procurar.running && !atualizar.running
             text: qsTr("Procurar")
             onClicked: procurar.running = true
         }
 
-        Button {
+        Acao {
             visible: pagina.lista.length > 0
             enabled: !atualizar.running
             text: qsTr("Atualizar agora")

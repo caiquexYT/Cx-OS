@@ -39,14 +39,14 @@ Pagina {
             alerta: repetido
             detalhe: repetido ? qsTr("Outro atalho usa as mesmas teclas.") : ""
 
-            ComboBox {
+            Escolha {
                 implicitWidth: 160
                 model: pagina.mods.map(m => m.split(" + ").map(p => p === "SUPER" ? "Super" : p === "SHIFT" ? "Shift" : p === "CTRL" ? "Ctrl" : "Alt").join(" + "))
                 currentIndex: pagina.mods.indexOf(linha.mod)
                 onActivated: i => pagina.escolher(linha.modelData.id, `${pagina.mods[i]} + ${linha.tecla}`)
             }
 
-            ComboBox {
+            Escolha {
                 implicitWidth: 100
                 model: pagina.teclas
                 currentIndex: pagina.teclas.indexOf(linha.tecla)

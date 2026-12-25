@@ -35,7 +35,7 @@ Pagina {
         nome: qsTr("Wi-Fi")
         detalhe: pagina.wifi ? "" : qsTr("Nenhuma placa de Wi-Fi encontrada")
 
-        Switch {
+        Chave {
             visible: pagina.wifi !== null
             checked: Networking.wifiEnabled
             onToggled: Networking.wifiEnabled = checked
@@ -65,7 +65,7 @@ Pagina {
                 }
             }
 
-            TextField {
+            Campo {
                 id: senha
 
                 visible: rede.pedindo
@@ -83,7 +83,7 @@ Pagina {
                 }
             }
 
-            Button {
+            Acao {
                 text: rede.modelData.connected ? qsTr("Desconectar") : qsTr("Conectar")
                 onClicked: {
                     const n = rede.modelData;
@@ -98,7 +98,7 @@ Pagina {
                 }
             }
 
-            Button {
+            Acao {
                 visible: rede.modelData.known
                 text: qsTr("Esquecer")
                 onClicked: rede.modelData.forget()

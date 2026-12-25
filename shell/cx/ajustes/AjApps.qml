@@ -49,7 +49,7 @@ Pagina {
                 }
             }
 
-            ComboBox {
+            Escolha {
                 visible: linha.apps.length > 0
                 implicitWidth: 280
                 model: linha.apps.map(linha.nomeDe)

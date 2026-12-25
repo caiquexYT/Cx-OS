@@ -63,12 +63,12 @@ Scope {
                         Layout.alignment: Qt.AlignRight
                         spacing: 8
 
-                        Button {
+                        Acao {
                             text: qsTr("Só experimentar")
                             onClicked: aoVivo.active = false
                         }
 
-                        Button {
+                        Acao {
                             highlighted: true
                             text: qsTr("Instalar o Cx OS")
                             onClicked: {
@@ -113,7 +113,7 @@ Scope {
                     Linha {
                         nome: qsTr("Teclado")
 
-                        ComboBox {
+                        Escolha {
                             readonly property var layouts: ["br", "us", "latam", "pt"]
 
                             implicitWidth: 240
@@ -130,7 +130,7 @@ Scope {
                         nome: qsTr("Idioma dos aplicativos")
                         detalhe: qsTr("Vale depois de sair e entrar de novo. Os menus do Cx OS continuam em português.")
 
-                        ComboBox {
+                        Escolha {
                             readonly property var idiomas: ["pt_BR.UTF-8", "en_US.UTF-8"]
 
                             implicitWidth: 240
@@ -202,7 +202,7 @@ Scope {
                         Layout.margins: 12
                         spacing: 8
 
-                        Button {
+                        Acao {
                             text: qsTr("Pular")
                             flat: true
                             onClicked: root.concluir()
@@ -216,13 +216,13 @@ Scope {
                             font: Tema.fonte
                         }
 
-                        Button {
+                        Acao {
                             enabled: root.passo > 0
                             text: qsTr("Voltar")
                             onClicked: root.passo--
                         }
 
-                        Button {
+                        Acao {
                             highlighted: true
                             text: root.passo === 4 ? qsTr("Concluir") : qsTr("Próximo")
                             onClicked: root.passo === 4 ? root.concluir() : root.passo++

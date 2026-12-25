@@ -45,7 +45,7 @@ Scope {
                         font: Tema.fonte
                     }
 
-                    TextField {
+                    Campo {
                         id: senha
 
                         Layout.fillWidth: true
@@ -71,12 +71,12 @@ Scope {
                     RowLayout {
                         Layout.alignment: Qt.AlignRight
 
-                        Button {
+                        Acao {
                             text: qsTr("Cancelar")
                             onClicked: janela.pedido?.cancelAuthenticationRequest()
                         }
 
-                        Button {
+                        Acao {
                             text: qsTr("Confirmar")
                             highlighted: true
                             onClicked: senha.accepted()

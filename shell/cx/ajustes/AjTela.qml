@@ -50,7 +50,7 @@ Pagina {
                 nome: qsTr("Resolução")
                 detalhe: `${monitor.modelData.name} ${monitor.ipc.description ?? ""}`
 
-                ComboBox {
+                Escolha {
                     implicitWidth: 220
                     model: monitor.modos
                     currentIndex: monitor.modos.findIndex(m => m.startsWith(`${monitor.ipc.width}x${monitor.ipc.height}@${(monitor.ipc.refreshRate ?? 0).toFixed(2)}`))
@@ -62,7 +62,7 @@ Pagina {
                 width: parent.width
                 nome: qsTr("Tamanho do texto e das janelas")
 
-                ComboBox {
+                Escolha {
                     implicitWidth: 220
                     model: monitor.escalas.map(e => `${Math.round(e * 100)}%`)
                     currentIndex: monitor.escalas.findIndex(e => Math.abs(e - (monitor.ipc.scale ?? 1)) < 0.01)
@@ -76,7 +76,7 @@ Pagina {
         visible: pagina.brilho >= 0
         nome: qsTr("Brilho")
 
-        Slider {
+        Deslizante {
             implicitWidth: 220
             from: 1
             to: 100

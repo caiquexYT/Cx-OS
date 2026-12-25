@@ -30,6 +30,8 @@ hl.config({
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
   input = { kb_layout = cx_teclado or teclado_do_sistema(), follow_mouse = 2, float_switch_override_focus = 0 },
 })
+-- Movimento curto (150 ms); "reduzir movimento" desliga de vez.
+hl.animation({ leaf = "global", enabled = true, speed = 1.5, bezier = "default" })
 
 hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true, center = true })
 

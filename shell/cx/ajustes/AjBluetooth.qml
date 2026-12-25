@@ -22,7 +22,7 @@ Pagina {
         nome: qsTr("Bluetooth")
         detalhe: pagina.adaptador ? "" : qsTr("Nenhum adaptador encontrado")
 
-        Switch {
+        Chave {
             visible: pagina.adaptador !== null
             checked: pagina.adaptador?.enabled ?? false
             onToggled: pagina.adaptador.enabled = checked
@@ -41,7 +41,7 @@ Pagina {
             nome: modelData.name || modelData.address
             detalhe: modelData.connected ? qsTr("Conectado") : modelData.pairing ? qsTr("Pareando…") : modelData.paired ? qsTr("Pareado") : ""
 
-            Button {
+            Acao {
                 text: aparelho.modelData.connected ? qsTr("Desconectar") : aparelho.modelData.paired ? qsTr("Conectar") : qsTr("Parear")
                 onClicked: {
                     const d = aparelho.modelData;
@@ -56,7 +56,7 @@ Pagina {
                 }
             }
 
-            Button {
+            Acao {
                 visible: aparelho.modelData.paired
                 text: qsTr("Esquecer")
                 onClicked: aparelho.modelData.forget()
