@@ -6,7 +6,7 @@ Versões conferidas no registro de montagem de 25/12: Hyprland 0.57.2, Quickshel
 
 ## Exceções decididas
 
-- **Fundo animado.** A especificação proíbe degradê de fundo e animação em laço. O dono decidiu manter as ondas animadas. Ficam as pausas automáticas e a chave para desligar (hoje na cópia de teste `cx-os-fundo`, ainda não no sistema).
+- **Fundo animado.** A especificação proíbe degradê de fundo e animação em laço. O dono decidiu manter as ondas animadas. Ficam as pausas automáticas e a chave para desligar (aprovado pelo dono e no sistema em 25/12).
 - **Dia em maiúsculas.** O item de dia e hora segue a foto de referência do dono. Muda se ele pedir.
 
 ## Princípios, em ordem
@@ -27,31 +27,30 @@ Clareza; leveza (efeito não custa CPU, GPU ou memória em repouso); conteúdo p
 | Item | Estado |
 |---|---|
 | Barra inferior, centralizada ou à esquerda; indicador de app aberto | feito |
-| Barra de 48 px, ícones de 24 px | falta (hoje 52 e 30) |
-| Botão direito na barra: janelas, fechar, fixar, nova janela | falta (hoje só fixa) |
-| Miniaturas ao passar o mouse | falta |
-| Bluetooth e idioma na bandeja | falta |
-| Menu Cx com busca, fixados, recentes, todos os apps, rodapé | feito; busca ainda não acha arquivos, ajustes nem faz contas |
-| Configurações rápidas (Super+A) | falta |
-| Central de notificações com calendário (Super+N) | falta |
-| Avisos | feito no canto superior direito, 6 s; falta embaixo, 5 s, botões de ação |
-| Barra de título com minimizar, maximizar, fechar | feito (34 px); fechar vermelho no hover exige emendar o hyprbars |
+| Barra de 48 px, ícones de 24 px | feito |
+| Botão direito na barra: janelas, fechar, fixar, nova janela | feito |
+| Miniaturas ao passar o mouse | feito |
+| Bluetooth e idioma na bandeja | feito |
+| Menu Cx com busca, fixados, recentes, todos os apps, rodapé | feito; a busca acha apps, arquivos, ajustes e faz contas |
+| Configurações rápidas (Super+A) e central com calendário (Super+N) | feito |
+| Avisos embaixo, perto da barra, com botões de ação | feito |
+| Barra de título com minimizar, maximizar, fechar | feito (36 px); fechar vermelho no hover exige emendar o hyprbars |
 | Encaixe em bordas e cantos | feito; falta a prévia em contorno |
 | Layouts ao passar no maximizar, grupos de encaixe | falta; o hyprbars não traz menu no hover |
 | Alt+Tab e visão de tarefas | feito |
 | Minimizar | área especial do Hyprland; a animação até o botão não existe no Hyprland (NÃO VERIFICADO) |
 | Janelas flutuantes, sem wobble | feito |
 | Configurações: menu lateral, busca, cartões | feito (25 seções); a busca acha seções, não cada ajuste |
-| Atalhos: Super, E, I, L, D, setas | feito; faltam A, N, V (histórico da área de transferência) e Shift+S (captura) |
-| Sessão ao vivo com faixa no topo | falta (hoje uma caixa no meio) |
-| Boas-vindas em tela cheia, uma pergunta por tela | falta (hoje uma janela) |
-| Login e bloqueio com fundo desfocado | falta o desfoque |
+| Atalhos do Windows | feito, com a lista do que não tem equivalente em docs/ATALHOS.md; teste um a um na VM |
+| Sessão ao vivo com faixa no topo | feito |
+| Boas-vindas maximizada, uma pergunta por tela | feito |
+| Login e bloqueio com fundo desfocado | feito (sem placa de vídeo, sem desfoque) |
 | Instalador com confirmação antes de mexer no disco | feito |
-| Tokens de tema em JSON e gerador | falta |
-| Materiais: sólido (padrão), tingido, vidro | falta (hoje transparência ligada) |
-| Densidade, raio, intensidade de movimento, presets, exportar tema, restaurar padrão | falta |
-| Economia automática (bateria baixa, pouca memória) | falta |
-| Portal com claro/escuro, acento e contraste | NÃO VERIFICADO (conferir na VM) |
+| Tokens de tema em JSON e gerador | feito |
+| Materiais: sólido (padrão), tingido, vidro | feito |
+| Densidade, raio, intensidade de movimento, presets, exportar tema, restaurar padrão | feito |
+| Economia automática (bateria baixa, pouca memória) | feito; NÃO TESTADO em bateria de verdade |
+| Portal com claro/escuro, acento e contraste | claro/escuro e contraste conferidos na VM; o portal não informa o acento |
 | Emoji como ícone, logotipos ou fontes de Apple/Microsoft | não há |
 
 ## Não dá para fazer daqui
