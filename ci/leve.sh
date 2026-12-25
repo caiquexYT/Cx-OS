@@ -122,6 +122,8 @@ tecla alt-f4 4
 # O dia e a hora ficam sobre qualquer papel de parede (a foto das montanhas) e dá para desligar.
 tecla meta_l-o 5; usar clicar 994 658; tecla alt-f4 4; foto 76-dia-sobre-foto
 tecla meta_l-o 5; foto 77-ajustes-dia; usar clicar 1400 540; tecla alt-f4 4; foto 78-sem-dia
+# Cores do fundo e do texto conforme o tema.
+for i in 1 2 3 4 5; do tecla meta_l-c 10; foto "79-cor-$i"; done
 tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true

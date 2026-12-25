@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.cx
+import qs.cx.fundo
 
 Pagina {
     id: pagina
@@ -142,7 +143,14 @@ Pagina {
                     asynchronous: true
                     sourceSize.width: 336
                     fillMode: Image.PreserveAspectCrop
-                    source: "file://" + (foto.modelData || Quickshell.shellPath("assets/ondas.webp"))
+                    source: foto.modelData ? "file://" + foto.modelData : ""
+                }
+
+                // As ondas nas cores atuais.
+                OndasDesenho {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    visible: foto.modelData === ""
                 }
 
                 MouseArea {
@@ -159,5 +167,28 @@ Pagina {
         text: qsTr("Fotos na pasta Imagens aparecem aqui.")
         color: Tema.textoFraco
         font: Tema.fonte
+    }
+
+    // Cores das ondas e do dia e hora. "Automática" segue o tema escuro e a cor de destaque.
+    Linha {
+        nome: qsTr("Cor do fundo")
+        detalhe: qsTr("Vale para o fundo de ondas. Automática segue o tema e a cor de destaque.")
+
+        EscolhaDeCor {
+            valor: Preferencias.corFundo
+            opcoes: [["#808080", qsTr("Cinza")]].concat(Preferencias.destaques.slice(0, 5).map(d => [d[0], d[2]]))
+            onEscolhido: cor => Preferencias.corFundo = cor
+        }
+    }
+
+    Linha {
+        nome: qsTr("Cor do dia e da hora")
+        detalhe: qsTr("Com sombra leve para ler sobre fotos.")
+
+        EscolhaDeCor {
+            valor: Preferencias.corTexto
+            opcoes: [["#ffffff", qsTr("Branco")], ["#111216", qsTr("Preto")]].concat(Preferencias.destaques.slice(0, 5).map(d => [d[0], d[2]]))
+            onEscolhido: cor => Preferencias.corTexto = cor
+        }
     }
 }

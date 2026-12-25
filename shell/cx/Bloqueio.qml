@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.cx
+import qs.cx.fundo
 
 Scope {
     id: root
@@ -51,11 +52,17 @@ Scope {
         WlSessionLockSurface {
             color: Tema.fundo
 
+            OndasDesenho {
+                anchors.fill: parent
+                visible: !Preferencias.papel
+            }
+
             Image {
                 anchors.fill: parent
+                visible: !!Preferencias.papel
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: width
-                source: Preferencias.papel ? "file://" + Preferencias.papel : Quickshell.shellPath("assets/ondas.webp")
+                source: Preferencias.papel ? "file://" + Preferencias.papel : ""
             }
 
             // Escurece o papel para o texto branco ter contraste em qualquer foto.

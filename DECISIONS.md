@@ -302,7 +302,11 @@ Aquecimento só se confirma em computador real: a VM não tem GPU nem sensor de 
 
 Desenho próprio em um shader (`shell/cx/fundo/ondas.frag`), sem usar a foto de referência, em laço de 24 s. As letras do dia são traçadas em `Letreiro.qml`, porque a licença da fonte da imagem de referência (parece a Anurati) não foi conferida.
 
-Só se mexe com placa de vídeo reconhecida, com a área de trabalho sem janelas, fora da bateria, com alguém usando e sem "reduzir movimento". Fora disso fica parado (sem placa 3D mostra uma imagem pronta). Dá para desligar em Ajustes > Aparência, ou escolher outro papel de parede.
+**Exceção à especificação de design (25/12):** ela proíbe degradê de fundo e animação em laço. O dono decidiu manter o fundo animado. Valem as pausas automáticas abaixo e a chave para desligar.
+
+As cores seguem o tema (claro ou escuro) e a cor de destaque; o shader desenha em cinza e troca os tons no fim (`OndasDesenho.qml`). A cor do fundo e a do dia e hora também podem ser escolhidas em Ajustes > Aparência. O dia e a hora são um item separado, sobre qualquer papel de parede, e podem ser desligados.
+
+Só se mexe com placa de vídeo reconhecida, com a área de trabalho sem janelas, fora da bateria, com alguém usando e sem "reduzir movimento". Fora disso fica parado (sem placa 3D o quadro é desenhado uma vez só). Dá para desligar em Ajustes > Aparência, ou escolher outro papel de parede.
 
 Medido em VM sem placa 3D ([execução](https://github.com/caiquexYT/Cx-OS/actions/runs/51746307799)): parado 582 MiB (compositor e interface) e 0,4% de um núcleo; animação forçada pelo processador cerca de 195% de um núcleo, por isso ela fica desligada sem placa; com janela por cima, 0,4%. A memória da interface subiu de 380 para 412 MiB em 6 minutos de animação forçada; não se sabe se continuaria (há vazamento relatado no quickshell [#1158](https://github.com/quickshell-mirror/quickshell/issues/1158)). **O custo com placa de vídeo não foi medido.**
 

@@ -1,5 +1,6 @@
 #version 440
-// Ondas do Cx OS: camadas em tons de cinza com luz vinda da esquerda. Desenho próprio, todo em código.
+// Ondas do Cx OS: camadas com luz vinda da esquerda. Desenho próprio, todo em código.
+// Primeiro em cinza; no fim o cinza vira as cores do tema (sombra, meio e luz).
 // `tempo` vai de 0 a 1 em uma volta: cada onda completa um número inteiro de ciclos, então o laço não tem emenda.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -8,6 +9,9 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     float tempo;
     float proporcao;
+    vec4 sombra;
+    vec4 meio;
+    vec4 luz;
 };
 
 const float VOLTA = 6.28318530718;
@@ -75,5 +79,7 @@ void main() {
 
     // grão fino contra faixas no degradê
     float grao = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    fragColor = vec4(cor + (grao - 0.5) / 255.0, 1.0) * qt_Opacity;
+    float g = cor.r;
+    vec3 tom = g < 0.5 ? mix(sombra.rgb, meio.rgb, g * 2.0) : mix(meio.rgb, luz.rgb, g * 2.0 - 1.0);
+    fragColor = vec4(tom + (grao - 0.5) / 255.0, 1.0) * qt_Opacity;
 }

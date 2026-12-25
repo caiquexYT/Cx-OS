@@ -24,6 +24,7 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc 
 hl.bind("SUPER + K", hl.dsp.exec_cmd("pkexec true"))
 hl.bind("SUPER + G", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo"))
 hl.bind("SUPER + B", hl.dsp.exec_cmd("/usr/local/bin/cx-video"))
+hl.bind("SUPER + C", hl.dsp.exec_cmd("/usr/local/bin/cx-cores"))
 hl.bind("SUPER + H", hl.dsp.exec_cmd("/usr/local/bin/cx-coberto"))
 hl.bind("mouse:272", hl.dsp.exec_cmd("sh -c 'echo \"clique em $(hyprctl cursorpos)\" >/dev/ttyS0'"), { non_consuming = true })
 hl.bind("SUPER + P", function()
@@ -84,6 +85,23 @@ echo "--- fim do mpv.log"; tail -25 /tmp/mpv.log | cut -c1-200
 echo CX-VIDEO
 SH
 chmod 755 "$R/usr/local/bin/cx-video"
+# Cada toque troca as cores nos Ajustes (claro, escuro, destaques e à mão) e reabre a interface.
+cat > "$R/usr/local/bin/cx-cores" <<'SH'
+#!/bin/sh
+n=$(cat /tmp/cx-cor 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-cor
+case $n in
+  0) j='{"escuro":true}' ;;
+  1) j='{"destaque":"#c4612a"}' ;;
+  2) j='{"escuro":true,"destaque":"#7b57c9"}' ;;
+  3) j='{"corFundo":"#808080"}' ;;
+  *) j='{"corFundo":"#2f8a4a","corTexto":"#ffffff"}' ;;
+esac
+pkill -x qs; sleep 1
+echo "$j" > "$HOME/.config/cxos/ajustes.json"
+echo "cores: $j" >/dev/ttyS0
+qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+SH
+chmod 755 "$R/usr/local/bin/cx-cores"
 chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/local/bin/cx-secao" "$R/usr/local/bin/cx-fundo" "$R/usr/local/bin/cx-coberto"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"
 # Aqui quem usa o desktop é o host, pelo teclado; a VM só mede antes e conta o que viu depois.
@@ -115,7 +133,7 @@ cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
 [Unit]
 ConditionKernelCommandLine=!cx.resistencia
 [Service]
-ExecStart=/bin/sh -c 'sleep 2400; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
+ExecStart=/bin/sh -c 'sleep 2700; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]
 WantedBy=multi-user.target
 CONF
