@@ -8,6 +8,7 @@ mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/usr/local/bin"
 printf '[Service]\nExecStart=\nExecStart=-/usr/bin/agetty --autologin cx --noclear %%I $TERM\n' > "$R/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 echo '[[ $(tty) == /dev/tty1 ]] && exec start-hyprland' > "$R/home/cx/.bash_profile"
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
+install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
@@ -41,7 +42,7 @@ SH
 cat > "$R/usr/local/bin/cx-secao" <<'SH'
 #!/bin/sh
 n=$(cat /tmp/cx-secao 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-secao
-secao=$(echo sistema tela som notificacoes energia armazenamento bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre | cut -d' ' -f$((n + 1)))
+secao=$(echo sistema tela som notificacoes energia armazenamento desempenho bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre | cut -d' ' -f$((n + 1)))
 echo "secao: $secao" >/dev/ttyS0
 exec qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir "$secao"
 SH
@@ -51,6 +52,7 @@ mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas
 cat > "$R/usr/local/bin/cx-medir" <<'SH'
 #!/usr/bin/env bash
 exec >/dev/ttyS0 2>&1
+grep -q 'cx\.resistencia=' /proc/cmdline && exec bash /usr/local/bin/cx-resistencia
 ok=nao
 for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-barra' && { ok=sim; break; }; sleep 1; done
 echo "shell_visivel: $ok"
@@ -72,6 +74,8 @@ echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -
 [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
 SH
 cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
+[Unit]
+ConditionKernelCommandLine=!cx.resistencia
 [Service]
 ExecStart=/bin/sh -c 'sleep 1500; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]

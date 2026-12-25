@@ -87,7 +87,7 @@ tecla meta_l-m 12
 # Ajustes: cada seção (Super+U abre a próxima), o tema escuro pelo mouse, a senha e as boas-vindas.
 # A janela (1020x700) abre no centro da área acima da barra (x 450, y 168).
 k=1
-for secao in sistema tela som notificacoes energia armazenamento bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre; do
+for secao in sistema tela som notificacoes energia armazenamento desempenho bluetooth mouse teclado impressoras rede aparencia barra instalados apps inicio contas hora idioma acessibilidade privacidade atalhos atualizacoes sobre; do
   tecla meta_l-u 5; foto "$((100 + k))-ajustes-$secao"; k=$((k + 1))
 done
 tecla alt-f4 4

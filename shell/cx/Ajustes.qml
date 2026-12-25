@@ -27,6 +27,7 @@ LazyLoader {
             { id: "notificacoes", grupo: qsTr("Sistema"), icone: "notifications", cor: "#d0673a", nome: qsTr("Notificações"), termos: "avisos não incomodar", pagina: pg_notificacoes },
             { id: "energia", grupo: qsTr("Sistema"), icone: "battery_full", cor: "#3f9d4c", nome: qsTr("Energia"), termos: "bateria suspender bloquear desempenho", pagina: pg_energia },
             { id: "armazenamento", grupo: qsTr("Sistema"), icone: "hard_drive", cor: "#566374", nome: qsTr("Armazenamento"), termos: "disco espaço lixeira limpar", pagina: pg_armazenamento },
+            { id: "desempenho", grupo: qsTr("Sistema"), icone: "speed", cor: "#b4533c", nome: qsTr("Desempenho"), termos: "lento travando quente esquentando temperatura memória processador", pagina: pg_desempenho },
             { id: "bluetooth", grupo: qsTr("Dispositivos"), icone: "bluetooth", cor: "#3b7ddd", nome: qsTr("Bluetooth"), termos: "parear fone", pagina: pg_bluetooth },
             { id: "mouse", grupo: qsTr("Dispositivos"), icone: "mouse", cor: "#4b7f86", nome: qsTr("Mouse e touchpad"), termos: "ponteiro rolagem canhoto clique", pagina: pg_mouse },
             { id: "teclado", grupo: qsTr("Dispositivos"), icone: "keyboard_alt", cor: "#6b7280", nome: qsTr("Teclado"), termos: "layout abnt2 acentos repetição num lock", pagina: pg_teclado },
@@ -62,6 +63,7 @@ LazyLoader {
         Component { id: pg_notificacoes; AjNotificacoes {} }
         Component { id: pg_energia; AjEnergia {} }
         Component { id: pg_armazenamento; AjArmazenamento {} }
+        Component { id: pg_desempenho; AjDesempenho {} }
         Component { id: pg_bluetooth; AjBluetooth {} }
         Component { id: pg_mouse; AjMouse {} }
         Component { id: pg_teclado; AjTeclado {} }
