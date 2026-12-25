@@ -17,6 +17,7 @@ Singleton {
     property alias escuro: dados.escuro
     property alias papel: dados.papel
     property alias animarFundo: dados.animarFundo
+    property alias mostrarDiaHora: dados.mostrarDiaHora
     property alias transparencia: dados.transparencia
     property alias reduzirMovimento: dados.reduzirMovimento
     property alias teclado: dados.teclado
@@ -141,6 +142,7 @@ Singleton {
             property bool escuro: false
             property string papel: ""
             property bool animarFundo: true
+            property bool mostrarDiaHora: true
             property bool transparencia: true
             property bool reduzirMovimento: false
             property string teclado: "br"

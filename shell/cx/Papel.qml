@@ -48,4 +48,13 @@ PanelWindow {
         sourceSize.width: width
         source: papel.foto ? "file://" + papel.foto : ""
     }
+
+    // Dia, data e hora: item próprio da área de trabalho, sobre qualquer papel de parede. Desliga nos Ajustes.
+    RelogioGrande {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.37
+        visible: Preferencias.mostrarDiaHora
+        referencia: papel.height
+        sobreFoto: !!papel.foto
+    }
 }

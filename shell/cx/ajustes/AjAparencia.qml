@@ -100,6 +100,16 @@ Pagina {
         }
     }
 
+    Linha {
+        nome: qsTr("Dia e hora na área de trabalho")
+        detalhe: qsTr("Grandes, no meio, sobre qualquer papel de parede.")
+
+        Chave {
+            checked: Preferencias.mostrarDiaHora
+            onToggled: Preferencias.mostrarDiaHora = checked
+        }
+    }
+
     Text {
         Layout.topMargin: 16
         Layout.bottomMargin: 8

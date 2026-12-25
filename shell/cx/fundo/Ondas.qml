@@ -1,4 +1,4 @@
-// Fundo de ondas com o dia e a hora. Só se mexe com placa de vídeo de verdade e com a área de trabalho
+// Fundo de ondas. Só se mexe com placa de vídeo de verdade e com a área de trabalho
 // livre: para com qualquer janela aberta, na bateria, sem ninguém usando e com "reduzir movimento".
 import QtQuick
 import Quickshell
@@ -61,11 +61,5 @@ Item {
 
             fragmentShader: fundo.placa ? "file://" + Quickshell.shellPath("cx/fundo/ondas.frag.qsb") : ""
         }
-    }
-
-    RelogioGrande {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.37
-        referencia: parent.height
     }
 }
