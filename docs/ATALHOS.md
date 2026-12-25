@@ -53,9 +53,6 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 | Teclas | O que faz |
 |---|---|
 | Super + C | Modelos visuais |
-| PrtScn ou Super + Shift + S | Capturar uma área |
-| Super + PrtScn | Guardar a tela inteira |
-| Alt + PrtScn | Capturar a janela |
 | Super + + / − | Lupa |
 | Super + Esc | Fechar a lupa |
 | Super + Ctrl + Enter | Leitor de tela |
@@ -66,8 +63,27 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 | Super + espaço | Trocar o idioma do teclado |
 | Super + Alt + K | Silenciar o microfone |
 
+## Captura e gravação
+
+Todos podem ser trocados em Ajustes > Atalhos.
+
+| Teclas | O que faz |
+|---|---|
+| Super + Shift + S ou PrtScn | Capturar: retângulo, forma livre, janela ou tela inteira |
+| Super + PrtScn | Salvar a tela inteira |
+| Alt + PrtScn | Capturar a janela em uso |
+| Super + Alt + PrtScn | Escolher uma janela com o mouse |
+| Super + Shift + R | Gravar uma área (de novo para parar) |
+| Super + Alt + R | Começar ou encerrar a gravação do monitor |
+| Super + Alt + M | Ligar ou desligar o microfone da gravação |
+| Super + G | Painel de gravação |
+| Super + Alt + G | Salvar os últimos momentos (com o segundo plano ligado) |
+| Super + Shift + T | Ler e copiar o texto de uma área da tela |
+
+Na tela de captura: R, L, J e T trocam o modo, Enter confirma, Esc cancela.
+
 ## Sem equivalente
 
-Do Windows e ainda sem equivalente aqui: ditado por voz (Super + H), transmitir para a TV (Super + K), gravar a tela (Super + Shift + R), extrair texto da imagem (Super + Shift + T), layouts de encaixe (Super + Z), widgets (Super + W), barra de jogos (Super + G), HDR (Super + Alt + B), filtros de cor (Super + Ctrl + C), ajuda remota (Super + Ctrl + Q), procurar na rede (Super + Ctrl + F) e girar travado (Super + O).
+Do Windows e ainda sem equivalente aqui: ditado por voz (Super + H), transmitir para a TV (Super + K), layouts de encaixe (Super + Z), widgets (Super + W), HDR (Super + Alt + B), filtros de cor (Super + Ctrl + C), ajuda remota (Super + Ctrl + Q), procurar na rede (Super + Ctrl + F) e girar travado (Super + O).
 
 As teclas de volume, mudo, brilho e música do teclado também funcionam.
