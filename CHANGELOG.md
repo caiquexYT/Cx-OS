@@ -11,6 +11,8 @@
 - Ajustes visuais com presets, desfazer, exportar e importar; busca do menu acha arquivos, ajustes e contas.
 - Antes de cada mudança o sistema é copiado; dá para voltar pelos Ajustes ou pelo menu de inicialização.
 - Antes de instalar, o relatório "Este computador". Impressoras de rede e USB, leitor de tela e ajuda para programas do Windows.
+- Captura e gravação de tela como no Windows: área, forma livre, janela e tela; gravar com som e microfone; editor, texto da imagem, painel Super+G.
+- Atualizações por um endereço próprio no GitHub.
 - Área de trabalho com barra de tarefas no estilo Windows, menu com busca, Alt+Tab, encaixe de janelas e várias áreas de trabalho.
 - Ajustes com 25 telas, boas-vindas, tela de entrada e bloqueio.
 - Instalador gráfico que só apaga um disco depois que a pessoa digita o nome dele.
