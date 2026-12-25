@@ -3,6 +3,7 @@
 # e teclado, como uma pessoa), reinicia pelo disco, entra e captura cada passo.
 # Com "lado" no segundo argumento, o disco já tem um Windows (falso) e a instalação é ao lado dele.
 # Com "bios", a máquina não tem UEFI (computador antigo); "lado-bios" junta os dois.
+# Com "manual", as partições são criadas à mão no instalador (EFI e raiz em ext4).
 set -euo pipefail
 D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
@@ -15,6 +16,9 @@ if [[ $MODO == lado* ]]; then
   R="$R/$MODO"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
   [ "$MODO" = lado-bios ] && export MBR=1
   bash "$AQUI/windows-falso.sh" criar "$DISCO"
+elif [ "$MODO" = manual ]; then
+  R="$R/manual"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
+  truncate -s 30G "$DISCO"; sgdisk -og "$DISCO" >/dev/null # tabela GPT vazia, como um disco já usado
 else
   [ "$MODO" = bios ] && { R="$R/bios"; mkdir -p "$R"; }
   DISCO=/tmp/disco.qcow2; FORMATO=qcow2
@@ -65,7 +69,23 @@ proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
 legenda "Disco: apagar tudo (é o disco vazio de uma máquina virtual)"
-if [[ $MODO == lado* ]]; then
+# Uma partição nova no espaço livre: clicar na barra, "Criar" (Alt+A) e preencher pelo teclado.
+# Ordem do Tab medida: tamanho, sistema de arquivos, criptografar, ponto de montagem.
+particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, teclas do ponto de montagem
+  local k
+  usar clicar 1000 150; tecla alt-a 4
+  if [ -n "$1" ]; then tecla ctrl-a 0.5; digitar "$1"; fi
+  tecla tab 1; for k in $2; do tecla "$k" 0.05; done; sleep 1
+  tecla tab 0.5; tecla tab 0.5; for k in $3; do tecla "$k" 0.05; done; sleep 1
+  foto "06-manual-$1$((RANDOM % 90 + 10))"; tecla ret 4
+}
+if [ "$MODO" = manual ]; then
+  usar clicar 208 210; sleep 3 # "Particionamento manual"
+  proximo 8;                          foto 06-manual
+  particao 512 'f a t 3 2' 'slash b o o t slash e f i'
+  particao '' 'e x t 4' 'slash'
+  foto 06-manual-pronto
+elif [[ $MODO == lado* ]]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
   usar clicar 208 156; sleep 8;      foto 06-lado
   usar clicar 1074 852; sleep 8;     foto 06-lado-particao
@@ -86,6 +106,10 @@ desligar
 # Sem isto o job passa mesmo quando a instalação para no meio do assistente.
 usado=$(du -k "$DISCO" | cut -f1)
 [ "$usado" -gt 2000000 ] || { instalou=nao; echo "ERRO a instalação não gravou o sistema no disco ($usado KiB)"; }
+if [ "$MODO" = manual ]; then
+  tipos=$(partx -b -g -o START,SECTORS "$DISCO" | while read -r ini tam; do sudo blkid -p -o value -s TYPE -O $((ini * 512)) -S $((tam * 512)) "$DISCO"; done | tr '\n' ' ')
+  if [ "$tipos" = "vfat ext4 " ]; then echo "OK   instalação manual: EFI e raiz em ext4"; else echo "ERRO partições da instalação manual: $tipos"; instalou=nao; fi
+fi
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
 if [[ $MODO == lado* ]]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
