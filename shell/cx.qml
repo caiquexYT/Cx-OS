@@ -20,16 +20,16 @@ ShellRoot {
             required property ShellScreen modelData
 
             Papel { screen: tela.modelData }
-            Barra { screen: tela.modelData; menu: menu; ajustes: ajustes }
+            Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes }
         }
     }
 
-    Menu { id: menu; bloqueio: telaBloqueio }
+    Menu { id: menuApps; bloqueio: telaBloqueio }
     Bloqueio { id: telaBloqueio }
     Avisos {}
-    Alternador { id: alternador }
-    Ajustes { id: ajustes }
+    Alternador { id: trocador }
+    Ajustes { id: janelaAjustes }
     Autorizacao {}
-    BoasVindas { id: boasVindas }
-    Atalhos { menu: menu; bloqueio: telaBloqueio; alternador: alternador; ajustes: ajustes; boasVindas: boasVindas }
+    BoasVindas { id: primeiraVez }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez }
 }
