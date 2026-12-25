@@ -77,7 +77,7 @@ Pagina {
                     asynchronous: true
                     sourceSize.width: 336
                     fillMode: Image.PreserveAspectCrop
-                    source: foto.modelData ? "file://" + foto.modelData : Quickshell.shellPath("assets/wallpaper.webp")
+                    source: foto.modelData ? "file://" + foto.modelData : Quickshell.shellPath(Tema.escuro ? "assets/wallpaper.webp" : "assets/wallpaper-claro.webp")
                 }
 
                 MouseArea {

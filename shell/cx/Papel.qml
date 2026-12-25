@@ -32,7 +32,7 @@ PanelWindow {
         sourceSize.width: width
         source: {
             const caminho = Preferencias.papel || escolha.text().trim();
-            return caminho ? "file://" + caminho : Quickshell.shellPath("assets/wallpaper.webp");
+            return caminho ? "file://" + caminho : Quickshell.shellPath(Tema.escuro ? "assets/wallpaper.webp" : "assets/wallpaper-claro.webp");
         }
     }
 }

@@ -44,6 +44,7 @@ ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
 arch-chroot "$R" useradd -m -G uucp,video,input,wheel cx
 arch-chroot "$R" systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service
 bash "$REPO/ci/teste-desktop.sh" "$R"
+echo "--- entradas do menu"; grep -L "^NoDisplay=true" "$R"/usr/share/applications/*.desktop | sed "s|.*/||" | tr "\n" " "; echo
 sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu ext4)/' "$R/etc/mkinitcpio.conf"
 arch-chroot "$R" mkinitcpio -P
 cp "$R/boot/vmlinuz-linux" "$R/boot/initramfs-linux.img" /out/
