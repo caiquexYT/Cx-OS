@@ -142,6 +142,9 @@ sleep 3
 # menu de inicialização, volta para ela e confere que o programa está de volta.
 serial() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
 parar_no_menu() { local i; for i in $(seq 25); do monitor "sendkey down"; sleep 1; done; }
+# Só digitar a senha com a tela de entrada no ar: depois de uma atualização o arranque pode demorar mais
+# que uma espera fixa (numa rodada a senha foi digitada antes dela e a conferência falhou).
+esperar_entrada() { sleep 30; serial 'until pgrep -f "[e]ntrada.qml" >/dev/null; do sleep 2; done' || true; sleep 10; }
 if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   legenda "Teste da volta: remover um programa (o sistema guarda uma cópia antes)"; fator 4
   serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's pacman -R --noconfirm gnome-calculator' \
@@ -157,7 +160,7 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   serial 'findmnt -no FSTYPE / | grep -x overlay' 'pacman -Q gnome-calculator' 'cat /proc/cmdline' \
     's /usr/lib/cxos/restaurar $(grep -o "@snapshots/[0-9]*" /proc/cmdline | cut -d/ -f2)' \
     's systemctl reboot' || instalou=nao
-  sleep 90;                           foto 20-entrada-depois-de-voltar
+  esperar_entrada;                    foto 20-entrada-depois-de-voltar
   digitar "$SENHA"; tecla ret 30;     foto 21-area-depois-de-voltar
   serial 'findmnt -no FSTYPE / | grep -x btrfs' 'pacman -Q gnome-calculator' 's btrfs subvolume list /' || instalou=nao
   [ "${instalou:-sim}" = sim ] && echo "VOLTA DO SISTEMA: passou" || echo "ERRO na volta do sistema"
@@ -172,7 +175,7 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   # kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava e a barra de título carregar.
   serial 'pacman -Q cxos-desktop' 's pacman -Syu --noconfirm' 'pacman -Q cxos-desktop | grep "\.r[0-9]"' \
     's pacman -S --noconfirm linux' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }
-  sleep 90; digitar "$SENHA"; tecla ret 30; foto 22-area-depois-de-atualizar
+  esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 22-area-depois-de-atualizar
   # shellcheck disable=SC2016 # o $(id -u) roda dentro da VM
   if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' \
     'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
