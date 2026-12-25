@@ -2,22 +2,38 @@
 
 Atualizado em 25/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
 
+## Testado em máquina virtual (passou)
+
+- Instalar em disco vazio, ao lado de um Windows falso (em computador novo e antigo) e em computador antigo (BIOS); ligar o pendrive em BIOS e UEFI.
+- Voltar a uma cópia do sistema, atualizar pelo endereço do Cx OS e atualizar o kernel.
+- Suspender e voltar, pendrive USB, impressora de rede sem driver, discos NTFS e exFAT, achar uma rede Wi-Fi simulada.
+
 ## Riscos para quem for instalar
 
-- **Atualizar pode tirar a barra de título das janelas.** O Cx OS ainda não tem repositório próprio. Quando a base atualizar o Hyprland, o complemento que desenha os botões de fechar e minimizar deixa de carregar. Dá para fechar com Alt+F4. A interface do Cx OS também não recebe atualizações por enquanto. Decisão pendente do dono: onde publicar os pacotes (D4 e D22).
 - **Secure Boot** precisa estar desligado.
 - **Ao lado do Windows:** testado só com um Windows falso (arquivos de boot e documentos). Antes, desligue a Inicialização Rápida do Windows e suspenda o BitLocker. Faça cópia dos seus arquivos.
-- **Voltar o sistema** (cópias em btrfs) está em teste na máquina virtual. Instalação manual em ext4 não tem cópias.
-- **Criptografia do disco:** NÃO TESTADA.
+- **Os pacotes de atualização não têm assinatura:** a proteção é o HTTPS e a conta do GitHub onde são publicados.
+- **Versão nova do Hyprland:** quando a base trocar a versão dele, o "Atualizar" para com um aviso até o Cx OS ser publicado de novo para ela. Nada é alterado.
+- **Criptografia do disco:** não testada.
+- A instalação manual em ext4 não tem cópias para voltar o sistema.
+- A primeira impressão numa impressora de rede recém-achada falhou uma vez em três ("arquivo inexistente"); imprimir de novo funcionou nas outras rodadas.
 - A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
 - O pacote Quickshell da base foi compilado para uma versão anterior do Qt e avisa que pode travar. Não travou nos testes.
 
-## Não testado
+## Não testado em computador real
 
-- Wi-Fi, Bluetooth, impressora, touchpad, brilho, bateria, suspensão, luz noturna, monitor externo.
-- Temperatura e ventoinha: a máquina virtual não tem sensor. Em um computador real, use Ajustes > Desempenho > Gravar 1 hora.
-- Computadores antigos (BIOS): a instalação em disco vazio passou em máquina virtual. Ao lado do Windows, nesse modo, não foi testada.
-- Placas NVIDIA: usa o driver livre (nouveau). O driver da NVIDIA não vem nem é oferecido ainda.
+Wi-Fi e Bluetooth de verdade, touchpad, brilho, bateria, suspensão com a tampa, luz noturna, monitor externo, temperatura e ventoinha (use Ajustes > Desempenho > Gravar 1 hora), som pela placa do computador.
+
+## Captura e gravação
+
+- A gravação pela placa de vídeo (mais leve) não tem prova; sem ela, grava pelo processador.
+- Microfone e dois monitores reais não têm prova.
+- Gravar uma janela grava a área que ela ocupa: se ela se mover, o vídeo não acompanha.
+- A seleção por retângulo fica dentro de um monitor ("Todos os monitores" captura tudo).
+
+## Placas NVIDIA
+
+Usam o driver livre (nouveau). O driver da NVIDIA não vem nem é oferecido ainda.
 
 ## Fora dos Ajustes por enquanto
 
@@ -25,11 +41,7 @@ Teclas de aderência, contas on-line (OneDrive e Google Drive: sem cliente inclu
 
 ## Teclado e leitor de tela
 
-Os botões da barra e das configurações rápidas ainda não se navegam só pelo teclado (o menu, o Alt+Tab e os Ajustes em parte sim). O leitor de tela não foi testado por quem usa um.
-
-## Discos e cartões
-
-NTFS e exFAT: leitura e escrita pelos drivers do kernel (NTFS também com ntfs-3g); escrita NÃO TESTADA.
+A barra se navega com Super + T e Super + B. O leitor de tela não foi testado por quem usa um.
 
 ## Programas do Windows
 
