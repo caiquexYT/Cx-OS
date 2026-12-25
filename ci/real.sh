@@ -22,6 +22,10 @@ confere "impressora de rede aparece sozinha e imprime" "$(grep '^IMPRESSORA' "$S
 # Wi-Fi simulado: a rede "CasaCx" deve aparecer nos Ajustes > Rede.
 tecla meta_l-ctrl-alt-n 8; foto 130-wifi; esperar '^WIFI:' 30 || true
 confere "Wi-Fi: a rede aparece" "$(grep '^WIFI:' "$S" | tail -1 | tr -d '\r')" 'CasaCx'
+# Conectar como a pessoa: botão "Conectar" da rede, a senha no campo e Enter.
+usar clicar 1382 386; for k in s e n h a minus d a minus c a s a; do tecla "$k" 0.2; done; tecla ret 20; foto 130b-wifi-conectado
+tecla meta_l-ctrl-alt-f7 3; esperar '^REDE:' 20 || true
+confere "Wi-Fi: conecta pela tela com a senha" "$(grep '^REDE:' "$S" | tail -1 | tr -d '\r')" 'wlan0:connected:CasaCx'
 tecla alt-f4 3
 
 # Suspender e voltar: o desktop continua e pede a senha.

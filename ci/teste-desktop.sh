@@ -50,6 +50,7 @@ hl.bind("SUPER + CTRL + ALT + F3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cx
 hl.bind("SUPER + CTRL + ALT + F4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
 hl.bind("SUPER + CTRL + ALT + F5", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo-cap"))
 hl.bind("SUPER + CTRL + ALT + F6", hl.dsp.exec_cmd("/usr/local/bin/cx-ocr"))
+hl.bind("SUPER + CTRL + ALT + F7", hl.dsp.exec_cmd("sh -c 'LC_ALL=C nmcli -t -f DEVICE,STATE,CONNECTION dev | grep ^wlan0 | sed s/^/REDE:\\ / >/dev/ttyS0'"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
