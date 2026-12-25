@@ -1,0 +1,53 @@
+# Grava em vídeo o Cx OS numa VM: a instalação pela ISO e o uso do desktop. O MP4 sai no registro,
+# em base64, entre VIDEO-BASE64 e FIM-VIDEO. Só lê o repositório.
+name: cx-os-video
+on:
+  workflow_dispatch:
+  push:
+    branches: [cx-os-video]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  uso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar disco de teste
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
+      - name: Instalar QEMU e ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick ffmpeg python3-pil fonts-dejavu-core
+          sudo chown -R "$USER" out
+      - name: Usar o Cx OS gravando a tela
+        run: TOUR=1 bash ci/leve.sh out/leve
+  instalacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar a ISO
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" archlinux:base-devel bash /repo/ci/construir.sh iso
+      - name: Instalar QEMU, firmware UEFI e ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools ffmpeg python3-pil fonts-dejavu-core
+          sudo chown -R "$USER" out
+      - name: Instalar gravando a tela
+        run: GRAVAR=1 bash ci/instalar-vm.sh out/iso

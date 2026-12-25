@@ -4,7 +4,7 @@
 set -euo pipefail
 D=$(realpath "${1:?pasta com root.img}")
 R="$D/resultado/desktop"; mkdir -p "$R"
-M=/tmp/cx-mon-leve; Q=/tmp/cx-qmp-leve; S="$R/serial.log"
+M=/tmp/cx-mon-leve; Q=/tmp/cx-qmp-leve; V=/tmp/cx-qmp-video; S="$R/serial.log"
 AQUI=$(dirname "$(realpath "$0")")
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0" \
@@ -13,7 +13,7 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -device virtio-tablet-pci -qmp "unix:$Q,server,nowait" \
   -audiodev none,id=som -device intel-hda -device hda-duplex,audiodev=som \
   -rtc base=2026-12-25T15:00:00 \
-  -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
+  -monitor "unix:$M,server,nowait" -qmp "unix:$V,server,nowait" -daemonize -pidfile "$M.pid"
 
 esperar() { for _ in $(seq "$2"); do grep -qE "$1" "$S" 2>/dev/null && return 0; sleep 2; done; echo "faltou: $1"; return 1; }
 monitor() { echo "$1" | socat - "UNIX-CONNECT:$M" >/dev/null; }
@@ -28,6 +28,11 @@ esperar '^CX-PRONTO' 150 || falhou=1
 ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r'); echo "$ratos"
 tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
+if [ -n "${TOUR:-}" ]; then
+  . "$AQUI/tour.sh"
+  kill "$(cat "$M.pid")" || true
+  exit 0
+fi
 foto 01-area
 tecla meta_l 5;    foto 02-menu
 digitar editor;    sleep 2; foto 03-busca

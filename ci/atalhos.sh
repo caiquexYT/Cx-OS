@@ -1,25 +1,7 @@
 # Trecho do leve.sh: cada opção do painel do dia e hora e cada atalho do Windows, um a um, conferindo
 # o que mudou na VM (cx-estado e cx-gravado escrevem na porta serial). "PASSOU"/"FALHOU" por linha.
 # shellcheck disable=SC2154
-ler() { # prefixo, tecla
-  local antes
-  antes=$(grep -c "^$1:" "$S" || true)
-  tecla "$2" 1
-  for _ in $(seq 10); do [ "$(grep -c "^$1:" "$S" || true)" -gt "$antes" ] && break; sleep 0.5; done
-  grep "^$1:" "$S" | tail -1 | tr -d '\r'
-}
-confere() { # nome, texto, padrão, [nao]
-  local achou=nao
-  grep -qE -- "$3" <<<"$2" && achou=sim
-  if { [ "${4:-}" = nao ] && [ $achou = nao ]; } || { [ -z "${4:-}" ] && [ $achou = sim ]; }; then
-    echo "PASSOU $1"
-  else
-    echo "FALHOU $1 :: $2"; falhou=1
-  fi
-}
-atalho() { confere "atalho: $1" "$(ler estado meta_l-ctrl-alt-e)" "$2" "${3:-}"; }
-gravado() { confere "relogio: $1" "$(ler gravado meta_l-ctrl-alt-a)" "$2" "${3:-}"; }
-toque() { usar clicar "$1" "$2"; }
+. "$AQUI/atalhos-funcoes.sh"
 
 # --- Painel do dia e hora (posições do painel aberto sobre o relógio no lugar de fábrica).
 tecla meta_l-ctrl-alt-c 10
@@ -48,6 +30,7 @@ toque 1401 785; gravado "cor branca" '"corTexto":"#ffffff"'
 toque 1465 785; gravado "cor azul" '"corTexto":"#3a6ea8"'; foto 95-azul
 toque 1463 826; gravado "outra cor pela barra" '"corTexto":"#[0-9a-f]{6}"'
 toque 1338 785; gravado "cor automática" '"corTexto":""'
+toque 1393 961 # "Voltar ao padrão": com o tamanho de fábrica, o painel abre onde o teste espera
 toque 60 700 # fecha o painel
 usar arrastar 960 420 500 220; gravado "arrastar muda de lugar" '"relogioX":0\.2'; foto 85-relogio-arrastado
 usar direito 500 220; sleep 1 # o painel abre ao lado do relógio: 461 à esquerda e 189 acima
@@ -95,14 +78,14 @@ tecla meta_l-shift-6 8; atalho "Super+Shift+6 abre outra calculadora" 'Calculato
 tecla meta_l-1 3
 tecla alt-esc 3;        atalho "Alt+Esc passa à próxima janela" 'janela=org\.gnome\.Nautilus' nao
 tecla meta_l-m 3;       atalho "Super+M minimiza tudo" '@1;' nao
-tecla meta_l-shift-m 3; atalho "Super+Shift+M restaura" '@-' nao
+tecla meta_l-shift-m 3; atalho "Super+Shift+M restaura" '@special:minimized' nao
 tecla meta_l-1 3
-tecla meta_l-home 3;    atalho "Super+Home minimiza as outras" '@-'
-tecla meta_l-home 3;    atalho "Super+Home de novo restaura" '@-' nao
+tecla meta_l-home 3;    atalho "Super+Home minimiza as outras" '@special:minimized'
+tecla meta_l-home 3;    atalho "Super+Home de novo restaura" '@special:minimized' nao
 tecla meta_l-d 3;       atalho "Super+D mostra a área de trabalho" '@1;' nao
 tecla meta_l-d 3;       atalho "Super+D de novo devolve" '@1;'
 usar baixar meta_l baixar comma; foto 99-espiando; usar soltar comma soltar meta_l
-atalho "Super+vírgula espia e devolve" '@-' nao
+atalho "Super+vírgula espia e devolve" '@special:minimized' nao
 tecla meta_l-1 3
 tecla meta_l-left 3;     atalho "Super+← metade esquerda" 'at=0,36 tam=960,996'
 tecla meta_l-right 3;    atalho "Super+→ metade direita" 'at=960,36 tam=960,996'
@@ -112,7 +95,7 @@ tecla meta_l-up 3;       atalho "Super+↑ maximiza" 'cheia=1'
 tecla meta_l-down 3;     atalho "Super+↓ restaura" 'cheia=0'
 tecla meta_l-shift-up 3; atalho "Super+Shift+↑ estica na altura" 'tam=[0-9]+,996'
 tecla meta_l-shift-down 3; atalho "Super+Shift+↓ volta ao normal" 'cheia=0'
-tecla meta_l-down 3;     atalho "Super+↓ de novo minimiza" '@-'
+tecla meta_l-down 3;     atalho "Super+↓ de novo minimiza" '@special:minimized'
 tecla meta_l-shift-m 3
 tecla meta_l-ctrl-d 3;     atalho "Super+Ctrl+D cria área de trabalho" 'area=2'
 tecla meta_l-ctrl-left 3;  atalho "Super+Ctrl+← volta" 'area=1'

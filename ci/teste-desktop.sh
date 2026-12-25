@@ -153,7 +153,7 @@ ln -sf /dev/null "$R/etc/systemd/system/systemd-timesyncd.service"
 # Para conferir os atalhos e o painel: o que está aberto e o que ficou gravado.
 cat > "$R/usr/local/bin/cx-estado" <<'SH'
 #!/bin/sh
-area=$(hyprctl activeworkspace | sed -n 's/^workspace ID \(-*[0-9]*\).*/\1/p')
+area=$(hyprctl activeworkspace | sed -n 's/^workspace \([^ ]*\) (.*/\1/p')
 janela=$(hyprctl activewindow | awk '$1=="class:"{c=$2} $1=="at:"{a=$2} $1=="size:"{s=$2} $1=="fullscreen:"{f=$2} END{print c" at="a" tam="s" cheia="f}')
 clientes=$(hyprctl clients | awk '$1=="workspace:"{w=$2} $1=="class:"{printf "%s@%s;", $2, w}')
 camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')

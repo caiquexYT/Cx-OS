@@ -7,7 +7,10 @@ set -euo pipefail
 D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
 ISO=$(ls "$D"/*.iso)
-M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst; SERIAL=/tmp/cx-serial
+M=/tmp/cx-mon-inst; Q=/tmp/cx-qmp-inst; V=/tmp/cx-qmp-video-inst; SERIAL=/tmp/cx-serial
+# GRAVAR=1: a instalação em disco vazio vira um vídeo (ci/video.sh).
+legenda() { :; }; fator() { :; }
+[ -n "${GRAVAR:-}" ] && [ "$MODO" = vazio ] && . "$AQUI/video.sh" || GRAVAR=
 if [ "$MODO" = lado ]; then
   R="$R/lado"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
   bash "$AQUI/windows-falso.sh" criar "$DISCO"
@@ -30,7 +33,7 @@ ligar() { # nome do registro, com ou sem pendrive
     -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -object "filter-dump,id=f0,netdev=net0,file=$R/$1.pcap" \
     -device virtio-tablet-pci -display none \
     -chardev "socket,id=ser,path=$SERIAL,server=on,wait=off,logfile=$R/$1.log" -serial chardev:ser \
-    -qmp "unix:$Q,server,nowait" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
+    -qmp "unix:$Q,server,nowait" -qmp "unix:$V,server,nowait" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
   sleep 5
   local tablet
   tablet=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r' | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
@@ -46,15 +49,21 @@ desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
 # O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
 SENHA=kx7qv2mn9p
 ligar instalacao iso
+[ -n "$GRAVAR" ] && { G=/tmp/cx-video-inst; gravar_comecar "$V"; }
+fator 5; legenda "Ligando o computador pela ISO do Cx OS (acelerado)"
 sleep 100;                          foto 01-ao-vivo
+fator 1; legenda "Cx OS ao vivo: nada no computador foi alterado"; sleep 4
 # A janela do instalador abre maximizada: "Próximo" (e "Instalar") ficam no canto de baixo, à direita.
 # A faixa da sessão ao vivo ocupa o topo, então as opções de disco começam mais abaixo.
 proximo() { usar clicar 1777 1006; sleep "${1:-5}"; }
+legenda "Instalar: primeiro, o relatório do computador"
 usar clicar 1868 24; sleep 8;       foto 02-compatibilidade # "Instalar", na faixa do topo
 tecla ret 40;                       foto 02-instalador
+legenda "Instalador: boas-vindas, local e teclado"
 proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
+legenda "Disco: apagar tudo (é o disco vazio de uma máquina virtual)"
 if [ "$MODO" = lado ]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
   usar clicar 208 156; sleep 8;      foto 06-lado
@@ -63,11 +72,14 @@ else
   usar clicar 208 156; sleep 3;      foto 06-apagar
 fi
 proximo 8;                          foto 07-usuarios
+legenda "Nome e senha de quem vai usar"
 digitar cx; tecla tab 1; tecla tab 1; tecla tab 1; digitar "$SENHA"; tecla tab 1; digitar "$SENHA"
 sleep 3;                            foto 08-usuarios-preenchido
 proximo 8;                          foto 09-resumo
+legenda "Para apagar, é preciso digitar o nome do disco"
 proximo 4;                          foto 10-confirmar
 digitar vda; tecla ret 20;          foto 11-instalando
+fator 12; legenda "Instalando (acelerado)"
 sleep 420;                          foto 12-fim
 desligar
 # Sem isto o job passa mesmo quando a instalação para no meio do assistente.
@@ -93,22 +105,29 @@ if [ "$MODO" = vazio ]; then
 fi
 
 ligar instalado
+fator 5; legenda "Ligando pelo disco, já instalado (acelerado)"
 sleep 75;                           foto 13-entrada
+fator 1; legenda "Tela de entrada: senha"
 digitar "$SENHA"; tecla ret 30;     foto 14-area
+legenda "Sistema instalado"; sleep 4
 usar clicar 673 1054; sleep 2;       foto 15-menu
+sleep 3
 
 # Voltar a como estava antes: remove um programa (o snap-pac copia o sistema), liga por essa cópia pelo
 # menu de inicialização, volta para ela e confere que o programa está de volta.
 serial() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
 parar_no_menu() { local i; for i in $(seq 25); do monitor "sendkey down"; sleep 1; done; }
 if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
+  legenda "Teste da volta: remover um programa (o sistema guarda uma cópia antes)"; fator 4
   serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's pacman -R --noconfirm gnome-calculator' \
     'snapper -c root list' 'sleep 40; s grep -c "@snapshots" /boot/grub/grub-btrfs.cfg' \
     's grep -m2 "submenu " /boot/grub/grub.cfg' 's systemctl reboot' || instalou=nao
+  fator 2; legenda "Menu de inicialização: ligar pela cópia de antes"
   parar_no_menu;                      foto 16-menu-de-inicio
   tecla end 2; tecla ret 4;           foto 17-copias
   tecla down 1; tecla down 1; tecla ret 3; foto 18-copia # a mais antiga: de antes de remover
   tecla down 1; tecla ret 80;         foto 19-ligado-pela-copia
+  fator 4; legenda "Ligado pela cópia: voltar o sistema para ela"
   # shellcheck disable=SC2016 # o $(...) roda dentro da VM
   serial 'findmnt -no FSTYPE / | grep -x overlay' 'pacman -Q gnome-calculator' \
     's /usr/lib/cxos/restaurar $(snapper -c root --csvout list --columns number,type | grep ",pre" | tail -1 | cut -d, -f1)' \
@@ -117,12 +136,16 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   digitar "$SENHA"; tecla ret 30;     foto 21-area-depois-de-voltar
   serial 'findmnt -no FSTYPE / | grep -x btrfs' 'pacman -Q gnome-calculator' 's btrfs subvolume list /' || instalou=nao
   [ "${instalou:-sim}" = sim ] && echo "VOLTA DO SISTEMA: passou" || echo "ERRO na volta do sistema"
+  fator 1; if [ "${instalou:-sim}" = sim ]; then legenda "✓ O programa removido voltou"; else legenda "✗ NÃO passou: a volta do sistema"; fi; sleep 6
+  [ -n "$GRAVAR" ] && { gravar_parar "$R/cx-os-instalacao.mp4"; GRAVAR=; }
   # Serviços que sobem sozinhos, portas abertas e a auditoria de segurança (Lynis, instalado só neste teste).
   serial 's systemctl --failed --no-pager' 'systemctl list-units --type=service --state=running --no-pager --plain | cut -d" " -f1' \
     's ss -tulnp | cut -c1-90' 's pacman -Sy --noconfirm --needed lynis >/dev/null' \
     's lynis audit system --quick --no-colors | grep -E "Hardening index|Warning|^  - " | head -60' \
     's grep -E "^(warning|suggestion)" /var/log/lynis-report.dat | cut -c1-200' || true
 fi
+# Se a instalação falhou antes do teste da volta, o vídeo sai mesmo assim, mostrando a falha.
+if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6; gravar_parar "$R/cx-os-instalacao.mp4"; fi
 desligar
 [ "$MODO" = vazio ] && python3 -I "$AQUI/rede.py" "$R"/instalacao.pcap "$R"/instalado.pcap
 
