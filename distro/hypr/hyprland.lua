@@ -2,6 +2,14 @@
 -- Escolhas feitas nos Ajustes (arquivo gerado pela interface; não existe no primeiro uso).
 pcall(dofile, os.getenv("HOME") .. "/.config/hypr/cxos-usuario.lua")
 local atalhos = cx_atalhos or {}
+-- Layout escolhido na instalação (o instalador grava o arquivo do X11); ABNT2 se não houver.
+local function teclado_do_sistema()
+  local f = io.open("/etc/X11/xorg.conf.d/00-keyboard.conf")
+  if not f then return "br" end
+  local texto = f:read("*a")
+  f:close()
+  return texto:match('Option%s+"XkbLayout"%s+"([^"]+)"') or "br"
+end
 local cores = cx_claro
     and { barra = "rgb(e8e4db)", texto = "rgb(1c1b19)", botao = "rgb(d2ccc0)", borda = "rgb(d2ccc0)" }
   or { barra = "rgb(24231f)", texto = "rgb(ece8e1)", botao = "rgb(3a3833)", borda = "rgb(3a3833)" }
@@ -20,7 +28,7 @@ hl.config({
   animations = { enabled = not cx_sem_animacao },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
-  input = { kb_layout = cx_teclado or "br", follow_mouse = 2, float_switch_override_focus = 0 },
+  input = { kb_layout = cx_teclado or teclado_do_sistema(), follow_mouse = 2, float_switch_override_focus = 0 },
 })
 
 hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true, center = true })

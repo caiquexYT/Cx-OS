@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Marca do Cx OS: desenho próprio. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 64" width="104" height="64" fill="none" stroke="#808080" stroke-width="10">
+  <path d="M 52 14.8 A 26 26 0 1 0 52 49.2"/>
+  <path d="M 66 10 L 98 54 M 98 10 L 66 54"/>
+</svg>

@@ -1,0 +1,106 @@
+diff --git a/src/libcalamaresui/ViewManager.cpp b/src/libcalamaresui/ViewManager.cpp
+index 0e8c4531c..c190ae02d 100644
+--- a/src/libcalamaresui/ViewManager.cpp
++++ b/src/libcalamaresui/ViewManager.cpp
+@@ -14,6 +14,7 @@
+ #include "ViewManager.h"
+ 
+ #include "Branding.h"
++#include "GlobalStorage.h"
+ #include "JobQueue.h"
+ #include "Settings.h"
+ 
+@@ -32,6 +33,7 @@
+ #include <QClipboard>
+ #include <QDialogButtonBox>
+ #include <QFile>
++#include <QInputDialog>
+ #include <QMessageBox>
+ #include <QMetaObject>
+ 
+@@ -331,7 +333,25 @@ ViewManager::next()
+         // Special case when the user clicks next on the very last page in a view phase
+         // and right before switching to an execution phase.
+         // Depending on Calamares::Settings, we show an "are you sure" prompt or not.
+-        if ( settings->showPromptBeforeExecution() && stepIsExecute( m_steps, m_currentStep + 1 ) )
++        const QStringList cxosDiscos = Calamares::JobQueue::instance()->globalStorage()->value( "cxosDiscos" ).toStringList();
++        if ( !cxosDiscos.isEmpty() && stepIsExecute( m_steps, m_currentStep + 1 ) )
++        {
++            // Cx OS: nada é escrito sem a pessoa digitar o nome dos discos que serão alterados.
++            const QString nomes = cxosDiscos.join( QStringLiteral( " " ) );
++            bool ok = false;
++            const QString digitado = QInputDialog::getText(
++                m_widget,
++                tr( "Confirmar alterações no disco" ),
++                tr( "O que está em %1 pode ser apagado, e isso não tem volta.\nPara continuar, digite: %1" ).arg( nomes ),
++                QLineEdit::Normal,
++                QString(),
++                &ok );
++            if ( !ok || digitado.simplified() != nomes )
++            {
++                return;
++            }
++        }
++        else if ( settings->showPromptBeforeExecution() && stepIsExecute( m_steps, m_currentStep + 1 ) )
+         {
+             QString title = settings->isSetupMode() ? tr( "Continue with Setup?", "@title" )
+                                                     : tr( "Continue with Installation?", "@title" );
+diff --git a/src/modules/partition/PartitionViewStep.cpp b/src/modules/partition/PartitionViewStep.cpp
+index f356c7168..410696195 100644
+--- a/src/modules/partition/PartitionViewStep.cpp
++++ b/src/modules/partition/PartitionViewStep.cpp
+@@ -682,11 +682,15 @@ checkForFilesystemConflicts( PartitionCoreModule* core )
+ void
+ PartitionViewStep::onLeave()
+ {
++    // Cx OS: antes de instalar, a pessoa confirma digitando o nome de cada disco que será alterado.
++    auto* gs = Calamares::JobQueue::instance()->globalStorage();
+     if ( m_widget->currentWidget() == m_choicePage )
+     {
+         m_choicePage->onLeave();
++        gs->insert( "cxosDiscos", m_core->cxosDiscosAlterados() );
+         return;
+     }
++    gs->insert( "cxosDiscos", m_core->cxosDiscosAlterados() );
+ 
+     const auto* branding = Calamares::Branding::instance();
+ 
+diff --git a/src/modules/partition/core/PartitionCoreModule.cpp b/src/modules/partition/core/PartitionCoreModule.cpp
+index d92c66f72..81b135c66 100644
+--- a/src/modules/partition/core/PartitionCoreModule.cpp
++++ b/src/modules/partition/core/PartitionCoreModule.cpp
+@@ -1173,6 +1173,20 @@ PartitionCoreModule::clearJobs( Device* device, Partition* partition )
+ }
+ 
+ 
++QStringList
++PartitionCoreModule::cxosDiscosAlterados() const
++{
++    QStringList discos;
++    for ( const auto* info : m_deviceInfos )
++    {
++        if ( info->isDirty() )
++        {
++            discos << info->device->deviceNode().section( QLatin1Char( '/' ), -1 );
++        }
++    }
++    return discos;
++}
++
+ bool
+ PartitionCoreModule::isDirty()
+ {
+diff --git a/src/modules/partition/core/PartitionCoreModule.h b/src/modules/partition/core/PartitionCoreModule.h
+index 08b92abab..d74fc1d51 100644
+--- a/src/modules/partition/core/PartitionCoreModule.h
++++ b/src/modules/partition/core/PartitionCoreModule.h
+@@ -226,6 +226,9 @@ public:
+ 
+     bool isDirty();  // true if there are pending changes, otherwise false
+ 
++    /// Cx OS: nomes (sda, nvme0n1...) dos discos com alterações pendentes.
++    QStringList cxosDiscosAlterados() const;
++
+     bool isVGdeactivated( LvmDevice* device );
+ 
+     /**

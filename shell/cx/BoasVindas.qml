@@ -24,7 +24,64 @@ Scope {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"${0%/*}\" && touch \"$0\"", marca]);
     }
 
-    // Na sessão ao vivo (pendrive) a pessoa vê o instalador, não as boas-vindas.
+    // Na sessão ao vivo (pendrive): instalar ou só experimentar.
+    LazyLoader {
+        id: aoVivo
+
+        active: Preferencias.aoVivo
+
+        FloatingWindow {
+            title: qsTr("Cx OS")
+            implicitWidth: 480
+            implicitHeight: 220
+            color: Tema.fundo
+
+            Paleta {
+                anchors.fill: parent
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 24
+                    spacing: 12
+
+                    Text {
+                        text: qsTr("Bem-vindo ao Cx OS")
+                        color: Tema.texto
+                        font.family: Tema.fonte.family
+                        font.pixelSize: 24
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Você está usando o Cx OS direto do pendrive. Nada no computador foi alterado.")
+                        wrapMode: Text.Wrap
+                        color: Tema.textoFraco
+                        font: Tema.fonte
+                    }
+
+                    RowLayout {
+                        Layout.alignment: Qt.AlignRight
+                        spacing: 8
+
+                        Button {
+                            text: qsTr("Só experimentar")
+                            onClicked: aoVivo.active = false
+                        }
+
+                        Button {
+                            highlighted: true
+                            text: qsTr("Instalar o Cx OS")
+                            onClicked: {
+                                Quickshell.execDetached(["sudo", "-E", "calamares"]);
+                                aoVivo.active = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Process {
         running: true
         command: ["sh", "-c", "[ -e \"$0\" ] || [ -d /run/archiso ]", root.marca]

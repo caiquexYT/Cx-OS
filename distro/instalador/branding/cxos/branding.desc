@@ -1,0 +1,31 @@
+---
+componentName: cxos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Cx OS"
+  shortProductName: "Cx OS"
+  version: "0.1"
+  shortVersion: "0.1"
+  versionedName: "Cx OS 0.1"
+  shortVersionedName: "Cx OS 0.1"
+  bootloaderEntryName: "Cx OS"
+  productUrl: https://github.com/caiquexYT/Cx-OS
+  supportUrl: https://github.com/caiquexYT/Cx-OS/issues
+  knownIssuesUrl: https://github.com/caiquexYT/Cx-OS/issues
+images:
+  productIcon: "logo.svg"
+  productLogo: "logo.svg"
+  productWelcome: "logo.svg"
+style:
+  SidebarBackground: "#1c1b19"
+  SidebarText: "#ece8e1"
+  SidebarTextCurrent: "#ffffff"
+  SidebarBackgroundCurrent: "#b4552d"
+slideshow: "show.qml"
+slideshowAPI: 2

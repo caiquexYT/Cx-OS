@@ -36,9 +36,9 @@ LABEL arch
 MENU LABEL Cx OS
 LINUX /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux
 INITRD /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img
-APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% quiet loglevel=3 %KERNEL_PARAMS%
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% copytoram=n quiet loglevel=3 %KERNEL_PARAMS%
 CFG
-sed -i 's/^title .*/title    Cx OS/; s/%ARCHISO_UUID% /%ARCHISO_UUID% quiet loglevel=3 /' "$P/efiboot/loader/entries/01-archiso-linux.conf"
+sed -i 's/^title .*/title    Cx OS/; s/%ARCHISO_UUID% /%ARCHISO_UUID% copytoram=n quiet loglevel=3 /' "$P/efiboot/loader/entries/01-archiso-linux.conf"
 
 sed -i 's/^iso_name=.*/iso_name="cxos"/
   s/^iso_label=.*/iso_label="CXOS_$(date +%Y%m)"/

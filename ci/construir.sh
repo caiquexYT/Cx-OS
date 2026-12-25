@@ -16,16 +16,19 @@ useradd -m montador
 echo 'montador ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/montador
 cp -r "$REPO" /home/montador/repo
 chown -R montador:montador /home/montador/repo /localrepo
-su montador -c 'cd /home/montador/repo/distro/pkg/cxos-desktop && PKGDEST=/localrepo makepkg -s --noconfirm'
+pacotes=(cxos-desktop)
+if [ "$MODO" = iso ]; then pacotes+=(calamares-cxos); fi
+for p in "${pacotes[@]}"; do
+  su montador -c "cd /home/montador/repo/distro/pkg/$p && PKGDEST=/localrepo makepkg -s --noconfirm"
+done
 repo-add /localrepo/cxos.db.tar.gz /localrepo/*.pkg.tar.zst
-sed -i 's/^#SigLevel.*/&/' /etc/pacman.conf
 printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = file:///localrepo\n' >> /etc/pacman.conf
 
 mapfile -t APPS < <(grep -vE '^\s*(#|$)' "$REPO/distro/apps.txt")
 
 if [ "$MODO" = iso ]; then
   bash "$REPO/distro/iso/perfil.sh" /prof
-  printf '%s\n' cxos-desktop "${APPS[@]}" >> /prof/packages.x86_64
+  printf '%s\n' cxos-desktop calamares-cxos "${APPS[@]}" >> /prof/packages.x86_64
   cp /etc/pacman.conf /prof/pacman.conf
   mkarchiso -v -w /work -o /out /prof >/out/resultado/mkarchiso.log 2>&1 || { tail -100 /out/resultado/mkarchiso.log; exit 1; }
   ( cd /out && sha256sum ./*.iso > resultado/SHA256SUMS && stat -c '%s %n' ./*.iso | tee resultado/iso-tamanho.txt )

@@ -1,0 +1,38 @@
+# Instalador gráfico do Cx OS: Calamares com o patch de confirmação do disco e a nossa configuração.
+pkgname=calamares-cxos
+pkgver=3.3.14
+pkgrel=1
+pkgdesc="Instalador do Cx OS (Calamares)"
+arch=(x86_64)
+url="https://github.com/calamares/calamares"
+license=(GPL-3.0-or-later)
+depends=(qt6-base qt6-svg qt6-declarative kpmcore kcoreaddons polkit-qt6 yaml-cpp libpwquality python
+  parted dosfstools e2fsprogs btrfs-progs ntfs-3g squashfs-tools rsync grub efibootmgr os-prober
+  greetd nftables sudo)
+makedepends=(git cmake extra-cmake-modules ninja qt6-tools)
+source=("calamares::git+https://github.com/calamares/calamares#tag=v$pkgver")
+sha256sums=(SKIP) # a tag é fixa
+
+prepare() {
+  cd calamares
+  git apply "$startdir/../../patches/calamares-disco.patch"
+}
+
+build() {
+  cmake -S calamares -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DWITH_QT6=ON -DBUILD_TESTING=OFF -DINSTALL_CONFIG=OFF \
+    -DSKIP_MODULES="dracut dracutlukscfg dummycpp dummyprocess dummypython finishedq interactiveterminal keyboardq localeq mkinitfs netinstall notesqml oemid openrcdmcryptcfg packagechooser packagechooserq plasmalnf preservefiles rawfs services-openrc summaryq tracking usersq welcomeq zfs zfshostid license"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  local i="$startdir/../../instalador"
+  install -d "$pkgdir/etc/calamares/modules" "$pkgdir/etc/calamares/branding/cxos" "$pkgdir/usr/share/cxos-instalador"
+  install -m644 "$i/settings.conf" "$pkgdir/etc/calamares/"
+  install -m644 "$i"/modules/*.conf "$pkgdir/etc/calamares/modules/"
+  install -m644 "$i"/branding/cxos/* "$pkgdir/etc/calamares/branding/cxos/"
+  install -m755 "$i/limpar.sh" "$i/final.sh" "$pkgdir/usr/share/cxos-instalador/"
+  install -m644 "$i/greetd.toml" "$i/nftables.conf" "$pkgdir/usr/share/cxos-instalador/"
+  install -Dm644 "$i/cxos-instalar.desktop" "$pkgdir/usr/share/applications/cxos-instalar.desktop"
+}

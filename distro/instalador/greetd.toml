@@ -1,0 +1,7 @@
+# Tela de entrada do Cx OS: um Hyprland só com o formulário de senha.
+[terminal]
+vt = 1
+
+[default_session]
+command = "start-hyprland -- -c /etc/xdg/cxos/entrada.lua"
+user = "greeter"

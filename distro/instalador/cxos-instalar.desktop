@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o Cx OS
+Comment=Instalar no computador
+Keywords=instalador;install;
+Exec=sudo -E calamares
+Icon=system-software-install
+Categories=System;
