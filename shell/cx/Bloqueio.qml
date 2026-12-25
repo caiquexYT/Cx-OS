@@ -1,5 +1,6 @@
 // Tela de bloqueio. Só trava; destravar é sempre com a senha (não há comando para isso).
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pam
@@ -51,11 +52,25 @@ Scope {
         WlSessionLockSurface {
             color: Tema.fundo
 
+            // Desfocado uma vez (a imagem não muda): não custa nada depois.
             Image {
+                id: papel
+
                 anchors.fill: parent
+                visible: GraphicsInfo.api === GraphicsInfo.Software
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: width
                 source: Preferencias.papel ? "file://" + Preferencias.papel : Quickshell.shellPath("assets/wallpaper.webp")
+            }
+
+            MultiEffect {
+                anchors.fill: papel
+                visible: !papel.visible
+                source: papel
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blur: 1
+                blurMax: 48
             }
 
             // Escurece o papel para o texto branco ter contraste em qualquer foto.

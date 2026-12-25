@@ -47,7 +47,7 @@ ligar instalacao iso
 sleep 100;                          foto 01-ao-vivo
 # A janela do instalador abre maximizada: "Próximo" (e "Instalar") ficam no canto de baixo, à direita.
 proximo() { usar clicar 1777 1006; sleep "${1:-5}"; }
-usar clicar 1130 590; sleep 40;     foto 02-instalador
+usar clicar 1868 24; sleep 40;      foto 02-instalador # "Instalar", na faixa do topo
 proximo;                            foto 03-local
 proximo;                            foto 04-teclado
 proximo 15;                         foto 05-particao
