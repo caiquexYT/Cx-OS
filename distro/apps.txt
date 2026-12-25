@@ -18,3 +18,16 @@ cups
 system-config-printer
 gnome-system-monitor
 gnome-characters
+# Celular e câmera no USB, pastas do Windows na rede, iPhone.
+gvfs-mtp
+gvfs-gphoto2
+gvfs-afc
+gvfs-smb
+usbmuxd
+# Arquivos .rar e .7z no gerenciador de arquivos; "abrir com o padrão" para outros programas.
+7zip
+xdg-utils
+# Fontes com as mesmas medidas de Arial, Times, Calibri e Cambria: documentos do Windows não desarrumam.
+ttf-liberation
+ttf-carlito
+ttf-caladea

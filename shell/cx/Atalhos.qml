@@ -22,6 +22,7 @@ Scope {
     required property var copiados
     required property var menuRapido
     required property var modelos
+    required property var captura
     readonly property var musica: Mpris.players.values[0] ?? null
 
     // Super+1 a 0 e Super+Shift+1 a 0.
@@ -77,6 +78,20 @@ Scope {
         name: "bandeja"
         description: qsTr("Andar pelos ícones perto do relógio")
         onPressed: Janelas.focarBarra(true)
+    }
+
+    // Captura e gravação (os nomes são os mesmos dos atalhos trocáveis em Ajustes).
+    Instantiator {
+        model: [["captura", qsTr("Capturar a tela"), () => root.captura.abrir("foto", "")], ["capturaPrint", qsTr("Capturar a tela (PrtScn)"), () => root.captura.abrir("foto", "")], ["telaInteira", qsTr("Salvar a tela inteira"), () => root.captura.tela()], ["janelaAtiva", qsTr("Capturar a janela em uso"), () => root.captura.janela()], ["janelaEscolher", qsTr("Escolher uma janela para capturar"), () => root.captura.abrir("foto", "janela")], ["gravarArea", qsTr("Gravar uma área"), () => root.captura.abrir("video", "")], ["painelGravacao", qsTr("Painel de gravação"), () => root.captura.painelGravacao.alternar()], ["gravacaoRapida", qsTr("Começar ou encerrar a gravação"), () => root.captura.gravacaoRapida()], ["microfoneGravacao", qsTr("Microfone da gravação"), () => root.captura.gravador.alternarMicrofone()], ["ultimosMomentos", qsTr("Salvar os últimos momentos"), () => root.captura.gravador.salvarUltimos()], ["textoImagem", qsTr("Copiar texto da tela"), () => root.captura.abrir("texto", "")]]
+
+        GlobalShortcut {
+            required property var modelData
+
+            appid: "cxos"
+            name: modelData[0]
+            description: modelData[1]
+            onPressed: modelData[2]()
+        }
     }
 
     GlobalShortcut {

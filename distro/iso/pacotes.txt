@@ -3,6 +3,10 @@ base
 linux
 linux-firmware
 linux-firmware-marvell
+# Computadores de verdade: som em notebooks Intel recentes, canais de Wi-Fi de 5 GHz e vídeo acelerado.
+sof-firmware
+wireless-regdb
+intel-media-driver
 mkinitcpio
 mkinitcpio-archiso
 syslinux

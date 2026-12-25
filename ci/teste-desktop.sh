@@ -44,6 +44,12 @@ hl.bind("SUPER + CTRL + ALT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-impressora"
 hl.bind("SUPER + CTRL + ALT + N", hl.dsp.exec_cmd("/usr/local/bin/cx-wifi"))
 hl.bind("SUPER + CTRL + ALT + V", hl.dsp.exec_cmd("/usr/local/bin/cx-suspender"))
 hl.bind("SUPER + CTRL + ALT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-arquivos"))
+hl.bind("SUPER + CTRL + ALT + F1", hl.dsp.exec_cmd("/usr/local/bin/cx-cap"))
+hl.bind("SUPER + CTRL + ALT + F2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
+hl.bind("SUPER + CTRL + ALT + F3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
+hl.bind("SUPER + CTRL + ALT + F4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
+hl.bind("SUPER + CTRL + ALT + F5", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo-cap"))
+hl.bind("SUPER + CTRL + ALT + F6", hl.dsp.exec_cmd("/usr/local/bin/cx-ocr"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -231,6 +237,39 @@ done
 echo CX-ARQUIVOS
 SH
 chmod 755 "$R/usr/local/bin/cx-arquivos"
+# Capturas e gravações (ci/captura.sh): quantas há, a última gravação (duração, áudio, volume) e o estado.
+cat > "$R/usr/local/bin/cx-cap" <<'SH'
+#!/bin/sh
+f="$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela"; v="$(xdg-user-dir VIDEOS)/Cx OS/Gravações de tela"
+ultimo=$(ls -t "$v"/*.mp4 2>/dev/null | head -1)
+dur= som= vol=
+if [ -n "$ultimo" ]; then
+  dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$ultimo" | cut -d. -f1)
+  som=$(ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$ultimo" | tr '\n' ',')
+  vol=$(ffmpeg -hide_banner -nostdin -i "$ultimo" -vn -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-\?[0-9]*\).*/\1/p')
+fi
+camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')
+echo "cap: fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
+SH
+cat > "$R/usr/local/bin/cx-editar" <<'SH'
+#!/bin/sh
+f=$(ls -t "$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela"/* | head -1)
+qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura editar "$f"
+SH
+cat > "$R/usr/local/bin/cx-fundo-cap" <<'SH'
+#!/bin/sh
+n=$(cat /tmp/cx-fundo-n 2>/dev/null || echo 0); echo $((n + 1)) >/tmp/cx-fundo-n
+[ "$n" = 0 ] && v=true || v=false
+qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura segundoPlano "$v"
+SH
+cat > "$R/usr/local/bin/cx-ocr" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+ffmpeg -loglevel error -y -f lavfi -i color=white:s=900x90 -vf "drawtext=fontfile=$(fc-match -f '%{file}' Inter):text='Ação e informação no Cx OS em 2026':fontcolor=black:fontsize=30:x=20:y=28" -frames:v 1 /tmp/ocr.png
+echo "OCR: $(cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
+echo "DICIONARIO: $(ls /usr/share/hunspell/pt_BR.dic 2>/dev/null) IDIOMAS: $(tesseract --list-langs 2>&1 | tr '\n' ' ')"
+SH
+chmod 755 "$R"/usr/local/bin/cx-cap "$R"/usr/local/bin/cx-editar "$R"/usr/local/bin/cx-fundo-cap "$R"/usr/local/bin/cx-ocr
 chmod 755 "$R"/usr/local/bin/cx-pendrive "$R"/usr/local/bin/cx-impressora "$R"/usr/local/bin/cx-wifi "$R"/usr/local/bin/cx-suspender
 # Relógio fixo (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
 ln -sf /dev/null "$R/etc/systemd/system/systemd-timesyncd.service"
@@ -242,7 +281,7 @@ janela=$(hyprctl activewindow | awk '$1=="class:"{c=$2} $1=="at:"{a=$2} $1=="siz
 clientes=$(hyprctl clients | awk '$1=="workspace:"{w=$2} $1=="class:"{printf "%s@%s;", $2, w}')
 camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')
 som=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>&1 | tr '\n' ' '); mic=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ 2>&1 | tr '\n' ' ')
-capturas=$(ls "$(xdg-user-dir PICTURES)/Capturas" 2>/dev/null | wc -l)
+capturas=$(ls "$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela" 2>/dev/null | wc -l)
 echo "estado: area=$area janela=$janela clientes=$clientes camadas=$camadas som=$som mic=$mic capturas=$capturas" >/dev/ttyS0
 SH
 printf '%s\n' '#!/bin/sh' 'printf "gravado: %s\n" "$(tr -d "\n " < "$HOME/.config/cxos/ajustes.json")" >/dev/ttyS0' > "$R/usr/local/bin/cx-gravado"

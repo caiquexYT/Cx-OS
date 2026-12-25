@@ -16,7 +16,7 @@ ColumnLayout {
 
     Process {
         running: true
-        command: ["sh", "-c", "find \"$(xdg-user-dir PICTURES 2>/dev/null || echo \"$HOME/Imagens\")\" /usr/share/backgrounds -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path '*/Capturas/*' 2>/dev/null | head -40"]
+        command: ["sh", "-c", "find \"$(xdg-user-dir PICTURES 2>/dev/null || echo \"$HOME/Imagens\")\" /usr/share/backgrounds -maxdepth 2 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path '*/Capturas*'  2>/dev/null | head -40"]
         stdout: StdioCollector {
             onStreamFinished: fundos.fotos = text.trim().split("\n").filter(l => l)
         }

@@ -176,6 +176,16 @@ Scope {
         function painel(): void {
             painel.alternar();
         }
+        function fundo(): void {
+            gravador.ajustarFundo(captura.monitorAtual());
+        }
+        function segundoPlano(liga: bool): void {
+            Preferencias.fundoLigado = liga;
+            gravador.ajustarFundo(captura.monitorAtual());
+        }
+        function pausar(): void {
+            gravador.pausarOuContinuar();
+        }
         function rapida(): void {
             captura.gravacaoRapida();
         }
@@ -185,4 +195,11 @@ Scope {
     }
 
     readonly property var painelGravacao: painel
+
+    // Gravação em segundo plano ligada nos Ajustes: volta junto com a interface.
+    Timer {
+        interval: 6000
+        running: Preferencias.fundoLigado
+        onTriggered: gravador.ajustarFundo(captura.monitorAtual())
+    }
 }

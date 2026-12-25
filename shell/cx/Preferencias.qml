@@ -100,6 +100,25 @@ Singleton {
     property alias tituloCentro: dados.tituloCentro
     property alias modeloAtual: dados.modeloAtual
     property alias modelos: dados.modelos // [{ id, nome, valores }]
+    // Captura e gravação de tela.
+    property alias capModo: dados.capModo // "retangulo", "livre", "janela" ou "tela"
+    property alias capFormato: dados.capFormato // "png" ou "jpg"
+    property alias capSalvar: dados.capSalvar
+    property alias capCopiar: dados.capCopiar
+    property alias capPasta: dados.capPasta // vazio = Imagens/Cx OS/Capturas de tela
+    property alias capAtraso: dados.capAtraso
+    property alias gravFps: dados.gravFps
+    property alias gravQualidade: dados.gravQualidade
+    property alias gravAltura: dados.gravAltura // 0 = a resolução da tela
+    property alias gravCodec: dados.gravCodec
+    property alias gravFormato: dados.gravFormato
+    property alias gravSistema: dados.gravSistema
+    property alias gravMic: dados.gravMic
+    property alias gravPasta: dados.gravPasta // vazio = Vídeos/Cx OS/Gravações de tela
+    property alias fundoLigado: dados.fundoLigado // gravação em segundo plano, desligada por padrão
+    property alias fundoSegundos: dados.fundoSegundos
+    property alias textoIdioma: dados.textoIdioma
+    readonly property int tituloPixels: ({ pequena: 30, normal: 36, grande: 44 })[tituloAltura] ?? 36
     readonly property var fontes: ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"] // todas vêm instaladas
 
     // Valores de fábrica dos atalhos que a pessoa pode trocar (hyprland.lua usa os mesmos).
@@ -108,7 +127,18 @@ Singleton {
             bloquear: "SUPER + L",
             area: "SUPER + D",
             visaoGeral: "SUPER + Tab",
-            ajustes: "SUPER + I"
+            ajustes: "SUPER + I",
+            captura: "SUPER + SHIFT + S",
+            capturaPrint: "Print",
+            telaInteira: "SUPER + Print",
+            janelaAtiva: "ALT + Print",
+            janelaEscolher: "SUPER + ALT + Print",
+            gravarArea: "SUPER + SHIFT + R",
+            painelGravacao: "SUPER + G",
+            gravacaoRapida: "SUPER + ALT + R",
+            microfoneGravacao: "SUPER + ALT + M",
+            ultimosMomentos: "SUPER + ALT + G",
+            textoImagem: "SUPER + SHIFT + T"
         })
 
     // Cor de destaque: valor usado pela interface e o nome que os apps (libadwaita) entendem (design/tokens.json).
@@ -335,7 +365,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${({ pequena: 30, normal: 36, grande: 44 })[tituloAltura]}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -499,6 +529,23 @@ Singleton {
             property bool tituloCentro: false
             property string modeloAtual: "escuro"
             property var modelos: []
+            property string capModo: "retangulo"
+            property string capFormato: "png"
+            property bool capSalvar: true
+            property bool capCopiar: true
+            property string capPasta: ""
+            property int capAtraso: 0
+            property int gravFps: 30
+            property string gravQualidade: "media"
+            property int gravAltura: 0
+            property string gravCodec: "h264"
+            property string gravFormato: "mp4"
+            property bool gravSistema: true
+            property bool gravMic: false
+            property string gravPasta: ""
+            property bool fundoLigado: false
+            property int fundoSegundos: 60
+            property string textoIdioma: "por+eng"
         }
     }
 

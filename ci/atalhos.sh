@@ -121,7 +121,7 @@ tecla meta_l-dot 10;      atalho "Super+ponto abre os emojis" 'janela=org\.gnome
 tecla ctrl-shift-esc 10;  atalho "Ctrl+Shift+Esc abre o gerenciador de tarefas" 'janela=(org\.gnome\.SystemMonitor|gnome-system-monitor)'; foto 101-tarefas; tecla alt-f4 3
 capturas() { ler estado meta_l-ctrl-alt-e | sed -n 's/.*capturas=\([0-9]*\).*/\1/p'; }
 tecla meta_l-1 3
-n=$(capturas); tecla print 3; atalho "PrtScn pede uma área" 'selection'; usar arrastar 200 200 600 500
+n=$(capturas); tecla print 4; atalho "PrtScn abre a tela de captura" 'camadas=[^=]*cxos-selecao'; usar arrastar 200 200 600 500; tecla ret 3
 atalho "PrtScn guarda a área" "capturas=$((n + 1))\$"
 tecla meta_l-print 4; atalho "Super+PrtScn guarda a tela" "capturas=$((n + 2))\$"
 tecla alt-print 4;    atalho "Alt+PrtScn guarda a janela" "capturas=$((n + 3))\$"

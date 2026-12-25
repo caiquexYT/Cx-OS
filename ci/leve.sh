@@ -147,6 +147,7 @@ tecla meta_l-ctrl-alt-t 12; tecla meta_l-v 3; foto 82-copiados; tecla esc 2
 tecla meta_l-shift-s 2; usar arrastar 200 200 800 600; sleep 3; foto 83-captura
 . "$AQUI/atalhos.sh"
 . "$AQUI/real.sh"
+. "$AQUI/captura.sh"
 tecla meta_l-ctrl-alt-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true

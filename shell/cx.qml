@@ -11,6 +11,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import qs.cx
+import qs.cx.captura
 
 ShellRoot {
     Variants {
@@ -53,6 +54,7 @@ ShellRoot {
         }
     }
 
+    Captura { id: capturaDeTela }
     MenuRelogio { id: menuDoRelogio }
     Modelos { id: modelosVisuais; ajustes: janelaAjustes }
     MenuRapido { id: menuRapido; bloqueio: telaBloqueio; ajustes: janelaAjustes }
@@ -74,5 +76,5 @@ ShellRoot {
     BoasVindas { id: primeiraVez }
     Compatibilidade { id: esteComputador }
     ProgramaWindows { id: programaDoWindows }
-    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; programaWindows: programaDoWindows; rapidas: painelRapido; central: centralAvisos; copiados: historico; menuRapido: menuRapido; modelos: modelosVisuais }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; programaWindows: programaDoWindows; rapidas: painelRapido; central: centralAvisos; copiados: historico; menuRapido: menuRapido; modelos: modelosVisuais; captura: capturaDeTela }
 }

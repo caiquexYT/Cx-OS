@@ -17,6 +17,7 @@ LazyLoader {
         { id: "som", grupo: qsTr("Sistema"), icone: "volume_up", nome: qsTr("Som"), termos: "volume microfone alto-falante" },
         { id: "notificacoes", grupo: qsTr("Sistema"), icone: "notifications", nome: qsTr("Notificações"), termos: "avisos não incomodar perturbe central tempo" },
         { id: "energia", grupo: qsTr("Sistema"), icone: "battery_full", nome: qsTr("Energia"), termos: "bateria suspender bloquear desempenho" },
+        { id: "captura", grupo: qsTr("Sistema"), icone: "screenshot_region", nome: qsTr("Captura e gravação"), termos: "captura print screenshot gravar tela vídeo microfone som atalho ocr texto pasta" },
         { id: "armazenamento", grupo: qsTr("Sistema"), icone: "hard_drive", nome: qsTr("Armazenamento"), termos: "disco espaço lixeira limpar" },
         { id: "desempenho", grupo: qsTr("Sistema"), icone: "speed", nome: qsTr("Desempenho"), termos: "lento travando quente esquentando temperatura memória processador" },
         { id: "bluetooth", grupo: qsTr("Dispositivos"), icone: "bluetooth", nome: qsTr("Bluetooth"), termos: "parear fone" },
@@ -55,6 +56,7 @@ LazyLoader {
             som: pg_som,
             notificacoes: pg_notificacoes,
             energia: pg_energia,
+            captura: pg_captura,
             armazenamento: pg_armazenamento,
             desempenho: pg_desempenho,
             bluetooth: pg_bluetooth,
@@ -91,6 +93,7 @@ LazyLoader {
         Component { id: pg_som; AjSom {} }
         Component { id: pg_notificacoes; AjNotificacoes {} }
         Component { id: pg_energia; AjEnergia {} }
+        Component { id: pg_captura; AjCaptura {} }
         Component { id: pg_armazenamento; AjArmazenamento {} }
         Component { id: pg_desempenho; AjDesempenho {} }
         Component { id: pg_bluetooth; AjBluetooth {} }

@@ -13,6 +13,7 @@ Rectangle {
     property bool apagado: false
     property bool esquerda: false // conteúdo alinhado à esquerda, como item de menu
     property string nome: rotulo // lido pelo leitor de tela
+    property int larguraRotulo: 160
 
     Accessible.role: Accessible.Button
     Accessible.name: nome
@@ -63,7 +64,7 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: botao.rotulo !== ""
-            width: Math.min(implicitWidth, 160)
+            width: Math.min(implicitWidth, botao.larguraRotulo)
             elide: Text.ElideRight
             text: botao.rotulo
             color: Tema.texto
