@@ -11,6 +11,15 @@ O Cx OS não coleta nem envia dados. Não há telemetria, conta Cx nem relatóri
 | Medição de desempenho | arquivo em Documentos, só quando você pede | mandar a quem for ajudar | apagar o arquivo |
 
 ## Com quem o computador fala
-Procurar atualizações e a Loja acessam os servidores da base (Arch Linux) e do Flathub, que veem seu endereço IP. A hora é acertada por NTP. O Firefox vem sem telemetria, mas os termos da Mozilla valem. A lista completa, medida na máquina virtual, entra aqui depois do próximo teste.
+Procurar atualizações e a Loja acessam os servidores da base (Arch Linux) e do Flathub, que veem seu endereço IP. O Firefox vem sem telemetria, mas os termos da Mozilla valem.
+
+Medido na máquina virtual em 25/12/2026, capturando a rede durante a instalação e o primeiro uso do sistema instalado, sem ninguém abrir programa:
+
+| Endereço | Para quê |
+|---|---|
+| ping.archlinux.org | o NetworkManager testa se há internet |
+| pool.ntp.org | acertar o relógio |
+| dl.flathub.org | catálogo de programas (qual componente faz a busca: NÃO VERIFICADO) |
+| redirect.archlinux.org | visto só na sessão do pendrive (motivo: NÃO VERIFICADO) |
 
 Para a LGPD: não há tratamento de dados pelo projeto, porque nada sai do computador para ele. Revisão jurídica: NÃO FEITA.
