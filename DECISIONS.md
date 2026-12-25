@@ -272,6 +272,14 @@ Todas as janelas usam a mesma barra de título (hyprbars), na cor da barra dos a
 
 Barra e menu: entre barra no estilo Windows 11 e dock no estilo Mac (prévias), você escolheu a do Windows 11 em 25/12.
 
+## D29. Ajustes completos, sem terminal
+
+Pedido em 25/12: configurações completas, em que dê para mudar tudo. 24 seções em grupos (Sistema, Dispositivos, Rede, Personalização, Apps, Contas, Geral), com busca. O que pede administrador usa o pedido de senha do sistema (polkit); senhas vão pela entrada do comando, nunca pela linha de comando. Entram: nautilus, gnome-software com Flatpak (o Flathub é adicionado na primeira entrada, o que faz um acesso a flathub.org), hyprsunset (luz noturna), cups e system-config-printer.
+
+Ficaram de fora: instalar driver de placa de vídeo, leitor de tela, teclas de aderência, contas on-line, controle dos pais, cópia de segurança e restauração, rede com IP manual, importar arquivo de VPN e papel de parede escolhido em qualquer pasta (só a pasta Imagens).
+
+Só dá para testar em computador real: Wi-Fi, ponto de acesso, Bluetooth, impressora, touchpad, brilho, bateria, suspensão, luz noturna com GPU, monitor externo.
+
 ## Componentes do desktop
 
 | Componente | De onde vem |
@@ -281,7 +289,7 @@ Barra e menu: entre barra no estilo Windows 11 e dock no estilo Mac (prévias), 
 | Barra inferior | código novo sobre os serviços do shell |
 | Menu de apps com busca | launcher do shell, redesenhado |
 | Bandeja, relógio, notificações, OSD, bloqueio, papel de parede | shell |
-| Configurações | app `nexus` do shell; faltam Tela, Energia, Atalhos, Apps padrão e Atualizações |
+| Configurações | Ajustes próprio, 24 seções (D29) |
 | Alt+Tab, mostrar área de trabalho, visão geral | código novo |
 | Boas-vindas | código novo |
 | Autenticação | diálogo novo sobre o Polkit do Quickshell |
