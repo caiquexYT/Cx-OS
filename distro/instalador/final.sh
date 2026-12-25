@@ -9,6 +9,14 @@ sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' /etc/avahi/avahi-da
 pacman-key --init
 pacman-key --populate archlinux
 pacman -Rns --noconfirm calamares-cxos mkinitcpio-archiso syslinux memtest86+ memtest86+-efi
+# O GRUB não lê, no btrfs, um arquivo que termina num "buraco" (o instalador copia com rsync -S, que os cria):
+# o sistema instalado parava no menu com "fim de arquivo prematuro". Regrava inteiro o que o GRUB carrega
+# (/boot) e a origem do kernel, que um hook do pacman copia para /boot.
+for f in /usr/lib/modules/*/vmlinuz /boot/*; do
+  [ -f "$f" ] || continue
+  cp --reflink=never --sparse=never -p "$f" "$f.cxos"
+  mv "$f.cxos" "$f"
+done
 # Cópias do sistema antes de cada mudança (snap-pac), com volta pelo menu de inicialização. Só em btrfs
 # com o subvolume próprio das cópias (instalação manual em ext4 fica sem). Depois da remoção acima, para
 # a primeira cópia ser do sistema já pronto.

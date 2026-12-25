@@ -399,3 +399,6 @@ Um modelo guarda tudo o que muda o visual (cores, fundo, dia e hora, barra, jane
 
 O arquivo de ajustes é gravado na hora (`blockWrites`) e uma vez por leva de mudanças. Em segundo plano, o Quickshell 0.3.2, ao começar uma gravação com outra em andamento, relê a anterior e desfazia parte das mudanças: "Voltar ao padrão", trocar de modelo e excluir modelo ficavam pela metade. Achado pelas conferências na VM.
 
+
+## D40. Kernel sem "buracos" no disco instalado (25/12)
+O sistema instalado em btrfs parava no menu do GRUB (`fim de arquivo prematuro /@/boot/vmlinuz-linux`). Causa medida no CI com `grub-fstest` (GRUB 2:2.16-1): um arquivo terminando em bloco não alocado, como o que o `rsync -S` do Calamares grava, não é lido pelo GRUB; a compressão não influi. `final.sh` regrava sem buracos `/boot/*` e `/usr/lib/modules/*/vmlinuz`. Antes as instalações de teste caíam em ext4 e o problema não aparecia.
