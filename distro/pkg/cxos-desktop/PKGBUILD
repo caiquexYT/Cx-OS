@@ -10,7 +10,7 @@ depends=(
   hyprland quickshell qt6-base qt6-declarative qt6-imageformats qt6-svg qt6-wayland mesa
   pipewire wireplumber pipewire-pulse pipewire-alsa
   networkmanager bluez upower power-profiles-daemon brightnessctl hypridle polkit greetd
-  libnotify xkeyboard-config pacman-contrib pciutils
+  libnotify xkeyboard-config pacman-contrib pciutils zram-generator
   ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 )
