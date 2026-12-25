@@ -52,6 +52,7 @@ desligar
 # Sem isto o job passa mesmo quando a instalação para no meio do assistente.
 usado=$(du -k /tmp/disco.qcow2 | cut -f1)
 [ "$usado" -gt 2000000 ] || { instalou=nao; echo "ERRO a instalação não gravou o sistema no disco ($usado KiB)"; }
+if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
 
 ligar instalado
 sleep 75;                           foto 13-entrada

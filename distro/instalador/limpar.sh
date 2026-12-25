@@ -9,3 +9,6 @@ rm -f /etc/mkinitcpio.conf.d/archiso.conf \
   '/etc/systemd/system/etc-pacman.d-gnupg.mount' \
   /etc/pacman.d/hooks/uncomment-mirrors.hook /etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook
 echo 'root:!' | chpasswd -e # root sem senha utilizável
+# A conta da sessão ao vivo veio junto na cópia: não pode sobrar no computador (e o nome fica livre).
+# -f porque, no chroot, o userdel vê os processos da própria sessão ao vivo.
+if getent passwd cx >/dev/null; then userdel -rf cx; fi
