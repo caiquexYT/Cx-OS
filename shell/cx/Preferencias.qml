@@ -5,6 +5,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 
 Singleton {
     id: root
@@ -14,10 +15,18 @@ Singleton {
     readonly property string config: `${Quickshell.env("HOME")}/.config`
     readonly property string comando: `qs -p ${Quickshell.shellPath("cx.qml")} ipc call`
 
-    property alias escuro: dados.escuro
+    property alias tema: dados.tema // "auto" (claro de dia, escuro das 18h às 6h), "claro" ou "escuro"
+    readonly property bool escuro: tema === "escuro" || (tema === "auto" && (hora.hours < 6 || hora.hours >= 18))
     property alias papel: dados.papel
-    property alias transparencia: dados.transparencia
-    property alias reduzirMovimento: dados.reduzirMovimento
+    property alias material: dados.material // "solido", "tingido" ou "vidro"
+    property alias movimento: dados.movimento // "normal", "reduzido" ou "nenhum"
+    // Economia automática: bateria abaixo de 20% ou pouca memória livre desligam o vidro e encurtam o movimento.
+    property bool poucaMemoria: false
+    readonly property bool economia: poucaMemoria || (UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < 0.2)
+    readonly property string materialAtivo: economia && material === "vidro" ? "solido" : material
+    readonly property string movimentoAtivo: economia && movimento === "normal" ? "reduzido" : movimento
+    readonly property bool reduzirMovimento: movimentoAtivo !== "normal"
+    property color corPapel: destaque // cor média do papel de parede, para o material tingido
     property alias teclado: dados.teclado
     property alias bloquearMin: dados.bloquearMin
     property alias telaMin: dados.telaMin
@@ -52,8 +61,8 @@ Singleton {
             ajustes: "SUPER + I"
         })
 
-    // Cor de destaque: valor usado pela interface e o nome que os apps (libadwaita) entendem.
-    readonly property var destaques: [["#2f6bd8", "blue", qsTr("Azul")], ["#7b57c9", "purple", qsTr("Roxo")], ["#c94a64", "pink", qsTr("Rosa")], ["#c4612a", "orange", qsTr("Laranja")], ["#2f8a4a", "green", qsTr("Verde")], ["#5b6472", "slate", qsTr("Cinza")]]
+    // Cor de destaque: valor usado pela interface e o nome que os apps (libadwaita) entendem (design/tokens.json).
+    readonly property var destaques: Tokens.destaques
 
     function mudar(chave, objeto) {
         root[chave] = Object.assign({}, root[chave], objeto);
@@ -98,7 +107,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${!transparencia}`, `cx_sem_animacao = ${reduzirMovimento}`, `cx_entrada = ${lua(entrada)}`, `cx_cursor = ${cursorTamanho}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cursor = ${cursorTamanho}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -117,11 +126,48 @@ Singleton {
 
     Component.onCompleted: preparar.running = true
 
+    property bool pronto: false
+    onEscuroChanged: if (pronto) aplicarTema()
+    onMovimentoAtivoChanged: if (pronto) aplicarHyprland()
+    onMaterialAtivoChanged: if (pronto) aplicarHyprland()
+    onEconomiaChanged: {
+        if (economia && pronto)
+            Quickshell.execDetached(["notify-send", qsTr("Economia ligada"), qsTr("Pouca bateria ou memória: vidro e animações reduzidos até melhorar.")]);
+    }
+
+    SystemClock {
+        id: hora
+
+        precision: SystemClock.Hours
+    }
+
+    // Só lê a memória uma vez por minuto; abaixo de 10% livre conta como pouca.
+    FileView {
+        id: meminfo
+
+        path: "/proc/meminfo"
+        printErrors: false
+        onLoaded: {
+            const t = text();
+            const n = c => Number(t.match(new RegExp(c + ":\\s+(\\d+)"))?.[1] ?? 0);
+            root.poucaMemoria = n("MemAvailable") < n("MemTotal") * 0.1;
+        }
+    }
+
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: meminfo.reload()
+    }
+
     Process {
         id: preparar
 
         command: ["mkdir", "-p", `${root.config}/cxos`, `${root.config}/hypr`, `${root.config}/gtk-3.0`]
         onExited: {
+            root.pronto = true;
+            root.aplicarTema();
             root.aplicarEnergia();
             if (root.luzNoturna)
                 root.aplicarLuz();
@@ -137,16 +183,16 @@ Singleton {
         JsonAdapter {
             id: dados
 
-            property bool escuro: false
+            property string tema: "auto"
             property string papel: ""
-            property bool transparencia: true
-            property bool reduzirMovimento: false
+            property string material: "solido"
+            property string movimento: "normal"
             property string teclado: "br"
             property int bloquearMin: 10
             property int telaMin: 15
             property var telas: ({})
             property var atalhos: ({})
-            property string destaque: "#2f6bd8"
+            property string destaque: "#3a6ea8"
             property bool altoContraste: false
             property int cursorTamanho: 24
             property real textoEscala: 1
@@ -154,7 +200,7 @@ Singleton {
             property int temperaturaNoturna: 4000
             property int suspenderMin: 0
             property bool naoPerturbe: false
-            property int avisoSegundos: 6
+            property int avisoSegundos: 5
             property bool barraCentro: true
             property bool mostrarPesquisa: true
             property bool mostrarData: true

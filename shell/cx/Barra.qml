@@ -66,7 +66,7 @@ PanelWindow {
     }
     // Ocultar: a barra encolhe para uma tira e volta quando o mouse encosta embaixo.
     readonly property bool escondida: Preferencias.ocultarBarra && !sobre.hovered
-    implicitHeight: escondida ? 2 : 52
+    implicitHeight: escondida ? 2 : 48
     exclusionMode: Preferencias.ocultarBarra ? ExclusionMode.Ignore : ExclusionMode.Auto
     color: Tema.vidro
     WlrLayershell.namespace: "cxos-barra"
@@ -98,15 +98,15 @@ PanelWindow {
         spacing: 4
 
         Botao {
-            implicitWidth: 46
-            implicitHeight: 44
+            implicitWidth: 44
+            implicitHeight: 40
             onClicado: barra.menu.alternar()
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 28
-                height: 28
-                radius: 8
+                width: 24
+                height: 24
+                radius: 7
                 color: Tema.destaque
 
                 Text {
@@ -161,8 +161,8 @@ PanelWindow {
                 required property var modelData
                 readonly property bool ativoAqui: modelData.janelas.some(t => t.activated)
 
-                implicitWidth: 46
-                implicitHeight: 44
+                implicitWidth: 44
+                implicitHeight: 40
                 ativo: ativoAqui
                 onClicado: barra.clicar(modelData)
                 onMeio: modelData.app?.execute()
@@ -176,7 +176,7 @@ PanelWindow {
                 IconImage {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: -2
-                    implicitSize: 30
+                    implicitSize: 24
                     source: Quickshell.iconPath(entrada.modelData.app?.icon ?? "", "application-x-executable")
                 }
 

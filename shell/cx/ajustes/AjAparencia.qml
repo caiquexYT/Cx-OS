@@ -21,14 +21,16 @@ Pagina {
     }
 
     Linha {
-        nome: qsTr("Tema escuro")
+        nome: qsTr("Tema")
+        detalhe: qsTr("Automático: claro de dia e escuro das 18h às 6h.")
 
-        Chave {
-            checked: Preferencias.escuro
-            onToggled: {
-                Preferencias.escuro = checked;
-                Preferencias.aplicarTema();
-            }
+        Escolha {
+            readonly property var valores: ["auto", "claro", "escuro"]
+
+            implicitWidth: 180
+            model: [qsTr("Automático"), qsTr("Claro"), qsTr("Escuro")]
+            atual: valores.indexOf(Preferencias.tema)
+            onActivated: i => Preferencias.tema = valores[i]
         }
     }
 
@@ -65,28 +67,30 @@ Pagina {
     }
 
     Linha {
-        nome: qsTr("Transparência")
-        detalhe: qsTr("Fundo desfocado na barra e no menu. Desligue em computadores mais fracos.")
+        nome: qsTr("Material da barra e do menu")
+        detalhe: Preferencias.material === "vidro" ? qsTr("Desfoca o fundo. Custo alto de placa de vídeo e memória; desliga sozinho com pouca bateria ou memória.") : Preferencias.material === "tingido" ? qsTr("Cor sólida com um toque do papel de parede. Sem custo.") : qsTr("Cor sólida. Sem custo.")
 
-        Chave {
-            checked: Preferencias.transparencia
-            onToggled: {
-                Preferencias.transparencia = checked;
-                Preferencias.aplicarHyprland();
-            }
+        Escolha {
+            readonly property var valores: ["solido", "tingido", "vidro"]
+
+            implicitWidth: 180
+            model: [qsTr("Sólido"), qsTr("Tingido"), qsTr("Vidro")]
+            atual: valores.indexOf(Preferencias.material)
+            onActivated: i => Preferencias.material = valores[i]
         }
     }
 
     Linha {
-        nome: qsTr("Reduzir movimento")
-        detalhe: qsTr("Sem animações nas janelas e na interface.")
+        nome: qsTr("Movimento")
+        detalhe: qsTr("Reduzido: só esmaecer, sem deslizar nem crescer. Custo baixo.")
 
-        Chave {
-            checked: Preferencias.reduzirMovimento
-            onToggled: {
-                Preferencias.reduzirMovimento = checked;
-                Preferencias.aplicarHyprland();
-            }
+        Escolha {
+            readonly property var valores: ["normal", "reduzido", "nenhum"]
+
+            implicitWidth: 180
+            model: [qsTr("Normal"), qsTr("Reduzido"), qsTr("Nenhum")]
+            atual: valores.indexOf(Preferencias.movimento)
+            onActivated: i => Preferencias.movimento = valores[i]
         }
     }
 

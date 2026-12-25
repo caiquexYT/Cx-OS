@@ -41,8 +41,7 @@ Pagina {
         nome: qsTr("Reduzir movimento")
         ligado: Preferencias.reduzirMovimento
         onMudou: v => {
-            Preferencias.reduzirMovimento = v;
-            Preferencias.aplicarHyprland();
+            Preferencias.movimento = v ? "reduzido" : "normal";
         }
     }
 

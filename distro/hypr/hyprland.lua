@@ -15,11 +15,13 @@ local function teclado_do_sistema()
   f:close()
   return texto:match('Option%s+"XkbLayout"%s+"([^"]+)"') or "br"
 end
--- As mesmas cores da barra dos apps (libadwaita), para parecer uma peça só.
+-- As cores dos cartões da interface (design/tokens.json), para parecer uma peça só.
 local cores = cx_claro == false
-    and { barra = "rgb(2e2e32)", texto = "rgb(ffffff)", botao = "rgb(45454a)", borda = "rgb(47474d)" }
-  or { barra = "rgb(ffffff)", texto = "rgb(1d1f23)", botao = "rgb(eceef2)", borda = "rgb(d5d8de)" }
-local barra_titulo = 34
+    and { barra = "rgb(2b2b30)", texto = "rgb(f2f3f5)", botao = "rgb(35353b)", borda = "rgb(404047)" }
+  or { barra = "rgb(ffffff)", texto = "rgb(1b1d21)", botao = "rgb(e8eaef)", borda = "rgb(dfe2e7)" }
+local barra_titulo = 36
+-- "normal", "reduzido" (só esmaecer) ou "nenhum".
+local movimento = cx_movimento or "normal"
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 for nome, tela in pairs(cx_telas or {}) do
@@ -37,8 +39,8 @@ hl.config({
     gaps_in = 0, gaps_out = 0, border_size = 1, resize_on_border = true, extend_border_grab_area = 8,
     col = { active_border = cores.borda, inactive_border = cores.borda },
   },
-  decoration = { rounding = 10, blur = { enabled = not cx_opaco, size = 8, passes = 2 }, shadow = { enabled = true, range = 18, render_power = 3, color = "rgba(10182e44)" } },
-  animations = { enabled = not cx_sem_animacao },
+  decoration = { rounding = 12, blur = { enabled = cx_opaco == false, size = 8, passes = 2 }, shadow = { enabled = true, range = 18, render_power = 3, color = "rgba(10182e44)" } },
+  animations = { enabled = movimento ~= "nenhum" },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.
   input = {
@@ -63,8 +65,23 @@ end
 hl.bind("SUPER + equal", function() lupa(0.5) end)
 hl.bind("SUPER + minus", function() lupa(-0.5) end)
 hl.bind("SUPER + 0", function() lupa(nil) end)
--- Movimento curto (150 ms); "reduzir movimento" desliga de vez.
-hl.animation({ leaf = "global", enabled = true, speed = 1.5, bezier = "default" })
+-- Movimento (design/tokens.json; speed 1 = 100 ms): desacelera no fim, sem quique.
+hl.curve("cx", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } })
+hl.curve("cxSaida", { type = "bezier", points = { { 0.3, 0 }, { 1, 1 } } })
+hl.animation({ leaf = "global", enabled = true, speed = 2, bezier = "cx" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.5, bezier = "cxSaida" })
+if movimento == "normal" then
+  hl.animation({ leaf = "windowsIn", enabled = true, speed = 2, bezier = "cx", style = "popin 97%" })
+  hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "cxSaida", style = "popin 97%" })
+  hl.animation({ leaf = "layersIn", enabled = true, speed = 1.8, bezier = "cx", style = "popin 97%" })
+  hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "cxSaida", style = "popin 97%" })
+  hl.animation({ leaf = "workspaces", enabled = true, speed = 2.4, bezier = "cx", style = "slide" })
+else
+  -- Sem deslocar nem escalar: os esmaecimentos curtos continuam.
+  hl.animation({ leaf = "windows", enabled = false })
+  hl.animation({ leaf = "layers", enabled = true, speed = 1.2, bezier = "cx", style = "fade" })
+  hl.animation({ leaf = "workspaces", enabled = true, speed = 1.2, bezier = "cx", style = "fade" })
+end
 
 hl.layer_rule({ name = "cx-desfoque", match = { namespace = "^cxos-(barra|menu)$" }, blur = true, ignore_alpha = 0.5 })
 

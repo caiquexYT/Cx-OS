@@ -26,7 +26,44 @@ PanelWindow {
         onFileChanged: reload()
     }
 
+    // Cor média do papel, para o material "tingido": calculada uma vez por troca de papel.
+    Canvas {
+        id: amostra
+
+        readonly property string alvo: imagem.source
+
+        width: 16
+        height: 16
+        visible: Preferencias.material === "tingido"
+
+        function pedir() {
+            if (visible && alvo !== "")
+                loadImage(alvo);
+        }
+
+        onAlvoChanged: pedir()
+        onVisibleChanged: pedir()
+        onAvailableChanged: pedir()
+        onImageLoaded: requestPaint()
+        onPaint: {
+            if (!isImageLoaded(alvo))
+                return;
+            const c = getContext("2d");
+            c.drawImage(alvo, 0, 0, 16, 16);
+            const d = c.getImageData(0, 0, 16, 16).data;
+            let r = 0, g = 0, b = 0;
+            for (let i = 0; i < d.length; i += 4) {
+                r += d[i];
+                g += d[i + 1];
+                b += d[i + 2];
+            }
+            Preferencias.corPapel = Qt.rgba(r / 65280, g / 65280, b / 65280, 1);
+        }
+    }
+
     Image {
+        id: imagem
+
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
         sourceSize.width: width

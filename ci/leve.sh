@@ -93,8 +93,9 @@ done
 tecla alt-f4 4
 tecla meta_l-i 6;                 foto 50-ajustes-abrir
 tecla meta_l-o 5;                 foto 51-ajustes-aparencia
-usar clicar 1406 273;             foto 62-tema-escuro
-usar clicar 1406 273
+# Tema: abre a lista, escolhe "Escuro" e depois volta para "Automático".
+usar clicar 1360 273; tecla down 1; tecla down 1; tecla ret 3; foto 62-tema-escuro
+usar clicar 1360 273; tecla up 1; tecla up 1; tecla ret 3
 tecla alt-f4 4
 tecla meta_l-k 6;                 foto 63-senha-admin
 tecla esc 3; tecla alt-f4 3
@@ -109,6 +110,8 @@ for app in firefox writer nautilus text foot loupe papers calculator mpv filerol
   tecla meta_l-j 2
   n=$((n + 1))
 done
+# Materiais: tingido (claro) e vidro (escuro), com o menu aberto.
+for m in 80-tingido 81-vidro; do tecla meta_l-r 10; tecla meta_l 3; foto "$m"; tecla esc 2; done
 tecla meta_l-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true

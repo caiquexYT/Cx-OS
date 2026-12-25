@@ -18,6 +18,7 @@ hl.bind("SUPER + J", hl.dsp.exec_cmd("/usr/local/bin/cx-abertas"))
 hl.bind("SUPER + Y", hl.dsp.exec_cmd("/usr/local/bin/cx-geometria"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("/usr/local/bin/cx-monitores"))
 hl.bind("SUPER + F", hl.dsp.exec_cmd("touch /tmp/cx-fim"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("/usr/local/bin/cx-material"))
 hl.bind("SUPER + U", hl.dsp.exec_cmd("/usr/local/bin/cx-secao"))
 hl.bind("SUPER + O", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir aparencia"))
 hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call boasvindas abrir"))
@@ -31,6 +32,20 @@ LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
 chmod 755 "$R/usr/local/bin/cx-geometria"
+# Materiais da barra (tingido, depois vidro, tema escuro): troca os Ajustes e reabre a interface.
+cat > "$R/usr/local/bin/cx-material" <<'SH'
+#!/bin/sh
+n=$(cat /tmp/cx-material 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-material
+case $n in
+  0) j='{"material":"tingido","tema":"claro"}' ;;
+  *) j='{"material":"vidro","tema":"escuro"}' ;;
+esac
+pkill -x qs; sleep 1
+echo "$j" > "$HOME/.config/cxos/ajustes.json"
+echo "material: $j" >/dev/ttyS0
+qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
+SH
+chmod 755 "$R/usr/local/bin/cx-material"
 cat > "$R/usr/local/bin/cx-monitores" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1

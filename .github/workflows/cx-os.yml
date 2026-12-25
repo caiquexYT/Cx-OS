@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [cx-os]
-    paths: ['shell/**', 'distro/**', 'ci/**', '.github/workflows/cx-os.yml']
+    paths: ['shell/**', 'distro/**', 'design/**', 'ci/**', '.github/workflows/cx-os.yml']
 permissions:
   contents: read
 concurrency:
@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Tokens em dia e contraste WCAG AA
+        run: python3 design/gerar.py --checar
       - name: Nome antigo fora da interface
         run: |
           sobras=$(git grep -ni caelestia -- shell distro ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
