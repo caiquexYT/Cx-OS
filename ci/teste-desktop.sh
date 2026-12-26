@@ -204,7 +204,7 @@ echo "página de teste do Cx OS" >/tmp/teste.txt
 # A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
 for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA-TENTATIVA: $t falhou"; sleep 5; done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
-if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | tail -40; tail -8 /tmp/ipp.log; fi
+if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | grep -viE "connection|https session|encrypted" | tail -60; tail -8 /tmp/ipp.log; fi
 pkill -x ippeveprinter
 SH
 cat > "$R/usr/local/bin/cx-wifi" <<'SH'
@@ -268,6 +268,10 @@ camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sor
 foto=$(ls -t "$f"/* 2>/dev/null | head -1)
 dim=$([ -n "$foto" ] && ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$foto")
 echo "cap: luz=$luz dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
+r="$XDG_RUNTIME_DIR/cxos-gravacao"
+case $(/usr/lib/cxos/gravar estado) in parado* | gravando*) ;; *)
+  { df -h /home "$XDG_RUNTIME_DIR"; ls -l "$r" "$v"; tail -15 "$r/wf.log"; } >/dev/ttyS0 2>&1 ;;
+esac
 SH
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'

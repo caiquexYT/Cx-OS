@@ -36,6 +36,7 @@ Scope {
     }
 
     function aviso(titulo, texto) {
+        console.warn("gravação:", titulo, texto ?? "");
         Quickshell.execDetached(["notify-send", "-a", "Cx OS", titulo, texto ?? ""]);
     }
 
@@ -97,7 +98,7 @@ Scope {
             return;
         estado = "salvando";
         rodar(["parar"], (codigo, saida, erros) => {
-            gravador.estado = "parado";
+            gravador.estado = codigo === 0 ? "parado" : "pausado"; // falhou: parar de novo ou cancelar
             if (codigo !== 0) {
                 gravador.aviso(qsTr("Não deu para salvar a gravação"), erros);
                 return;

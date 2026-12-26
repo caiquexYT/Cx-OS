@@ -248,10 +248,14 @@ case ${1:-estado} in
     ;;
   parar)
     [ -f "$base/estado" ] || falha "não está gravando"
+    t=$(estado); t=${t#* }
     soltar_mic "$base"
     encerrar "$base/pid"
-    s=$(CXOS_FORMATO=$(cat "$base/formato") destino)
-    juntar "$s" "$base"/parte-*.mkv || { echo "os trechos estão em $base" >&2; falha "não deu para salvar a gravação"; }
+    s=$(CXOS_FORMATO=$(cat "$base/formato") destino) && juntar "$s" "$base"/parte-*.mkv || {
+      # Os trechos ficam guardados (como em pausa): dá para resolver e parar de novo.
+      rm -f "$s"; echo "$t" >"$base/acumulado"; echo pausado >"$base/estado"
+      falha "não deu para salvar. A gravação continua guardada: confira o espaço no disco e pare de novo."
+    }
     zerar
     echo "$s"
     ;;

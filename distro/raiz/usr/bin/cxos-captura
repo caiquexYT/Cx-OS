@@ -34,9 +34,9 @@ guardar() {
   ext=${CXOS_FORMATO:-png}; [ "$ext" = jpg ] || ext=png
   if [ "${CXOS_SALVAR:-1}" = 1 ]; then f=$(destino "$(pasta)" "$ext"); else f=$(destino "$tmp" "$ext"); fi
   if [ "$ext" = jpg ]; then
-    ffmpeg -loglevel error -nostdin -y -i "$png" -q:v 2 "$f" || falha "não deu para salvar em JPEG"
+    ffmpeg -loglevel error -nostdin -y -i "$png" -q:v 2 "$f" || { rm -f "$f"; falha "não deu para salvar em JPEG"; }
   else
-    cp "$png" "$f" || falha "não deu para salvar em $f"
+    cp "$png" "$f" || { rm -f "$f"; falha "não deu para salvar em $f"; }
   fi
   texto="Salva em $(dirname "$f" | sed "s|^$HOME/||")"
   [ "${CXOS_SALVAR:-1}" = 1 ] || texto="Não foi salva (salvamento automático desligado)"
