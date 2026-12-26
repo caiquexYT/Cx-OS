@@ -1,5 +1,7 @@
 # Cx OS: guia de uso
 
+Veio do Windows? Veja [onde está cada coisa](VEIO-DO-WINDOWS.md), [jogos](JOGOS.md), [privacidade](../PRIVACY.md), [licenças](../LICENCAS.md) e [suporte](SUPORTE.md).
+
 Sem terminal: tudo se faz pelas telas. Para experimentar pelo pendrive antes de instalar, veja [Testar no seu computador](TESTAR-NO-PC.md). O que não foi testado está marcado em [limitações](../PROBLEMAS-CONHECIDOS.md).
 
 ## Antes de instalar
