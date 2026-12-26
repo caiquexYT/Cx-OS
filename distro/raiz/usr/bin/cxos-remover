@@ -29,9 +29,9 @@ tem_windows() { # disco: o gerenciador de boot da Microsoft numa partição EFI 
 raizes() { for p in $(particoes "$1" '^(btrfs|ext4)$'); do if e_cx "$p"; then echo "$p"; fi; done; }
 listar() {
   for d in $(lsblk -dpno NAME,TYPE | awk '$2 == "disk" { print $1 }'); do
-    r=$(raizes "$d" | tr '\n' ' ')
-    if [ -n "$r" ] && tem_windows "$d"; then
-      printf '%s|%s|%s\n' "$d" "$(lsblk -dno SIZE "$d" | tr -d ' ')" "${r% }"
+    cx=$(raizes "$d" | tr '\n' ' ') # não "r": tem_windows usa essa variável e o sh não tem variáveis locais
+    if [ -n "$cx" ] && tem_windows "$d"; then
+      printf '%s|%s|%s\n' "$d" "$(lsblk -dno SIZE "$d" | tr -d ' ')" "${cx% }"
     fi
   done
 }
