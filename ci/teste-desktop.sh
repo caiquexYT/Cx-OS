@@ -375,12 +375,13 @@ fechar_tudo() { for a in $(hyprctl clients | awk '$1=="Window"{print $2}'); do h
 abrir() { setsid -f "$@" >/dev/null 2>&1; }
 case $n in
   1) # A-02: dez programas de tipos diferentes
-    mkdir -p /tmp/cx-p0d
+    fechar_tudo; mkdir -p /tmp/cx-p0d # sobras de outros testes viravam uma 11ª janela e o Alt+Tab do teste não chegava nela
     abrir firefox; abrir foot; abrir nautilus --new-window /tmp/cx-p0d; abrir gnome-text-editor --new-window
     abrir electron /usr/local/share/cx-teste/electron
     abrir env WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine notepad
     abrir qml6 /usr/local/share/cx-teste/qt.qml; abrir gnome-calculator; abrir loupe; abrir libreoffice --writer --norestore
-    for i in $(seq 60); do [ "$(classes | wc -l)" -ge 10 ] && break; sleep 3; done
+    # o wineboot (preparo do Wine) também é uma janela: só vale depois de ele sair e o Bloco de Notas entrar
+    for i in $(seq 80); do [ "$(classes | wc -l)" -ge 10 ] && classes | grep -q notepad && ! classes | grep -q wineboot && break; sleep 3; done
     sleep 8
     echo "APPS: total=$(classes | wc -l) $(classes | tr '\n' ' ') xwayland_electron=$(hyprctl clients | awk '/class: cx-teste-electron/{f=1} f && /xwayland:/{print $2; exit}')" ;;
   2) fechar_tudo; echo "FECHADOS: restam=$(todas)" ;;
