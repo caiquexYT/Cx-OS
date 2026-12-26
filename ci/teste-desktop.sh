@@ -219,10 +219,17 @@ for i in $(seq 30); do p=$(lpstat -e 2>/dev/null | grep -i cx_teste | head -1); 
 echo "IMPRESSORA-ACHADA: $p"
 echo "página de teste do Cx OS" >/tmp/teste.txt
 # A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
-for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA-TENTATIVA: $t falhou"; sleep 5; done
+for t in 1 2 3; do
+  lp -d "$p" /tmp/teste.txt && break
+  echo "IMPRESSORA-TENTATIVA: $t falhou"
+  # O motivo, logo depois da falha (antes que o registro encha de repetições), e a fila de novo.
+  grep -iE "no such|temporary|cups-driverless|ppd|$p" /var/log/cups/error_log | grep -v "Get-Printer-Attributes" | tail -25
+  lpadmin -x "$p" 2>/dev/null; sleep 5
+done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
 if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; touch /tmp/cx-impressora-falhou; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | grep -viE "connection|https session|encrypted" | tail -60; tail -8 /tmp/ipp.log; fi
-pkill -x ippeveprinter
+cancel -a -x 2>/dev/null; lpadmin -x "$p" 2>/dev/null; pkill -x ippeveprinter
+sleep 15; echo "IMPRESSORA-DEPOIS: cpu=$(ps -o %cpu= -C cupsd | tr -d ' ') registro=$(stat -c %s /var/log/cups/error_log) limite=$(grep '^MaxLogSize' /etc/cups/cupsd.conf | tr ' ' '_')"
 SH
 cat > "$R/usr/local/bin/cx-wifi" <<'SH'
 #!/bin/sh

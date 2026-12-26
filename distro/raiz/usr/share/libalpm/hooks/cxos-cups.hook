@@ -1,0 +1,13 @@
+# Depois de instalar ou atualizar a impressão (A-14): o serviço continua ligado e o registro de erros
+# tem tamanho máximo (a base vem sem limite e uma impressora desligada o faz crescer sem parar).
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = cups
+Target = cxos-desktop
+
+[Action]
+Description = Conferindo a impressão...
+When = PostTransaction
+Exec = /usr/lib/cxos/impressao

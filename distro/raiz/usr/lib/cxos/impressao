@@ -1,0 +1,7 @@
+#!/bin/sh
+# Chamado pelo cxos-cups.hook. CXOS_CUPSD serve ao teste.
+c=${CXOS_CUPSD:-/etc/cups/cupsd.conf}
+[ -f "$c" ] || exit 0
+if grep -q '^MaxLogSize' "$c"; then sed -i 's/^MaxLogSize.*/MaxLogSize 1m/' "$c"
+else printf 'MaxLogSize 1m\n' >>"$c"; fi
+[ -n "${CXOS_CUPSD:-}" ] || systemctl enable --quiet cups.socket
