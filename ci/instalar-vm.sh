@@ -27,7 +27,10 @@ else
 fi
 cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/ovmf-inst.fd
 FIRMWARE=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/ovmf-inst.fd)
-[[ $MODO == *bios ]] && FIRMWARE=() # sem nada, o QEMU usa o SeaBIOS
+VIDEO=(-vga none -device virtio-gpu-pci,xres=1920,yres=1080)
+# Sem UEFI (o QEMU usa o SeaBIOS) a placa tem de ser VGA, como em todo PC: sem nenhuma, o GRUB em modo
+# gráfico fica parado e o instalado parecia não ligar (reproduzido em 26/12 com um GRUB mínimo).
+if [[ $MODO == *bios ]]; then FIRMWARE=(); VIDEO=(-device virtio-vga,xres=1920,yres=1080); fi
 
 ligar() { # nome do registro, com ou sem pendrive
   local cd=()
@@ -37,7 +40,7 @@ ligar() { # nome do registro, com ou sem pendrive
   qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
     "${FIRMWARE[@]}" \
     -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${extra[@]}" "${cd[@]}" \
-    -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
+    "${VIDEO[@]}" \
     -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -object "filter-dump,id=f0,netdev=net0,file=$R/$1.pcap" \
     -device virtio-tablet-pci -display none \
     -chardev "socket,id=ser,path=$SERIAL,server=on,wait=off,logfile=$R/$1.log" -serial chardev:ser \
