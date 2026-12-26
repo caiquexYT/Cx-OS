@@ -319,7 +319,8 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   # shellcheck disable=SC2016 # expandidos dentro da VM
   serial 'echo meu > ~/arquivo-da-pessoa' \
     's /usr/lib/cxos/restaurar $(snapper --csvout -c root list --columns number,description | awk -F, "/de f/ {print \$1; exit}")' \
-    's systemctl reboot' || instalou=nao
+    'd=$(findmnt -no SOURCE /.snapshots | cut -d"[" -f1); s mount -o subvol=@ $d /mnt && s mkdir -p /mnt/etc/systemd/system/getty.target.wants && s ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service && s umount /mnt' \
+    's systemctl reboot' || instalou=nao # o estado de fábrica é de antes do login serial deste teste: religa só ele
   esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 24-area-de-fabrica
   # shellcheck disable=SC2088 # o ~ é da VM
   if serial 'grep -x meu ~/arquivo-da-pessoa' 'pacman -Q cxos-desktop | grep -- "-1$"'; then
