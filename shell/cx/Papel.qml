@@ -1,6 +1,7 @@
 // Papel de parede. Segue o arquivo que `cxos wallpaper` grava.
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.cx
@@ -25,10 +26,50 @@ PanelWindow {
     color: Tema.fundo
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "cxos-papel"
-    // Depois de um clique na área de trabalho, digitar abre o menu já pesquisando (e as notas aceitam texto).
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // O teclado só vem para a área de trabalho depois de um clique nela (digitar abre o menu já pesquisando, e as
+    // notas aceitam texto) e sai quando outra coisa o leva. Fixo em "OnDemand", o ponteiro parado sobre a área
+    // tirava o teclado da janela aberta e as janelas novas nasciam sem foco.
+    property int teclado: WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: teclado
+
+    function escutar() {
+        if (teclado !== WlrKeyboardFocus.None)
+            return;
+        teclado = WlrKeyboardFocus.Exclusive; // o compositor só entrega o teclado na hora a quem pede exclusivo
+        soltar.restart();
+    }
+
+    function calar() {
+        soltar.stop();
+        teclado = WlrKeyboardFocus.None;
+    }
+
+    Timer {
+        id: soltar
+
+        interval: 100
+        onTriggered: papel.teclado = WlrKeyboardFocus.OnDemand
+    }
+
+    Connections {
+        target: Hyprland
+        enabled: papel.teclado !== WlrKeyboardFocus.None
+
+        // Aberta com o teclado na área de trabalho, a janela nasceria sem ele.
+        function onRawEvent(evento) {
+            if (evento.name !== "openwindow")
+                return;
+            papel.calar();
+            Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${evento.data.split(",")[0]}" })`);
+        }
+    }
 
     Item {
+        id: teclas
+
+        readonly property bool ativo: Window.active
+        onAtivoChanged: if (!ativo) papel.calar()
+
         focus: true
         Keys.onPressed: evento => {
             if (evento.text.trim() === "" || (evento.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
@@ -79,6 +120,23 @@ PanelWindow {
                 b += d[i + 2];
             }
             Preferencias.corPapel = Qt.rgba(r / 65280, g / 65280, b / 65280, 1);
+        }
+    }
+
+    // Clique no vazio: o texto volta a abrir o menu, não a ir para as notas.
+    MouseArea {
+        anchors.fill: parent
+        z: -1
+        onPressed: teclas.forceActiveFocus()
+    }
+
+    // Por cima de tudo, só para notar o clique: deixa passar para o relógio, as notas e o resto.
+    MouseArea {
+        anchors.fill: parent
+        z: 100
+        onPressed: evento => {
+            papel.escutar();
+            evento.accepted = false;
         }
     }
 

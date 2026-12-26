@@ -421,7 +421,11 @@ case $n in
     echo "ZRAM: $(zramctl --noheadings -o NAME,ALGORITHM,DISKSIZE,DATA,COMPR | tr -s ' ' | tr '\n' ' ')disponivel=$(free -m | awk '/^Mem/ {print $7}')MiB pressao_memoria=$(awk '/^some/ {print $2 "," $3}' /proc/pressure/memory)"
     fechar_tudo ;;
   16) fechar_tudo ;;
-  17) echo "MENU: $(hyprctl layers | grep -c cxos-menu)"; rm -f /tmp/cx-p0 ;;
+  17) echo "MENU: $(hyprctl layers | grep -c cxos-menu)" ;;
+  18) : >/tmp/foco.txt; abrir gnome-text-editor --new-window /tmp/foco.txt ;;
+  19) echo "FOCO1: texto=$(tr -d '\n' </tmp/foco.txt) menu=$(hyprctl layers | grep -c cxos-menu) janela=$(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')" ;;
+  20) : >/tmp/foco2.txt; abrir gnome-text-editor --new-window /tmp/foco2.txt ;;
+  21) echo "FOCO2: texto=$(tr -d '\n' </tmp/foco2.txt) menu=$(hyprctl layers | grep -c cxos-menu)"; fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

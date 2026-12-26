@@ -52,6 +52,13 @@ usar clicar 1500 300; for k in c a l c; do tecla "$k" 0.3; done; sleep 3; foto 1
 passo0; esperar_linha MENU: 20
 confere "X-10: digitar na área de trabalho vazia abre o menu pesquisando" "$(linha MENU)" 'MENU: [1-9]'
 tecla esc 3
+# A área de trabalho não pode levar o teclado de uma janela: nem com o ponteiro em cima, nem de uma janela nova.
+passo0; sleep 10; usar mover 60 500; for k in a b c; do tecla "$k" 0.3; done; tecla ctrl-s 3
+passo0; esperar_linha FOCO1: 20; foto 167-ponteiro-na-area
+confere "A-01: o ponteiro sobre a área de trabalho não tira o teclado da janela" "$(linha FOCO1)" 'texto=abc menu=0'
+usar clicar 60 500; passo0; sleep 10; for k in d e f; do tecla "$k" 0.3; done; tecla ctrl-s 3
+passo0; esperar_linha FOCO2: 20
+confere "A-01: janela aberta depois de um clique na área de trabalho recebe o teclado" "$(linha FOCO2)" 'texto=def menu=0'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
 confere "M-10: cada parte muda, restaura e desfaz sem reabrir" "$(linha RESTAURAR)" 'ok=8 mesma_interface=sim'

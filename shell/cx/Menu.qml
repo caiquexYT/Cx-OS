@@ -22,7 +22,7 @@ LazyLoader {
     }
 
     function digitar(texto) {
-        inicial = texto;
+        inicial += texto; // teclas rápidas chegam à área de trabalho antes de o menu pegar o teclado
         active = true;
     }
 
@@ -222,6 +222,17 @@ LazyLoader {
                         forceActiveFocus();
                         text = menu.inicial; // digitado na área de trabalho, antes de o menu abrir
                         menu.inicial = "";
+                    }
+
+                    Connections {
+                        target: menu
+
+                        function onInicialChanged() {
+                            if (menu.inicial === "")
+                                return;
+                            busca.text += menu.inicial;
+                            menu.inicial = "";
+                        }
                     }
 
                     Text {
