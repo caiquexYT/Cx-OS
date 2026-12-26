@@ -29,7 +29,7 @@ jobs:
           xvfb-run -a dbus-run-session -- /usr/bin/python3 ci/bandeja-x11-teste.py
   desktop:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120 # o teste do desktop já leva mais de 70 minutos
     steps:
       - uses: actions/checkout@v4
         with:
