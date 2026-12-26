@@ -280,6 +280,15 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
     echo "PASSOU A-20: próxima versão sem perder a configuração, com relatório"
   else instalou=nao; echo "ERRO A-20 na próxima versão"; fi
+  # M-26: restaurar de fábrica volta o sistema e deixa os arquivos da pessoa.
+  # shellcheck disable=SC2016 # expandidos dentro da VM
+  serial 'echo meu > ~/arquivo-da-pessoa' \
+    's /usr/lib/cxos/restaurar $(snapper --csvout -c root list --columns number,description | awk -F, "/de f/ {print \$1; exit}")' \
+    's systemctl reboot' || instalou=nao
+  esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 24-area-de-fabrica
+  # shellcheck disable=SC2088 # o ~ é da VM
+  if serial 'grep -x meu ~/arquivo-da-pessoa' 'pacman -Q cxos-desktop | grep -- "-1$"'; then
+    echo "PASSOU M-26: restaurar de fábrica"; else instalou=nao; echo "ERRO M-26 ao restaurar de fábrica"; fi
 fi
 # Se a instalação falhou antes do teste da volta, o vídeo sai mesmo assim, mostrando a falha.
 if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6; gravar_parar "$R/cx-os-instalacao.mp4"; fi

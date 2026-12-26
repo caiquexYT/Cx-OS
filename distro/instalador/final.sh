@@ -40,3 +40,6 @@ fi
 if os-prober 2>/dev/null | grep -qi windows; then
   hwclock --systohc --localtime || printf '0.0 0 0.0\n0\nLOCAL\n' >/etc/adjtime
 fi
+# M-26: a cópia do sistema como saiu da instalação, para "restaurar de fábrica". Sem algoritmo de limpeza:
+# nunca é apagada sozinha. Por último, para ter o sistema já pronto.
+[ ! -f /etc/snapper/configs/root ] || snapper --no-dbus -c root create -t single -d "Estado de fábrica"

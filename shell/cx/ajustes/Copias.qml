@@ -10,6 +10,8 @@ ColumnLayout {
     id: raiz
 
     property var copias: []
+    property string fabrica // número da cópia feita no fim da instalação
+    readonly property string nomeFabrica: "Estado de fábrica" // o mesmo do final.sh
     property bool temCopias: true
     property string aviso
     // Ligado por uma cópia (pelo menu de inicialização): o snapper não lista nada ali, então o que se oferece
@@ -56,8 +58,10 @@ ColumnLayout {
         }
         onExited: codigo => {
             raiz.temCopias = codigo === 0;
-            raiz.copias = saida.text.trim().split("\n").slice(1).map(l => l.split(",")).filter(c => c[1] === "pre" || c[1] === "single" && c[0] !== "0")
-                .map(c => ({ numero: c[0], data: c[2], texto: c.slice(3).join(",").replace(/^"|"$/g, "") })).reverse().slice(0, 10);
+            const todas = saida.text.trim().split("\n").slice(1).map(l => l.split(",")).filter(c => c[1] === "pre" || c[1] === "single" && c[0] !== "0")
+                .map(c => ({ numero: c[0], data: c[2], texto: c.slice(3).join(",").replace(/^"|"$/g, "") }));
+            raiz.fabrica = todas.find(c => c.texto === raiz.nomeFabrica)?.numero ?? "";
+            raiz.copias = todas.filter(c => c.texto !== raiz.nomeFabrica).reverse().slice(0, 10);
         }
     }
 
@@ -99,6 +103,18 @@ ColumnLayout {
                 pergunta: qsTr("Voltar o sistema para este momento?")
                 onConfirmado: raiz.voltarPara(copia.modelData.numero)
             }
+        }
+    }
+
+    Linha {
+        visible: raiz.fabrica !== "" && !raiz.ligadaPor
+        nome: qsTr("Restaurar como saiu da instalação")
+        detalhe: qsTr("Desfaz programas, contas e ajustes do sistema feitos depois. Os arquivos pessoais ficam.")
+
+        Confirmar {
+            rotulo: qsTr("Restaurar")
+            pergunta: qsTr("Voltar o sistema ao estado de fábrica? Programas instalados e contas criadas depois saem.")
+            onConfirmado: raiz.voltarPara(raiz.fabrica)
         }
     }
 }
