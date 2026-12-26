@@ -90,7 +90,9 @@ end
 
 hl.layer_rule({ name = "cx-desfoque", match = { namespace = "^cxos-(barra|menu)$" }, blur = true, ignore_alpha = 0.5 })
 
-hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true, center = true })
+-- Sem center: o Hyprland já abre no centro quem não pede lugar, e a regra também centralizava os menus
+-- e as dicas dos programas X11 (Wine), longe do ponteiro.
+hl.window_rule({ name = "cx-flutuar", match = { class = ".*" }, float = true })
 hl.window_rule({ name = "cx-boas-vindas", match = { title = "^Boas-vindas$" }, maximize = true })
 -- O instalador abre maximizado: em 900x600 a página de resumo escondia o botão Instalar.
 hl.window_rule({ name = "cx-instalador", match = { class = ".*calamares.*", title = ".*Cx OS.*" }, maximize = true })
