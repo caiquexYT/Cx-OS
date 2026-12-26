@@ -409,12 +409,14 @@ case $n in
   12) echo "DIGITADO: $(tr -d '\n' </tmp/digitado.txt)"
     abrir foot -T fundo; sleep 5; echo "FUNDO: ativa=$(ativa)"; fechar_tudo ;;
   13) # A-08: ícones de bandeja (um app GTK e um Electron), antes e depois de reiniciar a interface
-    abrir nm-applet --indicator; abrir electron /usr/local/share/cx-teste/electron
-    hyprctl dispatch 'hl.dsp.exec_cmd("wine /usr/local/share/cx-teste/bandeja.exe")' >/dev/null; sleep 25
+    abrir nm-applet --indicator; setsid -f electron /usr/local/share/cx-teste/electron >/tmp/electron.log 2>&1
+    # O fechar_tudo matou o wineserver: o Wine volta do zero, sem os avisos de instalar Mono e Gecko.
+    hyprctl dispatch 'hl.dsp.exec_cmd("env WINEDEBUG=-all WINEDLLOVERRIDES=mscoree,mshtml= wine /usr/local/share/cx-teste/bandeja.exe")' >/dev/null; sleep 40
     do_x11() { n=0; for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | grep -q '"x11-' && n=$((n + 1)); done; echo "$n"; }
     bandeja() { busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2}'; }
     itens() { for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | cut -d'"' -f2; done | tr '\n' ' '; }
     echo "BANDEJA: antes=$(bandeja) windows=$(do_x11) ids=$(itens) rodando=$(pgrep -xc nm-applet)/$(pgrep -fc cx-teste/electron)"
+    echo "PONTE: $(pgrep -af cxos-bandeja || echo parada) DISPLAY=$DISPLAY wine=$(pgrep -fc bandeja.exe) janelas=$(classes | tr '\n' ' ')"; tail -5 /tmp/electron.log
     pkill -x quickshell; pkill -x qs; sleep 3
     hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
