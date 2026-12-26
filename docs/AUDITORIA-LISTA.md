@@ -11,23 +11,23 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 ## Arrumar
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| A-01 foco | P0 | ABERTO (em teste) | 20 avisos e um monitor não tiram o foco (VM). Falta a rodada com o ponteiro sobre a área de trabalho e janela aberta depois de um clique nela |
-| A-02 Alt+Tab | P0 | ABERTO (em teste) | Seletor próprio; com dez programas a VM só alternava dois: corrigido, falta a rodada |
+| A-01 foco | P0 | FECHADO EM VM | 20 avisos e um monitor, ponteiro sobre a área e janela aberta depois de um clique nela: o foco fica (26/12) |
+| A-02 Alt+Tab | P0 | FECHADO EM VM | dez programas de tipos diferentes, o Alt+Tab passa por todos (26/12) |
 | A-03 monitor sai e volta | P0 | FECHADO EM VM | 20 ciclos, três janelas, nenhuma perdida |
 | A-04 dock e suspensão | P0 | PENDENTE DE HARDWARE | roteiro |
 | A-05 tela cheia e diálogo | P0 | FECHADO EM VM | editor, Writer e Firefox |
 | A-06 lembrar posição | P1 | ABERTO (em teste) | |
 | A-07 scroll no indicador | P1 | FORA DO ESCOPO | não há indicador de áreas na barra (premissa) |
-| A-08 bandeja, com Wine | P0 | ABERTO (em teste) | auxiliar próprio para XEmbed; passa no teste X11 do CI; falta a VM completa |
+| A-08 bandeja, com Wine | P0 | ABERTO | na VM só o ícone do app GTK apareceu; Wine e Electron não (em correção) |
 | A-09 Electron no Wayland | P1 | FECHADO EM VM | app Electron nativo |
 | A-10 NVIDIA híbrida | P0 | PENDENTE DE HARDWARE | depende de D-12 |
 | A-11 NVIDIA e hibernação | P1 | PENDENTE DE HARDWARE | depende de D-12 e M-04 |
 | A-12 NVIDIA e processador | P1 | PENDENTE DE HARDWARE | |
 | A-13 impressora HP | P1 | PENDENTE DE HARDWARE | |
-| A-14 CUPS depois de atualizar | P0 | ABERTO (em teste) | o teste com impressora emulada falhava por um detalhe do CUPS 2.4.21; corrigido, falta a rodada |
+| A-14 CUPS depois de atualizar | P0 | ABERTO (em teste) | impressora emulada achada e imprimiu (26/12); falta conferir depois de atualizar |
 | A-15 touchpad | P1 | PENDENTE DE HARDWARE | |
 | A-16 Wi-Fi MediaTek/Realtek | P0 | PENDENTE DE HARDWARE | |
-| A-17 reparo de inicialização | P0 | ABERTO | passa em UEFI (VM); em BIOS o sistema instalado não ligava |
+| A-17 reparo de inicialização | P0 | ABERTO (em teste) | passa em UEFI; o teste em BIOS rodava sem placa VGA e travava o GRUB, rodando de novo |
 | A-18 Fast Startup | P0 | FECHADO EM VM | o instalador só abre depois da confirmação |
 | A-19 BitLocker | P0 | PENDENTE DE HARDWARE | aviso e confirmação passam com volume BitLocker simulado; BitLocker real com TPM é no PC |
 | A-20 versão nova sem perder configuração | P0 | FECHADO EM VM | linha da pessoa mantida, relatório escrito |
@@ -43,10 +43,10 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
 | M-01 tempo para ligar | P0 | FECHADO EM VM | linha de base 1,6 s (kernel) + 3,8 s (sistema) = 5,4 s; nada relevante a cortar |
-| M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,27% (2 núcleos virtuais); quem acorda está listado |
+| M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema |
 | M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
 | M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
-| M-05 memória comprimida | P1 | ABERTO (em teste) | |
+| M-05 memória comprimida | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
 | M-06 limite de carga | P1 | PENDENTE DE HARDWARE | ajuste escrito |
 | M-07 gestos | P1 | PENDENTE DE HARDWARE | 3 e 4 dedos configuráveis |
 | M-08 impressão e scanner | P1 | PENDENTE DE HARDWARE | |
@@ -62,12 +62,12 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-18 estados do sistema | P1 | ABERTO (em teste) | avisos de bateria, disco quase cheio e disco com defeito (SMART); o defeito só se prova com um disco real |
 | M-19 escala 100 a 200% | P1 | ABERTO (em teste) | |
 | M-20 ABNT2 | P1 | PENDENTE DE HARDWARE | padrão no instalador em pt-BR |
-| M-21 relógio no dual boot | P1 | ABERTO (em teste) | |
+| M-21 relógio no dual boot | P1 | FECHADO EM VM | hora local ao lado do Windows |
 | M-22 busca em 100 mil arquivos | P1 | ABERTO (em teste) | |
 | M-23 latência depois de 1 h | P1 | PENDENTE DE HARDWARE | |
 | M-24 troca de tema em 4K | P1 | PENDENTE DE HARDWARE | |
 | M-25 primeiro uso | P1 | ABERTO | tela "O que é normal" escrita; falta revisor de fora |
-| M-26 contas, controle parental, fábrica | P1 | ABERTO | restaurar de fábrica em teste; controle parental não existe |
+| M-26 contas, controle parental, fábrica | P1 | ABERTO | o sistema restaurado de fábrica ligou (captura), o teste é que falhou; conta comum sem administrador existe; controle de tempo e filtro não existem |
 | M-27 segurança básica | P1 | FECHADO EM VM | firewall, root sem senha, só o avahi escuta a rede (Lynis e `ss`) |
 
 ## Modificar
@@ -82,7 +82,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | X-07 papéis de parede | P1 | ABERTO (em teste) | sete próprios, menos de 200 KB ao todo |
 | X-08 animações | P1 | FECHADO EM VM | |
 | X-09 tudo em Lua | P1 | FECHADO EM VM | |
-| X-10 busca e digitar na área de trabalho | P1 | ABERTO (em teste) | |
+| X-10 busca e digitar na área de trabalho | P1 | ABERTO (em teste) | digitar na área vazia abre a busca (VM); correção do arrasto do relógio falta rodar |
 | X-11 blocos reordenáveis | P2 | FECHADO EM VM | |
 | X-12 login e bloqueio | P1 | ABERTO (em teste) | o desfoque agora é uma imagem pronta |
 | X-13 Google Agenda | P1 | FORA DO ESCOPO | não existe no sistema (premissa) |
@@ -106,7 +106,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-01 instalar ao lado do Windows | P0 | PENDENTE DE HARDWARE | passa em VM com Windows falso e avisos; Windows 11 real com BitLocker e TPM é no PC |
 | D-02 relatório de hardware | P0 | FECHADO EM VM | três VMs (UEFI, BIOS, manual com avisos) |
 | D-03 reiniciar no Windows | P0 | FECHADO EM VM | UEFI |
-| D-04 reparo de inicialização | P0 | ABERTO | UEFI passa; BIOS em correção |
+| D-04 reparo de inicialização | P0 | ABERTO (em teste) | ver A-17 |
 | D-05 kernel reserva e cópia | P1 | ABERTO (em teste) | cópia feita; kernel reserva é A-23 |
 | D-06 importar do Windows | P1 | ABERTO (em teste) | pastas; senhas e Wi-Fi do Windows são cifrados e não vêm |
 | D-07 senhas e favoritos do navegador | P1 | ABERTO (em teste) | favoritos vêm no botão de importar; senhas só por CSV (guia) |
