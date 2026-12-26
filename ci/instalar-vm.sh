@@ -287,12 +287,15 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   # Atualizar como o botão dos Ajustes (o Cx OS vem do repositório publicado, o resto da base), regravar o
   # kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava e a barra de título carregar.
   serial 'pacman -Q cxos-desktop' 's pacman -Syu --noconfirm' 'pacman -Q cxos-desktop | grep "\.r[0-9]"' \
-    's pacman -S --noconfirm linux' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }
+    's pacman -S --noconfirm linux cups' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }
   esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 22-area-depois-de-atualizar
   # shellcheck disable=SC2016 # o $(id -u) roda dentro da VM
   if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' \
     'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
     echo "ATUALIZADO: ligou com a barra de título"; else instalou=nao; echo "ERRO depois de atualizar"; fi
+  # A-14: a impressão continua ligada depois de atualizar o CUPS e reiniciar.
+  if serial 'systemctl is-enabled cups.socket && LC_ALL=C lpstat -r | grep -q "is running"'; then
+    echo "PASSOU A-14: impressão ligada depois de atualizar e reiniciar"; else instalou=nao; echo "ERRO A-14 depois de atualizar"; fi
   # A-23: troca o kernel pela versão anterior do arquivo do Arch; o menu tem de ligar o que estava antes.
   # shellcheck disable=SC2016 # expandido dentro da VM
   serial 'uname -r >~/kernel-antes' \
