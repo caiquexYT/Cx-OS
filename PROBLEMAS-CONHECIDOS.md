@@ -1,6 +1,6 @@
-# Cx OS 0.1: o que ainda não funciona ou não foi testado
+# Cx OS: o que ainda não funciona ou não foi testado
 
-Atualizado em 25/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
+Atualizado em 26/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
 
 ## Testado em máquina virtual (passou)
 
@@ -35,11 +35,20 @@ Wi-Fi e Bluetooth de verdade, touchpad, brilho, bateria, suspensão com a tampa,
 
 ## Placas NVIDIA
 
-Usam o driver livre (nouveau). O driver da NVIDIA não vem nem é oferecido ainda.
+Começam com o driver livre (nouveau). O driver oficial é opcional, em Ajustes > Sistema, só para GTX 16, RTX ou mais novas, e nunca foi instalado numa placa.
 
 ## Fora dos Ajustes por enquanto
 
-Teclas de aderência, contas on-line (OneDrive e Google Drive: sem cliente incluído; use a web), controle dos pais, cópia de segurança dos arquivos pessoais, rede com IP manual, importar arquivo de VPN, instalar driver de vídeo, papel de parede fora da pasta Imagens.
+Teclas de aderência, contas on-line (OneDrive e Google Drive: sem cliente incluído; use a web), limite de tempo e filtro de sites para crianças (há conta sem administrador), cópia de segurança dos arquivos pessoais, rede com IP manual, importar arquivo de VPN, papel de parede fora da pasta Imagens.
+
+## O que não há
+
+- Hibernação: com a bateria no fim, o computador não se salva sozinho.
+- Entrada por digital ou rosto.
+- Certificado digital A3 (token ou cartão): ver [o guia](docs/CERTIFICADO-DIGITAL.md).
+- Importar senhas salvas e redes Wi-Fi do Windows.
+- Desinstalar e voltar só ao Windows em computador antigo (BIOS); em UEFI há.
+- Canal beta ou espera antes de um kernel novo: há um canal só.
 
 ## Teclado e leitor de tela
 

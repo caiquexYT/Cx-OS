@@ -8,7 +8,15 @@ Os testes em máquina real são feitos pelo dono do projeto (documento mestre, r
 |---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | | |
 
-Passo a passo para quem vai testar: [TESTAR-NO-PC.md](TESTAR-NO-PC.md).
+Passo a passo para quem vai testar: [TESTAR-NO-PC.md](TESTAR-NO-PC.md). Itens que só o computador real prova: [ROTEIROS-PC.md](ROTEIROS-PC.md).
+
+## Peças com histórico de problema
+| Peça | Driver no kernel | Situação |
+|---|---|---|
+| Wi-Fi MediaTek MT7921, MT7922, MT7925 | mt7921e / mt7925e, firmware incluído | não testado (A-16) |
+| Wi-Fi Realtek (RTL8852 e outros) | rtw88 / rtw89, firmware incluído | não testado (A-16) |
+| NVIDIA GTX 16 e RTX | nouveau, ou nvidia-open pelo botão | não testado (D-12) |
+| Impressoras HP | CUPS sem driver (IPP); HPLIP não vem | não testado (A-13) |
 
 ## Roteiro (cerca de 30 minutos)
 Para cada item, anote **funciona**, **funciona com ajuste** (diga qual) ou **não funciona**.
