@@ -131,7 +131,7 @@ Pagina {
 
     Liga {
         nome: qsTr("Sombras nas janelas")
-        detalhe: qsTr("Custo baixo de placa de vídeo.")
+        detalhe: qsTr("Vêm desligadas. Gastam um pouco da placa de vídeo.")
         ligado: Preferencias.sombras
         onMudou: v => pagina.mudar("sombras", v)
     }

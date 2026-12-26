@@ -42,7 +42,7 @@ hl.config({
     gaps_in = 0, gaps_out = 0, border_size = cx_borda or 1, resize_on_border = true, extend_border_grab_area = 8,
     col = { active_border = borda, inactive_border = cores.borda },
   },
-  decoration = { active_opacity = cx_opacidade or 1, inactive_opacity = cx_opacidade or 1, rounding = ({ quadrado = 3, arredondado = 18 })[cx_cantos] or 12, blur = { enabled = cx_opaco == false, size = 8, passes = 2 }, shadow = { enabled = cx_sombras ~= false, range = 18, render_power = 3, color = "rgba(10182e44)" } },
+  decoration = { active_opacity = cx_opacidade or 1, inactive_opacity = cx_opacidade or 1, rounding = ({ quadrado = 3, arredondado = 18 })[cx_cantos] or 12, blur = { enabled = cx_opaco == false, size = 8, passes = 2 }, shadow = { enabled = cx_sombras == true, range = 18, render_power = 3, color = "rgba(10182e44)" } },
   animations = { enabled = movimento ~= "nenhum" },
   misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
   -- follow_mouse = 2: o teclado só muda de janela com um clique.

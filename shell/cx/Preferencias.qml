@@ -150,10 +150,10 @@ Singleton {
 
     // Temas: os valores de fábrica da aparência e da barra. Só estas chaves entram em presets,
     // "desfazer" e arquivos de tema (que são só dados: nada é executado).
-    readonly property var aparenciaPadrao: ({ tema: "escuro", destaque: "#2b2d31", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1, barraCentro: true, barraTopo: false, mostrarPesquisa: true, papel: "" })
+    readonly property var aparenciaPadrao: ({ tema: "escuro", destaque: "#2b2d31", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: false, altoContraste: false, textoEscala: 1, barraCentro: true, barraTopo: false, mostrarPesquisa: true, papel: "" })
     // Os presets não trocam o papel de parede nem a barra.
     readonly property var presets: ({
-            "padrao": { tema: "escuro", destaque: "#2b2d31", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: true, altoContraste: false, textoEscala: 1 },
+            "padrao": { tema: "escuro", destaque: "#2b2d31", material: "solido", movimento: "normal", densidade: "normal", cantos: "padrao", sombras: false, altoContraste: false, textoEscala: 1 },
             "leve": { material: "solido", movimento: "nenhum", densidade: "compacta", cantos: "quadrado", sombras: false },
             "acessivel": { material: "solido", movimento: "nenhum", altoContraste: true, textoEscala: 1.25 }
         })
@@ -164,7 +164,7 @@ Singleton {
             mostrarDiaHora: true, relogioDia: true, relogioData: true, relogioHora: true, relogioSegundos: false, relogio12h: false,
             relogioEstilo: "tracado", relogioTamanho: 1, relogioOpacidade: 1, relogioSombra: true, relogioX: 0.5, relogioY: 0.37, relogioTravado: false, corTexto: "",
             barraTopo: false, barraCentro: true, barraAltura: "normal", iconeTamanho: "normal", mostrarPesquisa: true, mostrarData: true, segundos: false, ocultarBarra: false, mostrarRecentes: true,
-            cantos: "padrao", sombras: true, material: "solido", opacidadeVidro: 0.85, opacidadeJanelas: 1, movimento: "normal", densidade: "normal",
+            cantos: "padrao", sombras: false, material: "solido", opacidadeVidro: 0.85, opacidadeJanelas: 1, movimento: "normal", densidade: "normal",
             borda: 1, bordaDestaque: false, tituloAltura: "normal", botoesEsquerda: false, tituloCentro: false,
             fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5,
             mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.08, usoX: 0.015, usoY: 0.08,
@@ -502,7 +502,7 @@ Singleton {
             property string movimento: "normal"
             property string densidade: "normal"
             property string cantos: "padrao"
-            property bool sombras: true
+            property bool sombras: false
             property bool barraTopo: false
             property string teclado: "br"
             property int bloquearMin: 10
