@@ -503,6 +503,14 @@ LazyLoader {
                 }
 
                 Botao {
+                    visible: Preferencias.temWindows
+                    simbolo: "desktop_windows"
+                    rotulo: qsTr("Windows")
+                    Accessible.name: qsTr("Reiniciar no Windows")
+                    onClicado: Preferencias.reiniciarNoWindows()
+                }
+
+                Botao {
                     simbolo: "restart_alt"
                     rotulo: qsTr("Reiniciar")
                     onClicado: Quickshell.execDetached(["systemctl", "reboot"])

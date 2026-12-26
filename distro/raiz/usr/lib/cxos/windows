@@ -1,0 +1,12 @@
+#!/bin/sh
+# Reiniciar direto no Windows (só em UEFI), sem passar pelo menu do GRUB: o Windows liga como sempre,
+# sem pedir a chave do BitLocker. Sem argumentos mostra a entrada do Windows, se houver; "reiniciar"
+# (como administrador) marca essa entrada só para o próximo arranque e reinicia.
+set -eu
+n=$(efibootmgr 2>/dev/null | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\}[[:space:]]*Windows Boot Manager.*/\1/p' | head -1)
+[ -n "$n" ] || exit 1
+if [ "${1:-}" = reiniciar ]; then
+  efibootmgr -q -n "$n"
+  exec systemctl reboot
+fi
+echo "$n"

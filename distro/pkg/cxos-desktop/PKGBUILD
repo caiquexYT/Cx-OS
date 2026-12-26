@@ -17,7 +17,7 @@ depends=(
   btrfs-progs snapper snap-pac grub-btrfs inotify-tools # cópias do sistema antes de cada mudança
   cups-filters avahi nss-mdns ipp-usb # impressoras de rede e USB sem driver (IPP Everywhere)
   orca espeak-ng # leitor de tela
-  nftables ntfs-3g os-prober # ficam quando o instalador sai: firewall, discos do Windows e Windows no menu de boot
+  nftables ntfs-3g os-prober efibootmgr # ficam quando o instalador sai: firewall, discos do Windows e Windows no menu de boot
   ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 )

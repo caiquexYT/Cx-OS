@@ -20,7 +20,7 @@ LazyLoader {
         { nome: qsTr("Sair da conta"), simbolo: "logout", fazer: () => Hyprland.dispatch("hl.dsp.exit()") },
         { nome: qsTr("Reiniciar"), simbolo: "restart_alt", fazer: () => Quickshell.execDetached(["systemctl", "reboot"]) },
         { nome: qsTr("Desligar"), simbolo: "power_settings_new", fazer: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
-    ]
+    ].concat(Preferencias.temWindows ? [{ nome: qsTr("Reiniciar no Windows"), simbolo: "desktop_windows", fazer: () => Preferencias.reiniciarNoWindows() }] : [])
 
     function alternar() {
         active = !active;

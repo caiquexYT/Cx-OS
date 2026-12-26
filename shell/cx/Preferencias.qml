@@ -12,6 +12,10 @@ Singleton {
 
     // No pendrive o usuário não tem senha, então a tela nunca trava (ficaria sem destravar).
     readonly property bool aoVivo: Quickshell.env("CXOS_AO_VIVO") === "1"
+    property bool temWindows: false // Windows no menu de arranque da placa-mãe (UEFI)
+    function reiniciarNoWindows() {
+        Quickshell.execDetached(["pkexec", "/usr/lib/cxos/windows", "reiniciar"]);
+    }
     readonly property string config: `${Quickshell.env("HOME")}/.config`
     readonly property string comando: `qs -p ${Quickshell.shellPath("cx.qml")} ipc call`
 
@@ -430,6 +434,12 @@ Singleton {
         running: true
         repeat: true
         onTriggered: meminfo.reload()
+    }
+
+    Process {
+        running: true
+        command: ["/usr/lib/cxos/windows"]
+        onExited: codigo => root.temWindows = codigo === 0
     }
 
     Process {
