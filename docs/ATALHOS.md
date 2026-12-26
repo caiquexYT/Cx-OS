@@ -16,6 +16,7 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 | Super + V | Histórico do que foi copiado |
 | Super + ponto | Emojis e símbolos |
 | Super + Alt + D | Dia e hora na área de trabalho |
+| Super + Alt + E | Trocar o modo de energia (equilibrado, desempenho, economia) |
 
 ## Janelas
 

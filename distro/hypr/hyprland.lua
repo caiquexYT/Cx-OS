@@ -246,6 +246,7 @@ hl.bind("SUPER + U", interface("ajustes abrir acessibilidade"))
 hl.bind("SUPER + P", interface("ajustes abrir tela"))
 hl.bind("SUPER + Pause", interface("ajustes abrir sobre"))
 hl.bind("SUPER + ALT + D", hl.dsp.global("cxos:diaHora"))
+hl.bind("SUPER + ALT + E", hl.dsp.global("cxos:energia")) -- modo de energia (D-14)
 -- Captura e gravação (trocáveis em Ajustes > Atalhos).
 hl.bind(atalhos.captura or "SUPER + SHIFT + S", hl.dsp.global("cxos:captura"))
 hl.bind(atalhos.capturaPrint or "Print", hl.dsp.global("cxos:capturaPrint"))

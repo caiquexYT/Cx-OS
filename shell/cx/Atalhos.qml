@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import Quickshell.Services.UPower
 import qs.cx
 
 Scope {
@@ -134,6 +135,19 @@ Scope {
         }
 
         target: "aparencia"
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
+        name: "energia"
+        description: qsTr("Trocar o modo de energia")
+        onPressed: {
+            const modos = PowerProfiles.hasPerformanceProfile ? [PowerProfile.Balanced, PowerProfile.Performance, PowerProfile.PowerSaver] : [PowerProfile.Balanced, PowerProfile.PowerSaver];
+            const novo = modos[(modos.indexOf(PowerProfiles.profile) + 1) % modos.length];
+            PowerProfiles.profile = novo;
+            const nome = novo === PowerProfile.PowerSaver ? qsTr("Economia de energia") : novo === PowerProfile.Performance ? qsTr("Desempenho") : qsTr("Equilibrado");
+            Quickshell.execDetached(["notify-send", "-a", "Cx OS", "-h", "string:x-canonical-private-synchronous:energia", qsTr("Modo de energia: %1").arg(nome)]);
+        }
     }
 
     GlobalShortcut {

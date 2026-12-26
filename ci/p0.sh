@@ -63,6 +63,8 @@ passo0; esperar_linha LUGAR: 40
 confere "A-06: o programa reabre no lugar e no tamanho em que foi fechado" "$(linha LUGAR)" 'LUGAR: 120,140 600,640 '
 passo0; esperar_linha M19-FIM 150
 confere "M-19: a interface aparece nas 12 combinações de resolução e escala" "total=$(grep -c '^ESCALA ' "$S")" 'total=12$'
+antes=$(ler ENERGIA meta_l-ctrl-alt-shift-n); tecla meta_l-alt-e 4; foto 168-modo-de-energia; depois=$(ler ENERGIA meta_l-ctrl-alt-shift-n)
+confere "D-14: o atalho troca o modo de energia" "antes=${antes#ENERGIA: } depois=${depois#ENERGIA: }" 'antes=(balanced depois=power-saver|balanced depois=performance|performance depois=power-saver|power-saver depois=balanced)'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
