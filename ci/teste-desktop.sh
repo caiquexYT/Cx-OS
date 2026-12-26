@@ -434,7 +434,9 @@ case $n in
     hyprctl dispatch 'hl.dsp.window.resize({ x = 600, y = 640 })' >/dev/null; hyprctl dispatch 'hl.dsp.window.move({ x = 120, y = 140 })' >/dev/null; sleep 1
     hyprctl dispatch 'hl.dsp.window.close()' >/dev/null; sleep 3; abrir gnome-calculator; sleep 6
     echo "LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo ;;
-  23) /usr/local/bin/cx-escalas; rm -f /tmp/cx-p0 ;;
+  23) /usr/local/bin/cx-escalas ;;
+  24) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar barraCentro false >/dev/null ;; # X-02: à esquerda
+  25) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia restaurar barra >/dev/null; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
