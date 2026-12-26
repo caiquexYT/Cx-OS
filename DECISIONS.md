@@ -448,3 +448,21 @@ Com Windows no computador, o relógio da placa-mãe fica na hora local (o que o 
 
 ## D54. Estado de fábrica (M-26)
 A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpeza automática não apaga. "Restaurar como saiu da instalação" volta o sistema a ela; os arquivos pessoais ficam, contas e programas instalados depois saem.
+
+## D55. Itens feitos em 26/12 depois da primeira rodada
+- **A-06:** posição e tamanho por programa guardados em `~/.local/state/cxos/janelas` (o Hyprland só guarda o tamanho, e só até reiniciar).
+- **X-10:** a área de trabalho só pega o teclado depois de um clique nela. Deixada sempre disponível, ela tirava o teclado das janelas só com o ponteiro passando.
+- **X-12:** o fundo do login vem desfocado num arquivo; o do bloqueio é desfocado uma vez quando a foto é escolhida (ffmpeg, já presente).
+- **D-06:** cópia só de leitura do NTFS para `~/Windows`; senhas e redes Wi-Fi do Windows são cifradas por ele e não vêm.
+- **D-08:** só em UEFI; em BIOS o GRUB está no começo do disco e apagar a partição deixaria o computador sem ligar.
+- **M-17 / D-34:** relatório em texto no computador, sem nome nem endereços; nada é enviado.
+
+## D56. Pendentes do dono (decisões com custo)
+| Item | Opções | Custo | Recomendação |
+|---|---|---|---|
+| A-23 kernel de reserva | (a) `linux-lts` junto; (b) guardar o kernel anterior a cada atualização; (c) contar com as cópias do sistema (A-22) | (a) ISO e instalação maiores (kernel e módulos a mais); (b) ganchos próprios, com risco de o GRUB escolher o antigo por engano; (c) nada | (a) |
+| M-04 hibernar com bateria baixa | (a) arquivo de troca do tamanho da memória; (b) não hibernar | (a) ocupa 4 a 16 GB do disco e precisa de teste em PC real; (b) nada | (a) só em notebook, depois do teste no PC |
+| M-15 / A-26 canal estável | (a) apontar a base para o arquivo diário do Arch numa data testada; (b) espelho próprio; (c) um canal só | (a) atrasa correções de segurança e usa o arquivo de um jeito que ele não foi feito para; (b) servidor e manutenção; (c) nada | (c) até haver quem teste cada data |
+| D-19 OneDrive | (a) cliente comunitário do AUR, empacotado pelo Cx; (b) só o site | (a) mais um pacote para manter e atualizar; (b) sem sincronização | (b) por enquanto |
+| D-20 Google Drive | (a) rclone com credencial que você cria no Google; (b) só o site | (a) passos no painel do Google que um usuário comum não faz | (b) por enquanto |
+| T-01 fundo animado | (a) manter animado (seu pedido de 25/12); (b) parado de fábrica, como a lista pede | (a) um pouco de placa de vídeo com a área livre; (b) nenhum | você decide |
