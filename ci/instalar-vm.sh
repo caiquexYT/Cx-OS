@@ -143,17 +143,45 @@ fi
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
 if [[ $MODO == lado* ]]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
+# A raiz do Cx OS instalado montada em /mnt (btrfs com subvolume @, ou ext4 na instalação manual).
+montar_cx() {
+  sudo modprobe nbd max_part=8; sudo qemu-nbd -f "$FORMATO" -c /dev/nbd0 "$DISCO"; sleep 2
+  local r
+  r=$(sudo blkid -t TYPE=btrfs -o device /dev/nbd0p* | head -1 || true)
+  if [ -n "$r" ]; then sudo mount -o subvol=@ "$r" /mnt
+  else sudo mount "$(sudo blkid -t TYPE=ext4 -o device /dev/nbd0p* | head -1)" /mnt; fi
+}
+soltar_cx() { sudo umount /mnt; sudo qemu-nbd -d /dev/nbd0; sleep 2; }
+# Só neste disco de teste: um login na porta serial, para provar que o sistema instalado liga.
+com_serial() {
+  sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
+  sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
+}
+# Não ligou: o que há no disco, e o arranque de novo com o GRUB e o núcleo falando na porta serial.
+por_que_nao_ligou() {
+  set +e
+  desligar
+  sudo dd if="$DISCO" bs=512 count=2048 status=none 2>/dev/null | strings | grep -m3 -i grub || echo "(sem GRUB nos primeiros setores)"
+  montar_cx
+  sudo fdisk -l /dev/nbd0
+  grep -v '^#' /mnt/etc/fstab
+  sudo grep -E '^\s*(linux|initrd|search|insmod)' /mnt/boot/grub/grub.cfg | head -12
+  sudo ls -l /mnt/boot /mnt/boot/grub/i386-pc 2>/dev/null | head -20
+  sudo ls /mnt/var/log/journal 2>/dev/null | head -3
+  sudo journalctl -D /mnt/var/log/journal -b 0 --no-pager 2>/dev/null | tail -25
+  sudo sed -i '1i serial --unit=0 --speed=115200\nterminal_input serial\nterminal_output serial' /mnt/boot/grub/grub.cfg
+  sudo sed -i -E '/^\s*linux\s/ s/$/ console=tty0 console=ttyS0,115200/' /mnt/boot/grub/grub.cfg
+  soltar_cx
+  ligar diagnostico; sleep 90; foto 29-diagnostico; desligar
+  echo "--- porta serial do arranque que falhou"
+  sed -e 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "$R/diagnostico.log" | tr -d '\r' | grep -v '^$' | tail -80
+  set -e
+}
+
 # A-17/D-04: quebrar o arranque de propósito (como depois de uma atualização do Windows) e reparar pela
 # sessão ao vivo. Passa se o sistema instalado voltar a ligar e o Windows continuar no disco e no menu.
 if [[ $MODO == lado* ]] && [ "${instalou:-sim}" = sim ]; then
-  montar_cx() { # monta a raiz do Cx OS instalado em /mnt
-    sudo modprobe nbd max_part=8; sudo qemu-nbd -f raw -c /dev/nbd0 "$DISCO"; sleep 2
-    sudo mount -o subvol=@ "$(sudo blkid -t TYPE=btrfs -o device /dev/nbd0p* | head -1)" /mnt
-  }
-  soltar_cx() { sudo umount /mnt; sudo qemu-nbd -d /dev/nbd0; sleep 2; }
-  montar_cx
-  sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
-  sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
+  montar_cx; com_serial
   sudo rm -f /mnt/boot/grub/grub.cfg
   if [ "$MODO" = lado ]; then
     sudo mount /dev/nbd0p1 /mnt/boot/efi; sudo rm -rf /mnt/boot/efi/EFI/cxos /mnt/boot/efi/EFI/BOOT; sudo umount /mnt/boot/efi
@@ -193,22 +221,7 @@ if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
   desligar
 fi
 
-if [ "$MODO" = vazio ]; then
-  # Só neste disco de teste: um login na porta serial, para conferir a volta do sistema.
-  sudo modprobe nbd max_part=8
-  sudo qemu-nbd -c /dev/nbd0 "$DISCO"; sleep 2
-  raiz=$(sudo blkid -t TYPE=btrfs -o device /dev/nbd0p* | head -1 || true)
-  if [ -n "$raiz" ]; then
-    sudo mount -o subvol=@ "$raiz" /mnt
-    sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
-    sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
-    sudo umount /mnt
-  else
-    instalou=nao; echo "ERRO o disco instalado não é btrfs"
-  fi
-  sudo qemu-nbd -d /dev/nbd0; sleep 2
-fi
-
+[[ $MODO == lado* ]] || { montar_cx; com_serial; soltar_cx; }
 [ "$MODO" != vazio ] || DISCO2="$D/resultado/proxima.img" # a próxima versão e a atualização quebrada
 ligar instalado
 fator 5; legenda "Ligando pelo disco, já instalado (acelerado)"
@@ -218,6 +231,12 @@ digitar "$SENHA"; tecla ret 30;     foto 14-area
 legenda "Sistema instalado"; sleep 4
 usar clicar 673 1054; sleep 2;       foto 15-menu
 sleep 3
+# O sistema instalado tem de ligar de verdade: antes, os modos sem UEFI passavam só pelo disco gravado.
+if [ "${instalou:-sim}" = sim ]; then
+  if python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" 'for i in $(seq 90); do pgrep -f "[e]ntrada.qml|[c]x.qml" >/dev/null && break; sleep 2; done; pgrep -f "[e]ntrada.qml|[c]x.qml" >/dev/null'; then
+    echo "LIGOU: o sistema instalado ligou e mostrou a interface"
+  else instalou=nao; echo "ERRO o sistema instalado não ligou"; por_que_nao_ligou; fi
+fi
 # M-01: linha de base do tempo para ligar, no sistema instalado.
 [ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \
   's sleep 30' 'systemd-analyze' 'systemd-analyze blame --no-pager | head -20' 'systemd-analyze critical-chain --no-pager' \
