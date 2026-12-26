@@ -42,8 +42,8 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 ## Melhorar
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| M-01 tempo para ligar | P0 | FECHADO EM VM | linha de base 1,6 s (kernel) + 3,8 s (sistema) = 5,4 s; nada relevante a cortar |
-| M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema |
+| M-01 tempo para ligar | P0 | FECHADO EM VM | 1,5 s (kernel) + 3,8 s (sistema) = 5,3 s (antes 5,4 s); nada relevante a cortar |
+| M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema; o fundo animado não roda na VM (sem placa de vídeo) |
 | M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
 | M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
 | M-05 memória comprimida | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
@@ -82,11 +82,11 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | X-07 papéis de parede | P1 | FECHADO EM VM | sete próprios, menos de 200 KB ao todo |
 | X-08 animações | P1 | FECHADO EM VM | |
 | X-09 tudo em Lua | P1 | FECHADO EM VM | |
-| X-10 busca e digitar na área de trabalho | P1 | ABERTO (em teste) | digitar na área vazia abre a busca (VM); correção do arrasto do relógio falta rodar |
+| X-10 busca e digitar na área de trabalho | P1 | FECHADO EM VM | digitar na área vazia abre a busca; relógio e widgets seguem arrastáveis (26/12) |
 | X-11 blocos reordenáveis | P2 | FECHADO EM VM | |
 | X-12 login e bloqueio | P1 | FECHADO EM VM | mesmo desenho; fundo desfocado é uma imagem pronta |
 | X-13 Google Agenda | P1 | FORA DO ESCOPO | não existe no sistema (premissa) |
-| X-14 português claro | P1 | ABERTO | menu de inicialização encurtado (falta rodar); falta revisor de fora |
+| X-14 português claro | P1 | ABERTO | menu de inicialização sem as entradas da placa-mãe (VM); falta revisor de fora |
 
 ## Tirar
 | ID | P | Situação | Evidência e nota |
