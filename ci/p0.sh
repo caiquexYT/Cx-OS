@@ -71,7 +71,7 @@ antes=$(ler ENERGIA meta_l-ctrl-alt-shift-n); tecla meta_l-alt-e 4; foto 168-mod
 confere "D-14: o atalho troca o modo de energia" "antes=${antes#ENERGIA: } depois=${depois#ENERGIA: }" 'antes=(balanced depois=power-saver|balanced depois=performance|performance depois=power-saver|power-saver depois=balanced)'
 passo0; esperar_linha NOTEPAD: 80; sleep 2; tecla alt-a 4; foto 170-menu-do-wine
 passo0; esperar_linha MENUWINE: 20
-read -r jx jy mx my < <(linha MENUWINE | sed -n 's/.*janela=\([0-9]*\),\([0-9]*\) menu=\([0-9]*\),\([0-9]*\).*/\1 \2 \3 \4/p')
+read -r jx jy mx my < <(linha MENUWINE | sed -n 's/.*janela=\([0-9]*\),\([0-9]*\) menu=\([0-9]*\),\([0-9]*\).*/\1 \2 \3 \4/p') || true # sem resposta vira FALHOU, não um fim mudo
 confere "X11: o menu de um programa do Windows abre junto da janela" "$(linha MENUWINE) $([ -n "$my" ] && [ $((mx - jx)) -ge -40 ] && [ $((mx - jx)) -le 200 ] && [ $((my - jy)) -ge 0 ] && [ $((my - jy)) -le 150 ] && echo junto || echo longe)" ' junto$'
 tecla esc 2
 passo0; esperar_linha GASTO: 40; foto 171-gastando
