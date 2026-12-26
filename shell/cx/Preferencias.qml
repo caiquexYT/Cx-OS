@@ -424,7 +424,19 @@ Singleton {
         hypridle.setText(`general {\n    lock_cmd = ${comando} lock lock\n    before_sleep_cmd = loginctl lock-session\n    after_sleep_cmd = ${tela("on")}\n}\n` + ouvinte(bloquearMin, "loginctl lock-session", "") + ouvinte(telaMin, tela("off"), tela("on")) + ouvinte(suspenderMin, "systemctl suspend", ""));
     }
 
-    Component.onCompleted: preparar.running = true
+    Component.onCompleted: {
+        preparar.running = true;
+        desfocar();
+    }
+
+    // Tela de bloqueio: a foto escolhida é desfocada uma vez, aqui, e não em tempo real.
+    readonly property string papelDesfocado: `${Quickshell.env("HOME")}/.local/state/cxos/desfocado.jpg`
+    onPapelChanged: desfocar()
+
+    function desfocar() {
+        if (papel)
+            Quickshell.execDetached(["sh", "-c", 'mkdir -p "${2%/*}" && ffmpeg -loglevel error -y -i "$1" -vf "scale=640:-2,gblur=sigma=10" -frames:v 1 "$2.tmp.jpg" && mv "$2.tmp.jpg" "$2"', "sh", papel, papelDesfocado]);
+    }
 
     property bool pronto: false
     onEscuroChanged: if (pronto) aplicarTema()

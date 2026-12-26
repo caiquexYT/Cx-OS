@@ -1,6 +1,5 @@
 // Tela de bloqueio. Só trava; destravar é sempre com a senha (não há comando para isso).
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pam
@@ -69,24 +68,13 @@ Scope {
                 color: Preferencias.corFundo || "#0b0c0f"
             }
 
+            // A foto já vem desfocada de um arquivo feito uma vez, quando foi escolhida.
             Image {
-                id: papel
-
                 anchors.fill: parent
-                visible: superficie.comFoto && GraphicsInfo.api === GraphicsInfo.Software
+                visible: superficie.comFoto
                 fillMode: Image.PreserveAspectCrop
-                sourceSize.width: width
-                source: Preferencias.papel ? "file://" + Preferencias.papel : ""
-            }
-
-            MultiEffect {
-                anchors.fill: papel
-                visible: superficie.comFoto && !papel.visible
-                source: papel
-                autoPaddingEnabled: false
-                blurEnabled: true
-                blur: 1
-                blurMax: 48
+                cache: false
+                source: superficie.comFoto ? "file://" + Preferencias.papelDesfocado : ""
             }
 
             // Escurece o papel para o texto branco ter contraste em qualquer foto.

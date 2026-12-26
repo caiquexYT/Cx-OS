@@ -4,7 +4,6 @@
 // Tela de entrada (greetd): nome e senha, e a área de trabalho começa. Roda como o usuário do
 // greetd, por isso não usa as preferências de ninguém.
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -75,24 +74,11 @@ ShellRoot {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+        // Já desfocado no arquivo: nada de desfoque em tempo real.
         Image {
-            id: papel
-
             anchors.fill: parent
-            visible: GraphicsInfo.api === GraphicsInfo.Software
             fillMode: Image.PreserveAspectCrop
-            sourceSize.width: width
-            source: Quickshell.shellPath("assets/ondas.webp")
-        }
-
-        MultiEffect {
-            anchors.fill: papel
-            visible: !papel.visible
-            source: papel
-            autoPaddingEnabled: false
-            blurEnabled: true
-            blur: 1
-            blurMax: 48
+            source: Quickshell.shellPath("assets/ondas-desfocado.webp")
         }
 
         Rectangle {
