@@ -436,6 +436,14 @@ letras cursorTamanho 32 24
 LISTA
 mesmo=nao; [ "$pid" = "$(pgrep -x qs; pgrep -x quickshell)" ] && mesmo=sim
 echo "RESTAURAR: ok=$ok mesma_interface=$mesmo falhas=$falhas"
+# A-20: como se a versão anterior fosse outra, com a pasta antiga e uma linha da pessoa no hyprland.lua.
+c=$HOME/.config; mkdir -p "$c/caelestia"; echo '{"x":1}' >"$c/caelestia/teste.json"
+echo '-- minha-linha-de-teste' >>"$c/hypr/hyprland.lua"
+echo 0.0-1 >"$HOME/.local/state/cxos/versao"
+cxos-migrar && hyprctl reload >/dev/null && sleep 3
+r=$HOME/.local/state/cxos/migracao.txt
+echo "MIGRADO: linha=$(grep -c minha-linha-de-teste "$c/hypr/hyprland.lua") antiga=$([ -e "$c/caelestia" ] && echo sim || echo nao) nova=$([ -f "$c/cxos/teste.json" ] && echo sim || echo nao) semerros=$(grep -c 'sem erros' "$r") agora=$(hyprctl configerrors | grep -cv '^[[:space:]]*$')"
+cat "$r"
 SH
 chmod 755 "$R/usr/local/bin/cx-restaurar"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.

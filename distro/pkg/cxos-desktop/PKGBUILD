@@ -67,6 +67,7 @@ package() {
   install -Dm644 hyprland-plugins/LICENSE "$pkgdir/usr/share/licenses/$pkgname/hyprbars-LICENSE"
 
   cp -r --no-preserve=ownership "$repo/distro/raiz/." "$pkgdir/"
+  echo "$pkgver-$pkgrel" | install -Dm644 /dev/stdin "$pkgdir/usr/share/cxos/versao" # cxos-migrar compara com esta
   install -Dm644 -t "$pkgdir/etc/xdg/cxos" "$repo/distro/hypr/hyprland.lua" "$repo/distro/hypr/entrada.lua"
   install -Dm644 /dev/stdin "$pkgdir/etc/skel/.config/hypr/hyprland.lua" <<'LUA'
 -- Configuração do Cx OS (atualizada junto com o sistema). Acrescente as suas depois desta linha.

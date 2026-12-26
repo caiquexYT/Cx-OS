@@ -324,4 +324,5 @@ hl.bind("XF86AudioPrev", hl.dsp.global("cxos:anterior"), { locked = true })
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")
+  hl.exec_cmd("cxos-migrar") -- uma vez por versão nova: cópia, ajustes e relatório
 end)

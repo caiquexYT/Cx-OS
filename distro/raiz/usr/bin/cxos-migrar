@@ -1,0 +1,44 @@
+#!/bin/sh
+# Ao entrar, uma vez por versão do Cx OS: guarda uma cópia da configuração do desktop, ajusta o que a
+# versão nova precisa e escreve um relatório. Nunca apaga nada da pessoa.
+set -eu
+versao=$(cat "${CXOS_VERSAO:-/usr/share/cxos/versao}")
+conf=${XDG_CONFIG_HOME:-$HOME/.config}
+estado=${XDG_STATE_HOME:-$HOME/.local/state}/cxos
+antes=$(cat "$estado/versao" 2>/dev/null || true)
+[ "$antes" != "$versao" ] || exit 0
+mkdir -p "$estado" "$conf/cxos"
+feito=
+anotar() { feito="$feito- $1
+"; }
+copia=$estado/copias/$(date +%Y%m%d-%H%M%S)
+mkdir -p "$copia"
+[ ! -d "$conf/hypr" ] || cp -a "$conf/hypr" "$copia/"
+# A pasta de antes da mudança de nome: entra na nova sem passar por cima do que já existe lá.
+if [ -d "$conf/caelestia" ]; then
+  cp -a --update=none "$conf/caelestia/." "$conf/cxos/"
+  mv "$conf/caelestia" "$copia/caelestia"
+  anotar "A pasta de configuração antiga foi juntada à pasta .config/cxos."
+fi
+[ ! -f "$conf/hypr/hyprland.conf" ] || anotar "Há um arquivo hyprland.conf antigo. O Cx OS usa o hyprland.lua e não lê o antigo."
+grep -qs '/etc/xdg/cxos/hyprland.lua' "$conf/hypr/hyprland.lua" ||
+  anotar "O seu hyprland.lua não carrega a configuração do Cx OS: as novidades dela não valem para você."
+
+# No primeiro login não há versão de antes: só anota a atual, sem relatório.
+if [ -n "$antes" ] || [ -n "$feito" ]; then
+  if erros=$(hyprctl configerrors 2>/dev/null); then
+    erros=$(printf '%s\n' "$erros" | sed '/^[[:space:]]*$/d; /^no errors/d')
+    if [ -z "$erros" ]; then conferido="Configuração do desktop conferida: sem erros."
+    else conferido="Há erros na configuração do desktop:
+$erros"; fi
+  else conferido="Não foi possível conferir a configuração do desktop."; fi
+  {
+    echo "Cx OS: atualização de ${antes:-antes} para $versao, em $(date '+%d/%m/%Y às %H:%M')."
+    echo
+    if [ -n "$feito" ]; then printf '%s' "$feito"; else echo "Nenhum ajuste foi preciso. A sua configuração não foi alterada."; fi
+    echo
+    echo "$conferido"
+    echo "Cópia da configuração de antes: $copia"
+  } >"$estado/migracao.txt"
+fi
+echo "$versao" >"$estado/versao"

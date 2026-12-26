@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import qs.cx
 
@@ -11,6 +12,8 @@ Pagina {
     property var lista: []
     property string mensagem: qsTr("Clique em Procurar para ver o que há de novo.")
     property string registro
+    property bool temRelatorio: false
+    readonly property string relatorio: `${Quickshell.env("HOME")}/.local/state/cxos/migracao.txt`
 
     function anotar(linha) {
         registro = (registro + linha + "\n").split("\n").slice(-200).join("\n");
@@ -65,6 +68,22 @@ Pagina {
                 pagina.registro = "";
                 atualizar.running = true;
             }
+        }
+    }
+
+    FileView {
+        path: pagina.relatorio
+        printErrors: false
+        onLoaded: pagina.temRelatorio = true
+    }
+
+    Linha {
+        visible: pagina.temRelatorio
+        nome: qsTr("O que a última atualização mudou na sua configuração")
+
+        Acao {
+            text: qsTr("Abrir relatório")
+            onClicked: Quickshell.execDetached(["xdg-open", pagina.relatorio])
         }
     }
 
