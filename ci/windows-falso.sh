@@ -30,7 +30,8 @@ if [ "$acao" = criar ]; then
   parte "$win"; sudo mkfs.ntfs -Q -L Windows "$L" >/dev/null
   parte 1; sudo mount "$L" "$M"
   sudo mkdir -p "$M/$(dirname "${boot[1]}")" "$M/$(dirname "${boot[2]}")"
-  head -c 65536 /dev/urandom | sudo tee "$M/${boot[1]}" >/dev/null
+  if [ -z "${MBR:-}" ] && [ -f "${WINEFI:-}" ]; then sudo cp "$WINEFI" "$M/${boot[1]}" # D-03: este liga de verdade
+  else head -c 65536 /dev/urandom | sudo tee "$M/${boot[1]}" >/dev/null; fi
   head -c 4096 /dev/urandom | sudo tee "$M/${boot[2]}" >/dev/null # o detector exige os dois
   sudo sh -c "cd '$M' && sha256sum ${boot[1]}" >/tmp/windows-efi.sha
   sudo umount "$M"

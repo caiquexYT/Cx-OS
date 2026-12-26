@@ -15,6 +15,7 @@ legenda() { :; }; fator() { :; }
 if [[ $MODO == lado* ]]; then
   R="$R/$MODO"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
   [ "$MODO" = lado-bios ] && export MBR=1
+  export WINEFI="$D/resultado/windows-de-teste.efi"
   bash "$AQUI/windows-falso.sh" criar "$DISCO"
 elif [ "$MODO" = manual ]; then
   R="$R/manual"; mkdir -p "$R"; DISCO=/tmp/disco.raw; FORMATO=raw
@@ -172,6 +173,23 @@ if [[ $MODO == lado* ]] && [ "${instalou:-sim}" = sim ]; then
     echo "REPARO: passou (o sistema voltou a ligar)"; else instalou=nao; echo "ERRO no reparo de inicialização"; fi
   desligar
   bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao
+fi
+
+# D-03: "Reiniciar no Windows" vai direto ao gerenciador de boot do Windows (aqui, um falso que se anuncia).
+if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
+  s_() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
+  ligar windows; sleep 75
+  # A placa-mãe da VM não tem a entrada do Windows: cria, sem mudar a ordem (o Cx OS continua o primeiro).
+  s_ "s efibootmgr -q -C -d /dev/vda -p 1 -L 'Windows Boot Manager' -l '\\EFI\\Microsoft\\Boot\\bootmgfw.efi'" \
+    '/usr/lib/cxos/windows' 's systemctl reboot' || true
+  sleep 75; digitar "$SENHA"; tecla ret 30
+  tecla meta_l-x 5;                   foto 34-menu-com-windows
+  tecla esc 2
+  s_ 's /usr/lib/cxos/windows reiniciar # reboot' || true
+  sleep 60;                           foto 35-reiniciou-no-windows
+  if grep -aq WINDOWS-DE-TESTE "$R/windows.log"; then echo "PASSOU D-03: reiniciou direto no Windows"
+  else instalou=nao; echo "ERRO D-03: não chegou ao Windows"; fi
+  desligar
 fi
 
 if [ "$MODO" = vazio ]; then

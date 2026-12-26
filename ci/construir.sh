@@ -10,7 +10,7 @@ mkdir -p /out/resultado /localrepo
 
 # A imagem Docker do Arch descarta traduções (NoExtract); o sistema instalado precisa delas.
 sed -i '/^NoExtract/d' /etc/pacman.conf
-pacman -Syu --noconfirm --needed base-devel git arch-install-scripts archiso hyprland sudo
+pacman -Syu --noconfirm --needed base-devel git arch-install-scripts archiso hyprland sudo grub
 
 # O GitHub às vezes responde 503 quando várias máquinas baixam ao mesmo tempo: esperar e tentar de novo.
 cat >>/etc/makepkg.conf <<'EOF'
@@ -50,6 +50,9 @@ if [ "$MODO" = iso ]; then
   mkarchiso -v -w /work -o /out /prof >/out/resultado/mkarchiso.log 2>&1 || { tail -100 /out/resultado/mkarchiso.log; exit 1; }
   ( cd /out && sha256sum ./*.iso > resultado/SHA256SUMS && stat -c '%s %n' ./*.iso | tee resultado/iso-tamanho.txt )
   pacman --root /work/x86_64/airootfs --dbpath /work/x86_64/airootfs/var/lib/pacman -Qe > /out/resultado/pacotes.txt || true
+  # Só para o teste do D-03: um "gerenciador de boot do Windows" falso que se anuncia na porta serial.
+  printf '%s\n' 'serial --unit=0 --speed=115200' 'terminal_output serial console' 'echo WINDOWS-DE-TESTE' 'sleep 90' 'reboot' >/tmp/win.cfg
+  grub-mkstandalone -O x86_64-efi -o /out/resultado/windows-de-teste.efi "boot/grub/grub.cfg=/tmp/win.cfg"
   exit 0
 fi
 
