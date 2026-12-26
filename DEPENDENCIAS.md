@@ -17,6 +17,7 @@ Atualizado em 26/12/2026, pelo que o Cx OS instala hoje (`distro/pkg/cxos-deskto
 | xkeyboard-config | teclados |
 | pacman-contrib | procurar atualizações sem instalar |
 | pciutils | relatório "Este computador" |
+| udisks2 | aviso de disco com defeito (SMART) |
 | zram-generator | memória comprimida |
 | cliphist, wl-clipboard, xdg-user-dirs, libnotify | histórico de copiar, pastas da pessoa, avisos |
 | grim, wf-recorder, ffmpeg, libpulse | capturas e gravação (e desfocar o fundo do bloqueio) |

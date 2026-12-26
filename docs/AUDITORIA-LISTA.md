@@ -59,7 +59,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
 | M-16 notas de versão | P2 | ABERTO | há CHANGELOG; falta revisor de fora |
 | M-17 relatório de problema | P1 | ABERTO (em teste) | arquivo local, nada enviado |
-| M-18 estados do sistema | P1 | ABERTO | bateria e disco quase cheio em teste; erro de disco não tem aviso |
+| M-18 estados do sistema | P1 | ABERTO (em teste) | avisos de bateria, disco quase cheio e disco com defeito (SMART); o defeito só se prova com um disco real |
 | M-19 escala 100 a 200% | P1 | ABERTO (em teste) | |
 | M-20 ABNT2 | P1 | PENDENTE DE HARDWARE | padrão no instalador em pt-BR |
 | M-21 relógio no dual boot | P1 | ABERTO (em teste) | |
@@ -109,7 +109,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-04 reparo de inicialização | P0 | ABERTO | UEFI passa; BIOS em correção |
 | D-05 kernel reserva e cópia | P1 | ABERTO | cópia feita; kernel reserva é A-23 |
 | D-06 importar do Windows | P1 | ABERTO (em teste) | pastas; senhas e Wi-Fi do Windows são cifrados e não vêm |
-| D-07 senhas e favoritos do navegador | P1 | ABERTO | |
+| D-07 senhas e favoritos do navegador | P1 | ABERTO (em teste) | favoritos vêm no botão de importar; senhas só por CSV (guia) |
 | D-08 desinstalar | P1 | ABERTO (em teste) | só UEFI |
 | D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
 | D-10 rosto | P2 | ABERTO | |
