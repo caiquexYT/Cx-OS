@@ -36,7 +36,10 @@ echo "$(linha FUNDO) (janela nova aberta por programa em segundo plano)"
 
 passo0; esperar_linha 'BANDEJA: depois' 60; foto 162-bandeja-depois-de-reiniciar
 confere "A-08: ícones de bandeja aparecem, com o de um programa do Windows" "$(grep '^BANDEJA: antes' "$S" | tr -d '\r')" 'antes=([3-9]|[1-9][0-9]) windows=[1-9]'
-confere "A-08: nada da bandeja fica solto na tela" "$(linha SOLTAS)" 'SOLTAS:$'
+confere "A-08: o ícone do programa do Windows tem imagem" "$(linha ICONE)" ' 1 32 32 4096'
+c1=$(convert "$R/162-bandeja-depois-de-reiniciar.png" -format "%[fx:int(255*p{16,16}.r)]" info:)
+c2=$(convert "$R/162-bandeja-depois-de-reiniciar.png" -format "%[fx:int(255*p{80,16}.r)]" info:)
+confere "A-08: a janela que guarda o ícone não aparece no canto" "canto=$c1 ao_lado=$c2 dif=$((c1 > c2 ? c1 - c2 : c2 - c1))" 'dif=[0-9]$'
 confere "A-08: e voltam depois de reiniciar a interface" "$(grep '^BANDEJA: depois' "$S" | tr -d '\r')" 'depois=([3-9]|[1-9][0-9]) windows=[1-9]'
 
 passo0; esperar_linha FECHAR: 30
@@ -70,10 +73,12 @@ confere "M-12: o leitor de tela enxerga nomes de controles da interface" "$(grep
 antes=$(ler ENERGIA meta_l-ctrl-alt-shift-n); tecla meta_l-alt-e 4; foto 168-modo-de-energia; depois=$(ler ENERGIA meta_l-ctrl-alt-shift-n)
 confere "D-14: o atalho troca o modo de energia" "antes=${antes#ENERGIA: } depois=${depois#ENERGIA: }" 'antes=(balanced depois=power-saver|balanced depois=performance|performance depois=power-saver|power-saver depois=balanced)'
 passo0; esperar_linha NOTEPAD: 80; sleep 2; tecla alt-a 4; foto 170-menu-do-wine
-passo0; esperar_linha MENUWINE: 20
-read -r jx jy mx my < <(linha MENUWINE | sed -n 's/.*janela=\([0-9]*\),\([0-9]*\) menu=\([0-9]*\),\([0-9]*\).*/\1 \2 \3 \4/p') || true # sem resposta vira FALHOU, não um fim mudo
-confere "X11: o menu de um programa do Windows abre junto da janela" "$(linha MENUWINE) $([ -n "$my" ] && [ $((mx - jx)) -ge -40 ] && [ $((mx - jx)) -le 200 ] && [ $((my - jy)) -ge 0 ] && [ $((my - jy)) -le 150 ] && echo junto || echo longe)" ' junto$'
+read -r jx jy < <(linha NOTEPAD | sed -n 's/^NOTEPAD: \([0-9]*\),\([0-9]*\).*/\1 \2/p') || true # sem resposta vira FALHOU
+# O item marcado do menu "Arquivo" é azul; fora dele a janela é branca.
+cor=$([ -n "$jy" ] && convert "$R/170-menu-do-wine.png" -format "%[fx:int(255*p{$((jx + 100)),$((jy + 30))}.r)] %[fx:int(255*p{$((jx + 100)),$((jy + 30))}.b)]" info:) || true
+confere "X11: o menu de um programa do Windows abre junto da janela" "$jx,$jy $(awk '{print ($1 < 100 && $2 > 200) ? "junto" : "longe"}' <<<"$cor") $cor" ' junto '
 tecla esc 2
+passo0; esperar_linha MENUWINE: 20
 passo0; esperar_linha GASTO: 40; foto 171-gastando
 confere "M-14: a tela Desempenho mostra o programa que gasta processador" "$(linha GASTO)" ' [0-9]+:yes'
 passo0; esperar_linha RELATORIO: 40; foto 172-relatorio

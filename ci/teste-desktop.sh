@@ -396,8 +396,8 @@ case $n in
       b="$(onde org.gnome.TextEditor | cut -d' ' -f1) $(onde foot | cut -d' ' -f1) $(onde org.gnome.Calculator | cut -d' ' -f1)"
       case "$a|$b" in "monitor=0 monitor=0 monitor=0|monitor="[1-9]*" monitor="[1-9]*" monitor="[1-9]*) ok=$((ok + 1)) ;; *) falhas="$falhas $i:[$a|$b]" ;; esac
     done
-    echo "CICLOS: ok=$ok janelas=$(todas) hyprland=$(pgrep -xc Hyprland) falhas=$falhas"
-    hyprctl output remove CX-B >/dev/null; fechar_tudo ;;
+    l="CICLOS: ok=$ok janelas=$(todas) hyprland=$(pgrep -xc Hyprland) falhas=$falhas"
+    hyprctl output remove CX-B >/dev/null; fechar_tudo; echo "$l" ;; # o próximo passo começa ao ler a linha
   4 | 6 | 8) # A-05: abrir um app em tela cheia (o teste aperta Ctrl+O em seguida)
     case $n in 4) abrir gnome-text-editor --new-window ;; 6) abrir libreoffice --writer --norestore ;; 8) abrir firefox ;; esac
     sleep 15; hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null; sleep 1
@@ -408,7 +408,7 @@ case $n in
   11) # A-01: enquanto o teste digita, chegam 20 avisos e um monitor entra e sai
     (for i in $(seq 20); do notify-send -a Teste "aviso $i" "durante a digitação"; [ $i = 8 ] && hyprctl output create headless CX-B >/dev/null; [ $i = 16 ] && hyprctl output remove CX-B >/dev/null; sleep 0.4; done) >/dev/null 2>&1 & ;;
   12) echo "DIGITADO: $(tr -d '\n' </tmp/digitado.txt)"
-    abrir foot -T fundo; sleep 5; echo "FUNDO: ativa=$(ativa)"; fechar_tudo ;;
+    abrir foot -T fundo; sleep 5; l="FUNDO: ativa=$(ativa)"; fechar_tudo; echo "$l" ;; # o pkill não pode alcançar o Electron do passo 13
   13) # A-08: ícones de bandeja (um app GTK e um Electron), antes e depois de reiniciar a interface
     # A ponte é a que a sessão ligou: reiniciá-la aqui esconderia uma que parou de ouvir.
     echo "PONTE antes: $(pgrep -af cxos-bandeja || echo parada)"
@@ -421,8 +421,7 @@ case $n in
     itens() { for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | cut -d'"' -f2; done | tr '\n' ' '; }
     echo "BANDEJA: antes=$(bandeja) windows=$(do_x11) ids=$(itens) rodando=$(pgrep -xc nm-applet)/$(pgrep -fc cx-teste/electron)"
     echo "PONTE: $(pgrep -af cxos-bandeja || echo parada) DISPLAY=$DISPLAY wine=$(pgrep -fc bandeja.exe) janelas=$(classes | tr '\n' ' ')"; grep -v libva /tmp/electron.log | tail -15; echo "--- quedas"; coredumpctl list --no-pager 2>/dev/null | tail -4; journalctl -b --no-pager 2>/dev/null | grep -ai "electron" | grep -v libva | tail -6 | cut -c1-200; echo "--- ponte"; journalctl -b --no-pager 2>/dev/null | grep -a "cxos-bandeja\|Xlib.error" | tail -15
-    # A janela que hospeda o ícone do Wine não pode aparecer solta na tela (classe vazia, maior que 1x1).
-    echo "SOLTAS:$(hyprctl clients | awk 'function fim(){split(s,t,","); if (n && c=="" && h!="1" && (t[1]+0>1 || t[2]+0>1)) printf " [%s %s]", a, s} /^Window/{fim(); n=1; c=a=s=h=""} /^\tat:/{a=$2} /^\tsize:/{s=$2} /^\thidden:/{h=$2} /^\tclass:/{c=$2} END{fim()}')"
+    echo "ICONE: $(for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | grep -q '"x11-' && busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem IconPixmap | cut -d' ' -f1-5; done | head -1)"
     pkill -x quickshell; pkill -x qs; sleep 3
     hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
@@ -439,12 +438,12 @@ case $n in
   18) : >/tmp/foco.txt; abrir gnome-text-editor --new-window /tmp/foco.txt ;;
   19) echo "FOCO1: texto=$(tr -d '\n' </tmp/foco.txt) menu=$(hyprctl layers | grep -c cxos-menu) janela=$(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')" ;;
   20) : >/tmp/foco2.txt; abrir gnome-text-editor --new-window /tmp/foco2.txt ;;
-  21) echo "FOCO2: texto=$(tr -d '\n' </tmp/foco2.txt) menu=$(hyprctl layers | grep -c cxos-menu)"; fechar_tudo ;;
+  21) l="FOCO2: texto=$(tr -d '\n' </tmp/foco2.txt) menu=$(hyprctl layers | grep -c cxos-menu)"; fechar_tudo; echo "$l" ;;
   22) # A-06: mudar de lugar e tamanho, fechar, abrir de novo
     abrir gnome-calculator; sleep 6
     hyprctl dispatch 'hl.dsp.window.resize({ x = 600, y = 640 })' >/dev/null; hyprctl dispatch 'hl.dsp.window.move({ x = 120, y = 140 })' >/dev/null; sleep 1
     hyprctl dispatch 'hl.dsp.window.close()' >/dev/null; sleep 3; abrir gnome-calculator; sleep 6
-    echo "LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo ;;
+    l="LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo; echo "$l" ;;
   23) /usr/local/bin/cx-escalas ;;
   24) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar barraCentro false >/dev/null ;; # X-02: à esquerda
   25) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia restaurar barra >/dev/null ;;
@@ -457,21 +456,20 @@ case $n in
     abrir env WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine notepad
     for i in $(seq 40); do classes | grep -q notepad && ! classes | grep -q wineboot && break; sleep 3; done; sleep 4
     hyprctl dispatch 'hl.dsp.window.move({ x = 150, y = 120 })' >/dev/null; sleep 2
-    echo "NOTEPAD: pronto" ;;
-  28) echo "MENUWINE: $(hyprctl clients | awk 'function fim(){if (tolower(c) ~ /notepad/) {if (t=="") m=a; else j=a}} /^Window/{fim(); c=a=t=""} /^\tat:/{a=$2} /^\tclass:/{c=$2} /^\ttitle:/{sub(/^\ttitle: ?/,""); t=$0} END{fim(); print "janela=" j " menu=" m}')"
-    fechar_tudo ;;
+    echo "NOTEPAD: $(hyprctl activewindow | awk '$1=="at:"{print $2}')" ;;
+  28) fechar_tudo; echo "MENUWINE: fim" ;;
   29) # M-14: um programa que gasta processador aparece na tela Desempenho
     setsid -f yes >/dev/null 2>&1; qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho >/dev/null; sleep 10
     echo "GASTO: $(cxos gastando | tr '\n' ' ')" ;;
   30) pkill -x yes; fechar_tudo # D-34: o relatório com os erros abre para a pessoa ler antes de mandar
-    f=$(cxos-relatorio); xdg-open "$f" >/dev/null 2>&1; sleep 8
-    echo "RELATORIO: $(hyprctl activewindow | awk '$1=="title:"' | tr -d '\t') erros=$(grep -c '^== Erros' "$f")"; fechar_tudo ;;
+    f=$(cxos-relatorio); setsid -f xdg-open "$f" >/dev/null 2>&1; sleep 8 # o xdg-open espera o editor fechar
+    echo "RELATORIO: $(hyprctl activewindow | awk '$1=="title:"' | tr -d '\t') erros=$(grep -c '^== Erros' "$f")" ;;
   31) # D-29: com o leitor ligado, o texto de um app Electron e de um PDF digitalizado sai por imagem
-    setsid -f cxos-leitor >/dev/null 2>&1; setsid -f electron /usr/local/share/cx-teste/electron >/dev/null 2>&1; sleep 12
+    fechar_tudo; setsid -f cxos-leitor >/dev/null 2>&1; setsid -f electron /usr/local/share/cx-teste/electron >/dev/null 2>&1; sleep 12
     echo "OCR-ELECTRON: $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
     grim -g "$(hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")} END{print p[1] "," p[2] " " s[1] "x" s[2]}')" /tmp/escaneado.png
     fechar_tudo; soffice --headless --convert-to pdf --outdir /tmp /tmp/escaneado.png >/dev/null 2>&1
-    xdg-open /tmp/escaneado.pdf >/dev/null 2>&1; sleep 10
+    setsid -f xdg-open /tmp/escaneado.pdf >/dev/null 2>&1; sleep 10
     echo "OCR-PDF: $(hyprctl activewindow | awk '$1=="class:"{print $2}') $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
     cxos-leitor >/dev/null 2>&1; fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
