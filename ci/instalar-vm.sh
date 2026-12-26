@@ -208,6 +208,7 @@ if [ "$MODO" = vazio ]; then
   sudo qemu-nbd -d /dev/nbd0; sleep 2
 fi
 
+[ "$MODO" != vazio ] || DISCO2="$D/resultado/proxima.img" # a atualização quebrada
 ligar instalado
 fator 5; legenda "Ligando pelo disco, já instalado (acelerado)"
 sleep 75;                           foto 13-entrada
@@ -217,18 +218,21 @@ legenda "Sistema instalado"; sleep 4
 usar clicar 673 1054; sleep 2;       foto 15-menu
 sleep 3
 
-# Voltar a como estava antes: remove um programa (o snap-pac copia o sistema), liga por essa cópia pelo
-# menu de inicialização, volta para ela e confere que o programa está de volta.
+# A-22: uma atualização quebrada de propósito (o snap-pac copia o sistema antes dela), o arranque normal
+# falha, liga-se pela cópia pelo menu de inicialização, volta-se para ela e tudo tem de funcionar.
 serial() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
 parar_no_menu() { local i; for i in $(seq 25); do monitor "sendkey down"; sleep 1; done; }
 # Só digitar a senha com a tela de entrada no ar: depois de uma atualização o arranque pode demorar mais
 # que uma espera fixa (numa rodada a senha foi digitada antes dela e a conferência falhou).
 esperar_entrada() { sleep 30; serial 'until pgrep -f "[e]ntrada.qml" >/dev/null; do sleep 2; done' || true; sleep 10; }
 if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
-  legenda "Teste da volta: remover um programa (o sistema guarda uma cópia antes)"; fator 4
-  serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's pacman -R --noconfirm gnome-calculator' \
+  legenda "Teste da volta: uma atualização que quebra o sistema (há uma cópia de antes)"; fator 4
+  serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's mount -o ro /dev/vdb /mnt' \
+    's pacman -U --noconfirm /mnt/cx-quebra-*.pkg.tar.zst' 's stat -c %s /boot/initramfs-linux.img' \
     'snapper -c root list' 'sleep 40; s grep -c "@snapshots" /boot/grub/grub-btrfs.cfg' \
     's grep -m2 "submenu " /boot/grub/grub.cfg' 's systemctl reboot' || instalou=nao
+  sleep 45;                           foto 15-arranque-quebrado
+  monitor system_reset
   fator 2; legenda "Menu de inicialização: ligar pela cópia de antes"
   parar_no_menu;                      foto 16-menu-de-inicio
   tecla end 2; tecla ret 4;           foto 17-copias
@@ -236,14 +240,15 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   tecla down 1; tecla ret 80;         foto 19-ligado-pela-copia
   fator 4; legenda "Ligado pela cópia: voltar o sistema para ela"
   # shellcheck disable=SC2016 # o $(...) roda dentro da VM
-  serial 'findmnt -no FSTYPE / | grep -x overlay' 'pacman -Q gnome-calculator' 'cat /proc/cmdline' \
+  serial 'findmnt -no FSTYPE / | grep -x overlay' '! pacman -Q cx-quebra' 'cat /proc/cmdline' \
     's /usr/lib/cxos/restaurar $(grep -o "@snapshots/[0-9]*" /proc/cmdline | cut -d/ -f2)' \
     's systemctl reboot' || instalou=nao
   esperar_entrada;                    foto 20-entrada-depois-de-voltar
   digitar "$SENHA"; tecla ret 30;     foto 21-area-depois-de-voltar
-  serial 'findmnt -no FSTYPE / | grep -x btrfs' 'pacman -Q gnome-calculator' 's btrfs subvolume list /' || instalou=nao
+  serial 'findmnt -no FSTYPE / | grep -x btrfs' '! pacman -Q cx-quebra' 's test -s /boot/initramfs-linux.img' \
+    'pgrep -f "[c]x.qml" >/dev/null' 's btrfs subvolume list /' || instalou=nao
   [ "${instalou:-sim}" = sim ] && echo "VOLTA DO SISTEMA: passou" || echo "ERRO na volta do sistema"
-  fator 1; if [ "${instalou:-sim}" = sim ]; then legenda "✓ O programa removido voltou"; else legenda "✗ NÃO passou: a volta do sistema"; fi; sleep 6
+  fator 1; if [ "${instalou:-sim}" = sim ]; then legenda "✓ O sistema voltou a funcionar"; else legenda "✗ NÃO passou: a volta do sistema"; fi; sleep 6
   [ -n "$GRAVAR" ] && { gravar_parar "$R/cx-os-instalacao.mp4"; GRAVAR=; }
   # Serviços que sobem sozinhos, portas abertas e a auditoria de segurança (Lynis, instalado só neste teste).
   serial 's systemctl --failed --no-pager' 'systemctl list-units --type=service --state=running --no-pager --plain | cut -d" " -f1' \

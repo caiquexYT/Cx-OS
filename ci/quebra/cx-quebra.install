@@ -1,0 +1,6 @@
+# Estraga o que impede o computador de ligar e a interface, como uma atualização ruim faria.
+post_install() {
+  truncate -s 0 /boot/initramfs-linux.img
+  [ ! -f /boot/initramfs-linux-fallback.img ] || truncate -s 0 /boot/initramfs-linux-fallback.img
+  echo quebrado >/etc/xdg/quickshell/cxos/cx.qml
+}

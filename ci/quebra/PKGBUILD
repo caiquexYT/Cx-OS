@@ -1,0 +1,10 @@
+# Só para o teste (A-22): uma atualização quebrada de propósito, para voltar pelo menu de inicialização.
+pkgname=cx-quebra
+pkgver=1
+pkgrel=1
+pkgdesc="Atualização quebrada de propósito (teste)"
+arch=('any')
+license=('GPL-3.0-only')
+options=('!debug')
+install=cx-quebra.install
+package() { :; }
