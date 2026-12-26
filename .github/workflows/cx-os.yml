@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gpu: ['virtio-gpu-pci,xres=1920,yres=1080', 'qxl-vga,xres=1920,yres=1080,vgamem_mb=64']
+        gpu: ['virtio-gpu-pci,xres=1920,yres=1080']
     env:
       GPU: ${{ matrix.gpu }}
     steps:

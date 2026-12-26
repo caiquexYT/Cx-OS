@@ -289,18 +289,21 @@ cat > "$R/usr/local/bin/cx-provas" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
 cd /tmp; g="200,200 800x500"
-prova() { n=$1; shift; timeout -s INT -k 4 8 wf-recorder "$@" -f /tmp/$n.mkv >/tmp/$n.log 2>&1; r=$?
-  echo "PROVA $n: saida=$r bytes=$(stat -c %s /tmp/$n.mkv 2>/dev/null) quadros=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 /tmp/$n.mkv 2>/dev/null)"; grep -iE "error|fail|warn|csp" /tmp/$n.log | head -3; }
-grim -g "$g" /tmp/g.png; echo "PROVA grim: $? $(stat -c %s /tmp/g.png)"
-prova monitor-D -o Virtual-1 -D
-prova regiao-D -g "$g" -D
-prova regiao -g "$g"
-prova regiao-D-r30 -g "$g" -D -r 30
-prova regiao-x264 -g "$g" -D -r 30 -c libx264 -x yuv420p
-( for i in $(seq 40); do hyprctl notify 1 300 0 x >/dev/null; sleep 0.25; done ) &
-prova regiao-D-com-mudanca -g "$g" -D -r 30
-wait
-wf-recorder --help 2>&1 | grep -E "damage|-D|overwrite"
+pactl load-module module-null-sink sink_name=prova >/dev/null
+setsid pacat --playback -d prova --raw --latency-msec=200 </dev/zero >/dev/null 2>&1 &
+sleep 1
+timeout -s INT 3 parecord -d prova.monitor /tmp/p.wav; echo "PROVA monitor-de-audio: bytes=$(stat -c %s /tmp/p.wav)"
+prova() { n=$1; shift; i=$(date +%s); timeout -s INT -k 12 8 wf-recorder "$@" -f /tmp/$n.mkv >/tmp/$n.log 2>&1; r=$?
+  echo "PROVA $n: saida=$r seg=$(($(date +%s) - i)) bytes=$(stat -c %s /tmp/$n.mkv 2>/dev/null) dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/$n.mkv 2>/dev/null)"; }
+a="--audio=prova.monitor --audio-backend=pulse -C aac"
+prova video -g "$g" -D -r 30
+prova audio -g "$g" -D -r 30 $a
+prova audio-sem-D -g "$g" -r 30 $a
+prova exato -g "$g" -D -r 30 $a -c libx264 -p preset=veryfast -p crf=23 -x yuv420p -F "scale=trunc(iw/2)*2:trunc(ih/2)*2"
+prova sem-filtro -g "$g" -D -r 30 $a -c libx264 -p preset=veryfast -p crf=23 -x yuv420p
+prova audio-monitor -o Virtual-1 -D -r 30 $a
+echo "PROVA gravar: $(/usr/lib/cxos/gravar iniciar -g "$g" && echo ok)"; sleep 8
+i=$(date +%s); s=$(/usr/lib/cxos/gravar parar); echo "PROVA gravar-parar: $? seg=$(($(date +%s) - i)) $s dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$s")"
 echo CX-PROVAS
 SH
 chmod 755 "$R/usr/local/bin/cx-provas"
