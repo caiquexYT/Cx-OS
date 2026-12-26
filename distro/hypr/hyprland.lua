@@ -325,4 +325,6 @@ hl.bind("XF86AudioPrev", hl.dsp.global("cxos:anterior"), { locked = true })
 hl.on("hyprland.start", function()
   hl.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")
   hl.exec_cmd("cxos-migrar") -- uma vez por versão nova: cópia, ajustes e relatório
+  -- Ícones de bandeja de programas do Windows: só quando há Wine ou Bottles (senão nada fica rodando).
+  hl.exec_cmd("command -v wine >/dev/null || flatpak info com.usebottles.bottles >/dev/null 2>&1 && exec cxos-bandeja-x11")
 end)

@@ -42,6 +42,8 @@ LazyLoader {
             command: ["sh", "-c", "flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install --user -y --noninteractive flathub com.usebottles.bottles"]
             onExited: codigo => {
                 janela.temBottles = codigo === 0;
+                if (codigo === 0)
+                    Quickshell.execDetached(["cxos-bandeja-x11"]); // ícones dele na barra já nesta sessão
                 janela.andamento = codigo === 0 ? qsTr("Pronto. Abra o Bottles, crie um ambiente e escolha o arquivo em \"Executar\".") : qsTr("Não deu para instalar. Verifique a internet.");
             }
         }

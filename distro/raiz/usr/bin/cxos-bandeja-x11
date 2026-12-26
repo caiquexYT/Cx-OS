@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Ícones de bandeja de programas X11 (Wine, por exemplo) na barra do Cx OS.
+
+Aceita o pedido XEmbed (a bandeja antiga do X) e publica cada ícone como StatusNotifierItem, que a barra
+já mostra. Sem temporizadores de repetição: só acorda com eventos do X e do D-Bus.
+"""
+import sys
+
+from gi.repository import Gio, GLib
+from Xlib import X, display, error, protocol
+from Xlib.ext import composite, damage
+
+TAM = 32
+FORA = -3000  # fora de qualquer tela: a janela que hospeda o ícone nunca aparece
+
+XML = """<node><interface name="org.kde.StatusNotifierItem">
+ <property name="Category" type="s" access="read"/><property name="Id" type="s" access="read"/>
+ <property name="Title" type="s" access="read"/><property name="Status" type="s" access="read"/>
+ <property name="WindowId" type="i" access="read"/><property name="IconName" type="s" access="read"/>
+ <property name="IconPixmap" type="a(iiay)" access="read"/><property name="ItemIsMenu" type="b" access="read"/>
+ <method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+ <method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+ <method name="ContextMenu"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+ <method name="Scroll"><arg type="i" direction="in"/><arg type="s" direction="in"/></method>
+ <signal name="NewIcon"/><signal name="NewTitle"/>
+</interface></node>"""
+INTERFACE = Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0]
+
+d = display.Display()
+d.set_error_handler(lambda *_: None)  # o programa pode fechar a janela no meio de um pedido
+root = d.screen().root
+d.composite_query_version()
+d.damage_query_version()
+ATOMO = d.intern_atom
+SELECAO = ATOMO(f"_NET_SYSTEM_TRAY_S{d.get_default_screen()}")
+
+if d.get_selection_owner(SELECAO) != X.NONE:
+    sys.exit(0)  # já há uma bandeja
+dono = root.create_window(-1, -1, 1, 1, 0, X.CopyFromParent)
+dono.set_selection_owner(SELECAO, X.CurrentTime)
+root.send_event(
+    protocol.event.ClientMessage(window=root, client_type=ATOMO("MANAGER"), data=(32, [X.CurrentTime, SELECAO, dono.id, 0, 0])),
+    event_mask=X.StructureNotifyMask,
+)
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+ENDERECO = Gio.dbus_address_get_for_bus_sync(Gio.BusType.SESSION)
+CAMINHO = "/StatusNotifierItem"
+icones = {}  # id da janela do programa -> Icone
+
+
+def registrar(ligacao):
+    ligacao.call("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher", "org.kde.StatusNotifierWatcher",
+                 "RegisterStatusNotifierItem", GLib.Variant("(s)", (CAMINHO,)), None, Gio.DBusCallFlags.NONE, -1, None, None)
+
+
+class Icone:
+    def __init__(self, wid):
+        self.janela = d.create_resource_object("window", wid)
+        self.pixels = []
+        self.ligacao = None
+        self.casa = root.create_window(FORA, FORA, TAM, TAM, 0, X.CopyFromParent, override_redirect=True,
+                                       event_mask=X.SubstructureNotifyMask)
+        self.casa.change_property(ATOMO("_NET_WM_WINDOW_OPACITY"), ATOMO("CARDINAL"), 32, [0])
+        self.casa.map()
+        self.janela.change_attributes(event_mask=X.StructureNotifyMask)
+        self.janela.change_save_set(X.SetModeInsert)  # se esta ponte cair, a janela do programa não morre junto
+        self.janela.composite_redirect_window(composite.RedirectManual)  # desenha fora da tela
+        self.janela.reparent(self.casa, 0, 0)
+        self.janela.configure(width=TAM, height=TAM)
+        self.janela.send_event(protocol.event.ClientMessage(  # XEMBED_EMBEDDED_NOTIFY
+            window=self.janela, client_type=ATOMO("_XEMBED"), data=(32, [X.CurrentTime, 0, 0, self.casa.id, 0])))
+        self.dano = self.janela.damage_create(damage.DamageReportNonEmpty)
+        self.janela.map()
+        titulo = self.janela.get_wm_name() or "Programa do Windows"
+        self.titulo = titulo.decode("utf-8", "replace") if isinstance(titulo, bytes) else titulo
+        # Uma ligação D-Bus por ícone: é o fim dela que faz a barra tirar o ícone.
+        self.ligacao = Gio.DBusConnection.new_for_address_sync(
+            ENDERECO, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+        self.ligacao.register_object(CAMINHO, INTERFACE, self.metodo, self.propriedade, None)
+        self.desenhar()
+        registrar(self.ligacao)
+
+    def propriedade(self, _bus, _quem, _caminho, _interface, nome):
+        tipo, valor = {
+            "Category": ("s", "ApplicationStatus"), "Id": ("s", f"x11-{self.janela.id}"), "Title": ("s", self.titulo),
+            "Status": ("s", "Active"), "WindowId": ("i", self.janela.id), "IconName": ("s", ""),
+            "IconPixmap": ("a(iiay)", self.pixels), "ItemIsMenu": ("b", False),
+        }[nome]
+        return GLib.Variant(tipo, valor)
+
+    def desenhar(self):
+        try:
+            g = self.janela.get_geometry()
+            img = self.janela.get_image(0, 0, g.width, g.height, X.ZPixmap, 0xFFFFFFFF)
+        except error.XError:
+            return
+        b = bytes(img.data)
+        if len(b) != g.width * g.height * 4:
+            return
+        argb = bytearray(len(b))  # o X entrega BGRA; o D-Bus pede ARGB
+        argb[0::4] = b[3::4] if img.depth == 32 else b"\xff" * (g.width * g.height)
+        argb[1::4], argb[2::4], argb[3::4] = b[2::4], b[1::4], b[0::4]
+        pixels = [(g.width, g.height, bytes(argb))]
+        if pixels != self.pixels:
+            self.pixels = pixels
+            if self.ligacao:
+                self.ligacao.emit_signal(None, CAMINHO, INTERFACE.name, "NewIcon", None)
+
+    def clicar(self, botao, x, y):
+        # O menu do programa abre onde o clique chega: a casa vai para lá (invisível) e volta em seguida.
+        self.casa.configure(x=x, y=y)
+        for tipo, estado in ((protocol.event.ButtonPress, 0), (protocol.event.ButtonRelease, 1 << (7 + min(botao, 5)))):
+            self.janela.send_event(tipo(time=X.CurrentTime, root=root, window=self.janela, same_screen=1, child=X.NONE,
+                                        root_x=x, root_y=y, event_x=TAM // 2, event_y=TAM // 2, state=estado, detail=botao),
+                                   event_mask=X.ButtonPressMask, propagate=True)
+        d.flush()
+        GLib.timeout_add(500, self.recolher)
+
+    def recolher(self):
+        self.casa.configure(x=FORA, y=FORA)
+        d.flush()
+        return False
+
+    def metodo(self, _bus, _quem, _caminho, _interface, nome, args, invocacao):
+        if nome == "Scroll":
+            self.clicar(4 if args[0] > 0 else 5, 0, 0)
+        else:
+            self.clicar({"Activate": 1, "SecondaryActivate": 2, "ContextMenu": 3}[nome], args[0], args[1])
+        invocacao.return_value(None)
+        eventos()
+
+    def fechar(self):
+        self.ligacao.close_sync(None)
+        self.casa.destroy()
+        d.flush()
+
+
+def tratar(e):
+    if e.type == X.ClientMessage and e.client_type == ATOMO("_NET_SYSTEM_TRAY_OPCODE"):
+        _, pedido, wid, _, _ = e.data[1]
+        if pedido == 0 and wid not in icones:  # SYSTEM_TRAY_REQUEST_DOCK
+            icones[wid] = Icone(wid)
+    elif e.type == X.DestroyNotify or (e.type == X.ReparentNotify and e.window.id in icones
+                                       and e.parent.id != icones[e.window.id].casa.id):
+        icone = icones.pop(e.window.id, None)
+        if icone:
+            icone.fechar()
+    elif e.type == d.extension_event.DamageNotify:
+        icone = icones.get(e.drawable.id)
+        if icone:
+            d.damage_subtract(icone.dano)
+            icone.desenhar()
+
+
+def eventos(*_):
+    while d.pending_events():
+        tratar(d.next_event())
+    d.flush()
+    return True
+
+
+# A interface reiniciou: a lista de ícones dela começa vazia.
+Gio.bus_watch_name_on_connection(bus, "org.kde.StatusNotifierWatcher", Gio.BusNameWatcherFlags.NONE,
+                                 lambda *_: [registrar(i.ligacao) for i in icones.values()], None)
+GLib.io_add_watch(d.fileno(), GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN, eventos)
+eventos()
+print("cxos-bandeja-x11: pronta", flush=True)
+GLib.MainLoop().run()

@@ -331,6 +331,8 @@ chmod 755 "$R/usr/local/bin/cx-janelas"
 # P0 da lista mestre (ci/p0.sh): dez programas de tipos diferentes, monitor em 20 ciclos, tela cheia em
 # três apps, digitação com avisos, bandeja e o fechar vermelho. Um passo por toque.
 e="$R/usr/local/share/cx-teste"; mkdir -p "$e/electron"
+pacman -S --noconfirm --needed mingw-w64-gcc >/dev/null # só para montar o programa de Windows do teste
+x86_64-w64-mingw32-gcc -mwindows -O2 /repo/ci/bandeja-wine.c -o "$e/bandeja.exe" -lshell32
 printf '{"name":"cx-teste-electron","version":"1.0.0","main":"main.js"}\n' >"$e/electron/package.json"
 ffmpeg -loglevel error -y -f lavfi -i color=white:s=32x32 -frames:v 1 "$e/electron/icone.png"
 cat >"$e/electron/main.js" <<'JS'
@@ -399,12 +401,14 @@ case $n in
   12) echo "DIGITADO: $(tr -d '\n' </tmp/digitado.txt)"
     abrir foot -T fundo; sleep 5; echo "FUNDO: ativa=$(ativa)"; fechar_tudo ;;
   13) # A-08: ícones de bandeja (um app GTK e um Electron), antes e depois de reiniciar a interface
-    abrir nm-applet --indicator; abrir electron /usr/local/share/cx-teste/electron; sleep 15
+    abrir nm-applet --indicator; abrir electron /usr/local/share/cx-teste/electron
+    hyprctl dispatch 'hl.dsp.exec_cmd("wine /usr/local/share/cx-teste/bandeja.exe")' >/dev/null; sleep 25
+    do_x11() { n=0; for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | grep -q '"x11-' && n=$((n + 1)); done; echo "$n"; }
     bandeja() { busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2}'; }
-    echo "BANDEJA: antes=$(bandeja)"
+    echo "BANDEJA: antes=$(bandeja) windows=$(do_x11)"
     pkill -x quickshell; pkill -x qs; sleep 3
     hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
-    echo "BANDEJA: depois=$(bandeja)" ;;
+    echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
   14) pkill -x nm-applet; fechar_tudo; abrir gnome-text-editor --new-window; sleep 8
     hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,t,",")} END{print "FECHAR: " p[1]+t[1]-20 " " p[2]-18}' ;;
   15) fechar_tudo; rm -f /tmp/cx-p0 ;;

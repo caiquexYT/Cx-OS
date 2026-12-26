@@ -33,8 +33,8 @@ confere "A-01: o que se digita não se perde com 20 avisos e um monitor" "$(linh
 echo "$(linha FUNDO) (janela nova aberta por programa em segundo plano)"
 
 passo0; esperar_linha 'BANDEJA: depois' 60; foto 162-bandeja-depois-de-reiniciar
-confere "A-08: ícones de bandeja aparecem" "$(grep '^BANDEJA: antes' "$S" | tr -d '\r')" 'antes=([2-9]|[1-9][0-9])'
-confere "A-08: e voltam depois de reiniciar a interface" "$(grep '^BANDEJA: depois' "$S" | tr -d '\r')" 'depois=([2-9]|[1-9][0-9])'
+confere "A-08: ícones de bandeja aparecem, com o de um programa do Windows" "$(grep '^BANDEJA: antes' "$S" | tr -d '\r')" 'antes=([3-9]|[1-9][0-9]) windows=[1-9]'
+confere "A-08: e voltam depois de reiniciar a interface" "$(grep '^BANDEJA: depois' "$S" | tr -d '\r')" 'depois=([3-9]|[1-9][0-9]) windows=[1-9]'
 
 passo0; esperar_linha FECHAR: 30
 read -r _ fx fy < <(grep '^FECHAR:' "$S" | tail -1 | tr -d '\r')
