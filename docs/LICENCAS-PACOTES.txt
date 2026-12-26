@@ -1,0 +1,772 @@
+# Pacotes da ISO, versão e licença (pacman -Qi), build do commit 9d5257b6 em 26/12/2026. Todos dos repositórios do Arch, exceto cxos-desktop e calamares-cxos.
+ 7zip 26.06-1 | LGPL-2.1-or-later AND LicenseRef-UnRAR AND BSD-3-Clause AND BSD-2-Clause
+ aalib 1.4rc5-19 | LGPL-2.0-or-later
+ abseil-cpp 20260817.0-2 | Apache-2.0
+ accountsservice 26.27.3-1 | GPL-3.0-or-later
+ acl 2.4.0-1 | LGPL-2.1-or-later AND GPL-2.0-or-later
+ adwaita-cursors 51.0-1 | CC-BY-SA-3.0 OR LGPL-3.0-only
+ adwaita-fonts 51.0-2 | OFL-1.1
+ adwaita-icon-theme 51.0-1 | CC-BY-SA-3.0 OR LGPL-3.0-only
+ adwaita-icon-theme-legacy 46.2-4 | CC-BY-SA-3.0 OR LGPL-3.0-only
+ alsa-card-profiles 1:1.6.12-1 | LGPL-2.1-or-later
+ alsa-lib 1.2.16.1-1 | LGPL-2.1-or-later
+ alsa-topology-conf 1.2.5.1-4 | BSD
+ alsa-ucm-conf 1.2.16.1-1 | BSD-3-Clause
+ amd-ucode 20261224-1 | LicenseRef-amd-ucode
+ aom 3.15.3-1 | BSD-3-Clause
+ appstream 1.2.4-1 | LGPL-2.1-or-later
+ aquamarine 0.16.0-2 | BSD-3-Clause
+ arch-install-scripts 32-1 | GPL-2.0-only
+ archlinux-keyring 20261204-1 | GPL-3.0-or-later
+ argon2 20190702-7 | Apache  custom:CC0
+ at-spi2-core 2.62.2-1 | LGPL-2.1-or-later
+ attr 2.6.0-1 | LGPL-2.1-or-later AND GPL-2.0-or-later
+ audit 4.2.2-1 | GPL-2.0-or-later  LGPL-2.0-or-later
+ avahi 1:0.9rc5-2 | LGPL-2.1-or-later
+ base 3-4 | GPL
+ bash 5.3.20-1 | GPL-3.0-or-later
+ binutils 2.47-4 | GPL-2.0-or-later  GPL-3.0-or-later  LGPL-2.0-or-later  LGPL-3.0-or-later  GFDL-1.3  FSFAP
+ bluez 5.88-1 | GPL-2.0-only
+ bluez-libs 5.88-1 | LGPL-2.1-only
+ boost-libs 1.93.0-1 | BSL-1.0
+ brightnessctl 0.5.1-3 | MIT
+ brltty 6.9.1-5 | LGPL-2.1-or-later
+ brotli 1.2.1-1 | MIT
+ btrfs-progs 7.3-1 | GPL-2.0-only
+ bubblewrap 0.13.1-1 | LGPL-2.1-or-later
+ bzip2 1.0.8-6 | BSD
+ ca-certificates 20240618-1 | GPL-2.0-or-later
+ ca-certificates-mozilla 3.135-1 | MPL-2.0
+ ca-certificates-utils 20240618-1 | GPL-2.0-or-later
+ cairo 1.18.6-1 | LGPL-2.1-only OR MPL-1.1
+ cairomm-1.16 1.18.1-1 | LGPL-2.0-or-later
+ calamares-cxos 3.3.14-2 | GPL-3.0-or-later
+ cdparanoia 10.2-10 | GPL-2.0-or-later  LGPL-2.1-or-later
+ cfitsio 1:4.8.0-1 | LicenseRef-cfitsio
+ cifs-utils 7.9-1 | GPL-3.0-or-later
+ cjson 1.7.19-1 | MIT
+ cliphist 1:0.7.0-2 | GPL3
+ clucene 2.3.3.4-17 | Apache-2.0  LGPL-2.0-or-later
+ composefs 1.0.8-2 | LGPL-2.1-or-later  BSD-2-Clause OR GPL-2.0-or-later  GPL-2.0-only OR Apache-2.0  GPL-3.0-or-later
+ coreutils 9.12-3 | GPL-3.0-or-later  GFDL-1.3-or-later
+ cpptrace 1.0.4-2 | MIT
+ cracklib 2.10.4-1 | GPL-2.0-or-later
+ cryptsetup 2.8.9-1 | GPL-2.0-or-later
+ cups 2:2.4.21-1 | Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND Zlib AND BSD-2-Clause
+ cups-filters 2.0.1-3 | Apache-2.0 WITH LLVM-exception
+ curl 8.24.0-1 | curl
+ cxos-desktop 0.1.0.r3003-1 | GPL-3.0-only  BSD-3-Clause
+ dav1d 1.5.5-1 | BSD-2-Clause
+ db5.3 5.3.28-7 | Sleepycat
+ dbus 1.16.6-1 | AFL-2.1 OR GPL-2.0-or-later
+ dbus-broker 37-3 | Apache-2.0
+ dbus-broker-units 37-3 | Apache-2.0
+ dbus-units 37-3 | CC0-1.0
+ dconf 51.0-1 | LGPL-2.1-or-later
+ default-cursors 3-1 | CC0-1.0
+ desktop-file-utils 0.29-1 | GPL-2.0-or-later
+ device-mapper 2.03.44-1 | GPL-2.0-only  LGPL-2.1-only
+ diffutils 3.12-2 | GPL-3.0-or-later
+ djvulibre 3.5.30.1-1 | GPL-2.0-or-later
+ dosfstools 4.2-5 | GPL-3.0-or-later
+ dotconf 1.4.1-2 | LGPL-2.1-only
+ double-conversion 3.4.0-2 | BSD-3-Clause
+ duktape 2.7.0-7 | MIT
+ e2fsprogs 1.47.4-1 | GPL  LGPL  MIT
+ editorconfig-core-c 0.12.11-1 | BSD-3-Clause
+ efibootmgr 18-4 | GPL-2.0-or-later
+ efivar 39-2 | LGPL-2.1-or-later
+ elfutils 0.197-1 | GPL-3.0-or-later
+ enchant 2.8.22-1 | LGPL-2.1-or-later
+ espeak-ng 1.52.0-1 | GPL-3.0-or-later
+ exempi 2.6.6-3 | BSD-3-Clause
+ exfatprogs 1.4.5-1 | GPL-2.0-or-later
+ exiv2 0.28.9-1 | GPL-2.0-or-later
+ expat 2.11.0-1 | MIT
+ fcft 3.3.3-1 | MIT
+ ffmpeg 2:9.1-4 | GPL-3.0-only
+ fftw 3.3.11-1 | GPL-2.0-or-later
+ file 5.48-1 | BSD-2-Clause-Darwin
+ file-roller 44.8-1 | GPL-2.0-or-later
+ filesystem 2025.10.12-1 | 0BSD
+ findutils 4.11.0-1 | GPL-3.0-or-later
+ firefox 162.0.2-1 | MPL-2.0
+ firefox-i18n-pt-br 162.0.2-1 | MPL-2.0
+ flac 1.5.0-2 | BSD-3-Clause  GPL-2.0-or-later
+ flatpak 1:1.18.6-1 | LGPL-2.1-or-later
+ fontconfig 2:2.18.4-1 | HPND AND Unicode-DFS-2016
+ foot 1.29.0-2 | MIT
+ freeglut 3.8.0-1 | X11
+ freetype2 2.15.0-1 | FTL OR GPL-2.0-or-later
+ fribidi 1.0.18-1 | LGPL-2.1-or-later
+ fuse-common 3.18.3-1 | GPL-2.0-only
+ fuse2 2.9.9-6 | GPL-2.0-only  LGPL-2.1-only
+ fuse3 3.18.3-1 | GPL-2.0-only  LGPL-2.1-only
+ fwupd 2.1.10-2 | LGPL-2.1-or-later
+ fwupd-efi 1.9-1 | LGPL-2.1-or-later
+ gawk 5.4.2-1 | GPL-3.0-or-later
+ gcr-4 4.4.1-1 | LGPL-2.1-or-later
+ gd 2.3.3-9 | custom
+ gdbm 1.26-2 | GPL-3.0-or-later
+ gdk-pixbuf2 2.44.8-1 | LGPL-2.0-or-later
+ geocode-glib 3.26.4-6 | LGPL-2.0-or-later
+ gettext 1.0-2 | GFDL-1.2-only  GPL-2.0-only  GPL-2.0-or-later  LGPL-2.0-only
+ gexiv2 0.16.2-2 | GPL-2.0-or-later
+ gexiv2-common 0.16.2-2 | GPL-2.0-or-later
+ ghostscript 10.08.1-1 | AGPL-3.0-or-later
+ giflib 6.1.3-2 | MIT
+ gjs 2:1.90.2-1 | LGPL-2.0-or-later
+ glib-networking 1:2.90.1-1 | LGPL-2.1-or-later
+ glib2 2.90.3-1 | LGPL-2.1-or-later
+ glibc 2.44+r95+ga19add984c22-1 | GPL-2.0-or-later  LGPL-2.1-or-later
+ glibmm-2.68 2.90.0-1 | LGPL-2.1-or-later
+ glslang 1:1.4.370.0-1 | BSD-3-Clause
+ glu 9.0.3-3 | SGI-B-2.0  MIT
+ glycin 2.2.6-2 | MPL-2.0 OR LGPL-2.1-or-later
+ glycin-gtk4 2.2.6-2 | MPL-2.0 OR LGPL-2.1-or-later
+ gmp 6.3.0-3 | GPL-2.0-or-later  LGPL-3.0-or-later
+ gnome-app-list 2026.08-1 | LGPL-2.1-or-later
+ gnome-autoar 0.5.2-1 | LGPL-2.1-or-later
+ gnome-calculator 51.1-1 | GPL-3.0-or-later
+ gnome-characters 51.0-1 | BSD-3-Clause AND GPL-2.0-or-later
+ gnome-desktop-4 1:51.0-1 | GPL-2.0-or-later  LGPL-2.0-or-later
+ gnome-desktop-common 1:51.0-1 | GPL-2.0-or-later  LGPL-2.0-or-later
+ gnome-software 51.1-1 | GPL-2.0-or-later
+ gnome-system-monitor 51.1-1 | GPL-2.0-or-later
+ gnome-text-editor 51.0-2 | GPL-3.0-or-later
+ gnulib-l10n 20241231-1 | LGPL-2.0-or-later
+ gnupg 2.4.9-4 | BSD-2-Clause  BSD-3-Clause  BSD-4-Clause  CC0-1.0  GPL-2.0-or-later  GPL-3.0-or-later  LGPL-2.1-or-later  LGPL-3.0-or-later OR GPL-2.0-or-later  MIT  Unicode-TOU
+ gnutls 3.8.14-1 | GPL-3.0-or-later AND LGPL-2.1-or-later
+ gobject-introspection-runtime 1.86.0-2 | GPL-2.0-or-later  LGPL-2.0-or-later
+ gperftools 2.19.3-1 | BSD-3-Clause
+ gpgme 2.3.1-1 | GPL-2.0-or-later  LGPL-2.0-or-later  LGPL-2.1-or-later  MIT
+ gpgmepp 2.2.0-1 | LGPL-2.0-or-later
+ gpm 1.20.7.r38.ge82d1a6-7 | GPL
+ graphene 1.10.8-2 | MIT
+ graphite 1:1.3.15-1 | LGPL-2.1-or-later OR MPL-2.0 OR GPL-2.0-or-later
+ graphviz 16.1.3-1 | EPL
+ greetd 0.10.3-2 | GPL-3.0-only
+ greetd-agreety 0.10.3-2 | GPL-3.0-only
+ grep 3.12-2 | GPL3
+ grim 1.5.0-2 | MIT
+ grub 2:2.16-1 | GPL-3.0-or-later
+ grub-btrfs 4.14-1 | GPL-3.0-only
+ gsettings-desktop-schemas 51.0-1 | LGPL-2.1-or-later
+ gsettings-system-schemas 51.0-1 | LGPL-2.1-or-later
+ gsfonts 20200910-6 | AGPL-3.0-only WITH PS-or-PDF-font-exception-20170817
+ gsm 1.0.24-1 | custom
+ gssdp 1.6.6-1 | LGPL-2.1-or-later
+ gst-plugins-bad-libs 1.28.10-2 | LGPL-2.1-or-later
+ gst-plugins-base 1.28.10-2 | LGPL-2.1-or-later
+ gst-plugins-base-libs 1.28.10-2 | LGPL-2.1-or-later
+ gst-plugins-good 1.28.10-2 | LGPL-2.1-or-later
+ gstreamer 1.28.10-2 | LGPL-2.1-or-later
+ gtest 1.18.0-1 | BSD-3-Clause
+ gtk-update-icon-cache 1:4.24.2-1 | LGPL-2.1-or-later
+ gtk3 1:3.24.52-2 | LGPL-2.1-or-later
+ gtk4 1:4.24.2-1 | LGPL-2.1-or-later
+ gtkmm-4.0 4.24.0-1 | LGPL-2.1-or-later
+ gtksourceview5 5.22.1-1 | LGPL-2.1-or-later
+ gts 0.7.6.121130-5 | LGPL-3.0-or-later
+ gupnp 1:1.6.10-1 | LGPL-2.1-or-later
+ gupnp-dlna 0.12.0-5 | LGPL-2.1-or-later
+ gupnp-igd 1.6.0-2 | LGPL-2.1-or-later
+ gvfs 1.62.0-3 | LGPL-2.0-only
+ gvfs-afc 1.62.0-3 | LGPL-2.0-only
+ gvfs-gphoto2 1.62.0-3 | LGPL-2.0-only
+ gvfs-mtp 1.62.0-3 | LGPL-2.0-only
+ gvfs-smb 1.62.0-3 | LGPL-2.0-only
+ gweather-locations 2026.2-1 | GPL-2.0-or-later
+ gzip 1.15-1 | GPL-3.0-or-later
+ harfbuzz 15.2.0-1 | MIT
+ harfbuzz-icu 15.2.0-1 | MIT
+ hdf5 2.3.1-1 | BSD-3-Clause
+ hicolor-icon-theme 0.18-1 | GPL-2.0-or-later
+ hidapi 0.15.0-1 | GPL3  BSD  custom
+ highway 1.4.0-1 | Apache-2.0 OR BSD-3-Clause
+ hunspell 1.7.6-1 | LGPL-2.1-or-later OR GPL-2.0-or-later OR MPL-1.1
+ hwdata 0.414-1 | GPL-2.0-or-later
+ hwloc 2.16.0-1 | BSD-3-Clause
+ hyphen 2.8.10-1 | GPL-2.0-only OR LGPL-2.1-or-later OR MPL-1.1
+ hyprcursor 0.1.14-1 | BSD-3-Clause
+ hyprgraphics 0.8.0-1 | BSD-3-Clause
+ hypridle 0.1.8-2 | BSD-3-Clause
+ hyprland 0.57.2-5 | BSD-3-Clause
+ hyprland-guiutils 0.2.2-8 | BSD-3-Clause
+ hyprlang 0.6.8-5 | BSD-3-Clause
+ hyprsunset 0.4.0-3 | BSD-3-Clause
+ hyprtoolkit 0.8.0-1 | BSD-3-Clause
+ hyprutils 0.14.5-1 | BSD-3-Clause
+ hyprwire 0.3.1-3 | BSD-3-Clause
+ iana-etc 20260617-1 | custom:none
+ icu 78.3-1 | LicenseRef-Unicode-3.0  BSD-2-Clause  BSD-3-Clause  NAIST-2003
+ ijs 0.35-7 | AGPL-3.0-or-later
+ imath 3.2.3-2 | BSD-3-Clause
+ imlib2 1.13.0-2 | BSD
+ iniparser 4.3.2-1 | MIT
+ inotify-tools 4.26.312-1 | GPL-2.0-only
+ intel-gmmlib 22.10.2-1 | MIT
+ intel-media-driver 26.3.5-1 | BSD-3-Clause  MIT
+ intel-ucode 20261110-1 | custom
+ inter-font 4.1-1 | OFL-1.1-RFN
+ ipp-usb 0.9.34-2 | BSD-2-Clause
+ iproute2 7.4.0-1 | GPL-2.0-or-later
+ iptables 1:1.8.13-1 | GPL-2.0-only
+ iputils 20250605-1 | BSD-3-Clause  GPL-2.0-or-later
+ iso-codes 4.20.1-1 | LGPL-2.1-only
+ iw 6.17-1 | GPL
+ jack2 1.9.22-2 | GPL-2.0-or-later  LGPL2.1
+ jansson 2.15.1-1 | MIT
+ jbig2dec 0.20-2 | GPL3
+ jbigkit 2.2-1 | GPL-2.0-or-later
+ jemalloc 1:5.4.0-1 | BSD-2-Clause
+ js140 140.17.0-3 | MPL-2.0
+ json-c 0.19-1 | MIT
+ json-glib 1.10.8-1 | LGPL-2.1-or-later
+ kbd 2.10.0-1 | GPL-2.0-or-later
+ kcoreaddons 6.33.0-1 | LGPL-2.0-only  LGPL-3.0-only
+ keyutils 1.6.3-4 | GPL-2.0-or-later  LGPL-2.1-or-later
+ ki18n 6.33.0-1 | LGPL-2.0-only  LGPL-3.0-only
+ kmod 34.4-1 | LGPL-2.1-or-later  GPL-2.0-or-later
+ kpmcore 26.12.0-1 | GPL-2.0-or-later
+ krb5 1.22.5-1 | custom
+ kwidgetsaddons 6.33.0-1 | LGPL-2.0-only  LGPL-3.0-only
+ l-smash 2.14.5-4 | custom
+ lame 4.0-1 | LGPL-2.0-only
+ lcms2 2.20-1 | MIT
+ ldb 2:4.25.4-1 | GPL-3.0-or-later
+ leancrypto 1.9.1-1 | GPL-2.0-or-later  LicenseRef-BSDvariant  LicenseRef-leancrypto
+ leptonica 1.87.0-2 | custom
+ libabw 0.1.4-1 | MPL-2.0
+ libadwaita 1:1.10.0-1 | LGPL-2.1-or-later
+ libaec 1.1.8-1 | BSD-2-Clause
+ libao 1.2.2-7 | GPL-2.0-or-later
+ libarchive 3.8.12-2 | BSD-2-Clause  BSD-4-Clause-UC  Apache-2.0 OR CC0-1.0 OR OpenSSL
+ libass 0.17.5-1 | BSD
+ libassuan 3.0.0-1 | FSFULLR  GPL-2.0-or-later  LGPL-2.1-or-later
+ libasyncns 1:0.8+r3+g68cd5af-3 | LGPL
+ libatasmart 0.19-8 | LGPL-2.1-or-later
+ libatomic_ops 7.8.2-2 | GPL2  MIT
+ libavc1394 0.5.4-7 | GPL-2.0-or-later AND LGPL-2.1-or-later
+ libavif 1.4.2-1 | LicenseRef-libavif
+ libb2 0.98.1-4 | CC0-1.0
+ libblake3 1.8.7-1 | CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception
+ libblockdev 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-crypto 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-fs 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-loop 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-mdraid 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-nvme 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-part 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-smart 3.6.0-1 | LGPL-2.1-or-later
+ libblockdev-swap 3.6.0-1 | LGPL-2.1-or-later
+ libbluray 1.5.1-1 | LGPL-2.1-only
+ libbpf 1.8.0-1 | LGPL-2.1-only OR BSD-2-Clause
+ libbs2b 3.1.0-11 | MIT
+ libbsd 0.12.2-2 | custom
+ libbytesize 2.12-3 | LGPL-2.1-or-later
+ libcaca 0.99.beta20-7 | WTFPL
+ libcanberra 1:0.30+r2+gc0620e4-6 | LGPL-2.1-or-later
+ libcap 2.78-1 | BSD-3-Clause OR GPL-2.0-only
+ libcap-ng 1.0-1 | GPL-2.0-or-later  LGPL-2.1-or-later
+ libcdio 2.4.0-1 | GPL-3.0-or-later
+ libcdio-paranoia 10.2+2.0.2-3 | GPL-3.0-or-later
+ libcdr 0.1.11-1 | MPL-2.0  LicenseRef-libcdr-Public-Domain
+ libcgif 0.5.4-1 | MIT
+ libcloudproviders 0.4.2-1 | LGPL-3.0-or-later
+ libcmis 0.6.3-3 | GPL-2.0-or-later  LGPL-2.1-or-later  MPL-1.1
+ libcolord 1.4.8-2 | GPL-2.0-or-later
+ libcue 2.4.4-1 | GPL-2.0-only
+ libcups 2:2.4.21-1 | Apache-2.0 WITH LLVM-exception AND BSD-3-Clause AND Zlib AND BSD-2-Clause
+ libcupsfilters 2.2.1.r108.g3bf18925-1 | Apache-2.0 WITH LLVM-exception
+ libdaemon 0.14-6 | LGPL
+ libdatrie 0.2.14-1 | LGPL-2.1-or-later
+ libde265 1.1.3-1 | LGPL-3.0-or-later
+ libdecor 0.2.5-1 | MIT
+ libdeflate 1.26-1 | MIT
+ libdisplay-info 0.4.0-1 | MIT
+ libdovi 3.4.0-1 | MIT
+ libdrm 2.4.134-1 | MIT
+ libdv 1.0.0-12 | LGPL-2.1-or-later
+ libdvdnav 7.0.0-1 | GPL-2.0-or-later
+ libdvdread 7.1.1-1 | GPL-2.0-or-later
+ libdwarf 1:2.3.4-1 | LGPL-2.1-only  GPL-2.0-only  BSD-2-Clause  BSD-3-Clause  LicenseRef-libdwarf-public-domain
+ libe-book 0.1.5-1 | MPL-2.0
+ libebur128 1.2.6-2 | MIT
+ libedit 20260512_3.1-1 | BSD-3-Clause
+ libei 1.6.0-2 | MIT
+ libelf 0.197-1 | GPL-2.0-or-later OR LGPL-3.0-or-later
+ libepoxy 1.5.10-3 | MIT
+ libepubgen 0.1.2-1 | MPL-2.0
+ libetonyek 0.1.15-1 | MPL-2.0
+ libevdev 1.14.0-1 | MIT
+ libevent 2.1.13-3 | BSD-3-Clause-Modification
+ libexif 0.6.26-1 | LGPL
+ libexttextcat 3.4.9-1 | BSD-3-Clause
+ libfdk-aac 3.0.0-1 | LicenseRef-Fraunhofer
+ libffi 3.8.3-1 | MIT
+ libfontenc 1.1.10-1 | MIT
+ libfreeaptx 0.2.2-1 | LGPL-2.1-or-later
+ libfreehand 0.1.4-1 | MPL-2.0
+ libfyaml 0.9.6-3 | MIT
+ libgcc 16.2.1+r23+gd564253eb6c8-1 | GPL-3.0-or-later WITH GCC-exception-3.1  GFDL-1.3-or-later
+ libgcrypt 1.12.5-1 | BSD-3-Clause  BSD-3-Clause OR GPL-2.0-only  GPL-2.0-or-later  LGPL-2.0-or-later  LGPL-2.1-or-later  X11  LicenseRef-scancode-public-domain  LicenseRef-OCB1
+ libgee 0.20.8-1 | LGPL-2.1-or-later
+ libgfortran 16.2.1+r23+gd564253eb6c8-1 | GPL-3.0-or-later WITH GCC-exception-3.1  GFDL-1.3-or-later
+ libgirepository 1.86.0-2 | GPL-2.0-or-later  LGPL-2.0-or-later
+ libglvnd 1.7.1-1 | custom:BSD-like
+ libgomp 16.2.1+r23+gd564253eb6c8-1 | GPL-3.0-or-later WITH GCC-exception-3.1  GFDL-1.3-or-later
+ libgpg-error 1.62-1 | LGPL-2.1-or-later  BSD-3-Clause OR LGPL-2.1-or-later  FSFULLR  GPL-2.0-or-later
+ libgphoto2 2.5.34-1 | LGPL-2.1-or-later
+ libgsf 1.14.62-1 | LGPL-2.1-only
+ libgtop 2.41.5-1 | GPL-2.0-or-later
+ libgudev 238-4 | LGPL-2.1-or-later
+ libgweather-4 4.6.0-1 | GPL-2.0-or-later
+ libgxps 0.3.2-5 | GPL2
+ libheif 1.23.7-2 | LGPL-3.0-or-later
+ libice 1.1.2-1 | MIT-open-group
+ libidn 1.44-1 | GPL3  LGPL
+ libidn2 2.3.8-1 | GPL2  LGPL3
+ libiec61883 1.2.0-9 | LGPL
+ libimagequant 4.4.1-2 | GPL-3.0-or-later  ISC  BSD-2-Clause
+ libimobiledevice 1.4.0-3 | LGPL-2.1-or-later
+ libimobiledevice-glue 1.3.2-1 | LGPL-2.1-or-later
+ libinih 62-2 | BSD-3-Clause
+ libinput 1.33.1-1 | MIT
+ libiptcdata 1.0.5-5 | LGPL-2.0-or-later
+ libixion 0.20.0-10 | MPL-2.0
+ libjpeg-turbo 3.2.2-1 | BSD-3-Clause  IJG
+ libjxl 0.13.0-1 | BSD-3-Clause
+ libksba 1.8.1-1 | GPL-2.0-only  GPL-3.0-only  LGPL-3.0-only
+ liblangtag 0.6.8-1 | LGPL-3.0-or-later  MPL-2.0
+ liblc3 1.1.3-2 | Apache-2.0
+ libldac 2.0.2.6-1 | Apache-2.0
+ libldap 2.7.2-3 | OLDAP-2.8
+ liblouis 3.40.0-1 | GPL-3.0-or-later AND LGPL-2.1-or-later
+ libmakepkg-dropins 20-2 | GPL-2.0-or-later
+ libmalcontent 0.14.0-4 | LGPL-2.1-or-later
+ libmatio 1.5.30-1 | BSD-2-Clause
+ libmd 1.3.0-1 | BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND CC-PDM-1.0
+ libmediainfo 26.12-1 | BSD-2-Clause
+ libmicrohttpd 1.0.11-1 | LGPL-2.1-or-later
+ libmm-glib 1.24.2-2 | LGPL-2.1-or-later
+ libmms 0.6.4-6 | LGPL-2.1-or-later
+ libmnl 1.0.5-2 | LGPL2.1
+ libmodplug 0.8.9.2-1 | LicenseRef-PublicDomain
+ libmpc 1.4.1-1 | LGPL-3.0-only
+ libmspub 0.1.6-1 | MPL-2.0
+ libmtp 1.1.23-1 | LGPL-2.1-or-later
+ libmwaw 0.3.23-1 | LGPL-2.1-or-later OR MPL-2.0
+ libmysofa 1.3.5-1 | BSD-3-Clause
+ libnautilus-extension 51.2-1 | GPL-3.0-or-later
+ libndp 1.9-1 | LGPL-2.1-or-later
+ libnetfilter_conntrack 1.1.1-1 | GPL-2.0-or-later
+ libnewt 0.52.25-2 | GPL-2.0-only
+ libnfnetlink 1.0.2-2 | GPL
+ libnftnl 1.3.2-1 | GPL-2.0-or-later
+ libnghttp2 1.72.0-1 | MIT
+ libnghttp3 1.20.0-1 | MIT
+ libngtcp2 1.27.0-1 | MIT
+ libnice 0.1.24-1 | MPL-1.1 OR LGPL-2.1-only
+ libnl 3.12.0-2 | LGPL-2.1-only
+ libnm 1.58.1-3 | LGPL-2.1-or-later
+ libnotify 0.8.9-1 | LGPL-2.1-or-later
+ libnsl 2.0.1-2 | LGPL-2.1-only
+ libntfs-3g 2026.11.30-1 | GPL-2.0-or-later
+ libnumbertext 1.0.11-3 | LGPL-3.0-or-later OR BSD-3-Clause  LGPL-3.0-or-later OR CC-BY-SA-3.0
+ libnvme 1.17-1 | LGPL-2.1-only
+ libodfgen 0.1.9-1 | LGPL-2.1-or-later OR MPL-2.0
+ libogg 1.3.6-1 | BSD
+ libopenmpt 0.8.11-1 | BSD-3-Clause
+ liborcus 0.21.0-9 | MPL-2.0
+ libosinfo 1.12.0-3 | GPL-2.0-or-later AND LGPL-2.1-or-later
+ libp11-kit 0.26.6-1 | BSD-3-Clause
+ libpagemaker 0.0.5-1 | MPL-2.0
+ libpaper 2.2.8-1 | LGPL-2.1-or-later  LicenseRef-Public-Domain  GPL-3.0-or-later  LGPL-2.0-or-later  FSFAP  MIT
+ libpcap 1.11.1-1 | BSD-3-Clause
+ libpciaccess 0.19.1-1 | LicenseRef-libpciaccess
+ libpgm 5.3.128-4 | LGPL-2.1-or-later
+ libpipewire 1:1.6.12-1 | MIT
+ libplacebo 7.387.0-2 | LGPL-2.1-or-later
+ libplist 2.7.0-3 | LGPL-2.1-or-later
+ libpng 1.6.59-1 | libpng-2.0
+ libportal 0.11.0-1 | LGPL-3.0-only
+ libportal-gtk4 0.11.0-1 | LGPL-3.0-only
+ libppd 2.1.1-2 | Apache-2.0 WITH LLVM-exception
+ libproxy 0.5.12-2 | LGPL-2.1-or-later
+ libpsl 0.21.5-2 | MIT
+ libpulse 17.0+r134+g77d25a1e6-2 | LGPL-2.1-or-later
+ libpwquality 1.5.0-1 | BSD-3-Clause OR GPL-2.0-or-later
+ libquadmath 16.2.1+r23+gd564253eb6c8-1 | GPL-3.0-or-later WITH GCC-exception-3.1  GFDL-1.3-or-later
+ libqxp 0.0.3-1 | MPL-2.0
+ libraw 0.22.3-1 | CDDL-1.0  LGPL-2.1-only
+ libraw1394 2.1.2-4 | LGPL-2.1-only
+ libreoffice-fresh 26.8.3-3 | MPL-2.0  LGPL-3.0-or-later
+ libreoffice-fresh-pt-br 26.8.3-1 | LGPL-3.0-or-later
+ librevenge 0.0.7-1 | LGPL-2.1-or-later OR MPL-2.0  BSD-3-Clause
+ librist 0.2.21-1 | BSD-2-Clause
+ librsvg 2:2.63.5-1 | LGPL-2.1-or-later
+ libsamplerate 0.2.2-3 | BSD
+ libsasl 2.1.28-6 | BSD-3-Clause-Attribution
+ libseccomp 2.6.2-1 | LGPL-2.1-only
+ libsecret 0.21.8.2-1 | LGPL-2.1-or-later
+ libshout 1:2.4.6-6 | LGPL
+ libsigc++-3.0 3.8.1-1 | LGPL-2.1-or-later
+ libsixel 1.10.5-1 | MIT
+ libsm 1.2.6-1 | MIT  MIT-open-group
+ libsndfile 1.2.2-4 | LGPL-2.1-or-later
+ libsodium 1.0.22-1 | custom:ISC
+ libsonic 0.2.0-2 | Apache
+ libsoup3 3.8.2-1 | LGPL-2.0-or-later
+ libsoxr 0.1.3-5 | LGPL-2.1-only  LicenseRef-soxr
+ libspeechd 0.12.1-3 | GPL2  FDL
+ libspelling 0.4.11-1 | LGPL-2.1-or-later
+ libssh 0.12.2-2 | LGPL-2.1-or-later
+ libssh2 1.11.1-8 | BSD-3-Clause
+ libstaroffice 0.0.8-1 | LGPL-2.1-or-later OR MPL-2.0
+ libstdc++ 16.2.1+r23+gd564253eb6c8-1 | GPL-3.0-or-later WITH GCC-exception-3.1  GFDL-1.3-or-later
+ libstemmer 3.2.1-1 | BSD-3-Clause
+ libsysprof-capture 51.0-1 | BSD-2-Clause-Patent
+ libtasn1 4.21.0-1 | GPL-3.0-or-later  LGPL-2.1-or-later  GFDL-1.3-or-later
+ libtatsu 1.0.5-1 | LGPL-2.1-or-later
+ libteam 1.32-3 | LGPL-2.1-or-later
+ libthai 0.1.30-1 | LGPL-2.1-or-later
+ libtheora 1.2.0-1 | BSD-3-Clause
+ libtiff 4.7.2-2 | libtiff
+ libtirpc 1.3.8-1 | SISSL  BSD-3-Clause
+ libtommath 1.3.0-2 | Unlicense
+ libtool 2.6.2-5 | LGPL-2.0-or-later WITH Libtool-exception
+ libunibreak 7.0-1 | custom:zlib/libpng
+ libunistring 1.5-1 | GPL-2.0-or-later  LGPL-3.0-or-later
+ libunwind 1.8.3-1 | MIT
+ liburing 2.15-1 | GPL-2.0-only WITH Linux-syscall-note OR MIT  LGPL-2.0-or-later  MIT
+ libusb 1.0.30-1 | LGPL-2.1-or-later
+ libusbmuxd 2.1.1-2 | GPL-2.0-or-later AND LGPL-2.1-or-later
+ libutf8proc 2.12.0-1 | MIT  custom
+ libva 2.24.1-1 | MIT
+ libvdpau 1.5-4 | MIT
+ libverto 0.3.2-6 | MIT
+ libvips 8.19.0-1 | LGPL-2.1-or-later
+ libvisio 0.1.12-1 | MPL-2.0
+ libvorbis 1.3.7-4 | BSD-3-Clause
+ libvpl 2.18.0-1 | MIT
+ libvpx 1.17.0-1 | custom:BSD
+ libwacom 2.20.1-1 | MIT
+ libwbclient 2:4.25.4-1 | GPL-3.0-or-later
+ libwebp 1.6.0-2 | BSD-3-Clause
+ libwireplumber 0.5.21-1 | MIT
+ libwnck3 43.3-1 | LGPL-2.0-or-later
+ libwpd 0.10.3-6 | LGPL-2.1-or-later OR MPL-2.0
+ libwps 0.4.15-1 | LGPL-2.1-or-later OR MPL-2.0
+ libx11 1.8.14-1 | MIT AND X11
+ libxau 1.0.12-1 | MIT-open-group
+ libxaw 1.0.16-2 | MIT-open-group  X11  HPND  HPND-sell-variant  SMLNJ  NTP
+ libxcb 1.17.0-1 | X11
+ libxcomposite 0.4.7-1 | MIT  HPND-sell-variant
+ libxcrypt 4.5.2-1 | LGPL
+ libxcursor 1.2.3-1 | HPND-sell-variant
+ libxcvt 0.1.3-1 | MIT  HPND-sell-variant
+ libxdamage 1.1.7-1 | HPND-sell-variant
+ libxdmcp 1.1.5-2 | MIT-open-group
+ libxext 1.3.7-1 | LicenseRef-libxext
+ libxfixes 6.0.2-1 | MIT  HPND-sell-variant
+ libxfont2 2.0.10-1 | BSD-2-Clause  BSD-4-Clause-UC  HPND-sell-variant  MIT-open-group  SMLNJ  X11
+ libxft 2.3.9-1 | HPND-sell-variant
+ libxi 1.8.4-1 | MIT-open-group  SMLNJ  MIT
+ libxinerama 1.1.6-1 | MIT  MIT-open-group  X11
+ libxkbcommon 1.13.3-1 | MIT
+ libxkbcommon-x11 1.13.3-1 | MIT
+ libxkbfile 1.2.0-1 | LicenseRef-libxkbfile
+ libxml2 2.15.4-1 | MIT
+ libxmlb 0.3.30-1 | LGPL-2.1-only
+ libxmu 1.3.1-1 | MIT-open-group AND SMLNJ AND X11 AND ISC
+ libxpm 3.5.20-1 | MIT  X11-distribute-modifications-variant
+ libxpresent 1.0.2-1 | MIT
+ libxrandr 1.5.5-1 | HPND-sell-variant
+ libxrender 0.9.13-1 | HPND-sell-variant
+ libxres 1.2.3-1 | X11
+ libxshmfence 1.3.3-1 | HPND-sell-variant
+ libxslt 1.1.45-5 | X11
+ libxss 1.2.5-1 | X11
+ libxt 1.3.1-1 | MIT  HPND-sell-variant  SMLNJ  MIT-open-group  X11
+ libxtst 1.2.6-1 | MIT-open-group  HPND-sell-variant  X11  HPND-doc  HPND-doc-sell
+ libxv 1.0.13-1 | SMLNJ  HPND-sell-variant
+ libxxf86vm 1.1.7-1 | X11-distribute-modifications-variant
+ libyaml 0.2.5-3 | MIT
+ libyuv r2921+644251f25-1 | custom
+ libzen 0.4.42-1 | Zlib
+ libzip 1.12.1-1 | BSD
+ libzmf 0.0.3-1 | MPL-2.0
+ licenses 20240728-1 | LicenseRef-None
+ lilv 0.28.0-1 | 0BSD OR ISC  ISC
+ linux 7.3.11.arch1-2 | GPL-2.0-only
+ linux-api-headers 7.4-1 | GPL-2.0-only
+ linux-firmware 20261224-1 | CC0-1.0
+ linux-firmware-amd 20261224-1 | LicenseRef-WHENCE  LicenseRef-amdnpu  LicenseRef-amd-pmf  LicenseRef-amd-sev  LicenseRef-amdsof
+ linux-firmware-amdgpu 20261224-1 | LicenseRef-WHENCE  LicenseRef-amdgpu  LicenseRef-amdisp  MIT
+ linux-firmware-atheros 20261224-1 | LicenseRef-WHENCE  GPL-2.0-only  LicenseRef-qca  LicenseRef-qcom  LicenseRef-atheros-firmware  LicenseRef-open-ath9k-htc-firmware  LicenseRef-QualcommAtheros
+ linux-firmware-broadcom 20261224-1 | LicenseRef-WHENCE  LicenseRef-bnx2  LicenseRef-broadcom  LicenseRef-cypress  LicenseRef-tigon
+ linux-firmware-cirrus 20261224-1 | LicenseRef-WHENCE  LicenseRef-cirrus
+ linux-firmware-intel 20261224-1 | LicenseRef-WHENCE  Apache-2.0  GPL-2.0-only  LicenseRef-HP  LicenseRef-IntcSST2  LicenseRef-adsp-sst  LicenseRef-e100  LicenseRef-fw-sst-0f28  LicenseRef-lenovo  LicenseRef-ibt-firmware  LicenseRef-iwlwifi-firmware  LicenseRef-qat-firmware  LicenseRef-hfi1-firmware  LicenseRef-ipu3-firmware  LicenseRef-dell  LicenseRef-i915  LicenseRef-ice  LicenseRef-intel  LicenseRef-ivsc  LicenseRef-ixp4xx  LicenseRef-xe
+ linux-firmware-marvell 20261224-1 | LicenseRef-WHENCE  LicenseRef-Marvell  LicenseRef-NXP
+ linux-firmware-mediatek 20261224-1 | LicenseRef-WHENCE  LicenseRef-mediatek  LicenseRef-ralink
+ linux-firmware-nvidia 20261224-1 | LicenseRef-WHENCE  LicenseRef-nvidia
+ linux-firmware-other 20261224-1 | LicenseRef-WHENCE
+ linux-firmware-radeon 20261224-1 | LicenseRef-WHENCE  LicenseRef-radeon
+ linux-firmware-realtek 20261224-1 | LicenseRef-WHENCE  LicenseRef-rtlwifi-firmware
+ linux-firmware-ti 20261224-1 | LicenseRef-WHENCE  GPL-2.0-or-later  LicenseRef-ti-connectivity  LicenseRef-ti-tspa  LicenseRef-wl1251
+ linux-firmware-whence 20261224-1 | LicenseRef-WHENCE
+ llvm-libs 23.1.7-4 | Apache-2.0 WITH LLVM-exception
+ lm_sensors 1:3.6.2-1 | GPL-2.0-only OR LGPL-2.1-only
+ lmdb 0.9.35-1 | custom:OpenLDAP
+ localsearch 3.12.0-1 | GPL-2.0-or-later
+ loupe 51.2-1 | GPL-3.0-or-later
+ lpsolve 5.5.2.14-1 | LGPL-2.1-or-later  GPL-2.0-or-later WITH Bison-exception-2.2  BSD-3-Clause
+ lua 5.5.1-1 | MIT
+ luajit 2.1.1795877850+b82d612-1 | MIT
+ lv2 1.18.10-2 | ISC
+ lz4 1:1.11.1-1 | GPL-2.0-or-later
+ lzo 2.10-5 | GPL
+ mailcap 2.1.54-3 | MIT
+ mbedtls3 3.6.8-1 | Apache-2.0
+ md4c 0.6.0-2 | MIT
+ mdadm 4.6-2 | GPL-2.0-or-later
+ memtest86+ 9.10-1 | GPL-2.0-only
+ memtest86+-efi 9.10-1 | GPL-2.0-only
+ mesa 1:26.3.3-1 | MIT AND BSD-3-Clause AND SGI-B-2.0
+ ministream 0.99.1-1 | LGPL-2.1-only
+ mkinitcpio 42.2-1 | GPL-2.0-only
+ mkinitcpio-archiso 73-1 | GPL-3.0-or-later
+ mkinitcpio-busybox 1.36.1-1 | GPL
+ mobile-broadband-provider-info 20261111-1 | CC-PDDC
+ mpdecimal 4.0.1-3 | BSD-2-Clause
+ mpfr 4.2.2-1 | GPL-3.0-or-later  LGPL-3.0-or-later
+ mpg123 1.34.1-1 | LGPL-2.1-only
+ mpv 1:0.42.0-4 | GPL-2.0-or-later AND LGPL-2.1-or-later
+ mtdev 1.1.7-1 | MIT
+ mtools 1:4.0.50-1 | GPL-3.0-or-later
+ mujs 1.3.11-1 | ISC
+ muparser 2.3.5-2 | BSD-2-Clause
+ nautilus 51.2-1 | GPL-3.0-or-later
+ ncurses 6.6-2 | MIT-open-group
+ neon 0.37.1-2 | LGPL-2.0-or-later
+ netpbm 10.86.51-2 | Artistic-1.0  GPL-2.0-only  LGPL-2.0-only  MIT
+ nettle 4.0-1 | LGPL-3.0-or-later OR GPL-2.0-or-later
+ networkmanager 1.58.1-3 | LGPL-2.1-or-later  GPL-2.0-or-later
+ nftables 1:1.1.7-3 | GPL-2.0-only
+ noto-fonts 1:2026.12.01-1 | OFL-1.1-no-RFN
+ noto-fonts-emoji 1:20260924-1 | OFL-1.1-no-RFN
+ npth 1.8-1 | LGPL-2.1-or-later
+ nspr 4.41-1 | MPL-2.0
+ nss 3.135-1 | MPL-2.0
+ nss-mdns 0.15.1-3 | LGPL-2.1-or-later
+ ntfs-3g 2026.11.30-1 | GPL-2.0-or-later
+ ntfsprogs 2026.11.30-1 | GPL-2.0-or-later
+ numactl 2.0.19-1 | GPL-2.0-only  LGPL-2.1-only
+ ocl-icd 2.3.5-1 | BSD-2-Clause
+ onetbb 2023.3.0-1 | Apache-2.0
+ openal 1.25.2-2 | LGPL-2.0-or-later
+ opencore-amr 0.1.6-2 | Apache
+ openexr 3.5.5-1 | BSD-3-Clause
+ openh264 2.7.0-1 | BSD-2-Clause
+ openjpeg2 2.5.4-1 | BSD-2-Clause  MIT
+ openjph 0.33.0-1 | BSD-2-Clause
+ openssh 10.6p2-1 | 0BSD  BSD-2-Clause  BSD-3-Clause  ISC  LicenseRef-Public-Domain  MIT
+ openssl 4.1.1-1 | Apache-2.0
+ openssl-3 3.5.10-1 | Apache-2.0
+ opus 1.6.1-1 | BSD-3-Clause
+ orc 0.4.44-1 | BSD-3-Clause
+ orca 51.2-1 | LGPL-2.1-or-later
+ os-prober 1.85-1 | GPL-3.0-or-later
+ osinfo-db 20260812-1 | GPL-2.0-or-later
+ ostree 2026.6-2 | LGPL-2.0-or-later
+ p11-kit 0.26.6-1 | BSD-3-Clause
+ pacman 7.1.0.r9.g54d9411-4 | GPL-2.0-or-later
+ pacman-contrib 1.13.1-1 | GPL-2.0-or-later
+ pacman-mirrorlist 20260610-1 | GPL-2.0-or-later
+ pam 1.7.4-1 | GPL-2.0-only
+ pambase 20260616-1 | GPL-3.0-or-later
+ pango 1:1.59.0-1 | LGPL-2.0-or-later
+ pangomm-2.48 2.58.0-1 | LGPL-2.1-or-later
+ papers 51.1-1 | GPL-2.0-or-later
+ papirus-icon-theme 20260801-1 | GPL-3.0
+ parted 3.8-1 | GPL-3.0-or-later
+ passim 0.1.13-1 | LGPL-2.1-or-later
+ pcaudiolib 1.3-1 | GPL3
+ pciutils 3.15.0-1 | GPL-2.0-only
+ pcre 8.45-5 | BSD
+ pcre2 10.50-1 | BSD-2-Clause  BSD-3-Clause WITH PCRE2-exception
+ pcsclite 2.5.5-1 | BSD-3-Clause  GPL-3.0-or-later  BSD-2-Clause  0BSD
+ pdfio 1.6.7-1 | Apache-2.0 WITH LLVM-exception
+ perl 5.44.0-1 | Artistic-1.0-Perl  GPL-1.0-or-later
+ pinentry 1.3.3-1 | GPL
+ pipewire 1:1.6.12-1 | MIT  LGPL-2.1-or-later
+ pipewire-alsa 1:1.6.12-1 | MIT
+ pipewire-audio 1:1.6.12-1 | MIT
+ pipewire-pulse 1:1.6.12-1 | MIT
+ pixman 0.46.4-1 | MIT
+ polkit 128-2 | LGPL-2.0-or-later
+ polkit-qt6 0.201.1-1 | BSD-3-Clause  GPL-2.0-or-later  LGPL-2.0-or-later
+ poppler 26.12.0-1 | GPL-2.0-only  GPL-3.0-or-later  LGPL-2.0-or-later  LGPL-2.1-or-later  MIT  HPND-sell-variant
+ poppler-data 0.4.12-2 | GPL-2.0-only OR GPL-3.0-only  BSD-3-Clause
+ poppler-glib 26.12.0-1 | GPL-2.0-only  GPL-3.0-or-later  LGPL-2.0-or-later  LGPL-2.1-or-later  MIT  HPND-sell-variant
+ popt 1.19-2 | custom
+ portaudio 1:19.7.0-4 | MIT
+ power-profiles-daemon 0.30-2 | GPL-3.0-only
+ procps-ng 4.0.8-1 | GPL  LGPL
+ psmisc 23.7-2 | GPL
+ pugixml 1.16-1 | MIT
+ python 3.14.10-1 | PSF-2.0
+ python-brltty 6.9.1-5 | LGPL-2.1-or-later
+ python-cairo 1.29.2-1 | LGPL2.1  MPL
+ python-dasbus 1.7-5 | LGPL-2.1-only
+ python-dbus 1.5.1-1 | MIT
+ python-gobject 3.58.2-1 | LGPL-2.1-or-later
+ python-psutil 7.2.2-1 | BSD-3-Clause
+ python-pycups 2.0.4-5 | GPL-2.0-or-later
+ python-pyxdg 0.28-8 | LGPL-2.0-only
+ python-setproctitle 1.3.8-1 | BSD-3-Clause
+ python-six 1.17.0-3 | MIT
+ python-xlib 0.33-7 | LGPL-2.1-or-later
+ qt6-base 6.12.1-2 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-declarative 6.12.1-1 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-imageformats 6.12.1-2 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-multimedia 6.12.1-1 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-multimedia-ffmpeg 6.12.1-1 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-svg 6.12.1-1 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-translations 6.12.1-1 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ qt6-wayland 6.12.1-1 | GPL-3.0-only  LGPL-3.0-only  LicenseRef-Qt-Commercial  Qt-GPL-exception-1.0
+ quickshell 0.3.2-1 | LGPL-3.0-only
+ raptor 2.0.16-9 | Apache-2.0 OR GPL-2.0-or-later OR LGPL-2.1-or-later
+ rasqal 1:0.9.33-9 | Apache-2.0 OR GPL-2.0-or-later OR LGPL-2.1-or-later
+ rav1e 0.8.1-3 | BSD-2-Clause
+ re2 2:2026.12.08-1 | BSD-3-Clause
+ readline 8.3.6-1 | GPL-3.0-or-later
+ redland 1:1.0.17-10 | LGPL-2.1-or-later OR Apache-2.0
+ rsync 3.5.2-3 | GPL-3.0-or-later
+ rubberband 4.0.0-2 | GPL-2.0-or-later
+ sbc 2.2-1 | GPL-2.0-or-later  LGPL-2.1-or-later
+ sdbus-cpp 2.4.0-1 | LGPL-2.1-only  LicenseRef-sdbus-c++-LGPL-Exception-1.0
+ sdl2-compat 2.32.76-1 | Zlib
+ sdl3 3.4.22-1 | Zlib
+ seatd 0.9.3-1 | MIT
+ sed 4.10-2 | GPL-3.0-or-later
+ serd 0.32.10-1 | 0BSD OR ISC  BSD-3-Clause  ISC
+ shaderc 2026.5-1 | Apache-2.0
+ shadow 4.20.5.arch1-1 | 0BSD  BSD-3-Clause
+ shared-mime-info 2.5.1-2 | GPL-2.0-or-later
+ slang 2.3.3-4 | GPL-2.0-or-later
+ smartmontools 7.5-2 | GPL-2.0-or-later
+ smbclient 2:4.25.4-1 | GPL-3.0-or-later
+ snap-pac 3.0.1-3 | GPL
+ snapper 0.13.2-3 | GPL-2.0-only
+ snappy 1.3.1-1 | BSD-3-Clause
+ sndio 1.11.0-1 | ISC
+ sof-firmware 2026.09.2-1 | BSD-3-Clause AND ISC
+ sord 0.16.22-1 | ISC
+ sound-theme-freedesktop 0.8-6 | GPL-2.0-only  GPL-2.0-or-later  LGPL-2.0-or-later  CC-BY-SA-3.0  CC-BY-3.0  CC-BY-4.0
+ spandsp 3.1.2-1 | LGPL-2.1-only
+ speech-dispatcher 0.12.1-3 | GPL2  FDL
+ speex 1.2.1-3 | BSD-3-Clause
+ speexdsp 1.2.1-3 | BSD-3-Clause
+ spirv-tools 1:1.4.370.0-1 | Apache-2.0
+ sqlite 3.55.0-1 | LicenseRef-Sqlite
+ squashfs-tools 4.7.5-1 | GPL-2.0-or-later
+ sratom 0.6.22-1 | ISC
+ srt 1.5.7-3 | MPL-2.0
+ startup-notification 0.12-9 | LGPL-2.0-or-later
+ sudo 1.9.17.p2-7 | custom
+ svt-av1 4.3.0-1 | BSD-3-Clause  LicenseRef-AOMPL-1.0
+ syslinux 6.04.pre3.r3.g05ac953c-5 | GPL-2.0-or-later
+ system-config-printer 1.5.18-7 | GPL-2.0-or-later
+ systemd 263-1 | LGPL-2.1-or-later  CC0-1.0  GPL-2.0-or-later  MIT-0
+ systemd-libs 263-1 | LGPL-2.1-or-later  CC0-1.0  GPL-2.0-or-later WITH Linux-syscall-note
+ systemd-sysvcompat 263-1 | LGPL-2.1-or-later
+ taglib 2.3.2-1 | LGPL-2.1-only  MPL-1.1
+ talloc 2.6.0-1 | GPL-3.0-or-later
+ tar 1.35-5 | GPL-3.0-or-later
+ tdb 1.4.16-1 | GPL-3.0-or-later
+ tesseract 5.5.6-1 | APACHE
+ tesseract-data-afr 2:4.1.0-5 | Apache
+ tesseract-data-eng 2:4.1.0-5 | Apache
+ tesseract-data-osd 2:4.1.0-5 | Apache
+ tesseract-data-por 2:4.1.0-5 | Apache
+ tevent 1:0.17.4-2 | GPL-3.0-or-later
+ tinysparql 3.12.0-1 | GPL-2.0-or-later
+ tinyxml2 11.0.0-2 | LicenseRef-zlib
+ tomlplusplus 3.5.2-1 | MIT
+ totem-pl-parser 3.26.7-1 | LGPL-2.0-or-later
+ tpm2-tss 4.2.2s-2 | BSD-2-Clause
+ tslib 1.24-1 | LGPL-2.1-only
+ ttf-caladea 20200113-4 | OFL-1.1
+ ttf-carlito 20230509-2 | LicenseRef-OFL
+ ttf-liberation 2.1.5-2 | custom:OFL
+ ttf-material-symbols-variable 2.874-1 | Apache-2.0
+ twolame 0.4.0-4 | LGPL2.1
+ tzdata 2026f-1 | LicenseRef-tz
+ uchardet 0.0.8-4 | MPL-1.1
+ udisks2 2.12.1-1 | GPL-2.0-or-later  LGPL-2.0-or-later
+ upower 1.91.6-1 | GPL-2.0-or-later
+ usbmuxd 1.1.1-4 | GPL2  GPL3
+ util-linux 2.42.4-1 | BSD-2-Clause  BSD-3-Clause  BSD-4-Clause-UC  GPL-2.0-only  GPL-2.0-or-later  GPL-3.0-or-later  ISC  LGPL-2.1-or-later  LicenseRef-PublicDomain
+ util-linux-libs 2.42.4-1 | BSD-2-Clause  BSD-3-Clause  BSD-4-Clause-UC  GPL-2.0-only  GPL-2.0-or-later  GPL-3.0-or-later  ISC  LGPL-2.1-or-later  LicenseRef-PublicDomain
+ v4l-utils 1.32.0-2 | LGPL
+ vapoursynth 81-1 | LGPL-2.1-or-later  OFL-1.1
+ vid.stab 1.1.2-1 | GPL-2.0-or-later
+ vmaf 3.2.1-1 | BSD-2-Clause-Patent
+ volume_key 0.3.12-12 | GPL2
+ vulkan-icd-loader 1.4.370.0-1 | Apache-2.0
+ wavpack 5.9.0-1 | BSD
+ wayland 1.26.0-1 | MIT
+ wayland-protocols 1.50-1 | MIT
+ webrtc-audio-processing-1 1.3-6 | BSD-3-Clause
+ wf-recorder 0.6.0-3 | MIT
+ which 2.26-1 | GPL-3.0-or-later
+ wireless-regdb 2026.09.03-1 | LicenseRef-custom
+ wireplumber 0.5.21-1 | MIT
+ wl-clipboard 1:2.3.0-1 | GPL-3.0-or-later
+ wpa_supplicant 2:2.12.2-1 | BSD-3-Clause
+ x264 3:0.165.r3222.b35605a-2 | GPL-2.0-only
+ x265 4.4-1 | GPL-2.0-or-later
+ xcb-proto 1.17.0-4 | X11-distribute-modifications-variant
+ xcb-util 0.4.1-2 | X11-distribute-modifications-variant
+ xcb-util-cursor 0.1.6-1 | MIT
+ xcb-util-errors 1.0.1-2 | MIT
+ xcb-util-image 0.4.1-3 | X11-distribute-modifications-variant
+ xcb-util-keysyms 0.4.1-5 | X11-distribute-modifications-variant
+ xcb-util-renderutil 0.3.10-2 | X11-distribute-modifications-variant  HPND-sell-variant
+ xcb-util-wm 0.4.2-2 | X11-distribute-modifications-variant
+ xdg-dbus-proxy 0.1.9-1 | LGPL-2.1-or-later
+ xdg-desktop-portal 1.22.2-1 | LGPL-2.1-or-later
+ xdg-desktop-portal-gtk 1.15.3-2 | LGPL-2.0-or-later
+ xdg-desktop-portal-hyprland 1.5.0-3 | MIT
+ xdg-user-dirs 0.20-1 | GPL-2.0-or-later
+ xdg-user-dirs-gtk 0.16-1 | GPL-2.0-or-later
+ xdg-utils 1.2.1-2 | MIT
+ xkeyboard-config 2.49-1 | LicenseRef-xkeyboard-config
+ xmlsec 1.3.13-2 | MIT
+ xorg-fonts-encodings 1.1.0-2 | LicenseRef-xorg-fonts-encodings
+ xorg-server-common 26.1.0-4 | LicenseRef-Adobe-Display-PostScript  BSD-3-Clause  LicenseRef-DEC-3-Clause  HPND  LicenseRef-HPND-sell-MIT-disclaimer-xserver  HPND-sell-variant  ICU  ISC  MIT  MIT-open-group  NTP  SGI-B-2.0  SMLNJ  X11  X11-distribute-modifications-variant
+ xorg-setxkbmap 1.3.5-1 | HPND
+ xorg-xkbcomp 1.5.0-1 | LicenseRef-xkbcomp
+ xorg-xmodmap 1.0.12-1 | MIT AND MIT-open-group
+ xorg-xprop 1.2.8-1 | MIT-open-group
+ xorg-xwayland 26.1.0-1 | LicenseRef-Adobe-Display-PostScript  BSD-3-Clause  LicenseRef-DEC-3-Clause  HPND  LicenseRef-HPND-sell-MIT-disclaimer-xserver  HPND-sell-variant  ICU  ISC  MIT  MIT-open-group  NTP  SGI-B-2.0  SMLNJ  X11  X11-distribute-modifications-variant
+ xorgproto 2026.1-1 | BSD-2-Clause  HPND  HPND-sell-variant  ICU  MIT  MIT-open-group  SGI-B-2.0  SMLNJ  X11  X11-distribute-modifications-variant
+ xvidcore 1.3.7-4 | GPL-2.0-only
+ xxhash 0.8.4-1 | GPL2  BSD
+ xz 5.8.5-1 | GPL-2.0-or-later AND 0BSD AND LicenseRef-Public-Domain AND LGPL-2.1-or-later
+ yaml-cpp 0.9.0-1 | MIT
+ zeromq 4.3.5-3 | MPL-2.0
+ zimg 3.0.6-2 | WTFPL
+ zint 2.16.0-2 | GPL-3.0-or-later
+ zix 0.8.2-1 | 0BSD OR ISC
+ zlib 1:1.4-1 | Zlib
+ zram-generator 1.2.1-1 | MIT
+ zstd 1.6.0-1 | BSD-3-Clause  GPL-2.0-only
+ zxing-cpp 3.2.2-1 | Apache-2.0
+   fonts-noto fonts-freefont-otf | fonts-freefont-ttf fonts-texgyre
+   texlive-binaries gvfs imagemagick-7-doc autotrace cups-bsd | lpr | lprng
+   | libglu1 libglut3.12 libdv-bin oss-compat libfftw3-bin libfftw3-dev
+   poppler-utils fonts-japanese-mincho | fonts-ipafont-mincho
+   fonts-japanese-gothic | fonts-ipafont-gothic fonts-arphic-ukai

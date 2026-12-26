@@ -1,6 +1,6 @@
 # Cx OS: auditoria de licenças (F0)
 
-Data: 24/12/2026. Não é aconselhamento jurídico.
+Data: 24/12/2026; lista de todos os pacotes da ISO em [docs/LICENCAS-PACOTES.txt](docs/LICENCAS-PACOTES.txt) (26/12/2026). Não é aconselhamento jurídico.
 
 ## Problemas encontrados no código de origem
 
