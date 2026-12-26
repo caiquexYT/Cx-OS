@@ -1,0 +1,46 @@
+# Trecho do leve.sh: itens P0 da lista mestre que a VM prova (A-01, A-02, A-03, A-05, A-08, X-03).
+# Cada toque roda o passo seguinte do cx-p0 (ci/teste-desktop.sh).
+passo0() { tecla meta_l-ctrl-alt-shift-k 2; }
+esperar_linha() { for _ in $(seq "$2"); do grep -q "^$1" "$S" && return 0; sleep 2; done; return 0; }
+
+passo0; esperar_linha APPS: 150; foto 160-dez-apps
+confere "A-02: dez programas de tipos diferentes abertos" "$(linha APPS)" 'total=1[0-9] '
+confere "A-09: o app Electron abre em Wayland" "$(linha APPS)" 'xwayland_electron=0'
+vistas=
+for i in $(seq 10); do
+  python3 -I "$AQUI/entrada.py" "$Q" baixar alt $(for _ in $(seq 9); do printf 'tocar tab esperar 0.3 '; done) soltar alt; sleep 2
+  vistas="$vistas $(ler ATIVA meta_l-ctrl-alt-shift-l | sed 's/ATIVA: //')"
+done
+total=$(tr ' ' '\n' <<<"$vistas" | grep -v '^$' | sort -u | wc -l)
+confere "A-02: o Alt+Tab passa por todas as janelas" "distintas=$total :$vistas" 'distintas=1[0-9] '
+passo0; esperar_linha FECHADOS: 60
+
+passo0; esperar_linha CICLOS: 150
+confere "A-03: 20 ciclos de monitor sem perder janela" "$(linha CICLOS)" 'ok=20 janelas=3 hyprland=1'
+
+for a in editor writer firefox; do
+  passo0; sleep 20; tecla ctrl-o 8; foto "161-dialogo-$a"; passo0; sleep 2
+  tecla esc 3
+done
+confere "A-05: tela cheia continua com diálogo no editor" "$(linha CHEIA5)" 'janelas_novas=[1-9] cheias=[1-9]'
+confere "A-05: tela cheia continua com diálogo no Writer" "$(linha CHEIA7)" 'janelas_novas=[1-9] cheias=[1-9]'
+confere "A-05: tela cheia continua com diálogo no Firefox" "$(linha CHEIA9)" 'janelas_novas=[1-9] cheias=[1-9]'
+
+passo0; esperar_linha PRONTO: 40
+passo0; for k in a b c d e f g h i j a b c d e f g h i j a b c d e f g h i j; do tecla "$k" 0.3; done; sleep 3; tecla ctrl-s 3
+passo0; esperar_linha FUNDO: 30
+confere "A-01: o que se digita não se perde com 20 avisos e um monitor" "$(linha DIGITADO)" 'DIGITADO: abcdefghijabcdefghijabcdefghij$'
+echo "$(linha FUNDO) (janela nova aberta por programa em segundo plano)"
+
+passo0; esperar_linha 'BANDEJA: depois' 60; foto 162-bandeja-depois-de-reiniciar
+confere "A-08: ícones de bandeja aparecem" "$(grep '^BANDEJA: antes' "$S" | tr -d '\r')" 'antes=([2-9]|[1-9][0-9])'
+confere "A-08: e voltam depois de reiniciar a interface" "$(grep '^BANDEJA: depois' "$S" | tr -d '\r')" 'depois=([2-9]|[1-9][0-9])'
+
+passo0; esperar_linha FECHAR: 30
+read -r _ fx fy < <(grep '^FECHAR:' "$S" | tail -1 | tr -d '\r')
+usar mover "$fx" "$fy"; foto 163-fechar-vermelho
+cor=$(convert "$R/163-fechar-vermelho.png" -format "%[fx:int(255*p{$fx,$((fy - 7))}.r)] %[fx:int(255*p{$fx,$((fy - 7))}.g)]" info:)
+usar mover 960 500; foto 164-fechar-sem-ponteiro
+cor2=$(convert "$R/164-fechar-sem-ponteiro.png" -format "%[fx:int(255*p{$fx,$((fy - 7))}.r)] %[fx:int(255*p{$fx,$((fy - 7))}.g)]" info:)
+confere "X-03: o fechar fica vermelho só com o ponteiro em cima" "com=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor") sem=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor2") $cor | $cor2" 'com=vermelho sem=outro'
+passo0; sleep 5

@@ -56,7 +56,7 @@ fi
 R=/rootfs
 mkdir -p "$R/etc"
 cp -r "$REPO/distro/sistema/." "$R/"   # antes, para o locale-gen do pacstrap já usar o locale.gen
-pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}" exfatprogs ntfsprogs hostapd dnsmasq # os quatro últimos: só para os testes
+pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}" exfatprogs ntfsprogs hostapd dnsmasq electron wine network-manager-applet # os últimos: só para os testes
 ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
 arch-chroot "$R" useradd -m -G uucp,video,input,wheel cx
 arch-chroot "$R" systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service cups.socket
@@ -69,4 +69,4 @@ pacman --root "$R" --dbpath "$R/var/lib/pacman" -Q cxos-desktop hyprland quicksh
 # Sem o cache de pacotes (mais de 1 GB): o disco de teste enchia no meio das gravações.
 rm -rf "$R"/var/cache/pacman/pkg/*
 df -h "$R" | tail -1; du -sxh "$R" | cut -f1
-mke2fs -q -t ext4 -d "$R" /out/root.img 9G
+mke2fs -q -t ext4 -d "$R" /out/root.img 14G

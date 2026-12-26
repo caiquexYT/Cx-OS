@@ -47,6 +47,8 @@ hl.bind("SUPER + CTRL + ALT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-arquivos"))
 -- Números e não F1..F7: Ctrl+Alt+F troca de terminal virtual e tira a sessão da tela.
 hl.bind("SUPER + CTRL + ALT + 1", hl.dsp.exec_cmd("/usr/local/bin/cx-cap"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + J", hl.dsp.exec_cmd("/usr/local/bin/cx-janelas"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + K", hl.dsp.exec_cmd("/usr/local/bin/cx-p0"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ativa"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -316,6 +318,90 @@ case $n in
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-janelas"
+
+# P0 da lista mestre (ci/p0.sh): dez programas de tipos diferentes, monitor em 20 ciclos, tela cheia em
+# três apps, digitação com avisos, bandeja e o fechar vermelho. Um passo por toque.
+e="$R/usr/local/share/cx-teste"; mkdir -p "$e/electron"
+printf '{"name":"cx-teste-electron","version":"1.0.0","main":"main.js"}\n' >"$e/electron/package.json"
+ffmpeg -loglevel error -y -f lavfi -i color=white:s=32x32 -frames:v 1 "$e/electron/icone.png"
+cat >"$e/electron/main.js" <<'JS'
+const { app, BrowserWindow, Tray } = require('electron');
+let tray;
+app.whenReady().then(() => {
+  tray = new Tray(__dirname + '/icone.png');
+  tray.setToolTip('Cx Teste');
+  const w = new BrowserWindow({ width: 640, height: 400 });
+  w.loadURL('data:text/html,<title>Electron</title><h1>Electron</h1>');
+});
+app.on('window-all-closed', () => app.quit());
+JS
+cat >"$e/qt.qml" <<'QML'
+import QtQuick
+import QtQuick.Controls
+ApplicationWindow { visible: true; width: 500; height: 300; title: "Qt"; Label { anchors.centerIn: parent; text: "Qt" } }
+QML
+cat > "$R/usr/local/bin/cx-ativa" <<'SH'
+#!/bin/sh
+echo "ATIVA: $(hyprctl activewindow | awk '$1=="class:"{print $2}')" >/dev/ttyS0
+SH
+cat > "$R/usr/local/bin/cx-p0" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-p0 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-p0
+ativa() { hyprctl activewindow | awk '$1=="class:"{print $2}'; }
+classes() { hyprctl clients | awk '$1=="class:"{print $2}' | sort -u | grep -v '^$'; }
+onde() { hyprctl clients | awk -v c="$1" 'function fim(){if (cl==c) print "monitor=" m " cheia=" f} /^Window/{fim(); cl=m=f=""} /^\tmonitor:/{m=$2} /^\tclass:/{cl=$2} /^\tfullscreen:/{f=$2} END{fim()}' | head -1; }
+todas() { hyprctl clients | grep -c '^Window'; }
+fechar_tudo() { for a in $(hyprctl clients | awk '$1=="Window"{print $2}'); do hyprctl dispatch "hl.dsp.window.close({ window = \"address:0x$a\" })" >/dev/null; done; sleep 2; pkill -f 'soffice|wineserver|electron' ; sleep 3; }
+abrir() { setsid -f "$@" >/dev/null 2>&1; }
+case $n in
+  1) # A-02: dez programas de tipos diferentes
+    mkdir -p /tmp/cx-p0d
+    abrir firefox; abrir foot; abrir nautilus --new-window /tmp/cx-p0d; abrir gnome-text-editor --new-window
+    abrir electron /usr/local/share/cx-teste/electron
+    abrir env WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine notepad
+    abrir qml6 /usr/local/share/cx-teste/qt.qml; abrir gnome-calculator; abrir loupe; abrir libreoffice --writer --norestore
+    for i in $(seq 60); do [ "$(classes | wc -l)" -ge 10 ] && break; sleep 3; done
+    sleep 8
+    echo "APPS: total=$(classes | wc -l) $(classes | tr '\n' ' ') xwayland_electron=$(hyprctl clients | awk '/class: cx-teste-electron/{f=1} f && /xwayland:/{print $2; exit}')" ;;
+  2) fechar_tudo; echo "FECHADOS: restam=$(todas)" ;;
+  3) # A-03: 20 ciclos de um monitor que sai e volta, com três janelas nele
+    hyprctl output create headless CX-B >/dev/null; sleep 3
+    for c in gnome-text-editor foot gnome-calculator; do abrir $c; sleep 4; hyprctl dispatch 'hl.dsp.window.move({ monitor = "CX-B" })' >/dev/null; sleep 1; done
+    ok=0; falhas=
+    for i in $(seq 20); do
+      hyprctl output remove CX-B >/dev/null; sleep 1.5
+      a="$(onde org.gnome.TextEditor | cut -d' ' -f1) $(onde foot | cut -d' ' -f1) $(onde org.gnome.Calculator | cut -d' ' -f1)"
+      hyprctl output create headless CX-B >/dev/null; sleep 2.5
+      b="$(onde org.gnome.TextEditor | cut -d' ' -f1) $(onde foot | cut -d' ' -f1) $(onde org.gnome.Calculator | cut -d' ' -f1)"
+      case "$a|$b" in "monitor=0 monitor=0 monitor=0|monitor="[1-9]*" monitor="[1-9]*" monitor="[1-9]*) ok=$((ok + 1)) ;; *) falhas="$falhas $i:[$a|$b]" ;; esac
+    done
+    echo "CICLOS: ok=$ok janelas=$(todas) hyprland=$(pgrep -xc Hyprland) falhas=$falhas"
+    hyprctl output remove CX-B >/dev/null; fechar_tudo ;;
+  4 | 6 | 8) # A-05: abrir um app em tela cheia (o teste aperta Ctrl+O em seguida)
+    case $n in 4) abrir gnome-text-editor --new-window ;; 6) abrir libreoffice --writer --norestore ;; 8) abrir firefox ;; esac
+    sleep 15; hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null; sleep 1
+    echo $(todas) >/tmp/cx-antes ;;
+  5 | 7 | 9)
+    echo "CHEIA$n: janelas_novas=$(($(todas) - $(cat /tmp/cx-antes))) cheias=$(hyprctl clients | grep -c 'fullscreen: 2')" ;;
+  10) fechar_tudo; : >/tmp/digitado.txt; abrir gnome-text-editor /tmp/digitado.txt; sleep 8; echo "PRONTO: $(ativa)" ;;
+  11) # A-01: enquanto o teste digita, chegam 20 avisos e um monitor entra e sai
+    (for i in $(seq 20); do notify-send -a Teste "aviso $i" "durante a digitação"; [ $i = 8 ] && hyprctl output create headless CX-B >/dev/null; [ $i = 16 ] && hyprctl output remove CX-B >/dev/null; sleep 0.4; done) >/dev/null 2>&1 & ;;
+  12) echo "DIGITADO: $(tr -d '\n' </tmp/digitado.txt)"
+    abrir foot -T fundo; sleep 5; echo "FUNDO: ativa=$(ativa)"; fechar_tudo ;;
+  13) # A-08: ícones de bandeja (um app GTK e um Electron), antes e depois de reiniciar a interface
+    abrir nm-applet --indicator; abrir electron /usr/local/share/cx-teste/electron; sleep 15
+    bandeja() { busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2}'; }
+    echo "BANDEJA: antes=$(bandeja)"
+    pkill -x quickshell; pkill -x qs; sleep 3
+    hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
+    echo "BANDEJA: depois=$(bandeja)" ;;
+  14) pkill -x nm-applet; fechar_tudo; abrir gnome-text-editor --new-window; sleep 8
+    hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,t,",")} END{print "FECHAR: " p[1]+t[1]-20 " " p[2]-18}' ;;
+  15) fechar_tudo; rm -f /tmp/cx-p0 ;;
+esac
+SH
+chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh
