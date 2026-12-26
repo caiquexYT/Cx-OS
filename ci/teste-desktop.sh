@@ -10,6 +10,7 @@ echo '[[ $(tty) == /dev/tty1 ]] && exec start-hyprland' > "$R/home/cx/.bash_prof
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
+install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
@@ -436,7 +437,12 @@ case $n in
     echo "LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo ;;
   23) /usr/local/bin/cx-escalas ;;
   24) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar barraCentro false >/dev/null ;; # X-02: à esquerda
-  25) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia restaurar barra >/dev/null; rm -f /tmp/cx-p0 ;;
+  25) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia restaurar barra >/dev/null ;;
+  26) # M-12/D-28: o que um leitor de tela consegue ler, com o menu e um programa GTK abertos
+    busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true 2>/dev/null
+    abrir gnome-text-editor --new-window; sleep 6; hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; sleep 4
+    python3 -I /usr/local/share/cx-teste/atspi.py
+    hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
