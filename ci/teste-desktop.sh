@@ -264,7 +264,9 @@ ffmpeg -loglevel error -y -f lavfi -i sine=frequency=440:duration=8 a.mp3
 bsdtar -a -cf a.zip a.txt
 for f in pdf docx; do soffice --headless --convert-to "$f" a.txt >/dev/null 2>&1; done
 soffice --headless --convert-to xlsx planilha.csv >/dev/null 2>&1; mv planilha.xlsx a.xlsx
-for f in a.txt a.jpg a.pdf a.mp4 a.mp3 a.zip a.docx a.xlsx; do
+printf '%s' '<?xml version="1.0" encoding="UTF-8"?><office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.presentation"><office:body><office:presentation><draw:page draw:name="p1"><draw:frame svg:x="1cm" svg:y="1cm" svg:width="20cm" svg:height="3cm"><draw:text-box><text:p>Cx OS</text:p></draw:text-box></draw:frame></draw:page></office:presentation></office:body></office:document>' >a.fodp
+soffice --headless --convert-to pptx a.fodp >/dev/null 2>&1
+for f in a.txt a.jpg a.pdf a.mp4 a.mp3 a.zip a.docx a.xlsx a.pptx; do
   antes=$(hyprctl clients | grep -c '^Window')
   gio open "$f" >/dev/null 2>&1 &
   for i in $(seq 40); do [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && break; sleep 1; done
