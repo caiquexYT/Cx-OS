@@ -55,6 +55,7 @@ hl.bind("SUPER + CTRL + ALT + 7", hl.dsp.exec_cmd("/usr/local/bin/cx-rede"))
 hl.bind("SUPER + CTRL + ALT + 8", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir captura"))
 hl.bind("SUPER + CTRL + ALT + 9", hl.dsp.exec_cmd("/usr/local/bin/cx-escala"))
 hl.bind("SUPER + CTRL + ALT + 0", hl.dsp.exec_cmd("/usr/local/bin/cx-duas"))
+hl.bind("SUPER + CTRL + ALT + comma", hl.dsp.exec_cmd("/usr/local/bin/cx-diag"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -268,6 +269,21 @@ dim=$([ -n "$foto" ] && ffprobe -v error -show_entries stream=width,height -of c
 echo "cap: dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
 SH
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
+cat > "$R/usr/local/bin/cx-diag" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+r=$XDG_RUNTIME_DIR/cxos-gravacao
+echo "DIAG $(date +%T) estado: $(/usr/lib/cxos/gravar estado)"
+ls -l $r; [ -f $r/args ] && tr '\n' ' ' <$r/args; echo
+tail -15 $r/wf.log
+pactl list modules short | grep -E "loopback|null"; echo "fonte: $(pactl get-default-source) saida: $(pactl get-default-sink)"
+ls -l "$(xdg-user-dir VIDEOS)/Cx OS/Gravações de tela"
+f=$HOME/.cache/cxos/fundo; ls $f; tail -5 $f/wf.log $f/ffmpeg.log; /usr/lib/cxos/gravar fundo estado
+pgrep -af "wf-recorder|pacat|ffmpeg"
+hyprctl monitors | grep -E "^Monitor|dpms"
+echo CX-DIAG
+SH
+chmod 755 "$R/usr/local/bin/cx-diag"
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
