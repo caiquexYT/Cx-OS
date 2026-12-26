@@ -1,6 +1,6 @@
 # Veio do Windows
 
-30 tarefas comuns e como fazer no Cx OS. "Testado" quer dizer passado em máquina virtual em 26/12/2026; **nada foi testado em computador real**.
+31 tarefas comuns e como fazer no Cx OS. "Testado" quer dizer passado em máquina virtual em 26/12/2026; **nada foi testado em computador real**.
 
 | Tarefa | No Cx OS | Situação |
 |---|---|---|
