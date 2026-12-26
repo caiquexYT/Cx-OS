@@ -52,6 +52,9 @@ hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
 hl.bind("SUPER + CTRL + ALT + 5", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo-cap"))
 hl.bind("SUPER + CTRL + ALT + 6", hl.dsp.exec_cmd("/usr/local/bin/cx-ocr"))
 hl.bind("SUPER + CTRL + ALT + 7", hl.dsp.exec_cmd("/usr/local/bin/cx-rede"))
+hl.bind("SUPER + CTRL + ALT + 8", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir captura"))
+hl.bind("SUPER + CTRL + ALT + 9", hl.dsp.exec_cmd("/usr/local/bin/cx-escala"))
+hl.bind("SUPER + CTRL + ALT + 0", hl.dsp.exec_cmd("/usr/local/bin/cx-duas"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -255,8 +258,26 @@ if [ -n "$ultimo" ]; then
   vol=$(ffmpeg -hide_banner -nostdin -i "$ultimo" -vn -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-\?[0-9]*\).*/\1/p')
 fi
 camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')
-echo "cap: fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
+foto=$(ls -t "$f"/* 2>/dev/null | head -1)
+dim=$([ -n "$foto" ] && ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$foto")
+echo "cap: dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
 SH
+# Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
+cat > "$R/usr/local/bin/cx-escala" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+nome=$(hyprctl monitors | awk 'NR==1{print $2}')
+if [ -f /tmp/cx-escala ]; then s=1; rm /tmp/cx-escala; else s=1.5; touch /tmp/cx-escala; fi
+hyprctl eval "hl.monitor({ output = \"$nome\", mode = \"preferred\", position = \"auto\", scale = $s })"
+sleep 2; echo "ESCALA: $(hyprctl monitors | grep scale: | tr -d '\t' | tr '\n' ' ')"
+SH
+cat > "$R/usr/local/bin/cx-duas" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+if [ -f /tmp/cx-duas ]; then hyprctl output remove HEADLESS-2; rm /tmp/cx-duas; else hyprctl output create headless HEADLESS-2; touch /tmp/cx-duas; fi
+sleep 3; echo "TELAS: $(hyprctl monitors | grep -c '^Monitor')"
+SH
+chmod 755 "$R/usr/local/bin/cx-escala" "$R/usr/local/bin/cx-duas"
 cat > "$R/usr/local/bin/cx-editar" <<'SH'
 #!/bin/sh
 f=$(ls -t "$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela"/* | head -1)

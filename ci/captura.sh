@@ -12,7 +12,7 @@ tem "retângulo salvo e copiado" "fotos=$((f + 1)) .*clip=image/png"
 tecla meta_l-shift-s 4; tecla esc 3; tem "Esc cancela sem salvar" "fotos=$((f + 1)) "
 tecla meta_l-shift-s 4; tecla l 1; usar arrastar 400 300 800 650; foto 142-forma-livre; tecla ret 5
 tem "forma livre salva" "fotos=$((f + 2)) "
-tecla meta_l-print 5; tem "Super+PrtScn salva a tela inteira" "fotos=$((f + 3)) "
+tecla meta_l-print 5; foto 141b-aviso; tem "Super+PrtScn salva a tela inteira" "fotos=$((f + 3)) "
 tecla meta_l-e 8; tecla alt-print 5; tem "Alt+PrtScn salva a janela" "fotos=$((f + 4)) "
 tecla meta_l-alt-print 4; usar mover 960 500; foto 143-janela; usar clicar 960 500; sleep 3
 tem "escolher a janela com o mouse" "fotos=$((f + 5)) "
@@ -49,6 +49,22 @@ tecla meta_l-ctrl-alt-4 6; foto 147-editor
 usar arrastar 500 400 900 600; sleep 1; foto 148-editor-riscado; tecla ctrl-s 6
 tem "editor salva uma cópia" "fotos=$((f + 1)) "
 tecla alt-f4 3
+
+# Escala 150%: a área escolhida sai com os pixels de verdade (600x400), não com os lógicos (400x267).
+tecla meta_l-ctrl-alt-9 8
+tecla meta_l-shift-s 4; foto 150-escala; usar arrastar 300 300 900 700; tecla ret 4
+tem "escala 150%: imagem com os pixels da área" 'dim=(59[0-9]|60[0-9]),(39[0-9]|40[0-9]) '
+tecla meta_l-ctrl-alt-9 8
+
+# Duas telas (a segunda virtual): a escolha aparece nas duas e Super+PrtScn junta as duas.
+# Sem mouse aqui: com duas telas o ponteiro da VM passa a valer para o conjunto.
+tecla meta_l-ctrl-alt-0 8
+tecla meta_l-shift-s 4; tem "duas telas: a escolha aparece nas duas" 'selecoes=2 '; tecla esc 3
+tecla meta_l-print 6; tem "duas telas: Super+PrtScn junta as duas" 'dim=3[0-9]{3},'
+tecla meta_l-ctrl-alt-0 8
+
+# A página dos Ajustes.
+tecla meta_l-ctrl-alt-8 8; atalho "Ajustes abre Captura e gravação" 'janela=org\.quickshell'; foto 151-ajustes-captura; tecla alt-f4 3
 
 # Texto da imagem (no próprio computador) e o dicionário em português.
 tecla meta_l-shift-t 4; usar arrastar 100 100 1200 600; tecla ret 15; foto 149-texto; tecla alt-f4 3
