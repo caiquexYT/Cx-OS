@@ -292,6 +292,7 @@ g="200,200 800x500"; G=/usr/lib/cxos/gravar
 prova() { n=$1 mic=$2 depois=$3; CXOS_MIC=$mic $G iniciar -g "$g" >/dev/null 2>&1; sleep 5
   [ "$depois" != nada ] && { $G mic on >/dev/null 2>&1; echo "PROVA $n mic on: $?"; sleep 5; }
   [ "$depois" = liga-desliga ] && { $G mic off >/dev/null 2>&1; sleep 3; }
+  [ "$depois" = pausa ] && { $G pausar; sleep 2; $G continuar; sleep 4; }
   i=$(date +%s); s=$($G parar 2>/tmp/$n.err); r=$?
   echo "PROVA $n: parar=$r seg=$(($(date +%s) - i)) dur=$([ -n "$s" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$s")"
   sed "s/^/PROVA $n /" /tmp/$n.err | head -12; $G cancelar >/dev/null 2>&1; sleep 2; }
@@ -299,6 +300,7 @@ prova controle 0 nada
 prova mic-no-meio 0 liga
 prova mic-desde-o-inicio 1 nada
 prova mic-liga-desliga 0 liga-desliga
+prova mic-com-pausa 1 pausa
 echo CX-PROVAS
 SH
 chmod 755 "$R/usr/local/bin/cx-provas"
