@@ -14,6 +14,17 @@ ComboBox {
 
     implicitHeight: 32
     font: Tema.fonte
+    // As cores do texto e da lista vêm junto: sem isto, fora das janelas com Paleta o Qt escreve
+    // em cinza escuro sobre o fundo escuro e a caixa parece vazia.
+    palette.buttonText: Tema.texto
+    palette.text: Tema.texto
+    palette.window: Tema.fundoAlto
+    palette.dark: Tema.textoFraco
+    palette.mid: Tema.linha
+    palette.light: Tema.linha // fundo do item apontado na lista
+    palette.midlight: Tema.linhaForte
+    palette.highlight: Tema.destaque
+    palette.highlightedText: Tema.texto
     onAtualChanged: sincronizar()
     onModelChanged: Qt.callLater(sincronizar)
     Component.onCompleted: sincronizar()

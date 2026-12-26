@@ -183,7 +183,7 @@ LazyLoader {
                     spacing: 8
 
                     Escolha {
-                        implicitWidth: 130
+                        implicitWidth: 145
                         model: [qsTr("30 quadros/s"), qsTr("60 quadros/s")]
                         atual: Preferencias.gravFps === 60 ? 1 : 0
                         Accessible.name: qsTr("Quadros por segundo")
