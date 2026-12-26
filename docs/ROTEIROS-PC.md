@@ -30,19 +30,19 @@ Em cada um, anote **passou**, **falhou** (com o que aconteceu) ou **não dá par
 |---|---|---|
 | A-04 | Com dock e até 3 monitores: suspenda e acorde 10 vezes. Depois ligue com os monitores conectados e, em outra vez, conecte só depois de ligar | As telas voltam nas 10 vezes e nos dois jeitos de ligar |
 | A-10 | Notebook com Intel e NVIDIA, driver da NVIDIA instalado: ligue e abra um app Electron (por exemplo, o Discord) | Abre em até 10 segundos |
-| A-11 | Mesmo notebook: hibernar e voltar 5 vezes | Volta nas 5 |
+| A-11 | Mesmo notebook: hibernar e voltar 5 vezes. **Ainda não dá:** o Cx OS não configura hibernação (M-04) | Volta nas 5 |
 | A-12 | Mesmo notebook parado por 10 minutos: anote o processador e a temperatura em Ajustes > Desempenho | Sem uso alto sem motivo |
 | A-13 | Impressora HP: imprima uma página de texto e uma com imagem, pela rede e por USB | As duas saem certas; anote qual caminho funcionou |
 | A-15 | Segure um clique no touchpad e arraste até a borda | Anote se o arrasto continua ou para |
 | A-16 | Wi-Fi MediaTek ou Realtek: suspenda e acorde 20 vezes, navegando entre uma e outra | O Wi-Fi volta nas 20 |
-| M-06 | ThinkPad, Dell ou Framework: ligue o limite de carga | A bateria para de carregar no limite |
+| M-06 | ThinkPad, Dell ou Framework: Ajustes > Energia > Parar de carregar em 80% | A bateria para de carregar no limite |
 | M-07 | Em Ajustes > Mouse, faça cada gesto de três e quatro dedos | Cada um faz o que está escrito |
 | M-08 | Impressora de rede e USB que também digitalizam: imprima e digitalize nas duas | Imprime e digitaliza |
 | M-20 | Teclado brasileiro físico (e um externo): digite á é ã ç ? / e os atalhos Super+E e Alt+Tab | Tudo sai certo |
 | D-01 | Computador com Windows 11, BitLocker e Inicialização Rápida ligada: abra o instalador | Avisa dos dois e só avança depois da sua confirmação; escolher o disco pede o nome dele |
 | D-03 | Depois de instalado ao lado: Super+X > Reiniciar no Windows | Entra direto no Windows; anote se ele pediu a chave do BitLocker |
-| D-09 | Leitor de digital: cadastre o dedo e entre com ele | Entra (ou o relatório diz que o leitor não é suportado) |
-| D-11 | Dock e SSD: procure atualização de firmware | Atualiza ou diz que não há |
+| D-09 | Leitor de digital. **Ainda não há** entrada por digital | |
+| D-11 | Dock e SSD: Ajustes > Atualizações > Procurar firmware | Atualiza ou diz que não há |
 | D-25 | Monitor HDR | HDR só nele; monitores comuns não mudam |
 | T-07 | Notebook com dock: suspenda por 8 horas | Anote a bateria antes e depois |
 
