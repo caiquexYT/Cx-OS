@@ -1,0 +1,10 @@
+# A-23: devolve os módulos do kernel anterior e põe a entrada no menu (depois do mkinitcpio).
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = linux
+
+[Action]
+Description = Oferecendo o kernel anterior no menu de inicialização...
+When = PostTransaction
+Exec = /usr/lib/cxos/kernel-anterior repor

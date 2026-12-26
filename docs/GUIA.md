@@ -43,3 +43,6 @@ Ao abrir um .exe, o Cx OS explica os limites e oferece instalar o Bottles. Jogos
 
 ## Leitor de tela
 Super + Alt + S liga e desliga o Orca. NÃO TESTADO por uma pessoa que usa leitor de tela.
+
+## Se o computador não ligar depois de uma atualização
+No menu de inicialização, escolha **Cx OS com o kernel anterior** (ou aperte `k`), que aparece depois da primeira atualização do kernel. Se ainda assim não ligar, escolha **Voltar a uma cópia anterior**.

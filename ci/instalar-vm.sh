@@ -290,6 +290,17 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' \
     'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
     echo "ATUALIZADO: ligou com a barra de título"; else instalou=nao; echo "ERRO depois de atualizar"; fi
+  # A-23: troca o kernel pela versão anterior do arquivo do Arch; o menu tem de ligar o que estava antes.
+  # shellcheck disable=SC2016 # expandido dentro da VM
+  serial 'uname -r >~/kernel-antes' \
+    'v=$(curl -s https://archive.archlinux.org/packages/l/linux/ | grep -o "linux-[0-9][^\"<>]*-x86_64\.pkg\.tar\.zst" | sort -uV | grep -B1 -x "linux-$(pacman -Q linux | cut -d" " -f2)-x86_64.pkg.tar.zst" | head -1); echo "A-23 kernel mais antigo: $v"; s pacman -U --noconfirm https://archive.archlinux.org/packages/l/linux/$v' \
+    'pacman -Q linux; s ls /boot/cxos-anterior; s grep -c cxos-anterior /boot/grub/grub.cfg' 's systemctl reboot' || instalou=nao
+  sleep 20; monitor system_reset; parar_no_menu; foto 22a-menu-com-kernel-anterior; tecla k 1
+  esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 22b-kernel-anterior
+  # shellcheck disable=SC2016 # expandido dentro da VM
+  if serial 'uname -r; pacman -Q linux' 'grep -q cxos-anterior /proc/cmdline' 'test "$(uname -r)" = "$(cat ~/kernel-antes)"' \
+    '! pacman -Q linux | grep -q " $(uname -r | sed s/-arch/.arch/)\$"'; then
+    echo "PASSOU A-23: ligou pelo kernel anterior"; else instalou=nao; echo "ERRO A-23: kernel anterior"; fi
   # A-20: a próxima versão do Cx OS por cima de uma linha da pessoa no hyprland.lua.
   # shellcheck disable=SC2088 # o ~ é da VM
   serial 'echo "-- minha-linha-de-teste" >> ~/.config/hypr/hyprland.lua' 's mount -o ro /dev/vdb /mnt' \

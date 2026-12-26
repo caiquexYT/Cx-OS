@@ -1,0 +1,10 @@
+# A-23: guarda o kernel atual antes de o pacman trocá-lo (depois da cópia do sistema, antes de remover).
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = linux
+
+[Action]
+Description = Guardando o kernel atual...
+When = PreTransaction
+Exec = /usr/lib/cxos/kernel-anterior guardar

@@ -1,0 +1,27 @@
+#!/bin/sh
+# A-23: antes de uma atualização do kernel guarda o atual (vmlinuz, initramfs e módulos); depois devolve os
+# módulos que o pacman tirou e põe a entrada no menu de inicialização.  guardar | repor
+set -eu
+boot=/boot/cxos-anterior
+guarda=/var/lib/cxos/kernel-anterior
+versao() { pacman -Qlq linux | sed -n 's|^/usr/lib/modules/\([^/]*\)/pkgbase$|\1|p'; }
+case ${1:?guardar|repor} in
+  guardar)
+    v=$(versao)
+    [ -n "$v" ] && [ -s /boot/initramfs-linux.img ] || exit 0
+    velha=$(cat "$guarda/versao" 2>/dev/null || true) # a anterior da anterior não fica ocupando disco
+    [ -z "$velha" ] || [ "$velha" = "$v" ] || rm -rf "/usr/lib/modules/$velha"
+    rm -rf "$boot" "$guarda"
+    mkdir -p "$boot" "$guarda"
+    # --sparse=never: no btrfs o GRUB não lê um arquivo que termina num "buraco" (ver final.sh).
+    cp --reflink=never --sparse=never "/usr/lib/modules/$v/vmlinuz" "$boot/vmlinuz"
+    cp --reflink=never --sparse=never /boot/initramfs-linux.img "$boot/initramfs.img"
+    cp -a "/usr/lib/modules/$v" "$guarda/modulos"
+    echo "$v" >"$guarda/versao" ;;
+  repor)
+    [ -f "$guarda/versao" ] || exit 0
+    v=$(cat "$guarda/versao")
+    [ -f "/usr/lib/modules/$v/pkgbase" ] || { rm -rf "/usr/lib/modules/$v"; cp -a "$guarda/modulos" "/usr/lib/modules/$v"; }
+    rm -rf "$guarda/modulos"
+    grep -qs cxos-anterior /boot/grub/grub.cfg || grub-mkconfig -o /boot/grub/grub.cfg ;;
+esac

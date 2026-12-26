@@ -460,9 +460,14 @@ A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpe
 ## D56. Pendentes do dono (decisões com custo)
 | Item | Opções | Custo | Recomendação |
 |---|---|---|---|
-| A-23 kernel de reserva | (a) `linux-lts` junto; (b) guardar o kernel anterior a cada atualização; (c) contar com as cópias do sistema (A-22) | (a) ISO e instalação maiores (kernel e módulos a mais); (b) ganchos próprios, com risco de o GRUB escolher o antigo por engano; (c) nada | (a) |
 | M-04 hibernar com bateria baixa | (a) arquivo de troca do tamanho da memória; (b) não hibernar | (a) ocupa 4 a 16 GB do disco e precisa de teste em PC real; (b) nada | (a) só em notebook, depois do teste no PC |
 | M-15 / A-26 canal estável | (a) apontar a base para o arquivo diário do Arch numa data testada; (b) espelho próprio; (c) um canal só | (a) atrasa correções de segurança e usa o arquivo de um jeito que ele não foi feito para; (b) servidor e manutenção; (c) nada | (c) até haver quem teste cada data |
 | D-19 OneDrive | (a) cliente comunitário do AUR, empacotado pelo Cx; (b) só o site | (a) mais um pacote para manter e atualizar; (b) sem sincronização | (b) por enquanto |
 | D-20 Google Drive | (a) rclone com credencial que você cria no Google; (b) só o site | (a) passos no painel do Google que um usuário comum não faz | (b) por enquanto |
 | T-01 fundo animado | (a) manter animado (seu pedido de 25/12); (b) parado de fábrica, como a lista pede | (a) um pouco de placa de vídeo com a área livre; (b) nenhum | você decide |
+
+## D57. Kernel de reserva: guardar o anterior (A-23)
+- **Opções:** (a) `linux-lts` junto; (b) guardar o kernel anterior a cada atualização; (c) só as cópias do sistema (A-22).
+- **Custo:** (a) a ISO (1,92 GiB em 26/12) passaria do limite de 2 GiB por arquivo do GitHub; (b) dois ganchos do pacman e uma entrada própria no menu, mais uns 200 MB no disco; (c) nada, mas não há entrada "kernel anterior".
+- **Escolha:** (b). Os arquivos ficam fora de `/boot/vmlinuz-*`, então o GRUB nunca escolhe o anterior sozinho. No instalado, a tecla `k` no menu de inicialização liga por ele.
+- **Limite:** até a primeira atualização do kernel não há entrada, e não protege contra um defeito que venha em duas versões seguidas. Para isso, `linux-lts` continua possível depois.

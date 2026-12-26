@@ -33,7 +33,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | A-20 versão nova sem perder configuração | P0 | FECHADO EM VM | linha da pessoa mantida, relatório escrito |
 | A-21 plugins | P1 | FECHADO EM VM | só o hyprbars, fixado, testado depois de atualizar |
 | A-22 atualização quebrada | P0 | FECHADO EM VM | volta pelo menu de boot |
-| A-23 kernel reserva | P1 | ABERTO | decisão sua (D56) |
+| A-23 kernel reserva | P1 | ABERTO (em teste) | o kernel anterior fica no menu (D57); `linux-lts` não entrou pelo tamanho da ISO |
 | A-24 nome do CLI | P1 | FECHADO EM VM | comando `cxos`; nenhum "caelestia" instalado |
 | A-25 avisos de bateria | P1 | PENDENTE DE HARDWARE | textos calmos em 15% e 7%; a VM não tem bateria |
 | A-26 canal de firmware AMD | P1 | ABERTO | depende de M-15 (D56) |
@@ -107,7 +107,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-02 relatório de hardware | P0 | FECHADO EM VM | três VMs (UEFI, BIOS, manual com avisos) |
 | D-03 reiniciar no Windows | P0 | FECHADO EM VM | UEFI |
 | D-04 reparo de inicialização | P0 | ABERTO | UEFI passa; BIOS em correção |
-| D-05 kernel reserva e cópia | P1 | ABERTO | cópia feita; kernel reserva é A-23 |
+| D-05 kernel reserva e cópia | P1 | ABERTO (em teste) | cópia feita; kernel reserva é A-23 |
 | D-06 importar do Windows | P1 | ABERTO (em teste) | pastas; senhas e Wi-Fi do Windows são cifrados e não vêm |
 | D-07 senhas e favoritos do navegador | P1 | ABERTO (em teste) | favoritos vêm no botão de importar; senhas só por CSV (guia) |
 | D-08 desinstalar | P1 | ABERTO (em teste) | só UEFI |

@@ -1,0 +1,20 @@
+#!/bin/sh
+# A-23: entrada "kernel anterior", com o que cxos/kernel-anterior guardou antes da última atualização do
+# kernel. Fica fora de /boot/vmlinuz-* para o GRUB nunca a escolher sozinho como padrão.
+set -e
+[ -f /boot/cxos-anterior/vmlinuz ] && [ -f /boot/cxos-anterior/initramfs.img ] || exit 0
+. /usr/share/grub/grub-mkconfig_lib
+dir=$(make_system_path_relative_to_its_root /boot/cxos-anterior)
+flags=
+if [ "$GRUB_FS" = btrfs ]; then
+  sub=$(make_system_path_relative_to_its_root /)
+  sub=${sub#/}
+  [ -z "$sub" ] || flags="rootflags=subvol=$sub"
+fi
+echo "menuentry 'Cx OS com o kernel anterior' --hotkey=k --class cxos --class os {"
+prepare_grub_to_access_device "${GRUB_DEVICE_BOOT}"
+cat <<ENTRADA
+	linux $dir/vmlinuz root=UUID=${GRUB_DEVICE_UUID} rw $flags ${GRUB_CMDLINE_LINUX} ${GRUB_CMDLINE_LINUX_DEFAULT}
+	initrd $dir/initramfs.img
+}
+ENTRADA
