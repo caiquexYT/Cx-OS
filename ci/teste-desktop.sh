@@ -168,6 +168,7 @@ chmod 755 "$R/usr/local/bin/cx-abertas" "$R/usr/local/bin/cx-monitores" "$R/usr/
 install -m644 /repo/distro/instalador/nftables.conf "$R/etc/nftables.conf"
 sed -i '/^hosts:/ s/resolve/mdns_minimal [NOTFOUND=return] resolve/' "$R/etc/nsswitch.conf"
 arch-chroot "$R" systemctl enable nftables.service avahi-daemon.service
+sed -i 's/^LogLevel .*/LogLevel debug/' "$R/etc/cups/cupsd.conf" # para saber por que a 1ª impressão falha
 # Wi-Fi simulado (mac80211_hwsim): wlan1 é o roteador "CasaCx", wlan0 é o do computador.
 printf '%s\n' interface=wlan1 ssid=CasaCx hw_mode=g channel=6 wpa=2 wpa_key_mgmt=WPA-PSK rsn_pairwise=CCMP wpa_passphrase=senha-da-casa >"$R/etc/hostapd-cx.conf"
 printf '[keyfile]\nunmanaged-devices=interface-name:wlan1\n' >"$R/etc/NetworkManager/conf.d/cx-teste.conf"
@@ -203,7 +204,7 @@ echo "página de teste do Cx OS" >/tmp/teste.txt
 # A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
 for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA-TENTATIVA: $t falhou"; sleep 5; done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
-if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; tail -8 /tmp/ipp.log; fi
+if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | tail -40; tail -8 /tmp/ipp.log; fi
 pkill -x ippeveprinter
 SH
 cat > "$R/usr/local/bin/cx-wifi" <<'SH'
