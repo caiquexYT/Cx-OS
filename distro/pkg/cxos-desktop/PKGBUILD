@@ -54,7 +54,8 @@ package() {
   install -d "$conf/assets"
   cp -r "$repo/shell/cx" "$conf/"
   cp -r "$repo/shell/assets/pam.d" "$conf/assets/"
-  install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/ondas.webp" "$repo/shell/assets/ondas-desfocado.webp" "$repo/shell/assets/amanhecer.webp" \
+  install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/ondas.webp" "$repo/shell/assets/ondas-desfocado.webp" "$repo/shell/assets/amanhecer.webp" "$repo/shell/assets/orbita.webp" \
+    "$repo/shell/assets/dunas.webp" "$repo/shell/assets/horizonte.webp" "$repo/shell/assets/pontos.webp" \
     "$repo/shell/assets/boot.png" "$conf/assets/"
   cp -r "$repo/shell/assets/marca" "$conf/assets/"
   /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" -o "$conf/cx/fundo/ondas.frag.qsb" "$repo/shell/cx/fundo/ondas.frag"

@@ -27,7 +27,7 @@ ColumnLayout {
         spacing: 8
 
         Repeater {
-            model: ["", Quickshell.shellPath("assets/wallpaper.webp"), Quickshell.shellPath("assets/amanhecer.webp")].concat(fundos.fotos)
+            model: [""].concat(["wallpaper", "orbita", "dunas", "horizonte", "pontos", "amanhecer"].map(n => Quickshell.shellPath(`assets/${n}.webp`)), fundos.fotos)
 
             Rectangle {
                 id: foto
