@@ -31,9 +31,11 @@ FIRMWARE=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE
 ligar() { # nome do registro, com ou sem pendrive
   local cd=()
   [ "${2:-}" = iso ] && cd=(-drive "id=cd,file=$ISO,if=none,media=cdrom,readonly=on" -device "ide-cd,drive=cd,bootindex=1")
+  local extra=()
+  [ -z "${DISCO2:-}" ] || extra=(-drive "id=hd2,file=$DISCO2,format=raw,if=none" -device "virtio-blk-pci,drive=hd2")
   qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
     "${FIRMWARE[@]}" \
-    -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${cd[@]}" \
+    -drive "id=hd,file=$DISCO,format=$FORMATO,if=none" -device "virtio-blk-pci,drive=hd,bootindex=2" "${extra[@]}" "${cd[@]}" \
     -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
     -netdev user,id=net0 -device virtio-net-pci,netdev=net0 -object "filter-dump,id=f0,netdev=net0,file=$R/$1.pcap" \
     -device virtio-tablet-pci -display none \
@@ -53,6 +55,22 @@ desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
 
 # O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
 SENHA=kx7qv2mn9p
+# A-18/A-19: na instalação manual, um segundo disco com um Windows hibernado (o que a Inicialização
+# Rápida deixa) e um volume com a assinatura do BitLocker. O instalador tem de esperar a confirmação.
+if [ "$MODO" = manual ]; then
+  DISCO2=/tmp/avisos.raw; truncate -s 800M "$DISCO2"
+  sgdisk -n1:0:+600M -t1:0700 -n2:0:0 -t2:0700 "$DISCO2" >/dev/null
+  { read -r i1 t1; read -r i2 _; } < <(partx -b -g -o START,SECTORS "$DISCO2")
+  L=$(sudo losetup -f --show -o $((i1 * 512)) --sizelimit $((t1 * 512)) "$DISCO2")
+  sudo mkfs.ntfs -Q -L Windows "$L" >/dev/null; mkdir -p /tmp/w; sudo mount -t ntfs-3g "$L" /tmp/w
+  { printf HIBR; head -c 4092 /dev/zero; } | sudo tee /tmp/w/hiberfil.sys >/dev/null
+  sudo umount /tmp/w; sudo losetup -d "$L"
+  python3 -I -c 'import struct,sys; b=bytearray(2<<20); b[:11]=b"\xeb\x58\x90-FVE-FS-"; b[510:512]=b"\x55\xaa"
+for o in (176,184,192): b[o:o+8]=struct.pack("<Q",1<<20)
+b[1<<20:(1<<20)+12]=b"-FVE-FS-"+struct.pack("<HH",64,2); sys.stdout.buffer.write(b)' |
+    dd of="$DISCO2" bs=512 seek="$i2" conv=notrunc status=none
+  echo "--- disco de avisos: $(sudo blkid -p -o value -s TYPE -O $((i2 * 512)) "$DISCO2")"
+fi
 ligar instalacao iso
 [ -n "$GRAVAR" ] && { G=/tmp/cx-video-inst; gravar_comecar "$V"; }
 fator 5; legenda "Ligando o computador pela ISO do Cx OS (acelerado)"
@@ -63,6 +81,12 @@ fator 1; legenda "Cx OS ao vivo: nada no computador foi alterado"; sleep 4
 proximo() { usar clicar 1777 1006; sleep "${1:-5}"; }
 legenda "Instalar: primeiro, o relatório do computador"
 usar clicar 1868 24; sleep 8;       foto 02-compatibilidade # "Instalar", na faixa do topo
+if [ "$MODO" = manual ]; then
+  tecla ret 20;                     foto 02-sem-confirmar
+  if grep -aiq calamares "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador abriu sem a confirmação dos avisos do Windows"
+  else echo "PASSOU avisos do Windows: o instalador esperou a confirmação"; fi
+  tecla tab 1; tecla spc 3;         foto 02-confirmado
+fi
 tecla ret 40;                       foto 02-instalador
 legenda "Instalador: boas-vindas, local e teclado"
 proximo;                            foto 03-local
@@ -107,6 +131,7 @@ digitar vda; tecla ret 20;          foto 11-instalando
 fator 12; legenda "Instalando (acelerado)"
 sleep 420;                          foto 12-fim
 desligar
+DISCO2=
 # Sem isto o job passa mesmo quando a instalação para no meio do assistente.
 usado=$(du -k "$DISCO" | cut -f1)
 [ "$usado" -gt 2000000 ] || { instalou=nao; echo "ERRO a instalação não gravou o sistema no disco ($usado KiB)"; }
