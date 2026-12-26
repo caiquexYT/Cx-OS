@@ -46,6 +46,7 @@ hl.bind("SUPER + CTRL + ALT + V", hl.dsp.exec_cmd("/usr/local/bin/cx-suspender")
 hl.bind("SUPER + CTRL + ALT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-arquivos"))
 -- Números e não F1..F7: Ctrl+Alt+F troca de terminal virtual e tira a sessão da tela.
 hl.bind("SUPER + CTRL + ALT + 1", hl.dsp.exec_cmd("/usr/local/bin/cx-cap"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + J", hl.dsp.exec_cmd("/usr/local/bin/cx-janelas"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -287,6 +288,34 @@ case $(/usr/lib/cxos/gravar estado) in parado* | gravando*) ;; *)
   { df -h /home "$XDG_RUNTIME_DIR"; ls -l "$r" "$v"; tail -15 "$r/wf.log"; } >/dev/ttyS0 2>&1 ;;
 esac
 SH
+# Foco, monitor e tela cheia (ci/janelas.sh): um passo por toque.
+cat > "$R/usr/local/bin/cx-janelas" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-passo 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-passo
+ativa() { hyprctl activewindow | awk '$1=="class:"{print $2}'; }
+onde() { hyprctl clients | awk -v c="$1" 'function fim(){if (cl==c) print c " monitor=" m " cheia=" f} /^Window/{fim(); cl=m=f=""} /^\tmonitor:/{m=$2} /^\tclass:/{cl=$2} /^\tfullscreen:/{f=$2} END{fim()}' | head -1; }
+case $n in
+  1)
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    sleep 6; a=$(ativa)
+    for i in $(seq 20); do notify-send -a Teste "aviso $i" "o foco não pode sair"; sleep 0.3; done
+    hyprctl output create headless CX-B >/dev/null; sleep 3
+    echo "FOCO: antes=$a depois=$(ativa) " ;;
+  2)
+    hyprctl dispatch 'hl.dsp.window.move({ monitor = "CX-B" })' >/dev/null; sleep 2
+    echo "LEVOU: $(onde org.gnome.TextEditor)"
+    hyprctl output remove CX-B >/dev/null; sleep 3; echo "SAIU: $(onde org.gnome.TextEditor) "
+    hyprctl output create headless CX-B >/dev/null; sleep 4; echo "VOLTOU: $(onde org.gnome.TextEditor) " ;;
+  3)
+    hyprctl output remove CX-B >/dev/null; sleep 2
+    hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null ;;
+  4)
+    echo "CHEIA: editor=$(onde org.gnome.TextEditor | cut -d' ' -f2-) dialogo=$(hyprctl clients | grep -c 'class: xdg-desktop-portal-gtk')" ;;
+  5) pkill -f gnome-text-editor; rm -f /tmp/cx-passo ;;
+esac
+SH
+chmod 755 "$R/usr/local/bin/cx-janelas"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh
