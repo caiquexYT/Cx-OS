@@ -196,10 +196,11 @@ Scope {
 
     readonly property var painelGravacao: painel
 
-    // Gravação em segundo plano ligada nos Ajustes: volta junto com a interface.
+    // Gravação em segundo plano ligada nos Ajustes: volta junto com a interface (só na abertura;
+    // ligar depois passa pelos próprios botões).
     Timer {
         interval: 6000
-        running: Preferencias.fundoLigado
-        onTriggered: gravador.ajustarFundo(captura.monitorAtual())
+        running: true
+        onTriggered: if (Preferencias.fundoLigado && !gravador.fundoLigado) gravador.ajustarFundo(captura.monitorAtual())
     }
 }
