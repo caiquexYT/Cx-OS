@@ -311,7 +311,8 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   # M-22: a busca de arquivos do menu (o mesmo find) numa pasta com 100 mil arquivos, sem e com cache.
   # E a conferência de conexão que o NetworkManager faz (vai para o documento de privacidade).
   # shellcheck disable=SC2016 # expandidos dentro da VM
-  serial 'NetworkManager --print-config 2>/dev/null | grep -A3 "^\[connectivity" || echo "sem conferência de conexão"' \
+  serial 'f=$(cxos-relatorio); head -40 "$f"; grep -c "$(id -un)@\|$HOME" "$f" | grep -qx 0 && echo "PASSOU M-17: relatório sem nome nem pasta da pessoa" || echo "ERRO M-17"' \
+    'NetworkManager --print-config 2>/dev/null | grep -A3 "^\[connectivity" || echo "sem conferência de conexão"' \
     'mkdir -p ~/m22 && cd ~/m22 && for d in $(seq 1000); do mkdir -p p$((d % 10))/d$d && (cd p$((d % 10))/d$d && touch $(seq -f "arquivo%g.txt" 100)); done; cd; find m22 -type f | wc -l' \
     'sync; s sh -c "echo 3 >/proc/sys/vm/drop_caches"; TIMEFORMAT="M-22 sem cache: %Rs"; time find ~ -mindepth 1 -maxdepth 4 -name ".*" -prune -o -iname "*relatorio*" -print | wc -l' \
     'TIMEFORMAT="M-22 com cache: %Rs"; time find ~ -mindepth 1 -maxdepth 4 -name ".*" -prune -o -iname "*relatorio*" -print | wc -l' 'rm -rf ~/m22' || true

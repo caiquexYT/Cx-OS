@@ -1,0 +1,21 @@
+#!/bin/sh
+# Relatório de problema (M-17): um arquivo de texto no computador, para a pessoa ler e decidir se manda.
+# Nada é enviado. Imprime o caminho do arquivo.
+pasta=$(xdg-user-dir DOCUMENTS 2>/dev/null) || pasta=$HOME
+mkdir -p "$pasta"
+f="$pasta/relatorio-cxos-$(date +%Y%m%d-%H%M%S).txt"
+# Sem o nome da pessoa, do computador e os endereços das placas de rede e Bluetooth.
+limpa() {
+  sed -E -e "s|$HOME|~|g" -e "s/\b$(id -un)\b/usuario/g" -e "s/\b$(uname -n)\b/computador/g" \
+    -e 's/([0-9A-Fa-f]{2}[:_-]){5}[0-9A-Fa-f]{2}/XX:XX:XX:XX:XX:XX/g'
+}
+{
+  echo "Relatório do Cx OS. Nada foi enviado."
+  echo "Leia antes de mandar (pode ter nomes de redes e de arquivos) e apague o que quiser."
+  echo "Para pedir ajuda, anexe num aviso em https://github.com/caiquexYT/Cx-OS/issues"
+  printf '\n== Versão\nCx OS %s\nnúcleo %s\n' "$(cat /usr/share/cxos/versao 2>/dev/null)" "$(uname -r)"
+  printf '\n== Computador (estado|item|explicação)\n'; cxos-compatibilidade
+  printf '\n== Serviços que falharam\n'; systemctl --failed --no-legend --plain; systemctl --user --failed --no-legend --plain
+  printf '\n== Erros desde que ligou (os últimos 80)\n'; journalctl -b -p err -n 80 --no-pager -o short-monotonic --no-hostname
+} 2>&1 | limpa >"$f"
+echo "$f"
