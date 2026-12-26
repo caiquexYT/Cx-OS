@@ -217,6 +217,10 @@ digitar "$SENHA"; tecla ret 30;     foto 14-area
 legenda "Sistema instalado"; sleep 4
 usar clicar 673 1054; sleep 2;       foto 15-menu
 sleep 3
+# M-01: linha de base do tempo para ligar, no sistema instalado.
+[ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \
+  's sleep 30' 'systemd-analyze' 'systemd-analyze blame --no-pager | head -20' 'systemd-analyze critical-chain --no-pager' \
+  'ls -l /boot | grep -E "vmlinuz|initramfs"' 'systemctl list-unit-files --state=enabled --no-pager --plain | cut -d" " -f1' || true
 
 # A-22: uma atualização quebrada de propósito (o snap-pac copia o sistema antes dela), o arranque normal
 # falha, liga-se pela cópia pelo menu de inicialização, volta-se para ela e tudo tem de funcionar.
