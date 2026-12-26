@@ -15,10 +15,31 @@ Pagina {
 
     titulo: qsTr("Energia")
 
+    Comando {
+        id: limite
+
+        command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/charge_control_end_threshold 2>/dev/null | head -1"]
+    }
+
+    Acionar {
+        id: gravarLimite
+
+        onFeito: limite.repetir()
+    }
+
     Linha {
         visible: pagina.bateria?.isLaptopBattery ?? false
         nome: qsTr("Bateria")
         detalhe: `${Math.round((pagina.bateria?.percentage ?? 0) * 100)}%`
+    }
+
+    // Só aparece em computadores que aceitam limite de carga (vários ThinkPad, Dell, Framework).
+    Liga {
+        visible: limite.texto !== ""
+        nome: qsTr("Parar de carregar em 80%")
+        detalhe: qsTr("A bateria dura mais anos. Desligue antes de uma viagem, para carregar até 100%.")
+        ligado: Number(limite.texto) <= 80
+        onMudou: v => gravarLimite.rodar(["pkexec", "/usr/lib/cxos/bateria", v ? "80" : "100"])
     }
 
     Linha {

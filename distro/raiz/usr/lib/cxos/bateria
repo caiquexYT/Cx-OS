@@ -1,0 +1,15 @@
+#!/bin/sh
+# Limite de carga da bateria (lista mestre M-06), em computadores que aceitam: "bateria 80" ou "bateria 100".
+# Grava no kernel agora e numa regra do udev para valer depois de reiniciar. Roda como administrador.
+set -eu
+case ${1:-} in 60 | 70 | 80 | 90 | 100) ;; *) echo "uso: $0 60|70|80|90|100" >&2; exit 2 ;; esac
+regra=${CXOS_UDEV:-/etc/udev/rules.d}/99-cxos-bateria.rules
+feito=0
+for b in "${CXOS_SYS:-/sys}"/class/power_supply/BAT*/charge_control_end_threshold; do
+  [ -f "$b" ] || continue
+  echo "$1" >"$b"
+  feito=1
+done
+[ "$feito" = 1 ] || { echo "este computador não aceita limite de carga" >&2; exit 1; }
+if [ "$1" = 100 ]; then rm -f "$regra"
+else echo "ACTION==\"add\", SUBSYSTEM==\"power_supply\", KERNEL==\"BAT*\", ATTR{charge_control_end_threshold}=\"$1\"" >"$regra"; fi
