@@ -35,7 +35,7 @@ sha256sums=(SKIP # o commit fixado já garante o conteúdo
 
 prepare() {
   cd hyprland-plugins
-  git apply "$startdir/../../patches/hyprbars-soltar.patch"
+  git apply "$startdir/../../patches/hyprbars-soltar.patch" "$startdir/../../patches/hyprbars-vermelho.patch"
 }
 
 build() {

@@ -1,0 +1,69 @@
+diff --git a/hyprbars/barDeco.cpp b/hyprbars/barDeco.cpp
+index 092c52d..642b9b9 100644
+--- a/hyprbars/barDeco.cpp
++++ b/hyprbars/barDeco.cpp
+@@ -159,7 +159,7 @@ void CHyprBar::onTouchUp(Event::SCallbackInfo& info, ITouch::SUpEvent e) {
+ 
+ void CHyprBar::onMouseMove(Vector2D coords) {
+     // ensure proper redraws of button icons on hover when using hardware cursors
+-    if (g_pGlobalState->config.iconOnHover->value())
++    if (g_pGlobalState->config.iconOnHover->value() || std::ranges::any_of(g_pGlobalState->buttons, [](const auto& b) { return b.hovercol.has_value(); }))
+         damageOnButtonHover();
+ 
+     // buttons_on_hover: the buttons only exist while the cursor is over the bar,
+@@ -429,6 +429,17 @@ void CHyprBar::renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const
+                 button.iconTex = nullptr;
+         }
+ 
++        // Cx OS: com o ponteiro em cima, o botão que tem cor própria a mostra (o fechar fica vermelho).
++        if (button.hovercol) {
++            const auto COORDS = cursorRelativeToBar();
++            const auto BOXW   = assignedBoxGlobal().w;
++            const auto HEIGHT = g_pGlobalState->config.barHeight->value();
++            const auto LEFT   = std::floor(BUTTONSRIGHT ? BOXW - BARBUTTONPADDING - button.size - offset / scale : offset / scale);
++            const auto TOP    = std::floor((HEIGHT - button.size) / 2.0);
++            if (VECINRECT(COORDS, LEFT, TOP, LEFT + button.size + BARBUTTONPADDING, TOP + button.size))
++                color = *button.hovercol;
++        }
++
+         color.a *= a;
+ 
+         CBox buttonBox = {barBox->x + (BUTTONSRIGHT ? barBox->w - offset - scaledButtonSize : offset), barBox->y + (barBox->h - scaledButtonSize) / 2.0, scaledButtonSize,
+diff --git a/hyprbars/globals.hpp b/hyprbars/globals.hpp
+index ca46f7b..f4717a2 100644
+--- a/hyprbars/globals.hpp
++++ b/hyprbars/globals.hpp
+@@ -21,6 +21,7 @@ struct SHyprButton {
+     std::string          icon    = "";
+     SP<Render::ITexture> iconTex;
+     std::optional<float> m_fIconScale;
++    std::optional<CHyprColor> hovercol; // Cx OS: cor do botão com o ponteiro em cima
+ };
+ 
+ class CHyprBar;
+diff --git a/hyprbars/main.cpp b/hyprbars/main.cpp
+index 5134582..652af1b 100644
+--- a/hyprbars/main.cpp
++++ b/hyprbars/main.cpp
+@@ -131,6 +131,21 @@ int newLuaButton(lua_State* L) {
+         button.cmd = lua_tostring(L, -1);
+     }
+ 
++    {
++        Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
++
++        lua_getfield(L, 1, "hover_color"); // Cx OS, opcional
++
++        if (!lua_isnil(L, -1)) {
++            Config::Lua::CLuaConfigColor parser(0);
++            auto                         err = parser.parse(L);
++            if (err.errorCode != Config::Lua::PARSE_ERROR_OK)
++                return Config::Lua::Bindings::Internal::configError(L, "add_button: failed to parse hover_color");
++
++            button.hovercol = parser.parsed();
++        }
++    }
++
+     g_pGlobalState->buttons.push_back(std::move(button));
+ 
+     for (auto& b : g_pGlobalState->bars) {

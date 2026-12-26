@@ -117,11 +117,11 @@ if hl.plugin.hyprbars ~= nil then
   } } })
   -- O primeiro botão fica na ponta (direita, como no Windows, ou esquerda).
   for _, b in ipairs({
-    { "×", "hyprctl dispatch 'hl.dsp.window.close()'" },
+    { "×", "hyprctl dispatch 'hl.dsp.window.close()'", "rgb(cf2e2e)" }, -- o fechar fica vermelho só com o ponteiro em cima
     { "□", maximizar },
     { "–", minimizar },
   }) do
-    hl.plugin.hyprbars.add_button({ bg_color = cores.botao, fg_color = cores.texto, size = 20, icon = b[1], action = b[2] })
+    hl.plugin.hyprbars.add_button({ bg_color = cores.botao, fg_color = cores.texto, size = 20, icon = b[1], action = b[2], hover_color = b[3] })
   end
 end
 
