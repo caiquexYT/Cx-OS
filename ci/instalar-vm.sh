@@ -208,7 +208,7 @@ if [ "$MODO" = vazio ]; then
   sudo qemu-nbd -d /dev/nbd0; sleep 2
 fi
 
-[ "$MODO" != vazio ] || DISCO2="$D/resultado/proxima.img" # a atualização quebrada
+[ "$MODO" != vazio ] || DISCO2="$D/resultado/proxima.img" # a próxima versão e a atualização quebrada
 ligar instalado
 fator 5; legenda "Ligando pelo disco, já instalado (acelerado)"
 sleep 75;                           foto 13-entrada
@@ -264,6 +264,17 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' \
     'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
     echo "ATUALIZADO: ligou com a barra de título"; else instalou=nao; echo "ERRO depois de atualizar"; fi
+  # A-20: a próxima versão do Cx OS por cima de uma linha da pessoa no hyprland.lua.
+  # shellcheck disable=SC2088 # o ~ é da VM
+  serial 'echo "-- minha-linha-de-teste" >> ~/.config/hypr/hyprland.lua' 's mount -o ro /dev/vdb /mnt' \
+    's pacman -U --noconfirm /mnt/cxos-desktop-*.pkg.tar.zst' 's systemctl reboot' || instalou=nao
+  esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 23-area-na-proxima-versao
+  # shellcheck disable=SC2016,SC2088 # expandidos dentro da VM
+  if serial 'sleep 10; grep -x -- "-- minha-linha-de-teste" ~/.config/hypr/hyprland.lua' 'cat ~/.local/state/cxos/migracao.txt' \
+    'grep -q "sem erros" ~/.local/state/cxos/migracao.txt' \
+    'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
+    echo "PASSOU A-20: próxima versão sem perder a configuração, com relatório"
+  else instalou=nao; echo "ERRO A-20 na próxima versão"; fi
 fi
 # Se a instalação falhou antes do teste da volta, o vídeo sai mesmo assim, mostrando a falha.
 if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6; gravar_parar "$R/cx-os-instalacao.mp4"; fi

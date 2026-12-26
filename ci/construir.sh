@@ -53,8 +53,9 @@ if [ "$MODO" = iso ]; then
   # Só para o teste do D-03: um "gerenciador de boot do Windows" falso que se anuncia na porta serial.
   printf '%s\n' 'serial --unit=0 --speed=115200' 'terminal_output serial console' 'echo WINDOWS-DE-TESTE' 'sleep 90' 'reboot' >/tmp/win.cfg
   grub-mkstandalone -O x86_64-efi -o /out/resultado/windows-de-teste.efi "boot/grub/grub.cfg=/tmp/win.cfg"
-  # Um disco com uma atualização quebrada de propósito (A-22).
+  # Um disco com a "próxima versão" do Cx OS e uma atualização quebrada de propósito (A-20 e A-22).
   mkdir -p /tmp/prox && cp -r "$REPO/ci/quebra" /tmp/quebra && chown -R montador /tmp/prox /tmp/quebra
+  su montador -c "cd /home/montador/repo/distro/pkg/cxos-desktop && sed -i 's/^pkgrel=.*/pkgrel=$((${CXOS_REL:-1} + 1))/' PKGBUILD && PKGDEST=/tmp/prox makepkg -R -f -d --noconfirm"
   su montador -c "cd /tmp/quebra && PKGDEST=/tmp/prox makepkg -f -d --noconfirm"
   chmod 755 /tmp/prox; mkfs.ext4 -q -F -d /tmp/prox /out/resultado/proxima.img 200M
   exit 0
