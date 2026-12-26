@@ -20,6 +20,10 @@ for f in /usr/lib/modules/*/vmlinuz /boot/*; do
   cp --reflink=never --sparse=never -p "$f" "$f.cxos"
   mv "$f.cxos" "$f"
 done
+# O menu de inicialização listava todas as entradas da placa-mãe ("EFI Internal Shell", "UEFI Misc Device"...),
+# que confundem quem não é técnico. O NoExtract impede que uma atualização do GRUB as traga de volta.
+sed -i '/^\[options\]/a NoExtract = etc/grub.d/31_efi_bootnext' /etc/pacman.conf
+rm -f /etc/grub.d/31_efi_bootnext
 # Cópias do sistema antes de cada mudança (snap-pac), com volta pelo menu de inicialização. Só em btrfs
 # com o subvolume próprio das cópias (instalação manual em ext4 fica sem). Depois da remoção acima, para
 # a primeira cópia ser do sistema já pronto.
@@ -33,8 +37,8 @@ if [ "$(findmnt -no FSTYPE /.snapshots)" = btrfs ]; then
   sed -i 's|^SNAPPER_CONFIGS=.*|SNAPPER_CONFIGS="root"|' /etc/conf.d/snapper
   echo 'GRUB_BTRFS_SUBMENUNAME="Voltar a uma cópia anterior"' >>/etc/default/grub-btrfs/config # o último vale
   systemctl enable grub-btrfsd.service snapper-cleanup.timer
-  grub-mkconfig -o /boot/grub/grub.cfg # o menu já tinha sido gerado, antes destes ajustes
 fi
+grub-mkconfig -o /boot/grub/grub.cfg # o menu já tinha sido gerado, antes destes ajustes
 # M-21: com Windows neste computador, o relógio da placa-mãe fica na hora local, que é o que o Windows
 # espera; senão, cada um acerta o relógio do outro e a hora aparece errada ao trocar de sistema.
 if os-prober 2>/dev/null | grep -qi windows; then

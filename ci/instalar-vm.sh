@@ -259,6 +259,7 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's mount -o ro /dev/vdb /mnt' \
     's pacman -U --noconfirm /mnt/cx-quebra-*.pkg.tar.zst' 's stat -c %s /boot/initramfs-linux.img' \
     'snapper -c root list' 'sleep 40; s grep -c "@snapshots" /boot/grub/grub-btrfs.cfg' \
+    '! s grep -q "EFI BootNext" /boot/grub/grub.cfg && echo "PASSOU X-14: menu de inicialização sem as entradas da placa-mãe" || echo "ERRO X-14"' \
     's grep -m2 "submenu " /boot/grub/grub.cfg' 's systemctl reboot' || instalou=nao
   sleep 45;                           foto 15-arranque-quebrado
   monitor system_reset
