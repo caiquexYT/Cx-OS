@@ -288,13 +288,17 @@ chmod 755 "$R/usr/local/bin/cx-diag"
 cat > "$R/usr/local/bin/cx-provas" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
-r=$XDG_RUNTIME_DIR/cxos-gravacao
-p=$(cat $r/pid 2>/dev/null)
-echo "PROVA $(date +%T) estado=$(/usr/lib/cxos/gravar estado) bytes=$(stat -c %s $r/parte-001.mkv 2>/dev/null) pid=$p"
-[ -n "$p" ] && for t in /proc/$p/task/*; do echo "PROVA thread $(cat $t/comm) $(cat $t/wchan) $(awk '{print $3}' $t/stat) cpu=$(awk '{print $14+$15}' $t/stat)"; done
-[ -n "$p" ] && tr '\0' '\n' </proc/$p/environ | grep -E "WAYLAND|XDG_RUNTIME|PULSE|PIPEWIRE|CXOS" | sed 's/^/PROVA env /'
-pactl list sink-inputs short | sed 's/^/PROVA entrada /'; pactl list source-outputs short | sed 's/^/PROVA saida /'
-hyprctl layers | grep -E "namespace" | sed 's/^/PROVA camada /'
+g="200,200 800x500"; G=/usr/lib/cxos/gravar
+prova() { n=$1 mic=$2 depois=$3; CXOS_MIC=$mic $G iniciar -g "$g" >/dev/null 2>&1; sleep 5
+  [ "$depois" != nada ] && { $G mic on >/dev/null 2>&1; echo "PROVA $n mic on: $?"; sleep 5; }
+  [ "$depois" = liga-desliga ] && { $G mic off >/dev/null 2>&1; sleep 3; }
+  i=$(date +%s); s=$($G parar 2>/tmp/$n.err); r=$?
+  echo "PROVA $n: parar=$r seg=$(($(date +%s) - i)) dur=$([ -n "$s" ] && ffprobe -v error -show_entries format=duration -of csv=p=0 "$s")"
+  sed "s/^/PROVA $n /" /tmp/$n.err | head -12; $G cancelar >/dev/null 2>&1; sleep 2; }
+prova controle 0 nada
+prova mic-no-meio 0 liga
+prova mic-desde-o-inicio 1 nada
+prova mic-liga-desliga 0 liga-desliga
 echo CX-PROVAS
 SH
 chmod 755 "$R/usr/local/bin/cx-provas"

@@ -1,7 +1,5 @@
-# Temporário: a gravação de área feita pela tela, com o que o wf-recorder está esperando.
+# Temporário: o microfone ligado no meio trava o gravador na hora de parar?
 # shellcheck disable=SC2154
-v() { tecla meta_l-ctrl-alt-dot 3; }
 sleep 20; tecla meta_l-e 8
-tecla meta_l-shift-r 4; usar arrastar 200 200 1000 700; tecla ret 6; v; sleep 6; v
-tecla meta_l-shift-r 25; v
+tecla meta_l-ctrl-alt-dot 5; esperar "^CX-PROVAS" 400 || true
 grep -a -E "^PROVA" "$S"
