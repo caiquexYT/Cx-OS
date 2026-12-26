@@ -465,6 +465,8 @@ A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpe
 | D-19 OneDrive | (a) cliente comunitário do AUR, empacotado pelo Cx; (b) só o site | (a) mais um pacote para manter e atualizar; (b) sem sincronização | (b) por enquanto |
 | D-20 Google Drive | (a) rclone com credencial que você cria no Google; (b) só o site | (a) passos no painel do Google que um usuário comum não faz | (b) por enquanto |
 | T-01 fundo animado | (a) manter animado (seu pedido de 25/12); (b) parado de fábrica, como a lista pede | (a) um pouco de placa de vídeo com a área livre; (b) nenhum | você decide |
+| D-10 entrar com o rosto (P2) | (a) Howdy, do AUR, com câmera infravermelha; (b) não incluir | (a) mais um pacote fora dos repositórios, menos seguro que a senha, só testável em PC; (b) nada | (b) na 1.0 |
+| D-18 telefone (P2) | (a) KDE Connect, com app no celular; (b) não incluir | (a) bibliotecas do KDE na instalação e portas abertas no firewall; (b) nada | (b) na 1.0 |
 
 ## D57. Kernel de reserva: guardar o anterior (A-23)
 - **Opções:** (a) `linux-lts` junto; (b) guardar o kernel anterior a cada atualização; (c) só as cópias do sistema (A-22).
