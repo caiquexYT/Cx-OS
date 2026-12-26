@@ -186,6 +186,20 @@ ExecStartPost=/usr/bin/nft insert rule inet filtro entrada iifname wlan1 accept
 WantedBy=multi-user.target
 CONF
 arch-chroot "$R" systemctl enable cx-wifi.service
+# O disco de teste já encheu no meio de uma rodada: a cada 30 s, o espaço livre e o que mais ocupa.
+cat > "$R/usr/local/bin/cx-disco" <<'SH'
+#!/bin/sh
+while sleep 30; do
+  echo "DISCO: $(df -m --output=avail / | tail -1 | tr -d ' ')M $(du -xsm /var/log /var/lib /var/spool /var/cache /home 2>/dev/null | awk '{printf "%s=%s ", $2, $1}')" >/dev/ttyS0
+  if [ -f /tmp/cx-impressora-falhou ]; then
+    rm /tmp/cx-impressora-falhou
+    { echo "CUPS:"; grep -viE "connection|https session|encrypted" /var/log/cups/error_log | tail -50; ls -l /var/log/cups; } >/dev/ttyS0 2>&1
+  fi
+done
+SH
+chmod 755 "$R/usr/local/bin/cx-disco"
+printf '%s\n' '[Service]' 'ExecStart=/usr/local/bin/cx-disco' '[Install]' 'WantedBy=multi-user.target' >"$R/etc/systemd/system/cx-disco.service"
+arch-chroot "$R" systemctl enable cx-disco.service
 cat > "$R/usr/local/bin/cx-pendrive" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
@@ -204,7 +218,7 @@ echo "página de teste do Cx OS" >/tmp/teste.txt
 # A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
 for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA-TENTATIVA: $t falhou"; sleep 5; done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
-if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | grep -viE "connection|https session|encrypted" | tail -60; tail -8 /tmp/ipp.log; fi
+if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; touch /tmp/cx-impressora-falhou; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | grep -viE "connection|https session|encrypted" | tail -60; tail -8 /tmp/ipp.log; fi
 pkill -x ippeveprinter
 SH
 cat > "$R/usr/local/bin/cx-wifi" <<'SH'
