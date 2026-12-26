@@ -350,7 +350,7 @@ app.whenReady().then(() => {
   tray = new Tray(__dirname + '/icone.png');
   tray.setToolTip('Cx Teste');
   const w = new BrowserWindow({ width: 640, height: 400 });
-  w.loadURL('data:text/html,<title>Electron</title><h1>Electron</h1>');
+  w.loadURL('data:text/html,<title>Electron</title><h1>Electron</h1><p style=font-size:28px>Texto de leitura do teste</p>');
 });
 app.on('window-all-closed', () => app.quit());
 JS
@@ -459,7 +459,21 @@ case $n in
     hyprctl dispatch 'hl.dsp.window.move({ x = 150, y = 120 })' >/dev/null; sleep 2
     echo "NOTEPAD: pronto" ;;
   28) echo "MENUWINE: $(hyprctl clients | awk 'function fim(){if (tolower(c) ~ /notepad/) {if (t=="") m=a; else j=a}} /^Window/{fim(); c=a=t=""} /^\tat:/{a=$2} /^\tclass:/{c=$2} /^\ttitle:/{sub(/^\ttitle: ?/,""); t=$0} END{fim(); print "janela=" j " menu=" m}')"
-    fechar_tudo; rm -f /tmp/cx-p0 ;;
+    fechar_tudo ;;
+  29) # M-14: um programa que gasta processador aparece na tela Desempenho
+    setsid -f yes >/dev/null 2>&1; qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho >/dev/null; sleep 10
+    echo "GASTO: $(cxos gastando | tr '\n' ' ')" ;;
+  30) pkill -x yes; fechar_tudo # D-34: o relatório com os erros abre para a pessoa ler antes de mandar
+    f=$(cxos-relatorio); xdg-open "$f" >/dev/null 2>&1; sleep 8
+    echo "RELATORIO: $(hyprctl activewindow | awk '$1=="title:"' | tr -d '\t') erros=$(grep -c '^== Erros' "$f")"; fechar_tudo ;;
+  31) # D-29: com o leitor ligado, o texto de um app Electron e de um PDF digitalizado sai por imagem
+    setsid -f cxos-leitor >/dev/null 2>&1; setsid -f electron /usr/local/share/cx-teste/electron >/dev/null 2>&1; sleep 12
+    echo "OCR-ELECTRON: $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
+    grim -g "$(hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")} END{print p[1] "," p[2] " " s[1] "x" s[2]}')" /tmp/escaneado.png
+    fechar_tudo; soffice --headless --convert-to pdf --outdir /tmp /tmp/escaneado.png >/dev/null 2>&1
+    xdg-open /tmp/escaneado.pdf >/dev/null 2>&1; sleep 10
+    echo "OCR-PDF: $(hyprctl activewindow | awk '$1=="class:"{print $2}') $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
+    cxos-leitor >/dev/null 2>&1; fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

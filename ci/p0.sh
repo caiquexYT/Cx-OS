@@ -74,6 +74,13 @@ passo0; esperar_linha MENUWINE: 20
 read -r jx jy mx my < <(linha MENUWINE | sed -n 's/.*janela=\([0-9]*\),\([0-9]*\) menu=\([0-9]*\),\([0-9]*\).*/\1 \2 \3 \4/p')
 confere "X11: o menu de um programa do Windows abre junto da janela" "$(linha MENUWINE) $([ -n "$my" ] && [ $((mx - jx)) -ge -40 ] && [ $((mx - jx)) -le 200 ] && [ $((my - jy)) -ge 0 ] && [ $((my - jy)) -le 150 ] && echo junto || echo longe)" ' junto$'
 tecla esc 2
+passo0; esperar_linha GASTO: 40; foto 171-gastando
+confere "M-14: a tela Desempenho mostra o programa que gasta processador" "$(linha GASTO)" ' [0-9]+:yes'
+passo0; esperar_linha RELATORIO: 40; foto 172-relatorio
+confere "D-34: o relatório com os erros abre para a pessoa ler" "$(linha RELATORIO)" 'relatorio-cxos.*erros=1'
+passo0; esperar_linha OCR-PDF: 90; foto 173-ocr-pdf
+confere "D-29: o leitor lê o texto de um app Electron por imagem" "$(linha OCR-ELECTRON)" 'leitura'
+confere "D-29: e o de um PDF digitalizado" "$(linha OCR-PDF)" 'OCR-PDF: [^ ]*[Pp]apers.*leitura'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
