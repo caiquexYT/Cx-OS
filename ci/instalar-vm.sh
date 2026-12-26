@@ -73,20 +73,21 @@ legenda "Disco: apagar tudo (é o disco vazio de uma máquina virtual)"
 # Ordem do Tab medida: tamanho, sistema de arquivos, criptografar, ponto de montagem.
 # Na janela do instalador, ext4 tem a caixa "Criptografar" entre o sistema de arquivos e o ponto de montagem
 # (dois Tab) e o FAT32 não (um Tab). Depois do ponto de montagem vem a lista de marcadores.
-particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, teclas do ponto de montagem ("ro" é a tecla "/" no ABNT2), Tabs, marcador
+# O ponto de montagem é escolhido na lista (/, /boot, /boot/efi, ...): digitado, às vezes saía errado.
+particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, posição do ponto de montagem na lista, Tabs, marcador
   local k
   usar clicar 1000 150; tecla alt-a 4
   if [ -n "$1" ]; then tecla ctrl-a 0.5; digitar "$1"; fi
   tecla tab 1; for k in $2; do tecla "$k" 0.05; done; sleep 1
-  for k in $(seq "$4"); do tecla tab 0.5; done; for k in $3; do tecla "$k" 0.2; done; sleep 1 # devagar: uma vez saiu "/boot/efii"
+  for k in $(seq "$4"); do tecla tab 0.5; done; for k in $(seq "$3"); do tecla down 0.5; done; sleep 1
   if [ -n "${5:-}" ]; then tecla tab 0.5; for k in $5; do tecla "$k" 0.05; done; sleep 1; tecla spc 0.5; fi
   foto "06-manual-$1$((RANDOM % 90 + 10))"; tecla ret 4
 }
 if [ "$MODO" = manual ]; then
   usar clicar 208 210; sleep 3 # "Particionamento manual"
   proximo 8;                          foto 06-manual
-  particao 512 'f a t 3 2' 'ro b o o t ro e f i' 1 'b o o t'
-  particao '' 'e x t 4' 'ro' 2
+  particao 512 'f a t 3 2' 3 1 'b o o t'
+  particao '' 'e x t 4' 1 2
   foto 06-manual-pronto
 elif [[ $MODO == lado* ]]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
