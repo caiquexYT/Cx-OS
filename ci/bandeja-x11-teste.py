@@ -8,6 +8,7 @@ import time
 
 from gi.repository import Gio, GLib
 from Xlib import X, display, protocol
+from Xlib.ext import shape
 
 PONTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "distro/raiz/usr/bin/cxos-bandeja-x11")
 INTERFACE = "org.kde.StatusNotifierItem"
@@ -92,6 +93,9 @@ if registros:
         i = 4 * (w * (h // 2) + w // 2)
         return w, h, bytes(dados[i:i + 4])
 
+    casa = janela.query_tree().parent
+    confere("a janela que hospeda o ícone não recebe cliques", not casa.shape_get_rectangles(shape.SK.Input).rectangles
+            and casa.get_wm_class() == ("cxos-bandeja", "cxos-bandeja"), str(casa.get_wm_class()))
     confere("o título é o do programa", propriedade("Title") == "Programa de teste", repr(propriedade("Title")))
     esperar(lambda: (meio() or (0, 0, b""))[2] == b"\xff\xff\x00\x00")
     confere("a imagem do ícone chega em ARGB", (meio() or (0, 0, b""))[2] == b"\xff\xff\x00\x00", str(meio()))

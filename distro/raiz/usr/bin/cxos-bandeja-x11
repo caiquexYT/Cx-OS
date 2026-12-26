@@ -8,7 +8,7 @@ import sys
 
 from gi.repository import Gio, GLib
 from Xlib import X, display, error, protocol
-from Xlib.ext import composite, damage
+from Xlib.ext import composite, damage, shape
 
 TAM = 32
 
@@ -57,11 +57,13 @@ class Icone:
         self.janela = d.create_resource_object("window", wid)
         self.pixels = []
         self.ligacao = None
-        # 1x1 no canto: o Hyprland esconde uma janela override-redirect desse tamanho. Fora da tela ele a
-        # traria de volta (new_float_force_onscreen), e o ícone ficava solto sobre os programas.
-        self.casa = root.create_window(0, 0, 1, 1, 0, X.CopyFromParent, override_redirect=True,
+        self.casa = root.create_window(0, 0, TAM, TAM, 0, X.CopyFromParent, override_redirect=True,
                                        event_mask=X.SubstructureNotifyMask)
-        self.casa.set_wm_name("cxos-bandeja")  # fora da barra e do Alt+Tab (Janelas.qml)
+        # O Hyprland a deixa transparente pela classe (hyprland.lua) e a barra a ignora pelo título (Janelas.qml).
+        # Fora da tela não adianta: ele traz de volta. Sem área de toque, o clique passa para o que está atrás.
+        self.casa.set_wm_name("cxos-bandeja")
+        self.casa.set_wm_class("cxos-bandeja", "cxos-bandeja")
+        self.casa.shape_rectangles(shape.SO.Set, shape.SK.Input, X.Unsorted, 0, 0, [])
         self.casa.map()
         self.janela.change_attributes(event_mask=X.StructureNotifyMask)
         self.janela.change_save_set(X.SetModeInsert)  # se esta ponte cair, a janela do programa não morre junto
