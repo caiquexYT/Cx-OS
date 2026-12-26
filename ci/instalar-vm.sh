@@ -78,7 +78,7 @@ particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, teclas do 
   usar clicar 1000 150; tecla alt-a 4
   if [ -n "$1" ]; then tecla ctrl-a 0.5; digitar "$1"; fi
   tecla tab 1; for k in $2; do tecla "$k" 0.05; done; sleep 1
-  for k in $(seq "$4"); do tecla tab 0.5; done; for k in $3; do tecla "$k" 0.05; done; sleep 1
+  for k in $(seq "$4"); do tecla tab 0.5; done; for k in $3; do tecla "$k" 0.2; done; sleep 1 # devagar: uma vez saiu "/boot/efii"
   if [ -n "${5:-}" ]; then tecla tab 0.5; for k in $5; do tecla "$k" 0.05; done; sleep 1; tecla spc 0.5; fi
   foto "06-manual-$1$((RANDOM % 90 + 10))"; tecla ret 4
 }
