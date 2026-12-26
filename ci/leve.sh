@@ -29,6 +29,11 @@ esperar '^CX-PRONTO' 150 || falhou=1
 ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r'); echo "$ratos"
 tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
+# diag: só a impressora e o disco
+esperar '^DIAG-FIM' 450 || true
+grep -av '^\s*$' "$S" | grep -aE "IMPRESSORA|lp:|DISCO:|DIAG|CUPS|tentativa|^ *[0-9.]+ |Log|log|^[DEWI] \[|impressora|dispositivo" | tail -400 || true
+kill "$(cat "$M.pid")" || true
+exit 0
 if [ -n "${TOUR:-}" ]; then
   . "$AQUI/tour.sh"
   kill "$(cat "$M.pid")" || true

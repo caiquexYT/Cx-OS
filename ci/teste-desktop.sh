@@ -200,6 +200,30 @@ SH
 chmod 755 "$R/usr/local/bin/cx-disco"
 printf '%s\n' '[Service]' 'ExecStart=/usr/local/bin/cx-disco' '[Install]' 'WantedBy=multi-user.target' >"$R/etc/systemd/system/cx-disco.service"
 arch-chroot "$R" systemctl enable cx-disco.service
+cat > "$R/usr/local/bin/cx-diag" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+sleep 45
+echo "DIAG ErrorLog: $(grep -h '^ErrorLog\|^MaxLogSize\|^LogLevel' /etc/cups/cups-files.conf /etc/cups/cupsd.conf | tr '\n' ' ')"
+for n in 1 2 3 4; do
+  systemctl restart cups.service; sleep 3
+  echo "DIAG tentativa $n"
+  runuser -u cx -- /usr/local/bin/cx-impressora
+  if [ -f /tmp/cx-impressora-falhou ]; then echo "DIAG falhou na $n"; break; fi
+done
+for i in $(seq 6); do
+  sleep 30
+  echo "DIAG $i: $(df -m --output=avail / | tail -1 | tr -d ' ')M livre"
+  ps -eo pcpu,rss,args --sort=-pcpu | head -6
+  find / -xdev -type f -mmin -1 -size +2M 2>/dev/null | head -8 | xargs -r ls -l
+done
+echo "CUPS:"; ls -l /var/log/cups; tail -60 /var/log/cups/error_log
+journalctl -b --disk-usage
+echo DIAG-FIM
+SH
+chmod 755 "$R/usr/local/bin/cx-diag"
+printf '%s\n' '[Unit]' 'After=cups.socket avahi-daemon.service' '[Service]' 'ExecStart=/usr/local/bin/cx-diag' '[Install]' 'WantedBy=multi-user.target' >"$R/etc/systemd/system/cx-diag.service"
+arch-chroot "$R" systemctl enable cx-diag.service
 cat > "$R/usr/local/bin/cx-pendrive" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
