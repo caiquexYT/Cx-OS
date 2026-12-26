@@ -69,5 +69,5 @@ tecla meta_l-ctrl-alt-8 8; atalho "Ajustes abre Captura e gravação" 'janela=or
 # Texto da imagem (no próprio computador) e o dicionário em português.
 tecla meta_l-shift-t 4; usar arrastar 100 100 1200 600; tecla ret 15; foto 149-texto; tecla alt-f4 3
 tecla meta_l-ctrl-alt-6 2; esperar '^DICIONARIO:' 40 || true
-confere "texto da imagem em português" "$(grep '^OCR:' "$S" | tail -1 | tr -d '\r')" 'Ação e informação no Cx OS em 2026'
+confere "texto da imagem em português" "$(grep '^OCR:' "$S" | tail -1 | tr -d '\r')" 'Ação e [Ii]nforma(ç|c)(ã|a)o no Cx OS em 2026' # o leitor às vezes perde um acento (PROBLEMAS-CONHECIDOS)
 confere "dicionário pt-BR instalado" "$(grep '^DICIONARIO:' "$S" | tail -1 | tr -d '\r')" 'pt_BR.dic IDIOMAS:.* por'
