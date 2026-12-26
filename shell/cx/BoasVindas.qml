@@ -24,6 +24,8 @@ Scope {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"${0%/*}\" && touch \"$0\"", marca]);
     }
 
+    Reparar { id: reparar }
+
     // Na sessão ao vivo (pendrive): uma faixa no topo, sem tapar a área de trabalho.
     LazyLoader {
         active: Preferencias.aoVivo
@@ -53,6 +55,11 @@ Scope {
                         elide: Text.ElideRight
                         color: Tema.texto
                         font: Tema.fonte
+                    }
+
+                    Acao {
+                        text: qsTr("Reparar inicialização")
+                        onClicked: reparar.abrir()
                     }
 
                     Acao {

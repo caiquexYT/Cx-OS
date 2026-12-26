@@ -1,0 +1,67 @@
+#!/bin/sh
+# Reparo de inicialização (lista mestre A-17/D-04): reinstala o GRUB num Cx OS instalado e refaz o menu.
+#   cxos-reparar listar            uma linha "partição|disco|sistema" por Cx OS encontrado
+#   cxos-reparar reparar PARTIÇÃO  como administrador; termina com uma linha OK ou ERRO
+# Só mexe nos arquivos de inicialização; não formata nem apaga partições.
+set -eu
+M=$(mktemp -d)
+soltar() { umount -R "$M" 2>/dev/null || true; rmdir "$M" 2>/dev/null || true; }
+trap soltar EXIT
+
+raiz_de() { # partição tipo -> monta a raiz em $M, só leitura, se for um Cx OS
+  if [ "$2" = btrfs ]; then mount -o ro,subvol=@ "$1" "$M" 2>/dev/null || return 1
+  else mount -o ro "$1" "$M" 2>/dev/null || return 1; fi
+  grep -qs '^ID=cxos' "$M/etc/os-release" && [ -s "$M/etc/fstab" ] && return 0
+  umount "$M"; return 1
+}
+
+case ${1:-} in
+listar)
+  lsblk -rpno NAME,FSTYPE | while read -r p tipo; do
+    case $tipo in btrfs | ext4) ;; *) continue ;; esac
+    raiz_de "$p" "$tipo" || continue
+    printf '%s|%s|%s\n' "$p" "/dev/$(lsblk -ndo PKNAME "$p")" "$(sed -n 's/^PRETTY_NAME="\?\([^"]*\).*/\1/p' "$M/etc/os-release")"
+    umount "$M"
+  done
+  ;;
+reparar)
+  p=${2:?partição}
+  tipo=$(lsblk -ndo FSTYPE "$p")
+  raiz_de "$p" "$tipo" || { echo "ERRO $p não é um Cx OS que eu consiga abrir."; exit 1; }
+  umount "$M"
+  if [ "$tipo" = btrfs ]; then mount -o subvol=@ "$p" "$M"; else mount "$p" "$M"; fi
+  # As outras partições, como o próprio sistema as monta (EFI, /home, registros).
+  awk '$1 !~ /^#/ && NF >= 4 && $2 != "/" && $3 != "swap" && $2 ~ /^\// {print $1, $2, $3, $4}' "$M/etc/fstab" |
+    while read -r origem ponto fs opcoes; do
+      mkdir -p "$M$ponto"
+      mount -t "$fs" -o "$opcoes" "$origem" "$M$ponto" || echo "AVISO não montou $ponto"
+    done
+  if [ -d /sys/firmware/efi ]; then
+    esp=$(awk '$1 !~ /^#/ && $3 == "vfat" && ($2 == "/boot/efi" || $2 == "/efi" || $2 == "/boot") {print $2; exit}' "$M/etc/fstab")
+    [ -n "$esp" ] && mountpoint -q "$M$esp" || { echo "ERRO a partição de inicialização (EFI) não foi encontrada."; exit 1; }
+    echo "Reinstalando o GRUB (UEFI)"
+    arch-chroot "$M" grub-install --target=x86_64-efi --efi-directory="$esp" --bootloader-id=cxos
+    # O caminho reserva só quando está vazio: num computador com Windows, ele pode ser do Windows.
+    [ -e "$M$esp/EFI/BOOT/BOOTX64.EFI" ] ||
+      arch-chroot "$M" grub-install --target=x86_64-efi --efi-directory="$esp" --removable --no-nvram
+  else
+    disco=/dev/$(lsblk -ndo PKNAME "$p")
+    echo "Reinstalando o GRUB em $disco (BIOS)"
+    arch-chroot "$M" grub-install --target=i386-pc "$disco"
+  fi
+  # O núcleo que o GRUB carrega, inteiro (sem "buracos": o GRUB não lê no btrfs, D40).
+  for v in "$M"/usr/lib/modules/*/vmlinuz; do
+    [ -f "$v" ] || continue
+    [ -s "$M/boot/vmlinuz-linux" ] || cp --reflink=never --sparse=never "$v" "$M/boot/vmlinuz-linux"
+  done
+  [ -s "$M/boot/initramfs-linux.img" ] || arch-chroot "$M" mkinitcpio -P
+  echo "Refazendo o menu de inicialização"
+  arch-chroot "$M" grub-mkconfig -o /boot/grub/grub.cfg
+  sync
+  echo "OK inicialização reparada. Desligue, tire o pendrive e ligue o computador."
+  ;;
+*)
+  echo "uso: cxos-reparar listar | reparar PARTIÇÃO" >&2
+  exit 2
+  ;;
+esac

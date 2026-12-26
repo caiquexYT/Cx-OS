@@ -117,6 +117,38 @@ fi
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
 if [[ $MODO == lado* ]]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
+# A-17/D-04: quebrar o arranque de propósito (como depois de uma atualização do Windows) e reparar pela
+# sessão ao vivo. Passa se o sistema instalado voltar a ligar e o Windows continuar no disco e no menu.
+if [[ $MODO == lado* ]] && [ "${instalou:-sim}" = sim ]; then
+  montar_cx() { # monta a raiz do Cx OS instalado em /mnt
+    sudo modprobe nbd max_part=8; sudo qemu-nbd -f raw -c /dev/nbd0 "$DISCO"; sleep 2
+    sudo mount -o subvol=@ "$(sudo blkid -t TYPE=btrfs -o device /dev/nbd0p* | head -1)" /mnt
+  }
+  soltar_cx() { sudo umount /mnt; sudo qemu-nbd -d /dev/nbd0; sleep 2; }
+  montar_cx
+  sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
+  sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
+  sudo rm -f /mnt/boot/grub/grub.cfg
+  if [ "$MODO" = lado ]; then
+    sudo mount /dev/nbd0p1 /mnt/boot/efi; sudo rm -rf /mnt/boot/efi/EFI/cxos /mnt/boot/efi/EFI/BOOT; sudo umount /mnt/boot/efi
+    soltar_cx
+    cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/ovmf-inst.fd # e a entrada do Cx OS some da placa-mãe
+  else
+    soltar_cx
+    sudo dd if=/dev/zero of="$DISCO" bs=446 count=1 conv=notrunc status=none # o código de arranque do disco
+  fi
+  ligar quebrado; sleep 40; foto 30-arranque-quebrado; desligar
+  ligar reparo iso; sleep 100
+  usar clicar 1740 24; sleep 10;       foto 31-reparar
+  tecla tab 1; tecla spc 90;           foto 32-reparado
+  desligar
+  ligar reparado; sleep 75;            foto 33-ligou-depois
+  if python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" 'findmnt -no FSTYPE / | grep -x btrfs'; then
+    echo "REPARO: passou (o sistema voltou a ligar)"; else instalou=nao; echo "ERRO no reparo de inicialização"; fi
+  desligar
+  bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao
+fi
+
 if [ "$MODO" = vazio ]; then
   # Só neste disco de teste: um login na porta serial, para conferir a volta do sistema.
   sudo modprobe nbd max_part=8
@@ -190,7 +222,7 @@ if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6
 desligar
 [ "$MODO" = vazio ] && python3 -I "$AQUI/rede.py" "$R"/instalacao.pcap "$R"/instalado.pcap
 
-for png in "$R"/[012]*.png; do
+for png in "$R"/[0123]*.png; do
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
   echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
 done
