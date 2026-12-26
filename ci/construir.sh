@@ -66,4 +66,7 @@ sed -i 's/ autodetect//; s/^MODULES=.*/MODULES=(virtio_pci virtio_blk virtio_gpu
 arch-chroot "$R" mkinitcpio -P
 cp "$R/boot/vmlinuz-linux" "$R/boot/initramfs-linux.img" /out/
 pacman --root "$R" --dbpath "$R/var/lib/pacman" -Q cxos-desktop hyprland quickshell qt6-base linux mesa firefox libreoffice-fresh | tee /out/resultado/versoes.txt
+# Sem o cache de pacotes (mais de 1 GB): o disco de teste enchia no meio das gravações.
+rm -rf "$R"/var/cache/pacman/pkg/*
+df -h "$R" | tail -1; du -sxh "$R" | cut -f1
 mke2fs -q -t ext4 -d "$R" /out/root.img 9G

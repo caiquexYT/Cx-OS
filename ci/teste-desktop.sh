@@ -267,7 +267,7 @@ fi
 camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')
 foto=$(ls -t "$f"/* 2>/dev/null | head -1)
 dim=$([ -n "$foto" ] && ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$foto")
-echo "cap: luz=$luz dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
+echo "cap: livre=$(df -m --output=avail "$HOME" | tail -1 | tr -d ' ')M luz=$luz dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
 r="$XDG_RUNTIME_DIR/cxos-gravacao"
 case $(/usr/lib/cxos/gravar estado) in parado* | gravando*) ;; *)
   { df -h /home "$XDG_RUNTIME_DIR"; ls -l "$r" "$v"; tail -15 "$r/wf.log"; } >/dev/ttyS0 2>&1 ;;
