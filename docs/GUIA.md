@@ -36,7 +36,7 @@ Impressoras de rede e USB modernas (IPP Everywhere) aparecem sozinhas. Ajustes >
 Pelos botões da barra ou Super + A. NÃO TESTADO em computador de verdade.
 
 ## Placa NVIDIA
-O Cx OS usa o driver livre. O driver da NVIDIA ainda não é oferecido; o desempenho e a suspensão podem ser ruins.
+O Cx OS começa com o driver livre; o desempenho e a suspensão podem ser ruins. Em placas GTX 16, RTX ou mais novas, **Ajustes > Sistema > Driver da NVIDIA > Instalar** baixa o driver oficial (precisa de internet; reinicie depois). Antes é feita uma cópia do sistema: se a tela não aparecer, escolha a cópia no menu de inicialização. Placas mais antigas ficam com o driver livre. A instalação nunca foi executada numa placa real.
 
 ## Programas do Windows
 Ao abrir um .exe, o Cx OS explica os limites e oferece instalar o Bottles. Jogos com anti-cheat de sistema, Office e Adobe em geral não funcionam. NÃO TESTADO com programas reais.

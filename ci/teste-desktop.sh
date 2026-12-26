@@ -338,6 +338,8 @@ chmod 755 "$R/usr/local/bin/cx-janelas"
 # três apps, digitação com avisos, bandeja e o fechar vermelho. Um passo por toque.
 e="$R/usr/local/share/cx-teste"; mkdir -p "$e/electron"
 pacman -Syu --noconfirm --needed mingw-w64-gcc >/dev/null # só para montar o programa de Windows do teste (-u: o repositório cxos local ainda não foi sincronizado)
+# D-12: os pacotes que o botão do driver da NVIDIA instala têm de existir nos repositórios.
+if pacman -Si nvidia-open nvidia-utils >/dev/null; then echo "PASSOU D-12: pacotes do driver da NVIDIA existem"; else echo "ERRO D-12: pacote da NVIDIA não encontrado"; fi
 x86_64-w64-mingw32-gcc -mwindows -O2 /repo/ci/bandeja-wine.c -o "$e/bandeja.exe" -lshell32
 printf '{"name":"cx-teste-electron","version":"1.0.0","main":"main.js"}\n' >"$e/electron/package.json"
 ffmpeg -loglevel error -y -f lavfi -i color=white:s=32x32 -frames:v 1 "$e/electron/icone.png"

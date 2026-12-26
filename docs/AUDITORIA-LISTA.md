@@ -6,7 +6,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 1. O que é instalado é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia vai no sistema (D30, D51). Por isso A-07, A-24, A-27, T-04 e X-13 tratam de coisas que não existem.
 2. X-04: o fundo escuro é `#0b0c0f` (não é preto puro) e não há cor dinâmica do Material para desligar.
 3. Fundo animado contra T-01: você pediu "manter animado" em 25/12; nada foi mudado (decisão pendente, D56).
-4. A-10 a A-12 dependem do driver da NVIDIA, que o Cx OS ainda não instala (usa o nouveau).
+4. A-10 a A-12 dependem do driver da NVIDIA, que o Cx OS só instala quando a pessoa pede (D-12) e que nunca foi testado numa placa.
 
 ## Arrumar
 | ID | P | Situação | Evidência e nota |
@@ -114,7 +114,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
 | D-10 rosto | P2 | ABERTO | |
 | D-11 fwupd | P1 | PENDENTE DE HARDWARE | botão escrito |
-| D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | não escrito |
+| D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema, só placas GTX 16 e RTX ou mais novas; instalação nunca executada numa placa |
 | D-13 não suspender | P1 | FECHADO EM VM | configurações rápidas |
 | D-14 atalho de energia | P1 | ABERTO (em teste) | Super+Alt+E |
 | D-15 foco | P1 | ver A-01 | |

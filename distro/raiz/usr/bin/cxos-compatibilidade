@@ -22,7 +22,7 @@ for c in "$r"/sys/class/drm/card*/device/vendor; do
   case $(cat "$c") in
     0x8086) linha ok Vídeo "Intel, com driver livre." ;;
     0x1002) linha ok Vídeo "AMD, com driver livre." ;;
-    0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre; para desempenho e suspensão, o driver da NVIDIA tem de ser instalado depois." ;;
+    0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre. Depois de instalar, o driver oficial está em Ajustes > Sistema (placas GTX 16, RTX ou mais novas)." ;;
     0x1af4 | 0x1234 | 0x15ad | 0x80ee) linha ok Vídeo "Máquina virtual." ;;
     *) linha ajuste Vídeo "Placa não testada; pode funcionar só sem aceleração." ;;
   esac
