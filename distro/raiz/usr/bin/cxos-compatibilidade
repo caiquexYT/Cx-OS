@@ -1,7 +1,8 @@
 #!/bin/sh
 # O que funciona neste computador, uma linha por item: estado|item|explicação.
-# Estados: ok, ajuste (funciona com um passo a mais ou pior) e nao. Só lê; não muda nada.
-# CXOS_RAIZ serve ao teste: os arquivos são lidos de outra pasta.
+# Estados: ok, ajuste (funciona com um passo a mais ou pior), confirmar (o instalador só abre depois que a
+# pessoa diz que leu) e nao. Só lê; não muda nada.
+# CXOS_RAIZ e CXOS_PARTICOES servem ao teste: outra pasta e outra lista de "partição tipo".
 r=${CXOS_RAIZ:-}
 linha() { printf '%s|%s|%s\n' "$1" "$2" "$3"; }
 
@@ -61,3 +62,15 @@ if [ -d "$r/sys/firmware/efi" ]; then
 else
   linha ok Inicialização "BIOS (computador antigo)."
 fi
+
+# Windows no disco: BitLocker e a Inicialização Rápida (ou hibernação) pedem cuidado antes de instalar.
+# Ler o estado do NTFS pede administrador; na sessão do pendrive o sudo não pede senha.
+{ if [ -n "${CXOS_PARTICOES+x}" ]; then printf '%s\n' "$CXOS_PARTICOES"; else lsblk -rpno NAME,FSTYPE 2>/dev/null; fi; } |
+  while read -r dev tipo; do
+    case $tipo in
+      BitLocker) linha confirmar BitLocker "$dev está cifrado pelo Windows. Antes de instalar, confira que você tem a chave de recuperação de 48 dígitos (na sua conta Microsoft): o Windows pode pedir depois." ;;
+      ntfs)
+        ${CXOS_PROBE:-sudo -n ntfs-3g.probe --readwrite} "$dev" >/dev/null 2>&1
+        case $? in 14 | 15) linha confirmar 'Windows' "$dev não foi desligado por completo (Inicialização Rápida ou hibernação). No Windows, desligue a Inicialização Rápida e escolha Desligar antes de instalar." ;; esac ;;
+    esac
+  done

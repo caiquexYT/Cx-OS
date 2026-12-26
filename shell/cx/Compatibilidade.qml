@@ -16,9 +16,13 @@ LazyLoader {
         id: janela
 
         property var linhas: []
-        readonly property string veredito: linhas.length === 0 ? qsTr("Verificando…") : linhas.some(l => l[0] === "nao") ? qsTr("Não recomendado") : linhas.some(l => l[0] === "ajuste") ? qsTr("Compatível com ajustes") : qsTr("Compatível")
+        readonly property bool exigeLeitura: linhas.some(l => l[0] === "confirmar")
+        readonly property bool podeContinuar: linhas.length > 0 && (!exigeLeitura || li.checked)
+        readonly property string veredito: linhas.length === 0 ? qsTr("Verificando…") : linhas.some(l => l[0] === "nao") ? qsTr("Não recomendado") : linhas.some(l => l[0] !== "ok") ? qsTr("Compatível com ajustes") : qsTr("Compatível")
 
         function continuar() {
+            if (!podeContinuar)
+                return;
             Quickshell.execDetached(["cxos-instalar", "--agora"]);
             relatorio.active = false;
         }
@@ -109,6 +113,13 @@ LazyLoader {
                     Layout.fillHeight: true
                 }
 
+                Chave {
+                    id: li
+
+                    visible: janela.exigeLeitura
+                    text: qsTr("Li os avisos do Windows e quero continuar")
+                }
+
                 RowLayout {
                     Layout.alignment: Qt.AlignRight
                     spacing: 8
@@ -120,7 +131,7 @@ LazyLoader {
 
                     Acao {
                         highlighted: true
-                        enabled: janela.linhas.length > 0
+                        enabled: janela.podeContinuar
                         text: qsTr("Continuar para o instalador")
                         onClicked: janela.continuar()
                     }
