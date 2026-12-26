@@ -456,6 +456,10 @@ cxos-migrar && hyprctl reload >/dev/null && sleep 3
 r=$HOME/.local/state/cxos/migracao.txt
 echo "MIGRADO: linha=$(grep -c minha-linha-de-teste "$c/hypr/hyprland.lua") antiga=$([ -e "$c/caelestia" ] && echo sim || echo nao) nova=$([ -f "$c/cxos/teste.json" ] && echo sim || echo nao) semerros=$(grep -c 'sem erros' "$r") agora=$(hyprctl configerrors | grep -cv '^[[:space:]]*$')"
 cat "$r"
+# T-06: nenhuma fonte, som ou imagem com nome da Apple ou da Microsoft no sistema instalado.
+echo "PROPRIETARIOS: $( { fc-list : family file; find /usr/share/sounds /usr/share/backgrounds /usr/share/cursors /usr/share/icons -maxdepth 3 2>/dev/null; } | grep -ciE 'segoe|sf[ -]?pro|sf[ -]?mono|san ?francisco|sfsymbols|macos|apple-?(logo|sounds)|windows-?(xp|10|11)' )"
+# X-01: o nome antigo só no crédito dos Ajustes e no programa que muda a pasta antiga.
+echo "NOMEANTIGO: $(grep -rli caelestia /etc/xdg /usr/bin/cxos* /usr/lib/cxos /usr/share/cxos* /etc/skel 2>/dev/null | sed 's|.*/||' | sort | tr '\n' ' ')"
 SH
 chmod 755 "$R/usr/local/bin/cx-restaurar"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.

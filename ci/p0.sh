@@ -55,3 +55,6 @@ tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
 confere "M-10: cada parte muda, restaura e desfaz sem reabrir" "$(linha RESTAURAR)" 'ok=8 mesma_interface=sim'
 esperar_linha MIGRADO: 30
 confere "A-20: atualizar a versão guarda a configuração e escreve o relatório" "$(linha MIGRADO)" 'linha=1 antiga=nao nova=sim semerros=1'
+esperar_linha NOMEANTIGO: 60
+confere "T-06: nenhum ativo da Apple ou da Microsoft instalado" "$(linha PROPRIETARIOS)" 'PROPRIETARIOS: 0$'
+confere "X-01: nome antigo só no crédito e na mudança da pasta" "$(linha NOMEANTIGO)" 'NOMEANTIGO: AjSobre.qml cxos-migrar $'
