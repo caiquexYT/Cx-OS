@@ -20,10 +20,20 @@ amostra() {
     echo "${d#/proc/}|$(cat "$d/comm" 2>/dev/null)|${t:-0}|$w"
   done
 }
+# A mesma conta por linha de execução dos dois que mais acordam, para saber o que é.
+linhas() {
+  local p t
+  for p in $(pgrep -x 'qs|quickshell|Hyprland'); do
+    for t in /proc/"$p"/task/*; do
+      echo "${t##*/}|$(cat "/proc/$p/comm"):$(cat "$t/comm" 2>/dev/null)|$(awk '/^voluntary_ctxt_switches/ {print $2}' "$t/status" 2>/dev/null)"
+    done
+  done
+}
 cpu() { awk '/^cpu / {t = 0; for (i = 2; i <= 9; i++) t += $i; print t, $5 + $6}' /proc/stat; }
 uso() { printf '%s\n%s\n' "$1" "$2" | awk 'NR == 1 {t = $1; o = $2} NR == 2 {printf "%.2f", 100 * (1 - ($2 - o) / ($1 - t))}'; }
 
 amostra >/tmp/antes
+linhas >/tmp/linhas-antes
 inicio=$(cpu) ultima=$inicio
 echo "REPOUSO,inicio,memoria_usada=$(free -m | awk '/^Mem/ {print $3}') MiB, processadores=$(nproc), placa=$(set -- /dev/dri/renderD*; [ -e "$1" ] && echo sim || echo nao)"
 for i in $(seq $((minutos / 10))); do
@@ -35,11 +45,15 @@ done
 sleep $((minutos % 10 * 60))
 fim=$(cpu)
 amostra >/tmp/depois
+linhas >/tmp/linhas-depois
 echo "REPOUSO,total,minutos=$minutos,cpu_media=$(uso "$inicio" "$fim")%,memoria_usada=$(free -m | awk '/^Mem/ {print $3}') MiB"
 awk -F'|' -v m="$minutos" 'NR == FNR {t[$1 "|" $2] = $3; w[$1 "|" $2] = $4; next}
   ($1 "|" $2) in t {k = $1 "|" $2; dw = $4 - w[k]; dt = $3 - t[k]; if (dw > 0 || dt > 0) printf "%.1f|%.2f|%s\n", dw / m, dt / 100, $2}' \
   /tmp/antes /tmp/depois | sort -t'|' -k1,1 -rn | head -30 |
   awk -F'|' '{printf "ACORDA,%s,por_minuto=%s,cpu_s=%s\n", $3, $1, $2}'
+awk -F'|' -v m="$minutos" 'NR == FNR {w[$1] = $3; next} $1 in w && $3 > w[$1] {s[$2] += $3 - w[$1]}
+  END {for (n in s) printf "%.1f|%s\n", s[n] / m, n}' /tmp/linhas-antes /tmp/linhas-depois | sort -t'|' -k1,1 -rn | head -15 |
+  awk -F'|' '{printf "ACORDA,linha %s,por_minuto=%s\n", $2, $1}'
 systemctl list-timers --all --no-pager --plain | sed -n 's/^/TIMER,sistema,/p' | head -20
 systemctl --user list-timers --all --no-pager --plain | sed -n 's/^/TIMER,sessao,/p' | head -20
 echo "REPOUSO,audio,analisadores=$(pgrep -c 'cava|aubio' || true)"
