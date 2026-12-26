@@ -128,7 +128,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
 | D-24 Office e Adobe | P1 | ABERTO (em teste) | guia escrito; abrir .pptx em teste |
 | D-25 HDR | P2 | PENDENTE DE HARDWARE | |
-| D-26 ICP-Brasil | P1 | ABERTO | |
+| D-26 ICP-Brasil | P1 | PENDENTE DE HARDWARE | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): A1 pelo Firefox; A3 exige driver do fabricante, fora da 1.0 |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
 | D-28 Orca | P1 | ABERTO (em teste) | ver M-12 |
 | D-29 OCR para leitor de tela | P2 | ABERTO | há OCR da tela |
