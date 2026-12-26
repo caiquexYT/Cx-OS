@@ -220,18 +220,6 @@ if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
   if grep -aq WINDOWS-DE-TESTE "$R/windows.log"; then echo "PASSOU D-03: reiniciou direto no Windows"
   else instalou=nao; echo "ERRO D-03: não chegou ao Windows"; fi
   desligar
-  # D-08: tirar o Cx OS pela sessão ao vivo; o computador tem de ligar direto no Windows.
-  if [ "${instalou:-sim}" = sim ]; then
-    ligar remover iso; sleep 100
-    usar clicar 1740 24; sleep 10;     foto 36-remover
-    tecla tab 1; tecla tab 1; digitar vda; tecla tab 1; tecla spc 30; foto 37-removido
-    desligar
-    REMOVIDO=1 bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao
-    ligar so-windows; sleep 60;        foto 38-so-windows
-    if grep -aq WINDOWS-DE-TESTE "$R/so-windows.log"; then echo "PASSOU D-08: Cx OS removido, o Windows liga"
-    else instalou=nao; echo "ERRO D-08: o Windows não ligou depois de remover"; fi
-    desligar
-  fi
 fi
 
 [[ $MODO == lado* ]] || { montar_cx; com_serial; soltar_cx; }
@@ -329,6 +317,20 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     'mkdir -p ~/m22 && cd ~/m22 && for d in $(seq 1000); do mkdir -p p$((d % 10))/d$d && (cd p$((d % 10))/d$d && touch $(seq -f "arquivo%g.txt" 100)); done; cd; find m22 -type f | wc -l' \
     'sync; s sh -c "echo 3 >/proc/sys/vm/drop_caches"; TIMEFORMAT="M-22 sem cache: %Rs"; time find ~ -mindepth 1 -maxdepth 4 -name ".*" -prune -o -iname "*relatorio*" -print | wc -l' \
     'TIMEFORMAT="M-22 com cache: %Rs"; time find ~ -mindepth 1 -maxdepth 4 -name ".*" -prune -o -iname "*relatorio*" -print | wc -l' 'rm -rf ~/m22' || true
+fi
+# D-08 (por último: apaga o Cx OS do disco). Só em UEFI, ao lado do Windows falso que anuncia o próprio arranque.
+if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
+  desligar
+  # D-08: tirar o Cx OS pela sessão ao vivo; o computador tem de ligar direto no Windows.
+  ligar remover iso; sleep 100
+  usar clicar 1740 24; sleep 10;     foto 36-remover
+  tecla tab 1; tecla tab 1; digitar vda; tecla tab 1; tecla spc 30; foto 37-removido
+  desligar
+  REMOVIDO=1 bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao
+  ligar so-windows; sleep 60;        foto 38-so-windows
+  if grep -aq WINDOWS-DE-TESTE "$R/so-windows.log"; then echo "PASSOU D-08: Cx OS removido, o Windows liga"
+  else instalou=nao; echo "ERRO D-08: o Windows não ligou depois de remover"; fi
+  desligar
 fi
 # Se a instalação falhou antes do teste da volta, o vídeo sai mesmo assim, mostrando a falha.
 if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6; gravar_parar "$R/cx-os-instalacao.mp4"; fi
