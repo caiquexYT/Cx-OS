@@ -1,5 +1,5 @@
 // Painel de gravação (Super+G), como a Barra de Jogo: gravar, som, microfone, últimos momentos,
-// ajustes rápidos e as gravações feitas.
+// ajustes rápidos e o histórico de gravações e capturas.
 import Qt.labs.folderlistmodel
 import QtQuick
 import QtQuick.Controls.Basic
@@ -24,6 +24,8 @@ LazyLoader {
 
         readonly property var gravador: painel.controle.gravador
         property string pasta
+        property string pastaFotos
+        property bool verFotos: false // histórico: gravações ou capturas
 
         implicitWidth: 440
         implicitHeight: conteudo.implicitHeight + 32
@@ -44,6 +46,15 @@ LazyLoader {
             environment: janela.gravador.ambiente()
             stdout: StdioCollector {
                 onStreamFinished: janela.pasta = text.trim()
+            }
+        }
+
+        Process {
+            running: true
+            command: ["cxos-captura", "pasta"]
+            environment: painel.controle.ambiente()
+            stdout: StdioCollector {
+                onStreamFinished: janela.pastaFotos = text.trim()
             }
         }
 
@@ -196,12 +207,20 @@ LazyLoader {
                     }
                 }
 
-                Text {
-                    text: qsTr("Gravações")
-                    color: Tema.texto
-                    font.family: Tema.fonte.family
-                    font.pixelSize: 14
-                    font.weight: Font.DemiBold
+                Row {
+                    spacing: 4
+
+                    Botao {
+                        rotulo: qsTr("Gravações")
+                        ativo: !janela.verFotos
+                        onClicado: janela.verFotos = false
+                    }
+
+                    Botao {
+                        rotulo: qsTr("Capturas")
+                        ativo: janela.verFotos
+                        onClicado: janela.verFotos = true
+                    }
                 }
 
                 Text {
@@ -222,8 +241,9 @@ LazyLoader {
                     model: FolderListModel {
                         id: gravacoes
 
-                        folder: janela.pasta ? `file://${janela.pasta}` : ""
-                        nameFilters: ["*.mp4", "*.mkv", "*.gif"]
+                        readonly property string aqui: janela.verFotos ? janela.pastaFotos : janela.pasta
+                        folder: aqui ? `file://${aqui}` : ""
+                        nameFilters: janela.verFotos ? ["*.png", "*.jpg"] : ["*.mp4", "*.mkv", "*.gif"]
                         showDirs: false
                         sortField: FolderListModel.Time
                     }
@@ -235,12 +255,12 @@ LazyLoader {
                         width: ListView.view.width
                         esquerda: true
                         larguraRotulo: 320
-                        simbolo: "movie"
-                        rotulo: fileName.replace("Gravação de tela ", "")
+                        simbolo: janela.verFotos ? "image" : "movie"
+                        rotulo: fileName.replace(/^(Gravação|Captura) de tela /, "")
                         nome: fileName
                         onClicado: {
                             painel.active = false;
-                            painel.controle.previa.abrir(filePath);
+                            (janela.verFotos ? painel.controle.editor : painel.controle.previa).abrir(filePath);
                         }
                     }
                 }
@@ -250,7 +270,7 @@ LazyLoader {
                     text: qsTr("Abrir a pasta")
                     onClicked: {
                         painel.active = false;
-                        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$0\" && gio open \"$0\"", janela.pasta]);
+                        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$0\" && gio open \"$0\"", janela.verFotos ? janela.pastaFotos : janela.pasta]);
                     }
                 }
             }
