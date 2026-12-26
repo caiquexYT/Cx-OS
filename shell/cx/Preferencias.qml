@@ -405,6 +405,20 @@ Singleton {
     onTituloAlturaChanged: if (pronto) aplicarHyprland()
     onBotoesEsquerdaChanged: if (pronto) aplicarHyprland()
     onTituloCentroChanged: if (pronto) aplicarHyprland()
+    property bool manterAcordado: false // "Não suspender" das configurações rápidas; vale até sair
+
+    // Bateria baixa: um aviso calmo em 15% e outro em 7%, uma vez por descarga.
+    readonly property int nivelBateria: {
+        const p = Math.round((UPower.displayDevice?.percentage ?? 1) * 100);
+        return !UPower.onBattery || p > 15 ? 100 : p > 7 ? 15 : 7;
+    }
+    property int bateriaAvisada: 100
+    onNivelBateriaChanged: {
+        if (nivelBateria < bateriaAvisada)
+            Quickshell.execDetached(["notify-send", "-a", "Cx OS", "-u", nivelBateria === 7 ? "critical" : "normal", qsTr("Bateria em %1%").arg(Math.round(UPower.displayDevice.percentage * 100)), nivelBateria === 7 ? qsTr("Salve o que está fazendo e ligue o carregador.") : qsTr("Quando puder, ligue o carregador.")]);
+        bateriaAvisada = nivelBateria;
+    }
+
     onEconomiaChanged: {
         if (economia && pronto)
             Quickshell.execDetached(["notify-send", qsTr("Economia ligada"), qsTr("Pouca bateria ou memória: vidro e animações reduzidos até melhorar.")]);

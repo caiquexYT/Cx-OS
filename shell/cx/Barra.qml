@@ -87,6 +87,12 @@ PanelWindow {
         objects: [Pipewire.defaultAudioSink]
     }
 
+    // "Não suspender": enquanto ligado, a tela não apaga, não bloqueia nem suspende sozinha.
+    IdleInhibitor {
+        window: barra
+        enabled: Preferencias.manterAcordado
+    }
+
     Rectangle {
         y: Preferencias.barraTopo ? parent.height - 1 : 0
         width: parent.width

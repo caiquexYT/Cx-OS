@@ -39,6 +39,7 @@ LazyLoader {
                 "bluetooth": { nome: janela.bluetooth ? "Bluetooth" : qsTr("Sem Bluetooth"), simbolo: "bluetooth", ligado: janela.bluetooth?.enabled ?? false, pode: janela.bluetooth !== null, fazer: () => janela.bluetooth.enabled = !janela.bluetooth.enabled },
                 "foco": { nome: qsTr("Não perturbe"), simbolo: "do_not_disturb_on", ligado: Preferencias.naoPerturbe, pode: true, fazer: () => Preferencias.naoPerturbe = !Preferencias.naoPerturbe },
                 "economia": { nome: qsTr("Economia"), simbolo: "energy_savings_leaf", ligado: PowerProfiles.profile === PowerProfile.PowerSaver, pode: true, fazer: () => PowerProfiles.profile = PowerProfiles.profile === PowerProfile.PowerSaver ? PowerProfile.Balanced : PowerProfile.PowerSaver },
+                "acordado": { nome: qsTr("Não suspender"), simbolo: "coffee", ligado: Preferencias.manterAcordado, pode: true, fazer: () => Preferencias.manterAcordado = !Preferencias.manterAcordado },
                 "luz": { nome: qsTr("Luz noturna"), simbolo: "nightlight", ligado: Preferencias.luzNoturna, pode: true, fazer: () => { Preferencias.luzNoturna = !Preferencias.luzNoturna; Preferencias.aplicarLuz(); } }
             })
         // A ordem guardada, sem ids que não existem e com os que faltarem no fim.
