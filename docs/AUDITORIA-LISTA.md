@@ -55,7 +55,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-11 base do Nexus | P1 | FECHADO EM VM | reescrito (D27, D29, D51) |
 | M-12 acessibilidade | P1 | ABERTO | ver D-28; contraste AA no build; texto até 200% |
 | M-13 guia para quem vem do Windows | P1 | FECHADO EM VM | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) (33 tarefas) e matriz em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) |
-| M-14 causas de consumo | P2 | ABERTO | |
+| M-14 causas de consumo | P2 | FECHADO EM VM | Ajustes > Desempenho mostra quem gasta o processador e explica; não encerra nada |
 | M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
 | M-16 notas de versão | P2 | ABERTO | CHANGELOG em linguagem simples; falta revisor de fora |
 | M-17 relatório de problema | P1 | FECHADO EM VM | arquivo local sem nome nem pasta da pessoa; nada enviado |
@@ -112,7 +112,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-07 senhas e favoritos do navegador | P1 | ABERTO | favoritos convertidos (VM); falta testar a importação no Firefox; senhas só por CSV |
 | D-08 desinstalar | P1 | FECHADO EM VM | Cx OS removido e o Windows liga; só UEFI |
 | D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
-| D-10 rosto | P2 | ABERTO | |
+| D-10 rosto | P2 | ABERTO | decisão sua (D56) |
 | D-11 fwupd | P1 | PENDENTE DE HARDWARE | botão escrito |
 | D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema; pacotes existem; nunca instalado numa placa |
 | D-13 não suspender | P1 | FECHADO EM VM | configurações rápidas |
@@ -120,7 +120,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-15 foco | P1 | ver A-01 | |
 | D-16 posição das janelas | P1 | ver A-06 | |
 | D-17 janelas e monitor | P1 | ver A-03 | |
-| D-18 telefone | P2 | ABERTO | |
+| D-18 telefone | P2 | ABERTO | decisão sua (D56) |
 | D-19 OneDrive | P1 | ABERTO | decisão sua (D56) |
 | D-20 Google Drive | P1 | ABERTO | decisão sua (D56) |
 | D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
