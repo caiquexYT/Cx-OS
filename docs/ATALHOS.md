@@ -57,6 +57,7 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 | Super + + / − | Lupa |
 | Super + Esc | Fechar a lupa |
 | Super + Ctrl + Enter | Leitor de tela |
+| Super + Alt + O | Ler em voz o texto da janela, por imagem (com o leitor de tela ligado) |
 | Super + U | Acessibilidade |
 | Super + P | Tela e monitores |
 | Super + Pause | Sobre este computador |

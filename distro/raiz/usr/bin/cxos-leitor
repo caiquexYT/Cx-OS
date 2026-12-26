@@ -1,5 +1,17 @@
 #!/bin/sh
 # Liga ou desliga o leitor de tela (Orca). Super + Alt + S, ou Ajustes > Acessibilidade.
+# "ler" (Super + Alt + O): fala o texto da janela em uso, lido da imagem, para apps que o Orca não enxerga.
+# Só com o leitor ligado.
+if [ "${1:-}" = ler ]; then
+  pgrep -f '(^|/)orca( |$)' >/dev/null || {
+    notify-send -a "Cx OS" "Leitor de tela desligado" "Ligue com Super + Alt + S para ouvir o texto da janela."
+    exit 1
+  }
+  texto=$(cxos-captura texto-janela)
+  [ -n "$texto" ] || { spd-say -l pt-BR "Nenhum texto encontrado"; exit 1; }
+  printf '%s\n' "$texto"
+  exec spd-say -l pt-BR -- "$texto"
+fi
 if pkill -f '(^|/)orca( |$)'; then
   gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled false
 else

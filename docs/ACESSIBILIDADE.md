@@ -12,6 +12,7 @@ Conferida a árvore de acessibilidade, que é o que o Orca lê (AT-SPI):
 
 - **Não verificado:** a voz do Orca, a navegação por teclado com o Orca ligado e apps Qt ou Electron.
 - **Limitação conhecida:** parte dos elementos não tem nome e pode ser lida como "botão" ou não ser lida.
+- **Onde o Orca não alcança:** com o leitor ligado, Super + Alt + O lê o texto da janela em uso por reconhecimento de imagem (apps como Electron e PDFs digitalizados). Pode errar.
 
 ## Ver e usar
 - Contraste AA: conferido a cada montagem do Cx OS (`design/gerar.py --checar`).

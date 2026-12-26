@@ -264,6 +264,7 @@ hl.bind(atalhos.textoImagem or "SUPER + SHIFT + T", hl.dsp.global("cxos:textoIma
 hl.bind("SUPER + C", hl.dsp.global("cxos:modelos"))
 hl.bind("SUPER + CTRL + Return", hl.dsp.exec_cmd("cxos-leitor"))
 hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("cxos-leitor"))
+hl.bind("SUPER + ALT + O", hl.dsp.exec_cmd("cxos-leitor ler")) -- texto da janela, por imagem (D-29)
 hl.bind("SUPER + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
 -- M-07: gestos de três e quatro dedos no touchpad, com os padrões do Windows 11; Ajustes > Mouse troca.

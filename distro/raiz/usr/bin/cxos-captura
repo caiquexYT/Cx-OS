@@ -8,6 +8,7 @@
 #                                                  SAIDA "-": já guarda
 #   cxos-captura guardar ARQUIVO                   guarda um recorte pronto (PNG)
 #   cxos-captura texto ARQUIVO [X Y L A]           o texto da imagem, reconhecido neste computador
+#   cxos-captura texto-janela                      o texto da janela em uso, sem salvar imagem (leitor de tela)
 #   cxos-captura pasta                             onde as capturas são salvas
 # Opções (variáveis): CXOS_PASTA, CXOS_FORMATO (png|jpg), CXOS_SALVAR (1), CXOS_COPIAR (1),
 # CXOS_TITULO (altura da barra de título, 36), CXOS_IDIOMA (por+eng)
@@ -59,6 +60,11 @@ avisar() { # arquivo, texto
 
 novo() { echo "$tmp/$$-$(date +%s%N).png"; }
 
+area_ativa() { # a janela em uso, com a barra de título
+  hyprctl activewindow | awk -v t="${CXOS_TITULO:-36}" '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")}
+    $1=="fullscreen:"{f=$2} END{if (!s[1]) exit; if (f>0) t=0; print p[1] "," p[2]-t " " s[1] "x" s[2]+t}'
+}
+
 case ${1:-} in
   tela)
     a=$(novo)
@@ -66,8 +72,7 @@ case ${1:-} in
     guardar "$a"
     ;;
   janela)
-    area=$(hyprctl activewindow | awk -v t="${CXOS_TITULO:-36}" '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")}
-      $1=="fullscreen:"{f=$2} END{if (!s[1]) exit; if (f>0) t=0; print p[1] "," p[2]-t " " s[1] "x" s[2]+t}')
+    area=$(area_ativa)
     [ -n "$area" ] || falha "nenhuma janela em uso"
     a=$(novo); grim -g "$area" "$a" || falha "não deu para capturar a janela"
     guardar "$a"
@@ -99,5 +104,12 @@ case ${1:-} in
     tesseract "$a" stdout -l "${CXOS_IDIOMA:-por+eng}" 2>/dev/null; r=$?
     rm -f "$a"; exit $r
     ;;
-  *) falha "uso: cxos-captura tela|janela|congelar|recorte|guardar|texto" ;;
+  texto-janela)
+    area=$(area_ativa)
+    [ -n "$area" ] || falha "nenhuma janela em uso"
+    a=$(novo); grim -g "$area" "$a" || falha "não deu para capturar a janela"
+    "$0" texto "$a"; r=$?
+    rm -f "$a"; exit $r
+    ;;
+  *) falha "uso: cxos-captura tela|janela|congelar|recorte|guardar|texto|texto-janela" ;;
 esac

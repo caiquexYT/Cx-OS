@@ -48,7 +48,7 @@ Pagina {
 
     Linha {
         nome: qsTr("Leitor de tela")
-        detalhe: qsTr("Fala o que está na tela (Orca). Também com Super + Alt + S.")
+        detalhe: qsTr("Fala o que está na tela (Orca), Super + Alt + S. Com ele ligado, Super + Alt + O lê o texto de uma janela que ele não alcança.")
 
         Acao {
             text: qsTr("Ligar ou desligar")
