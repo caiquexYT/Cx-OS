@@ -1,5 +1,5 @@
 #!/bin/sh
-# D-06: copia Documentos, Imagens, Downloads, Área de Trabalho, Músicas e Vídeos das contas do Windows para
+# D-06/D-07: copia Documentos, Imagens, Downloads, Área de Trabalho, Músicas, Vídeos e favoritos das contas do Windows para
 # ~/Windows/<conta> de quem pediu. O disco do Windows é montado só para leitura e a cópia é feita como a
 # própria pessoa (o administrador não escreve na pasta dela). Nada no Windows muda.
 set -eu
@@ -14,6 +14,7 @@ for d in $(lsblk -rpno NAME,FSTYPE | awk '$2 == "ntfs" { print $1 }'); do
   for conta in "$m"/Users/*/; do
     nome=$(basename "$conta")
     case $nome in '*' | Public | Default | "Default User" | "All Users") continue ;; esac
+    if runuser -u "$pessoa" -- python3 -I /usr/lib/cxos/favoritos "$conta" "$destino/$nome/favoritos-do-navegador.html"; then achou=1; fi
     for pasta in Documents Pictures Downloads Desktop Music Videos; do
       [ -d "$conta$pasta" ] || continue
       achou=1

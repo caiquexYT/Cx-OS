@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""D-07: junta os favoritos do Chrome, do Edge e do Brave do Windows num HTML que o Firefox importa.
+
+Uso: favoritos PASTA_DA_CONTA_DO_WINDOWS ARQUIVO.html (sai com 1 se não houver favoritos).
+As senhas não vêm: o Windows as guarda cifradas (ver o guia).
+"""
+import html
+import json
+import pathlib
+import sys
+
+NAVEGADORES = {
+    "Chrome": "AppData/Local/Google/Chrome/User Data",
+    "Edge": "AppData/Local/Microsoft/Edge/User Data",
+    "Brave": "AppData/Local/BraveSoftware/Brave-Browser/User Data",
+}
+
+
+def pasta(nome, conteudo):
+    return f"<DT><H3>{html.escape(nome)}</H3>\n<DL><p>\n{conteudo}</DL><p>\n" if conteudo else ""
+
+
+def item(no):
+    if no.get("type") == "url":
+        return f'<DT><A HREF="{html.escape(no.get("url", ""))}">{html.escape(no.get("name", ""))}</A>\n'
+    return pasta(no.get("name", ""), "".join(item(f) for f in no.get("children", [])))
+
+
+def juntar(conta):
+    blocos = ""
+    for navegador, base in NAVEGADORES.items():
+        for arquivo in sorted(pathlib.Path(conta, base).glob("*/Bookmarks")):
+            try:
+                raizes = json.loads(arquivo.read_text(encoding="utf-8"))["roots"]
+                conteudo = "".join(item(r) for r in raizes.values() if isinstance(r, dict))
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+                continue
+            perfil = arquivo.parent.name
+            blocos += pasta(navegador if perfil == "Default" else f"{navegador} ({perfil})", conteudo)
+    return blocos
+
+
+if __name__ == "__main__":
+    conta, saida = sys.argv[1], pathlib.Path(sys.argv[2])
+    blocos = juntar(conta)
+    if not blocos:
+        sys.exit(1)
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    saida.write_text(
+        '<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n'
+        f"<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n{blocos}</DL><p>\n",
+        encoding="utf-8",
+    )

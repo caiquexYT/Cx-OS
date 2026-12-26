@@ -39,6 +39,9 @@ if [ "$acao" = criar ]; then
   sudo mkdir -p "$M/Users/ana/Documents" "$M/Windows/System32"
   head -c 200M /dev/urandom | sudo tee "$M/Users/ana/Documents/fotos.zip" >/dev/null
   echo "documento importante" | sudo tee "$M/Users/ana/Documents/importante.txt" >/dev/null
+  fav="$M/Users/ana/AppData/Local/Google/Chrome/User Data/Default" # D-07
+  sudo mkdir -p "$fav"
+  echo '{"roots":{"bookmark_bar":{"type":"folder","name":"Barra","children":[{"type":"url","name":"Exemplo","url":"https://cxos-exemplo.invalid/"}]}}}' | sudo tee "$fav/Bookmarks" >/dev/null
   sudo sh -c "cd '$M' && sha256sum Users/ana/Documents/*" >/tmp/windows-docs.sha
   sudo umount "$M"
   exit 0

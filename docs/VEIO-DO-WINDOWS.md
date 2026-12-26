@@ -28,6 +28,8 @@
 | Segundo monitor | liga sozinho; Ajustes > Tela | testado com monitor virtual |
 | Pendrive | abre no gerenciador de arquivos | testado |
 | Trazer arquivos do Windows | Ajustes > Armazenamento > Copiar (as senhas salvas e o Wi-Fi não vêm) | em teste |
+| Trazer os favoritos do Chrome, Edge ou Brave | o mesmo botão cria `favoritos-do-navegador.html`; no Firefox: Favoritos > Gerenciar favoritos > Importar de arquivo HTML | em teste |
+| Trazer as senhas salvas | antes de instalar, no Windows, exporte as senhas do navegador em CSV; no Firefox: Senhas > ⋯ > Importar de um arquivo; depois apague o CSV | não testado |
 | Impressora de rede | aparece sozinha | testado com impressora simulada; de verdade só no PC |
 | Instalar programas | Loja (Flathub) | existe, sem teste de instalação |
 | Programas .exe | o Cx OS explica os limites e oferece o Bottles | existe, sem teste com programas reais |
