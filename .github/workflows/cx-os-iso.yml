@@ -1,0 +1,62 @@
+# Monta o instalador, liga em BIOS e UEFI e guarda num RASCUNHO de release: só quem tem escrita no
+# repositório vê e baixa. Não publica nada. Roda só no ramo cx-os-iso (ou chamado à mão).
+name: cx-os-iso
+on:
+  workflow_dispatch:
+  push:
+    branches: [cx-os-iso]
+permissions:
+  contents: write
+concurrency:
+  group: cx-os-iso
+jobs:
+  instalador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar a ISO
+        # A mesma numeração das atualizações: senão "Procurar atualizações" trocaria por um pacote mais velho.
+        run: |
+          docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" \
+            -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" archlinux:base-devel bash /repo/ci/construir.sh iso
+      - name: Instalar QEMU e firmware UEFI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf
+          sudo chown -R "$USER" out
+      - name: Ligar a ISO em BIOS e em UEFI
+        run: bash ci/ligar-iso.sh out/iso
+      - name: Guardar no rascunho (não publica)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=teste-no-pc
+          notas="Instalador do Cx OS (beta) para testar no próprio computador. RASCUNHO: não tocar em Publish release.
+          Guia: https://github.com/$GITHUB_REPOSITORY/blob/cx-os/docs/TESTAR-NO-PC.md
+          Código deste instalador: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "Cx OS para testar no PC (rascunho)" --notes "$notas"
+          # Nunca enviar o instalador para uma release publicada.
+          test "$(gh release view "$tag" --json isDraft -q .isDraft)" = true
+          gh release edit "$tag" --draft --notes "$notas"
+          for a in $(gh release view "$tag" --json assets -q '.assets[].name'); do gh release delete-asset "$tag" "$a" --yes; done
+          gh release upload "$tag" out/iso/*.iso out/iso/resultado/SHA256SUMS
+          gh release view "$tag" --json isDraft,url,assets -q '"rascunho=\(.isDraft) \(.url)", (.assets[] | "\(.name) \(.size)")'
+          cat out/iso/resultado/SHA256SUMS
+      - name: Conferir que sem entrar na conta ninguém baixa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh release view teste-no-pc --json assets -q '.assets[] | select(.name|endswith(".iso")) | .url')
+          codigo=$(curl -sS -o /dev/null -r 0-0 -w '%{http_code}' -L "$url")
+          echo "sem login: $codigo"
+          case $codigo in 401 | 403 | 404) ;; *) echo "o arquivo pode estar público"; exit 1 ;; esac
