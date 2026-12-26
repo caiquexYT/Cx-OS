@@ -17,9 +17,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tokens em dia e contraste WCAG AA
         run: python3 design/gerar.py --checar
-      - name: Nome antigo fora da interface
+      - name: Nome antigo fora da interface # o cxos-migrar precisa do caminho antigo para mudar a pasta (X-01)
         run: |
           sobras=$(git grep -ni caelestia -- shell distro ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
+            ':!distro/raiz/usr/bin/cxos-migrar' \
             | grep -vE 'Modificado para o Cx OS|Based on the Caelestia shell|caelestia-dots' || true)
           echo "$sobras"; test -z "$sobras"
   desktop:
