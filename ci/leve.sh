@@ -31,7 +31,7 @@ tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
 # diag: só a impressora e o disco
 esperar '^DIAG-FIM' 450 || true
-grep -av '^\s*$' "$S" | grep -aE "IMPRESSORA|lp:|DISCO:|DIAG|CUPS|tentativa|^ *[0-9.]+ |Log|log|^[DEWI] \[|impressora|dispositivo" | tail -400 || true
+sed -n '/DIAG ErrorLog/,$p' "$S" | tail -600 | cut -c1-200 || true
 kill "$(cat "$M.pid")" || true
 exit 0
 if [ -n "${TOUR:-}" ]; then
