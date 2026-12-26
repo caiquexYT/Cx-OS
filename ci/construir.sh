@@ -50,6 +50,9 @@ if [ "$MODO" = iso ]; then
   mkarchiso -v -w /work -o /out /prof >/out/resultado/mkarchiso.log 2>&1 || { tail -100 /out/resultado/mkarchiso.log; exit 1; }
   ( cd /out && sha256sum ./*.iso > resultado/SHA256SUMS && stat -c '%s %n' ./*.iso | tee resultado/iso-tamanho.txt )
   pacman --root /work/x86_64/airootfs --dbpath /work/x86_64/airootfs/var/lib/pacman -Qe > /out/resultado/pacotes.txt || true
+  # D-32: a licença declarada de cada pacote que vai na ISO (a lista exata desta montagem).
+  echo "--- LICENCAS"; LANG=C pacman --root /work/x86_64/airootfs --dbpath /work/x86_64/airootfs/var/lib/pacman -Qi |
+    awk -F' +: ' '/^Name /{n=$2} /^Version /{v=$2} /^Licenses /{print n " " v " | " $2}' | tee /out/resultado/licencas.txt; echo "--- FIM-LICENCAS"
   # Só para o teste do D-03: um "gerenciador de boot do Windows" falso que se anuncia na porta serial.
   printf '%s\n' 'serial --unit=0 --speed=115200' 'terminal_output serial console' 'echo WINDOWS-DE-TESTE' 'sleep 90' 'reboot' >/tmp/win.cfg
   grub-mkstandalone -O x86_64-efi -o /out/resultado/windows-de-teste.efi "boot/grub/grub.cfg=/tmp/win.cfg"
