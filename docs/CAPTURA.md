@@ -42,7 +42,14 @@ Dependências novas: `grim`, `wf-recorder`, `ffmpeg`, `libpulse`, `qt6-multimedi
 
 ## O que foi testado
 
-Em máquina virtual, usando teclado e mouse (`ci/captura.sh`): RESULTADO
+Em máquina virtual, usando teclado e mouse (`ci/captura.sh`), na rodada de 26/12 todas as conferências de captura e gravação passaram (167 de 168 no teste completo do sistema; a que falhou foi a impressora):
+
+- escolher área, forma livre, janela e cancelar com Esc (Super+Shift+S);
+- tela cheia salva (Super+PrtSc), janela ativa (Alt+PrtSc) e escolha de janela;
+- gravação de área em MP4 com som, pausa fora do arquivo, gravação rápida (Super+Alt+R);
+- painel Super+G e salvar os últimos momentos (Super+Alt+G);
+- editor salvando uma cópia, leitura de texto em português;
+- captura com escala de 150% (mantém os pontos reais da tela) e em duas telas virtuais.
 
 ## Limites
 
