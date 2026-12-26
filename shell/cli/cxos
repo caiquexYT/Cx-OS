@@ -46,6 +46,20 @@ medir() {
     "$(awk 'NR <= 5 {printf "%s%s:%d", (NR > 1 ? ";" : ""), $2, $1}' <<<"$processos")"
 }
 
+# Uma linha "programa:%" do processador inteiro para quem passa de 5% nos 2 segundos medidos (M-14).
+gastando() {
+  # pid, tempo de processador (utime + stime) e nome, de cada processo.
+  amostra() { cat /proc/[0-9]*/stat 2>/dev/null | awk '{ pid = $1; nome = $0; sub(/^[0-9]+ \(/, "", nome); sub(/\) [^)]*$/, "", nome); sub(/^.*\) /, ""); print pid, $12 + $13, nome }'; }
+  local antes
+  antes=$(amostra); sleep 2
+  awk -v tiques="$(getconf CLK_TCK)" -v nucleos="$(nproc)" '
+    { pid = $1; t = $2; $1 = $2 = ""; sub(/^  /, "") }
+    NR == FNR { a[pid] = t; next }
+    pid in a { soma[$0] += t - a[pid] }
+    END { for (n in soma) { p = 100 * soma[n] / tiques / 2 / nucleos; if (p >= 5) printf "%d:%s\n", p + 0.5, n } }
+  ' <(printf '%s\n' "$antes") <(amostra) | sort -t: -k1,1nr | head -3
+}
+
 case "${1:-}" in
   --version) echo "cxos-cli $VERSAO" ;;
   shell)
@@ -74,6 +88,7 @@ case "${1:-}" in
       *" $pacote "*) echo "cxos: $pacote faz parte do sistema" >&2; exit 1 ;;
     esac
     exec pkexec pacman -Rs --noconfirm "$pacote" ;;
+  gastando) gastando ;;
   medir)
     case "${2:-}" in
       "") medir ;;

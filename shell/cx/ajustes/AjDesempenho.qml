@@ -11,12 +11,23 @@ Pagina {
     readonly property bool pronto: agora.length === 10
     readonly property var nomes: ({ quickshell: qsTr("Interface do Cx OS"), Hyprland: qsTr("Janelas do Cx OS"), firefox: "Firefox", "soffice.bin": "LibreOffice" })
     property bool gravando: false
+    readonly property var porques: ({ quickshell: qsTr("Interface do Cx OS: abrir menus e painéis gasta por um instante."), Hyprland: qsTr("Desenha as janelas: sobe ao mexer nelas ou com vídeo."), firefox: qsTr("Navegador: vídeo e páginas pesadas gastam mais."), "Isolated Web Co": qsTr("Uma aba do navegador: feche a que estiver pesando."), "Web Content": qsTr("Uma aba do navegador: feche a que estiver pesando."), "soffice.bin": qsTr("LibreOffice trabalhando num documento."), pacman: qsTr("Instalando ou atualizando. Para sozinho."), flatpak: qsTr("Instalando ou atualizando um app. Para sozinho."), "gnome-software": qsTr("A loja de apps procurando atualizações."), wineserver: qsTr("Um programa do Windows aberto.") })
 
     function gb(mib) {
         return qsTr("%1 GB").arg((mib / 1024).toFixed(1));
     }
 
     titulo: qsTr("Desempenho")
+
+    function porque(nome) {
+        return porques[nome] ?? (nome.toLowerCase().endsWith(".exe") ? porques.wineserver : qsTr("Se não for um programa que você abriu e continuar assim, reinicie o computador."));
+    }
+
+    Comando {
+        id: gasto
+
+        command: ["cxos", "gastando"]
+    }
 
     Comando {
         id: leitura
@@ -29,12 +40,28 @@ Pagina {
         interval: 3000
         running: true
         repeat: true
-        onTriggered: leitura.repetir()
+        onTriggered: {
+            leitura.repetir();
+            gasto.repetir();
+        }
     }
 
     Linha {
         nome: qsTr("Processador")
         detalhe: pagina.pronto ? qsTr("%1% em uso").arg(Math.round(pagina.agora[1])) : qsTr("Medindo…")
+    }
+
+    Repeater {
+        model: gasto.texto ? gasto.texto.split("\n") : []
+
+        Linha {
+            required property string modelData
+            readonly property int corte: modelData.indexOf(":")
+            readonly property string programa: modelData.slice(corte + 1)
+
+            nome: qsTr("Gastando agora: %1").arg(pagina.nomes[programa] ?? programa)
+            detalhe: qsTr("%1% do processador. %2").arg(modelData.slice(0, corte)).arg(pagina.porque(programa))
+        }
     }
 
     Linha {
