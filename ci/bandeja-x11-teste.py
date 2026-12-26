@@ -64,6 +64,11 @@ janela = raiz.create_window(0, 0, 22, 22, 0, X.CopyFromParent, background_pixel=
 janela.set_wm_name("Programa de teste")
 dono = app.get_selection_owner(app.intern_atom("_NET_SYSTEM_TRAY_S0"))
 confere("a ponte é a bandeja do X", dono != X.NONE)
+# Um programa que fecha no meio do pedido não pode calar a ponte para os que vêm depois.
+dono.send_event(protocol.event.ClientMessage(window=dono, client_type=app.intern_atom("_NET_SYSTEM_TRAY_OPCODE"),
+                                             data=(32, [X.CurrentTime, 0, 0x1234567, 0, 0])))
+app.flush()
+esperar(lambda: False, 0.5)
 dono.send_event(protocol.event.ClientMessage(window=dono, client_type=app.intern_atom("_NET_SYSTEM_TRAY_OPCODE"),
                                              data=(32, [X.CurrentTime, 0, janela.id, 0, 0])))
 app.flush()

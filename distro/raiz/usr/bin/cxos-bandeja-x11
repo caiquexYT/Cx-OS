@@ -154,7 +154,10 @@ def tratar(e):
 
 def eventos(*_):
     while d.pending_events():
-        tratar(d.next_event())
+        try:
+            tratar(d.next_event())
+        except Exception as falha:  # um programa que fecha no meio do pedido: sem isto o GLib para de ouvir o X
+            print(f"cxos-bandeja-x11: {falha}", file=sys.stderr, flush=True)
     d.flush()
     return True
 
