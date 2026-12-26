@@ -43,6 +43,8 @@ cor=$(convert "$R/163-fechar-vermelho.png" -format "%[fx:int(255*p{$fx,$((fy - 7
 usar mover 960 500; foto 164-fechar-sem-ponteiro
 cor2=$(convert "$R/164-fechar-sem-ponteiro.png" -format "%[fx:int(255*p{$fx,$((fy - 7))}.r)] %[fx:int(255*p{$fx,$((fy - 7))}.g)]" info:)
 confere "X-03: o fechar fica vermelho só com o ponteiro em cima" "com=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor") sem=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor2") $cor | $cor2" 'com=vermelho sem=outro'
+passo0; esperar_linha ZRAM: 70; foto 165-dez-abas
+confere "M-05: memória comprimida ativa com 10 abas do navegador" "$(linha ZRAM)" 'zram0 zstd'
 passo0; sleep 5
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60

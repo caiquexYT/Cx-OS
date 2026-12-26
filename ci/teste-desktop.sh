@@ -411,7 +411,13 @@ case $n in
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
   14) pkill -x nm-applet; fechar_tudo; abrir gnome-text-editor --new-window; sleep 8
     hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,t,",")} END{print "FECHAR: " p[1]+t[1]-20 " " p[2]-18}' ;;
-  15) fechar_tudo; rm -f /tmp/cx-p0 ;;
+  15) # M-05: memória com o navegador em 10 abas, nos 4 GB da VM
+    fechar_tudo
+    set --; for t in Brasil Linux Amazonas Computador Internet Futebol Portugal Astronomia Música Física; do set -- "$@" "https://pt.wikipedia.org/wiki/$t"; done
+    abrir firefox "$@"; sleep 75
+    echo "ZRAM: $(zramctl --noheadings -o NAME,ALGORITHM,DISKSIZE,DATA,COMPR | tr -s ' ' | tr '\n' ' ')disponivel=$(free -m | awk '/^Mem/ {print $7}')MiB pressao_memoria=$(awk '/^some/ {print $2 "," $3}' /proc/pressure/memory)"
+    fechar_tudo ;;
+  16) fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
