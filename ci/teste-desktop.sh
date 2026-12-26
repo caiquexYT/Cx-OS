@@ -232,8 +232,10 @@ for f in a.txt a.jpg a.pdf a.mp4 a.mp3 a.zip a.docx a.xlsx; do
   gio open "$f" >/dev/null 2>&1 &
   for i in $(seq 40); do [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && break; sleep 1; done
   sleep 6
-  classe=$(hyprctl activewindow | awk '$1=="class:"{print $2}'); pid=$(hyprctl activewindow | awk '$1=="pid:"{print $2}')
-  echo "ARQUIVO: ${f##*.} abriu=$classe"
+  # A janela de abertura do LibreOffice se chama "soffice": esperar a do programa (Writer, Calc).
+  for i in $(seq 30); do classe=$(hyprctl activewindow | awk '$1=="class:"{print $2}'); [ "$classe" = soffice ] || break; sleep 1; done
+  pid=$(hyprctl activewindow | awk '$1=="pid:"{print $2}')
+  echo "ARQUIVO: ${f##*.} abriu=$classe titulo=$(hyprctl activewindow | sed -n 's/^\ttitle: //p')"
   [ "${pid:-0}" -gt 1 ] && [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && kill "$pid"
   sleep 3
 done
