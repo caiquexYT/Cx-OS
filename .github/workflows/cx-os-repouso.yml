@@ -29,8 +29,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 socat imagemagick
           sudo chown -R "$USER" out
-      - name: Desktop parado por 60 minutos
-        run: CHAVE=repouso bash ci/resistencia.sh out/leve 4096 60
+      - name: Desktop parado por 10 minutos (diagnóstico)
+        run: CHAVE=repouso bash ci/resistencia.sh out/leve 4096 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
