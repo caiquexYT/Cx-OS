@@ -68,7 +68,8 @@ PanelWindow {
 
     HyprlandFocusGrab {
         windows: [barra]
-        active: barra.teclado
+        // Só depois que a barra recebeu o teclado: pedido antes disso, o Hyprland solta na hora.
+        active: barra.teclado && centro.Window.active
         onCleared: barra.teclado = false
     }
 
