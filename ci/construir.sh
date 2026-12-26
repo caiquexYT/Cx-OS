@@ -12,6 +12,12 @@ mkdir -p /out/resultado /localrepo
 sed -i '/^NoExtract/d' /etc/pacman.conf
 pacman -Syu --noconfirm --needed base-devel git arch-install-scripts archiso hyprland sudo
 
+# O GitHub às vezes responde 503 quando várias máquinas baixam ao mesmo tempo: esperar e tentar de novo.
+cat >>/etc/makepkg.conf <<'EOF'
+DLAGENTS=('file::/usr/bin/curl -qgC - -o %o %u'
+  'https::/usr/bin/curl -qgb "" -fLC - --retry 8 --retry-delay 30 --retry-all-errors -o %o %u'
+  'http::/usr/bin/curl -qgb "" -fLC - --retry 8 --retry-delay 30 --retry-all-errors -o %o %u')
+EOF
 # makepkg não roda como root.
 useradd -m montador
 echo 'montador ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/montador
