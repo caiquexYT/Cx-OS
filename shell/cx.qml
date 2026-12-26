@@ -22,7 +22,7 @@ ShellRoot {
 
             required property ShellScreen modelData
 
-            Papel { screen: tela.modelData; menuRelogio: menuDoRelogio }
+            Papel { screen: tela.modelData; menuRelogio: menuDoRelogio; menu: menuApps }
             Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes; rapidas: painelRapido; central: centralAvisos }
         }
     }

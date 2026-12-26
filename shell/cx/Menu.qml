@@ -15,8 +15,15 @@ LazyLoader {
     required property var bloqueio
     required property var ajustes
 
+    property string inicial // o que foi digitado na área de trabalho, para já começar a busca
+
     function alternar() {
         active = !active;
+    }
+
+    function digitar(texto) {
+        inicial = texto;
+        active = true;
     }
 
     function fechar() {
@@ -211,7 +218,11 @@ LazyLoader {
                     Keys.onEscapePressed: menu.fechar()
                     Keys.onDownPressed: lista.incrementCurrentIndex()
                     Keys.onUpPressed: lista.decrementCurrentIndex()
-                    Component.onCompleted: forceActiveFocus()
+                    Component.onCompleted: {
+                        forceActiveFocus();
+                        text = menu.inicial; // digitado na área de trabalho, antes de o menu abrir
+                        menu.inicial = "";
+                    }
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter

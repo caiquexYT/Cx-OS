@@ -45,7 +45,11 @@ cor2=$(convert "$R/164-fechar-sem-ponteiro.png" -format "%[fx:int(255*p{$fx,$((f
 confere "X-03: o fechar fica vermelho só com o ponteiro em cima" "com=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor") sem=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor2") $cor | $cor2" 'com=vermelho sem=outro'
 passo0; esperar_linha ZRAM: 70; foto 165-dez-abas
 confere "M-05: memória comprimida ativa com 10 abas do navegador" "$(linha ZRAM)" 'zram0 zstd'
-passo0; sleep 5
+passo0; sleep 8
+usar clicar 1500 300; for k in c a l c; do tecla "$k" 0.3; done; sleep 3; foto 166-digitar-na-area
+passo0; esperar_linha MENU: 20
+confere "X-10: digitar na área de trabalho vazia abre o menu pesquisando" "$(linha MENU)" 'MENU: [1-9]'
+tecla esc 3
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
 confere "M-10: cada parte muda, restaura e desfaz sem reabrir" "$(linha RESTAURAR)" 'ok=8 mesma_interface=sim'

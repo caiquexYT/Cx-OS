@@ -417,7 +417,8 @@ case $n in
     abrir firefox "$@"; sleep 75
     echo "ZRAM: $(zramctl --noheadings -o NAME,ALGORITHM,DISKSIZE,DATA,COMPR | tr -s ' ' | tr '\n' ' ')disponivel=$(free -m | awk '/^Mem/ {print $7}')MiB pressao_memoria=$(awk '/^some/ {print $2 "," $3}' /proc/pressure/memory)"
     fechar_tudo ;;
-  16) fechar_tudo; rm -f /tmp/cx-p0 ;;
+  16) fechar_tudo ;;
+  17) echo "MENU: $(hyprctl layers | grep -c cxos-menu)"; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

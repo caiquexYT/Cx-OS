@@ -10,6 +10,7 @@ PanelWindow {
     id: papel
 
     required property var menuRelogio
+    required property var menu
 
     // Vazio = o fundo de ondas do Cx OS.
     readonly property string foto: Preferencias.papel || escolha.text().trim()
@@ -24,8 +25,18 @@ PanelWindow {
     color: Tema.fundo
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "cxos-papel"
-    // Só com as notas na tela o papel aceita teclado (ao clicar nelas).
-    WlrLayershell.keyboardFocus: Preferencias.mostrarNotas ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Depois de um clique na área de trabalho, digitar abre o menu já pesquisando (e as notas aceitam texto).
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+
+    Item {
+        focus: true
+        Keys.onPressed: evento => {
+            if (evento.text.trim() === "" || (evento.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+                return;
+            papel.menu.digitar(evento.text);
+            evento.accepted = true;
+        }
+    }
 
     FileView {
         id: escolha
