@@ -16,7 +16,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | A-03 monitor sai e volta | P0 | FECHADO EM VM | 20 ciclos, três janelas, nenhuma perdida |
 | A-04 dock e suspensão | P0 | PENDENTE DE HARDWARE | roteiro |
 | A-05 tela cheia e diálogo | P0 | FECHADO EM VM | editor, Writer e Firefox |
-| A-06 lembrar posição | P1 | ABERTO (em teste) | |
+| A-06 lembrar posição | P1 | FECHADO EM VM | o programa reabre no lugar e tamanho (26/12) |
 | A-07 scroll no indicador | P1 | FORA DO ESCOPO | não há indicador de áreas na barra (premissa) |
 | A-08 bandeja, com Wine | P0 | ABERTO | na VM só o ícone do app GTK apareceu; Wine e Electron não (em correção) |
 | A-09 Electron no Wayland | P1 | FECHADO EM VM | app Electron nativo |
@@ -24,16 +24,16 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | A-11 NVIDIA e hibernação | P1 | PENDENTE DE HARDWARE | depende de D-12 e M-04 |
 | A-12 NVIDIA e processador | P1 | PENDENTE DE HARDWARE | |
 | A-13 impressora HP | P1 | PENDENTE DE HARDWARE | |
-| A-14 CUPS depois de atualizar | P0 | ABERTO (em teste) | impressora emulada achada e imprimiu (26/12); falta conferir depois de atualizar |
+| A-14 CUPS depois de atualizar | P0 | FECHADO EM VM | imprime em impressora emulada; serviço ligado depois de atualizar e reiniciar |
 | A-15 touchpad | P1 | PENDENTE DE HARDWARE | |
 | A-16 Wi-Fi MediaTek/Realtek | P0 | PENDENTE DE HARDWARE | |
-| A-17 reparo de inicialização | P0 | ABERTO (em teste) | passa em UEFI; o teste em BIOS rodava sem placa VGA e travava o GRUB, rodando de novo |
+| A-17 reparo de inicialização | P0 | FECHADO EM VM | arranque quebrado de propósito e reparado, em UEFI e BIOS, Windows intacto |
 | A-18 Fast Startup | P0 | FECHADO EM VM | o instalador só abre depois da confirmação |
 | A-19 BitLocker | P0 | PENDENTE DE HARDWARE | aviso e confirmação passam com volume BitLocker simulado; BitLocker real com TPM é no PC |
 | A-20 versão nova sem perder configuração | P0 | FECHADO EM VM | linha da pessoa mantida, relatório escrito |
 | A-21 plugins | P1 | FECHADO EM VM | só o hyprbars, fixado, testado depois de atualizar |
 | A-22 atualização quebrada | P0 | FECHADO EM VM | volta pelo menu de boot |
-| A-23 kernel reserva | P1 | ABERTO (em teste) | o kernel anterior fica no menu (D57); `linux-lts` não entrou pelo tamanho da ISO |
+| A-23 kernel reserva | P1 | FECHADO EM VM | kernel trocado pela versão anterior do Arch; o menu ligou o de antes (D57) |
 | A-24 nome do CLI | P1 | FECHADO EM VM | comando `cxos`; nenhum "caelestia" instalado |
 | A-25 avisos de bateria | P1 | PENDENTE DE HARDWARE | textos calmos em 15% e 7%; a VM não tem bateria |
 | A-26 canal de firmware AMD | P1 | ABERTO | depende de M-15 (D56) |
@@ -53,40 +53,40 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-09 compartilhar tela | P1 | PENDENTE DE HARDWARE | precisa de contas reais |
 | M-10 restaurar por seção | P0 | FECHADO EM VM | oito partes mudam, restauram e desfazem sem reabrir |
 | M-11 base do Nexus | P1 | FECHADO EM VM | reescrito (D27, D29, D51) |
-| M-12 acessibilidade | P1 | ABERTO (em teste) | contraste AA no build; árvore do leitor de tela em teste |
-| M-13 guia para quem vem do Windows | P1 | ABERTO | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) escrito; publica com o ramo cx-os |
+| M-12 acessibilidade | P1 | ABERTO | ver D-28; contraste AA no build; texto até 200% |
+| M-13 guia para quem vem do Windows | P1 | FECHADO EM VM | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) (33 tarefas) e matriz em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) |
 | M-14 causas de consumo | P2 | ABERTO | |
 | M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
-| M-16 notas de versão | P2 | ABERTO | há CHANGELOG; falta revisor de fora |
-| M-17 relatório de problema | P1 | ABERTO (em teste) | arquivo local, nada enviado |
+| M-16 notas de versão | P2 | ABERTO | CHANGELOG em linguagem simples; falta revisor de fora |
+| M-17 relatório de problema | P1 | FECHADO EM VM | arquivo local sem nome nem pasta da pessoa; nada enviado |
 | M-18 estados do sistema | P1 | ABERTO (em teste) | avisos de bateria, disco quase cheio e disco com defeito (SMART); o defeito só se prova com um disco real |
-| M-19 escala 100 a 200% | P1 | ABERTO (em teste) | |
+| M-19 escala 100 a 200% | P1 | FECHADO EM VM | 12 combinações capturadas; falta sua aprovação das capturas |
 | M-20 ABNT2 | P1 | PENDENTE DE HARDWARE | padrão no instalador em pt-BR |
 | M-21 relógio no dual boot | P1 | FECHADO EM VM | hora local ao lado do Windows |
-| M-22 busca em 100 mil arquivos | P1 | ABERTO (em teste) | |
+| M-22 busca em 100 mil arquivos | P1 | FECHADO EM VM | 0,37 s sem cache, 0,07 s com cache |
 | M-23 latência depois de 1 h | P1 | PENDENTE DE HARDWARE | |
 | M-24 troca de tema em 4K | P1 | PENDENTE DE HARDWARE | |
 | M-25 primeiro uso | P1 | ABERTO | tela "O que é normal" escrita; falta revisor de fora |
-| M-26 contas, controle parental, fábrica | P1 | ABERTO | o sistema restaurado de fábrica ligou (captura), o teste é que falhou; conta comum sem administrador existe; controle de tempo e filtro não existem |
+| M-26 contas, controle parental, fábrica | P1 | ABERTO | fábrica restaurada com os arquivos da pessoa (VM); conta nova não é administradora; controle parental não existe |
 | M-27 segurança básica | P1 | FECHADO EM VM | firewall, root sem senha, só o avahi escuta a rede (Lynis e `ss`) |
 
 ## Modificar
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
 | X-01 nome | P0 | FECHADO EM VM | nome antigo só no crédito e na mudança da pasta |
-| X-02 barra embaixo, centralizada | P0 | FECHADO EM VM | opção à esquerda nos Ajustes (captura em teste) |
+| X-02 barra embaixo, centralizada | P0 | FECHADO EM VM | centralizada; à esquerda pelos Ajustes (captura) |
 | X-03 fechar vermelho | P0 | FECHADO EM VM | só com o ponteiro em cima |
 | X-04 preto e grafite | P0 | FECHADO EM VM | AA conferido no build |
 | X-05 logotipo | P1 | FECHADO EM VM | legível em 16 px (render) |
 | X-06 saída de áudio | P1 | FECHADO EM VM | configurações rápidas |
-| X-07 papéis de parede | P1 | ABERTO (em teste) | sete próprios, menos de 200 KB ao todo |
+| X-07 papéis de parede | P1 | FECHADO EM VM | sete próprios, menos de 200 KB ao todo |
 | X-08 animações | P1 | FECHADO EM VM | |
 | X-09 tudo em Lua | P1 | FECHADO EM VM | |
 | X-10 busca e digitar na área de trabalho | P1 | ABERTO (em teste) | digitar na área vazia abre a busca (VM); correção do arrasto do relógio falta rodar |
 | X-11 blocos reordenáveis | P2 | FECHADO EM VM | |
-| X-12 login e bloqueio | P1 | ABERTO (em teste) | o desfoque agora é uma imagem pronta |
+| X-12 login e bloqueio | P1 | FECHADO EM VM | mesmo desenho; fundo desfocado é uma imagem pronta |
 | X-13 Google Agenda | P1 | FORA DO ESCOPO | não existe no sistema (premissa) |
-| X-14 português claro | P1 | ABERTO | falta revisor de fora |
+| X-14 português claro | P1 | ABERTO | menu de inicialização encurtado (falta rodar); falta revisor de fora |
 
 ## Tirar
 | ID | P | Situação | Evidência e nota |
@@ -106,17 +106,17 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-01 instalar ao lado do Windows | P0 | PENDENTE DE HARDWARE | passa em VM com Windows falso e avisos; Windows 11 real com BitLocker e TPM é no PC |
 | D-02 relatório de hardware | P0 | FECHADO EM VM | três VMs (UEFI, BIOS, manual com avisos) |
 | D-03 reiniciar no Windows | P0 | FECHADO EM VM | UEFI |
-| D-04 reparo de inicialização | P0 | ABERTO (em teste) | ver A-17 |
-| D-05 kernel reserva e cópia | P1 | ABERTO (em teste) | cópia feita; kernel reserva é A-23 |
-| D-06 importar do Windows | P1 | ABERTO (em teste) | pastas; senhas e Wi-Fi do Windows são cifrados e não vêm |
-| D-07 senhas e favoritos do navegador | P1 | ABERTO (em teste) | favoritos vêm no botão de importar; senhas só por CSV (guia) |
-| D-08 desinstalar | P1 | ABERTO (em teste) | só UEFI |
+| D-04 reparo de inicialização | P0 | FECHADO EM VM | ver A-17 |
+| D-05 kernel reserva e cópia | P1 | FECHADO EM VM | ver A-22 e A-23 |
+| D-06 importar do Windows | P1 | FECHADO EM VM | pastas copiadas; gravar e ler NTFS pelo gerenciador de arquivos; Wi-Fi do Windows não vem |
+| D-07 senhas e favoritos do navegador | P1 | ABERTO | favoritos convertidos (VM); falta testar a importação no Firefox; senhas só por CSV |
+| D-08 desinstalar | P1 | FECHADO EM VM | Cx OS removido e o Windows liga; só UEFI |
 | D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
 | D-10 rosto | P2 | ABERTO | |
 | D-11 fwupd | P1 | PENDENTE DE HARDWARE | botão escrito |
-| D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema, só placas GTX 16 e RTX ou mais novas; instalação nunca executada numa placa |
+| D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema; pacotes existem; nunca instalado numa placa |
 | D-13 não suspender | P1 | FECHADO EM VM | configurações rápidas |
-| D-14 atalho de energia | P1 | ABERTO (em teste) | Super+Alt+E |
+| D-14 atalho de energia | P1 | FECHADO EM VM | Super+Alt+E |
 | D-15 foco | P1 | ver A-01 | |
 | D-16 posição das janelas | P1 | ver A-06 | |
 | D-17 janelas e monitor | P1 | ver A-03 | |
@@ -126,15 +126,15 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
 | D-22 jogos | P1 | ABERTO | [JOGOS.md](JOGOS.md), com data e fonte; publica com o ramo cx-os |
 | D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
-| D-24 Office e Adobe | P1 | ABERTO (em teste) | guia escrito; abrir .pptx em teste |
+| D-24 Office e Adobe | P1 | ABERTO | .docx, .xlsx e .pptx abrem (VM); faltam exemplos de diferença, sem Office para comparar |
 | D-25 HDR | P2 | PENDENTE DE HARDWARE | |
 | D-26 ICP-Brasil | P1 | PENDENTE DE HARDWARE | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): A1 pelo Firefox; A3 exige driver do fabricante, fora da 1.0 |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
-| D-28 Orca | P1 | ABERTO (em teste) | ver M-12 |
+| D-28 Orca | P1 | ABERTO | [ACESSIBILIDADE.md](ACESSIBILIDADE.md): nomes visíveis ao leitor; a fala não foi verificada |
 | D-29 OCR para leitor de tela | P2 | ABERTO | há OCR da tela |
 | D-30 pesquisa de hardware | P1 | FORA DO ESCOPO (proposta) | sem servidor; o relatório local (M-17) serve |
 | D-31 privacidade e LGPD | P1 | ABERTO | [PRIVACY.md](../PRIVACY.md) feito; revisão de advogado é sua |
-| D-32 licenças | P1 | ABERTO (em teste) | lista automática de cada pacote da ISO |
+| D-32 licenças | P1 | FECHADO EM VM | [LICENCAS.md](../LICENCAS.md) e [a lista de cada pacote](LICENCAS-PACOTES.txt) |
 | D-33 suporte e versões | P1 | ABERTO | [SUPORTE.md](SUPORTE.md); publica com o ramo cx-os |
 | D-34 pacote de registros | P2 | ABERTO | parte em M-17 |
 
@@ -142,7 +142,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
 | S-01 ícones | - | FECHADO EM VM | Material Symbols (Apache-2.0); apps com Papirus |
-| S-02 fonte | - | ABERTO (em teste) | Inter; escala até 200% em teste (M-19) |
+| S-02 fonte | - | FECHADO EM VM | Inter; escala de tela até 200% capturada |
 | S-03 pavucontrol | - | FECHADO EM VM | não instalado |
 | S-04 minimizar | - | FECHADO EM VM | área especial |
 | S-05 nome antigo | - | FECHADO EM VM | nenhuma ocorrência de "CxIA" no código |
