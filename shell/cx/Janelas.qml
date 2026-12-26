@@ -13,12 +13,17 @@ Singleton {
     // Endereços das janelas, da usada por último para trás (a ordem do Alt+Tab).
     property var ordem: []
 
+    // O Wine deixa janelas auxiliares de teclado ("Default IME") que ninguém abriu: não entram em lista nenhuma.
+    function abertas() {
+        return Hyprland.toplevels.values.filter(t => t.title !== "Default IME");
+    }
+
     function recentes() {
         const posicao = t => {
             const i = ordem.indexOf(t.address);
             return i < 0 ? ordem.length : i;
         };
-        return Hyprland.toplevels.values.slice().sort((a, b) => posicao(a) - posicao(b));
+        return abertas().sort((a, b) => posicao(a) - posicao(b));
     }
 
     Connections {
@@ -71,7 +76,7 @@ Singleton {
             if (app)
                 lista.push({ chave: app.id, app: app, janelas: [] });
         }
-        for (const t of Hyprland.toplevels.values) {
+        for (const t of abertas()) {
             if (!(minimizada(t) || t.workspace === Hyprland.focusedWorkspace))
                 continue;
             let classe = t.wayland?.appId ?? "";
@@ -116,7 +121,7 @@ Singleton {
     signal focarBarra(bool bandeja)
 
     function mostrarAreaDeTrabalho() {
-        const aqui = Hyprland.toplevels.values.filter(t => t.workspace === Hyprland.focusedWorkspace);
+        const aqui = abertas().filter(t => t.workspace === Hyprland.focusedWorkspace);
         if (aqui.length) {
             escondidas = aqui.map(t => t.address);
             aqui.forEach(minimizar);
