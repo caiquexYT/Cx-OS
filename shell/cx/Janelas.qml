@@ -13,9 +13,9 @@ Singleton {
     // Endereços das janelas, da usada por último para trás (a ordem do Alt+Tab).
     property var ordem: []
 
-    // O Wine deixa janelas auxiliares de teclado ("Default IME") que ninguém abriu: não entram em lista nenhuma.
+    // Janelas que ninguém abriu (teclado do Wine, hospedeira da bandeja): não entram em lista nenhuma.
     function abertas() {
-        return Hyprland.toplevels.values.filter(t => t.title !== "Default IME");
+        return Hyprland.toplevels.values.filter(t => t.title !== "Default IME" && t.title !== "cxos-bandeja");
     }
 
     function recentes() {

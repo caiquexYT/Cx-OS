@@ -11,7 +11,6 @@ from Xlib import X, display, error, protocol
 from Xlib.ext import composite, damage
 
 TAM = 32
-FORA = -3000  # fora de qualquer tela: a janela que hospeda o ícone nunca aparece
 
 XML = """<node><interface name="org.kde.StatusNotifierItem">
  <property name="Category" type="s" access="read"/><property name="Id" type="s" access="read"/>
@@ -58,9 +57,11 @@ class Icone:
         self.janela = d.create_resource_object("window", wid)
         self.pixels = []
         self.ligacao = None
-        self.casa = root.create_window(FORA, FORA, TAM, TAM, 0, X.CopyFromParent, override_redirect=True,
+        # 1x1 no canto: o Hyprland esconde uma janela override-redirect desse tamanho. Fora da tela ele a
+        # traria de volta (new_float_force_onscreen), e o ícone ficava solto sobre os programas.
+        self.casa = root.create_window(0, 0, 1, 1, 0, X.CopyFromParent, override_redirect=True,
                                        event_mask=X.SubstructureNotifyMask)
-        self.casa.change_property(ATOMO("_NET_WM_WINDOW_OPACITY"), ATOMO("CARDINAL"), 32, [0])
+        self.casa.set_wm_name("cxos-bandeja")  # fora da barra e do Alt+Tab (Janelas.qml)
         self.casa.map()
         self.janela.change_attributes(event_mask=X.StructureNotifyMask)
         self.janela.change_save_set(X.SetModeInsert)  # se esta ponte cair, a janela do programa não morre junto
@@ -117,7 +118,7 @@ class Icone:
         GLib.timeout_add(500, self.recolher)
 
     def recolher(self):
-        self.casa.configure(x=FORA, y=FORA)
+        self.casa.configure(x=0, y=0)
         d.flush()
         return False
 
