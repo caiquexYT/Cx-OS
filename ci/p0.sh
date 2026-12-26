@@ -59,6 +59,8 @@ confere "A-01: o ponteiro sobre a área de trabalho não tira o teclado da janel
 usar clicar 60 500; passo0; sleep 10; for k in d e f; do tecla "$k" 0.3; done; tecla ctrl-s 3
 passo0; esperar_linha FOCO2: 20
 confere "A-01: janela aberta depois de um clique na área de trabalho recebe o teclado" "$(linha FOCO2)" 'texto=def menu=0'
+passo0; esperar_linha LUGAR: 40
+confere "A-06: o programa reabre no lugar e no tamanho em que foi fechado" "$(linha LUGAR)" 'LUGAR: 120,140 600,640 '
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
 confere "M-10: cada parte muda, restaura e desfaz sem reabrir" "$(linha RESTAURAR)" 'ok=8 mesma_interface=sim'

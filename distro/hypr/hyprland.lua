@@ -95,6 +95,44 @@ hl.window_rule({ name = "cx-boas-vindas", match = { title = "^Boas-vindas$" }, m
 -- O instalador abre maximizado: em 900x600 a página de resumo escondia o botão Instalar.
 hl.window_rule({ name = "cx-instalador", match = { class = ".*calamares.*", title = ".*Cx OS.*" }, maximize = true })
 
+-- Cada app volta ao lugar e ao tamanho em que foi fechado (a janela principal; diálogos continuam no centro).
+local guardados = os.getenv("HOME") .. "/.local/state/cxos/janelas"
+local lugares = {}
+local anteriores = io.open(guardados)
+if anteriores then
+  for linha in anteriores:lines() do
+    local x, y, w, h, classe = linha:match("^(-?%d+) (-?%d+) (%d+) (%d+) (.+)$")
+    if classe then lugares[classe] = { x = tonumber(x), y = tonumber(y), w = tonumber(w), h = tonumber(h) } end
+  end
+  anteriores:close()
+end
+-- Flutuante, fora de tela cheia e a única do seu programa.
+local function principal(janela)
+  if not janela.floating or janela.fullscreen ~= 0 or janela.class == "" then return false end
+  for _, outra in ipairs(hl.get_windows()) do
+    if outra.address ~= janela.address and outra.class == janela.class then return false end
+  end
+  return true
+end
+hl.on("window.close", function(j)
+  if not principal(j) then return end
+  lugares[j.class] = { x = j.at.x, y = j.at.y, w = j.size.x, h = j.size.y }
+  local f = io.open(guardados, "w")
+  if not f then return end
+  for classe, l in pairs(lugares) do f:write(("%d %d %d %d %s\n"):format(l.x, l.y, l.w, l.h, classe)) end
+  f:close()
+end)
+hl.on("window.open", function(j)
+  local l, m = lugares[j.class], j.monitor
+  if not l or not m or not principal(j) then return end
+  -- Guardado num monitor que não está mais ali: fica no centro.
+  local x, y = l.x + l.w / 2 - m.x, l.y + l.h / 2 - m.y
+  if x < 0 or y < 0 or x > m.width / m.scale or y > m.height / m.scale then return end
+  local alvo = "address:" .. j.address
+  hl.dispatch(hl.dsp.window.resize({ x = l.w, y = l.h, window = alvo }))
+  hl.dispatch(hl.dsp.window.move({ x = l.x, y = l.y, window = alvo }))
+end)
+
 local maximizar = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 local minimizar = [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })']]
 

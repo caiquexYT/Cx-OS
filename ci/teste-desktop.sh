@@ -425,7 +425,12 @@ case $n in
   18) : >/tmp/foco.txt; abrir gnome-text-editor --new-window /tmp/foco.txt ;;
   19) echo "FOCO1: texto=$(tr -d '\n' </tmp/foco.txt) menu=$(hyprctl layers | grep -c cxos-menu) janela=$(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')" ;;
   20) : >/tmp/foco2.txt; abrir gnome-text-editor --new-window /tmp/foco2.txt ;;
-  21) echo "FOCO2: texto=$(tr -d '\n' </tmp/foco2.txt) menu=$(hyprctl layers | grep -c cxos-menu)"; fechar_tudo; rm -f /tmp/cx-p0 ;;
+  21) echo "FOCO2: texto=$(tr -d '\n' </tmp/foco2.txt) menu=$(hyprctl layers | grep -c cxos-menu)"; fechar_tudo ;;
+  22) # A-06: mudar de lugar e tamanho, fechar, abrir de novo
+    abrir gnome-calculator; sleep 6
+    hyprctl dispatch 'hl.dsp.window.resize({ x = 600, y = 640 })' >/dev/null; hyprctl dispatch 'hl.dsp.window.move({ x = 120, y = 140 })' >/dev/null; sleep 1
+    hyprctl dispatch 'hl.dsp.window.close()' >/dev/null; sleep 3; abrir gnome-calculator; sleep 6
+    echo "LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
