@@ -130,13 +130,15 @@ PanelWindow {
         onPressed: teclas.forceActiveFocus()
     }
 
-    // Por cima de tudo, só para notar o clique: deixa passar para o relógio, as notas e o resto.
-    MouseArea {
+    // Por cima de tudo, só para notar o clique, sem tomá-lo do relógio, das notas e do resto. Pede o teclado ao
+    // soltar: mudar o teclado da camada com o botão apertado interrompia o arrasto do relógio.
+    Item {
         anchors.fill: parent
         z: 100
-        onPressed: evento => {
-            papel.escutar();
-            evento.accepted = false;
+
+        PointHandler {
+            acceptedButtons: Qt.LeftButton
+            onActiveChanged: if (!active) papel.escutar()
         }
     }
 
