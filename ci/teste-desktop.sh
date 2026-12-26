@@ -430,7 +430,8 @@ case $n in
     abrir gnome-calculator; sleep 6
     hyprctl dispatch 'hl.dsp.window.resize({ x = 600, y = 640 })' >/dev/null; hyprctl dispatch 'hl.dsp.window.move({ x = 120, y = 140 })' >/dev/null; sleep 1
     hyprctl dispatch 'hl.dsp.window.close()' >/dev/null; sleep 3; abrir gnome-calculator; sleep 6
-    echo "LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo; rm -f /tmp/cx-p0 ;;
+    echo "LUGAR: $(hyprctl activewindow | awk '$1=="at:"||$1=="size:"{printf "%s ", $2}')"; fechar_tudo ;;
+  23) /usr/local/bin/cx-escalas; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
@@ -484,6 +485,27 @@ if [ -f /tmp/cx-escala ]; then s=1; rm /tmp/cx-escala; else s=1.5; touch /tmp/cx
 hyprctl eval "hl.monitor({ output = \"$nome\", mode = \"preferred\", position = \"auto\", scale = $s })"
 sleep 2; echo "ESCALA: $(hyprctl monitors | grep scale: | tr -d '\t' | tr '\n' ' ')"
 SH
+# M-19: a interface em 1080p, 1440p e 4K, com escala de 100 a 200%, numa tela virtual, com o menu aberto:
+# a tela inteira reduzida e um recorte no tamanho real (para ver se o texto fica nítido).
+cat > "$R/usr/local/bin/cx-escalas" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+hyprctl output create headless CX-E >/dev/null; sleep 2
+for r in 1920x1080 2560x1440 3840x2160; do for s in 1 1.25 1.5 2; do
+  hyprctl eval "hl.monitor({ output = \"CX-E\", mode = \"$r@60\", position = \"auto\", scale = $s })" >/dev/null; sleep 3
+  hyprctl dispatch 'hl.dsp.focus({ monitor = "CX-E" })' >/dev/null; sleep 1
+  hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; sleep 4
+  set -- $(hyprctl monitors | awk '/^Monitor CX-E /{f=1; next} f && / at /{split($1,m,/[x@]/); split($3,p,"x"); w=m[1]; h=m[2]; x=p[1]; y=p[2]} f && /scale:/{print w, h, x, y, $2; exit}')
+  echo "ESCALA $r $s: modo=$1x$2 escala_real=$5"
+  grim -o CX-E -t jpeg -q 55 -s "$(awk "BEGIN{print 960 * $5 / $1}")" /tmp/e.jpg
+  echo "--- BASE64 m19-$r-$(echo "$s" | tr -d .)"; base64 -w 120 /tmp/e.jpg; echo "--- FIM-BASE64"
+  grim -g "$(awk "BEGIN{printf \"%d,%d 480x270\", $3 + $1 / $5 / 2 - 240, $4 + $2 / $5 - 330}")" -t jpeg -q 80 -s "$5" /tmp/c.jpg
+  echo "--- BASE64 m19c-$r-$(echo "$s" | tr -d .)"; base64 -w 120 /tmp/c.jpg; echo "--- FIM-BASE64"
+  hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; sleep 1
+done; done
+hyprctl output remove CX-E >/dev/null; echo M19-FIM
+SH
+chmod 755 "$R/usr/local/bin/cx-escalas"
 cat > "$R/usr/local/bin/cx-duas" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
