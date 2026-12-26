@@ -288,22 +288,13 @@ chmod 755 "$R/usr/local/bin/cx-diag"
 cat > "$R/usr/local/bin/cx-provas" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
-cd /tmp; g="200,200 800x500"
-pactl load-module module-null-sink sink_name=prova >/dev/null
-setsid pacat --playback -d prova --raw --latency-msec=200 </dev/zero >/dev/null 2>&1 &
-sleep 1
-timeout -s INT 3 parecord -d prova.monitor /tmp/p.wav; echo "PROVA monitor-de-audio: bytes=$(stat -c %s /tmp/p.wav)"
-prova() { n=$1; shift; i=$(date +%s); timeout -s INT -k 12 8 wf-recorder "$@" -f /tmp/$n.mkv >/tmp/$n.log 2>&1; r=$?
-  echo "PROVA $n: saida=$r seg=$(($(date +%s) - i)) bytes=$(stat -c %s /tmp/$n.mkv 2>/dev/null) dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/$n.mkv 2>/dev/null)"; }
-a="--audio=prova.monitor --audio-backend=pulse -C aac"
-prova video -g "$g" -D -r 30
-prova audio -g "$g" -D -r 30 $a
-prova audio-sem-D -g "$g" -r 30 $a
-prova exato -g "$g" -D -r 30 $a -c libx264 -p preset=veryfast -p crf=23 -x yuv420p -F "scale=trunc(iw/2)*2:trunc(ih/2)*2"
-prova sem-filtro -g "$g" -D -r 30 $a -c libx264 -p preset=veryfast -p crf=23 -x yuv420p
-prova audio-monitor -o Virtual-1 -D -r 30 $a
-echo "PROVA gravar: $(/usr/lib/cxos/gravar iniciar -g "$g" && echo ok)"; sleep 8
-i=$(date +%s); s=$(/usr/lib/cxos/gravar parar); echo "PROVA gravar-parar: $? seg=$(($(date +%s) - i)) $s dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$s")"
+r=$XDG_RUNTIME_DIR/cxos-gravacao
+p=$(cat $r/pid 2>/dev/null)
+echo "PROVA $(date +%T) estado=$(/usr/lib/cxos/gravar estado) bytes=$(stat -c %s $r/parte-001.mkv 2>/dev/null) pid=$p"
+[ -n "$p" ] && for t in /proc/$p/task/*; do echo "PROVA thread $(cat $t/comm) $(cat $t/wchan) $(awk '{print $3}' $t/stat) cpu=$(awk '{print $14+$15}' $t/stat)"; done
+[ -n "$p" ] && tr '\0' '\n' </proc/$p/environ | grep -E "WAYLAND|XDG_RUNTIME|PULSE|PIPEWIRE|CXOS" | sed 's/^/PROVA env /'
+pactl list sink-inputs short | sed 's/^/PROVA entrada /'; pactl list source-outputs short | sed 's/^/PROVA saida /'
+hyprctl layers | grep -E "namespace" | sed 's/^/PROVA camada /'
 echo CX-PROVAS
 SH
 chmod 755 "$R/usr/local/bin/cx-provas"
