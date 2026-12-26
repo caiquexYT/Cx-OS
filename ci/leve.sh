@@ -148,6 +148,12 @@ tecla meta_l-shift-s 2; usar arrastar 200 200 800 600; sleep 3; foto 83-captura
 . "$AQUI/atalhos.sh"
 . "$AQUI/real.sh"
 . "$AQUI/captura.sh"
+# Suspender e voltar: o desktop continua e pede a senha. Fica por último: a placa virtual virtio não
+# volta a mostrar imagem depois (PROBLEMAS-CONHECIDOS) e as capturas seguintes sairiam pretas.
+tecla meta_l-ctrl-alt-v 15; monitor "system_wakeup"; sleep 30; foto 131-depois-de-suspender
+esperar '^ACORDOU:' 60 || true
+confere "suspender e voltar: o desktop continua" "$(grep '^ACORDOU:' "$S" | tail -1 | tr -d '\r')" 'qs=[1-9][0-9]* hypr=1'
+digitar teste123; tecla ret 5; foto 132-depois-de-destravar
 tecla meta_l-ctrl-alt-f 2
 esperar '^CX-FIM' 120 || falhou=1
 kill "$(cat "$M.pid")" || true
