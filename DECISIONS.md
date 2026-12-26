@@ -419,3 +419,32 @@ Ligado pelo menu "Voltar a uma cópia anterior", a raiz é um overlay e `snapper
 Sobre o que já havia na base: `grim` (fotos pelo wlr-screencopy), `wf-recorder` (vídeo pelo mesmo protocolo, áudio pelo PipeWire), `ffmpeg` (recorte, junção, exportação), `tesseract` (texto, local) e o servidor de notificações do próprio Cx OS. A escolha na tela, o editor e a pré-visualização são QML (`shell/cx/captura/`); os processos ficam em `/usr/bin/cxos-captura` e `/usr/lib/cxos/gravar`, que rodam sem a interface e foram testados numa sessão sem tela. Pausar encerra um trecho e continuar começa outro (o wf-recorder não pausa). Som do computador e microfone entram num destino virtual do PipeWire, o que permite desligar o microfone no meio. Codificação: VAAPI quando há placa, senão pelo processador. Sem o portal XDG: os dois programas usam o protocolo do compositor, que só programas já em execução na sessão alcançam. O `gpu-screen-recorder` ficou de fora: pede codificação por GPU e não dá para provar nada em máquina virtual.
 
 Limites: a janela é gravada pela área que ocupa (se ela se mover, o vídeo não acompanha); a seleção por retângulo não atravessa dois monitores (há "todos os monitores" para fotos); gravar por placa de vídeo, o microfone e dois monitores reais não têm prova.
+
+## D46. Lista mestre de 26/12 (IDs A/M/X/T/D/S)
+Substitui o "só backlog v1.x" do mesmo dia. Ordem P0, P1, P2; um item por commit com o ID; status FECHADO EM VM, FECHADO EM HARDWARE, PENDENTE DE HARDWARE, ABERTO ou FORA DO ESCOPO, só com evidência. A imagem 1.0-teste1 (commit 5a183c6f) fica como está; o que muda vai num build novo. Situação item a item: `docs/AUDITORIA-LISTA.md`.
+
+## D47. Bandeja de programas do Windows (A-08)
+Wine e Bottles usam a bandeja antiga do X (XEmbed); a barra mostra StatusNotifierItem. Opções: `xembedsniproxy` (só vem no `plasma-workspace` do Arch, centenas de MB de KDE); `xembsni` (Rust, sem versão publicada, dependências baixadas na compilação); `wine-sni-bridge` (Python de terceiro, consulta o X 20 vezes por segundo); ponte própria. Escolha: ponte própria, `cxos-bandeja-x11`, orientada a eventos (0 acordadas em repouso, ~22 MB), que só roda quando há Wine ou Bottles. Custo: ~200 linhas para manter. Teste sem desktop: `ci/bandeja-x11-teste.py`.
+
+## D48. Reparo de inicialização (A-17, D-04)
+`cxos-reparar` na sessão do pendrive: acha a raiz do Cx OS (btrfs `@` ou ext4), reinstala o GRUB (UEFI ou BIOS), regrava o kernel sem buracos (D40), refaz o initramfs se faltar e o menu. Botão "Reparar inicialização" ao lado de "Instalar". Sem terminal.
+
+## D49. Controles de janela (X-03)
+O hyprbars não muda a cor com o ponteiro. Segundo patch sobre o commit fixado (`distro/patches/hyprbars-vermelho.patch`): `hover_color` por botão. Custo: mais um patch para revisar a cada Hyprland novo.
+
+## D50. Efeitos de fábrica (T-01)
+Sombra, transparência e desfoque desligados de fábrica; disponíveis com o custo avisado. **Pendente do dono:** as ondas animadas do papel de parede são uma animação em loop, que T-01 manda desligar, mas em 25/12 ele pediu "manter animado". Nada mudou; a medição de repouso (M-02) traz os números para ele decidir. A animação já para na bateria, sem placa 3D, com janelas na tela, com "reduzir movimento" e com o computador parado.
+
+## D51. Premissas da lista que não batem
+- O instalado é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia vai no sistema. A-07, A-24, A-27, M-11 (decidido: reescrito) e T-04 tratam de coisas que não existem.
+- X-04: o fundo escuro já não é preto puro (`#0b0c0f`), e não há cor dinâmica do Material para virar opção.
+- A-10/A-11: só fazem sentido com o driver da NVIDIA instalado (D19); vêm com o D-12.
+
+## D52. Versões e atualização (A-20, A-22)
+O pacote da ISO passa a ser `0.1.0.r<commits>`, como o publicado: antes saía `0.1.0-1`, abaixo do repositório, e a primeira atualização voltaria a interface para o código antigo. A cada versão nova, `cxos-migrar` (ao entrar) guarda `~/.config/hypr`, junta `~/.config/caelestia` em `~/.config/cxos` e escreve `~/.local/state/cxos/migracao.txt` (botão em Ajustes > Atualizações). Versão do Hyprland fixada no pacote (0.57.2).
+
+## D53. Relógio no dual boot (M-21)
+Com Windows no computador, o relógio da placa-mãe fica na hora local (o que o Windows usa). Alternativa descartada: mudar o Windows para UTC (mexe no Windows).
+
+## D54. Estado de fábrica (M-26)
+A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpeza automática não apaga. "Restaurar como saiu da instalação" volta o sistema a ela; os arquivos pessoais ficam, contas e programas instalados depois saem.
