@@ -56,6 +56,7 @@ hl.bind("SUPER + CTRL + ALT + 8", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxo
 hl.bind("SUPER + CTRL + ALT + 9", hl.dsp.exec_cmd("/usr/local/bin/cx-escala"))
 hl.bind("SUPER + CTRL + ALT + 0", hl.dsp.exec_cmd("/usr/local/bin/cx-duas"))
 hl.bind("SUPER + CTRL + ALT + comma", hl.dsp.exec_cmd("/usr/local/bin/cx-diag"))
+hl.bind("SUPER + CTRL + ALT + period", hl.dsp.exec_cmd("/usr/local/bin/cx-provas"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"
@@ -284,6 +285,25 @@ hyprctl monitors | grep -E "^Monitor|dpms"
 echo CX-DIAG
 SH
 chmod 755 "$R/usr/local/bin/cx-diag"
+cat > "$R/usr/local/bin/cx-provas" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+cd /tmp; g="200,200 800x500"
+prova() { n=$1; shift; timeout -s INT -k 4 8 wf-recorder "$@" -f /tmp/$n.mkv >/tmp/$n.log 2>&1; r=$?
+  echo "PROVA $n: saida=$r bytes=$(stat -c %s /tmp/$n.mkv 2>/dev/null) quadros=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 /tmp/$n.mkv 2>/dev/null)"; grep -iE "error|fail|warn|csp" /tmp/$n.log | head -3; }
+grim -g "$g" /tmp/g.png; echo "PROVA grim: $? $(stat -c %s /tmp/g.png)"
+prova monitor-D -o Virtual-1 -D
+prova regiao-D -g "$g" -D
+prova regiao -g "$g"
+prova regiao-D-r30 -g "$g" -D -r 30
+prova regiao-x264 -g "$g" -D -r 30 -c libx264 -x yuv420p
+( for i in $(seq 40); do hyprctl notify 1 300 0 x >/dev/null; sleep 0.25; done ) &
+prova regiao-D-com-mudanca -g "$g" -D -r 30
+wait
+wf-recorder --help 2>&1 | grep -E "damage|-D|overwrite"
+echo CX-PROVAS
+SH
+chmod 755 "$R/usr/local/bin/cx-provas"
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1

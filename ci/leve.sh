@@ -9,7 +9,7 @@ AQUI=$(dirname "$(realpath "$0")")
 truncate -s 64M /tmp/cx-pen.img; mkfs.vfat -n PENDRIVE /tmp/cx-pen.img >/dev/null # o pendrive do ci/real.sh
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0" \
-  -drive "file=$D/root.img,format=raw,if=virtio" -machine q35 -vga none -device virtio-gpu-pci,xres=1920,yres=1080,x-pcie-pm-no-soft-reset=on \
+  -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device "${GPU:-virtio-gpu-pci,xres=1920,yres=1080}" \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
   -device virtio-tablet-pci -device qemu-xhci,id=xhci -qmp "unix:$Q,server,nowait" \
   -audiodev wav,id=som,path=/tmp/cx-som.wav -device intel-hda -device hda-duplex,audiodev=som \

@@ -25,6 +25,12 @@ jobs:
   desktop:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        gpu: ['virtio-gpu-pci,xres=1920,yres=1080', 'qxl-vga,xres=1920,yres=1080,vgamem_mb=64']
+    env:
+      GPU: ${{ matrix.gpu }}
     steps:
       - uses: actions/checkout@v4
       - name: Liberar KVM
@@ -42,8 +48,3 @@ jobs:
           sudo chown -R "$USER" out
       - name: Usar o desktop pelo teclado e mouse e capturar
         run: bash ci/leve.sh out/leve
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop
-          path: out/leve/resultado
