@@ -27,6 +27,7 @@
 | Mudar a escala da tela | Ajustes > Tela | testado em 150% |
 | Segundo monitor | liga sozinho; Ajustes > Tela | testado com monitor virtual |
 | Pendrive | abre no gerenciador de arquivos | testado |
+| Trazer arquivos do Windows | Ajustes > Armazenamento > Copiar (as senhas salvas e o Wi-Fi não vêm) | em teste |
 | Impressora de rede | aparece sozinha | testado com impressora simulada; de verdade só no PC |
 | Instalar programas | Loja (Flathub) | existe, sem teste de instalação |
 | Programas .exe | o Cx OS explica os limites e oferece o Bottles | existe, sem teste com programas reais |

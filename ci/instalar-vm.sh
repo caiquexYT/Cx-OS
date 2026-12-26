@@ -210,6 +210,7 @@ if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
   # A placa-mãe da VM não tem a entrada do Windows: cria, sem mudar a ordem (o Cx OS continua o primeiro).
   s_ "s efibootmgr -q -C -d /dev/vda -p 1 -L 'Windows Boot Manager' -l '\\EFI\\Microsoft\\Boot\\bootmgfw.efi'" \
     '/usr/lib/cxos/windows' 'timedatectl show -p LocalRTC | grep -x LocalRTC=yes && echo "PASSOU M-21: relógio em hora local ao lado do Windows" || echo "ERRO M-21: relógio não está em hora local"' \
+    's /usr/lib/cxos/importar-windows' 'grep -x "documento importante" ~/Windows/ana/Documents/importante.txt && echo "PASSOU D-06: arquivos do Windows copiados" || echo "ERRO D-06"' \
     's systemctl reboot' || true
   sleep 75; digitar "$SENHA"; tecla ret 30
   tecla meta_l-x 5;                   foto 34-menu-com-windows

@@ -1,0 +1,27 @@
+#!/bin/sh
+# D-06: copia Documentos, Imagens, Downloads, Área de Trabalho, Músicas e Vídeos das contas do Windows para
+# ~/Windows/<conta> de quem pediu. O disco do Windows é montado só para leitura e a cópia é feita como a
+# própria pessoa (o administrador não escreve na pasta dela). Nada no Windows muda.
+set -eu
+uid=${PKEXEC_UID:-${SUDO_UID:?use o botão em Ajustes}}
+pessoa=$(id -un "$uid")
+destino="$(getent passwd "$uid" | cut -d: -f6)/Windows"
+m=$(mktemp -d); chmod 755 "$m"
+trap 'umount "$m" 2>/dev/null || true; rmdir "$m"' EXIT
+achou=0
+for d in $(lsblk -rpno NAME,FSTYPE | awk '$2 == "ntfs" { print $1 }'); do
+  mount -t ntfs3 -o "ro,uid=$uid" "$d" "$m" 2>/dev/null || mount -t ntfs-3g -o "ro,uid=$uid" "$d" "$m" 2>/dev/null || continue
+  for conta in "$m"/Users/*/; do
+    nome=$(basename "$conta")
+    case $nome in '*' | Public | Default | "Default User" | "All Users") continue ;; esac
+    for pasta in Documents Pictures Downloads Desktop Music Videos; do
+      [ -d "$conta$pasta" ] || continue
+      achou=1
+      runuser -u "$pessoa" -- mkdir -p "$destino/$nome"
+      runuser -u "$pessoa" -- cp -R --update=none --no-preserve=mode "$conta$pasta" "$destino/$nome/"
+    done
+  done
+  umount "$m"
+done
+[ "$achou" = 1 ] || { echo "Nenhuma pasta do Windows encontrada (com o BitLocker ligado, o Cx OS não lê o disco)." >&2; exit 2; }
+echo "Copiado para $destino"

@@ -55,6 +55,22 @@ Pagina {
         }
     }
 
+    Acionar {
+        id: importar
+    }
+
+    Linha {
+        nome: qsTr("Trazer arquivos do Windows")
+        detalhe: importar.running ? qsTr("Copiando… pode demorar.") : importar.resultado === "" ? qsTr("Copia Documentos, Imagens, Downloads e outras pastas do Windows deste computador para a pasta Windows. O Windows não é alterado.") : importar.falhou ? qsTr("Não copiou. O Windows precisa estar neste computador, sem BitLocker, e deve haver espaço livre.") : qsTr("Copiado para a pasta Windows.")
+        alerta: importar.falhou
+
+        Acao {
+            text: qsTr("Copiar")
+            enabled: !importar.running
+            onClicked: importar.rodar(["pkexec", "/usr/lib/cxos/importar-windows"])
+        }
+    }
+
     Repeater {
         model: pastas.texto ? pastas.texto.split("\n").map(l => l.split("\t")) : []
 
