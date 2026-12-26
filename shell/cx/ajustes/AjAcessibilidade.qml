@@ -60,4 +60,24 @@ Pagina {
         nome: qsTr("Lupa")
         detalhe: qsTr("Super com = aumenta, Super com - diminui e Super com 0 volta ao normal.")
     }
+
+    Linha {
+        nome: qsTr("Restaurar a acessibilidade")
+
+        Acao {
+            text: qsTr("Desfazer")
+            enabled: Preferencias.anterior !== null
+            onClicked: Preferencias.desfazer()
+        }
+
+        Acao {
+            text: qsTr("Restaurar")
+            onClicked: {
+                Preferencias.anterior = Preferencias.atuais(Preferencias.acessibilidade);
+                for (const c of Preferencias.acessibilidade)
+                    Preferencias[c] = Preferencias.fabrica[c];
+                Preferencias.aplicarAcessibilidade();
+            }
+        }
+    }
 }

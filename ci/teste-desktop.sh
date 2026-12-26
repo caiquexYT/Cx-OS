@@ -49,6 +49,7 @@ hl.bind("SUPER + CTRL + ALT + 1", hl.dsp.exec_cmd("/usr/local/bin/cx-cap"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + J", hl.dsp.exec_cmd("/usr/local/bin/cx-janelas"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + K", hl.dsp.exec_cmd("/usr/local/bin/cx-p0"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ativa"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-restaurar"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -409,6 +410,34 @@ case $n in
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
+# M-10: cada parte do visual muda, volta à fábrica e o "desfazer" devolve, sem reabrir a interface.
+cat > "$R/usr/local/bin/cx-restaurar" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+q() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia "$@" >/dev/null; sleep 1; }
+tem() { tr -d '\n ' <"$HOME/.config/cxos/ajustes.json" | grep -qF "\"$1\":$2"; }
+pid=$(pgrep -x qs; pgrep -x quickshell)
+ok=0; falhas=
+while read -r parte chave novo fabrica; do
+  q mudar "$chave" "$novo"; a=nao; tem "$chave" "$novo" && a=sim
+  q restaurar "$parte";     b=nao; tem "$chave" "$fabrica" && b=sim
+  q desfazer;               c=nao; tem "$chave" "$novo" && c=sim
+  q restaurar "$parte"
+  if [ "$a$b$c" = simsimsim ]; then ok=$((ok + 1)); else falhas="$falhas $parte:$a-$b-$c"; fi
+done <<'LISTA'
+cores destaque "#3a6ea8" "#2b2d31"
+fundo corFundo "#808080" ""
+relogio relogioSegundos true false
+widgets mostrarNotas true false
+bloqueio bloqueioData false true
+barra barraCentro false true
+janelas cantos "quadrado" "padrao"
+letras cursorTamanho 32 24
+LISTA
+mesmo=nao; [ "$pid" = "$(pgrep -x qs; pgrep -x quickshell)" ] && mesmo=sim
+echo "RESTAURAR: ok=$ok mesma_interface=$mesmo falhas=$falhas"
+SH
+chmod 755 "$R/usr/local/bin/cx-restaurar"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh

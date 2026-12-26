@@ -645,6 +645,22 @@ Scope {
                             }
                         }
                     }
+
+                    RowLayout {
+                        Layout.alignment: Qt.AlignRight
+                        spacing: 8
+
+                        Acao {
+                            text: qsTr("Desfazer")
+                            enabled: Preferencias.anterior !== null
+                            onClicked: Preferencias.desfazer()
+                        }
+
+                        Acao {
+                            text: qsTr("Restaurar esta parte")
+                            onClicked: Preferencias.restaurarParte(modelos.aba)
+                        }
+                    }
                 }
             }
 

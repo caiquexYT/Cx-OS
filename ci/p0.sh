@@ -44,3 +44,6 @@ usar mover 960 500; foto 164-fechar-sem-ponteiro
 cor2=$(convert "$R/164-fechar-sem-ponteiro.png" -format "%[fx:int(255*p{$fx,$((fy - 7))}.r)] %[fx:int(255*p{$fx,$((fy - 7))}.g)]" info:)
 confere "X-03: o fechar fica vermelho só com o ponteiro em cima" "com=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor") sem=$(awk '{print ($1 > 150 && $2 < 90) ? "vermelho" : "outro"}' <<<"$cor2") $cor | $cor2" 'com=vermelho sem=outro'
 passo0; sleep 5
+
+tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
+confere "M-10: cada parte muda, restaura e desfaz sem reabrir" "$(linha RESTAURAR)" 'ok=8 mesma_interface=sim'

@@ -66,6 +66,22 @@ Pagina {
         onMudou: v => Preferencias.mostrarRecentes = v
     }
 
+    Linha {
+        nome: qsTr("Restaurar a barra e o menu")
+        detalhe: qsTr("Os apps fixados não mudam.")
+
+        Acao {
+            text: qsTr("Desfazer")
+            enabled: Preferencias.anterior !== null
+            onClicked: Preferencias.desfazer()
+        }
+
+        Acao {
+            text: qsTr("Restaurar")
+            onClicked: Preferencias.restaurarParte("barra")
+        }
+    }
+
     Secao {
         text: qsTr("Apps fixados na barra")
     }

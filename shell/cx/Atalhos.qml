@@ -109,6 +109,33 @@ Scope {
         target: "modelos"
     }
 
+    IpcHandler {
+        function mudar(chave: string, valor: string): void {
+            let v;
+            try {
+                v = JSON.parse(valor);
+            } catch (e) {
+                return;
+            }
+            if (!Preferencias.valorValido(chave, v))
+                return;
+            Preferencias.anterior = Preferencias.atuais([chave]);
+            Preferencias[chave] = v;
+            Preferencias.aplicarTema();
+            Preferencias.aplicarAcessibilidade();
+        }
+
+        function restaurar(parte: string): void {
+            Preferencias.restaurarParte(parte);
+        }
+
+        function desfazer(): void {
+            Preferencias.desfazer();
+        }
+
+        target: "aparencia"
+    }
+
     GlobalShortcut {
         appid: "cxos"
         name: "diaHora"

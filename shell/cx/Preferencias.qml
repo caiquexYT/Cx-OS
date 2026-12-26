@@ -39,8 +39,7 @@ Singleton {
     property alias relogioTravado: dados.relogioTravado
 
     function restaurarRelogio() {
-        for (const c of ["mostrarDiaHora", "relogioDia", "relogioData", "relogioHora", "relogioSegundos", "relogio12h", "relogioEstilo", "relogioTamanho", "relogioOpacidade", "relogioSombra", "relogioX", "relogioY", "relogioTravado", "corTexto"])
-            root[c] = fabrica[c];
+        restaurarParte("relogio");
     }
     property alias material: dados.material // "solido", "tingido" ou "vidro"
     property alias movimento: dados.movimento // "normal", "reduzido" ou "nenhum"
@@ -192,6 +191,36 @@ Singleton {
         return v >= r.de && v <= r.ate;
     }
 
+    // Cada parte do editor de modelos (e dos Ajustes) volta sozinha ao valor de fábrica.
+    readonly property var partes: ({
+            cores: ["tema", "destaque", "altoContraste"],
+            fundo: ["papel", "corFundo", "animarFundo"],
+            relogio: ["mostrarDiaHora", "relogioDia", "relogioData", "relogioHora", "relogioSegundos", "relogio12h", "relogioEstilo", "relogioTamanho", "relogioOpacidade", "relogioSombra", "relogioX", "relogioY", "relogioTravado", "corTexto"],
+            widgets: ["mostrarNotas", "mostrarUso", "notasX", "notasY", "usoX", "usoY"],
+            bloqueio: ["bloqueioFundo", "bloqueioData", "bloqueioAvatar", "bloqueioRelogio"],
+            barra: ["barraTopo", "barraCentro", "barraAltura", "iconeTamanho", "mostrarPesquisa", "mostrarData", "segundos", "ocultarBarra", "mostrarRecentes", "avisoSegundos"],
+            janelas: ["cantos", "sombras", "material", "opacidadeVidro", "opacidadeJanelas", "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "movimento", "densidade"],
+            letras: ["fonte", "textoEscala", "cursorTamanho"]
+        })
+
+    function atuais(chaves) {
+        const v = {};
+        for (const c of chaves)
+            v[c] = root[c];
+        return v;
+    }
+
+    function restaurarParte(nome) {
+        const chaves = partes[nome];
+        if (!chaves)
+            return;
+        anterior = atuais(chaves);
+        for (const c of chaves)
+            root[c] = fabrica[c];
+        aplicarTema();
+        aplicarAcessibilidade();
+    }
+
     function aparenciaAtual() {
         const atual = {};
         for (const c of Object.keys(aparenciaPadrao))
@@ -209,9 +238,18 @@ Singleton {
         aplicarAcessibilidade();
     }
 
+    // Volta o que a última mudança (aparência ou parte) tinha antes; apertar de novo refaz.
     function desfazer() {
-        if (anterior)
-            aplicarAparencia(anterior);
+        const v = anterior;
+        if (!v)
+            return;
+        anterior = atuais(Object.keys(v));
+        for (const c in v) {
+            if (valorValido(c, v[c]))
+                root[c] = v[c];
+        }
+        aplicarTema();
+        aplicarAcessibilidade();
     }
 
     // Escuro e Claro não mexem no que é acessibilidade: letra grande continua grande.
