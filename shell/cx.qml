@@ -49,6 +49,8 @@ ShellRoot {
         interval: 4000
         onTriggered: {
             Quickshell.execDetached(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]);
+            // Disco quase cheio: avisa ao entrar (uma conferência só, sem ficar olhando).
+            Quickshell.execDetached(["sh", "-c", "u=$(df --output=pcent / | tail -1 | tr -dc 0-9); [ \"${u:-0}\" -lt 95 ] || notify-send -a 'Cx OS' -u critical 'Disco quase cheio' 'Apague arquivos ou programas para o computador não travar.'"]);
             for (const id of Preferencias.inicio)
                 DesktopEntries.byId(id)?.execute();
         }

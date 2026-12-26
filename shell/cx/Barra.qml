@@ -265,7 +265,13 @@ PanelWindow {
 
         Botao {
             visible: barra.bateria?.isLaptopBattery ?? false
-            simbolo: "battery_full"
+            // O desenho acompanha a carga e mostra quando está carregando.
+            simbolo: {
+                const p = barra.bateria?.percentage ?? 1;
+                if (!UPower.onBattery)
+                    return "battery_charging_full";
+                return p <= 0.15 ? "battery_alert" : p <= 0.35 ? "battery_2_bar" : p <= 0.65 ? "battery_4_bar" : p <= 0.9 ? "battery_5_bar" : "battery_full";
+            }
             rotulo: `${Math.round((barra.bateria?.percentage ?? 0) * 100)}%`
             nome: qsTr("Bateria %1").arg(rotulo)
             onClicado: barra.rapidas.alternar()
