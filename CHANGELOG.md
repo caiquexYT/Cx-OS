@@ -2,6 +2,13 @@
 
 ## 0.1.0 (em desenvolvimento)
 
+**Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel.
+
+- Trocar entre programas com Alt+Tab, monitor que sai e volta, tela cheia e foco: corrigidos e testados.
+- Trazer arquivos e favoritos do Windows, voltar ao Windows (remover o Cx OS) e reparar a inicialização.
+- Botão para o driver oficial da NVIDIA; aviso de disco com defeito; texto dos apps até 200%.
+- Janelas flutuantes lembram o lugar; Super+Alt+E troca o modo de energia.
+- Papéis de parede novos e tela "O que é normal" nas boas-vindas.
 - Visual preto e minimalista com o símbolo Órbita; o tema claro continua nos Ajustes.
 - Fundo de ondas animado, quase preto, com o dia e a hora à parte; o botão direito neles abre as opções.
 - Widgets Notas e Uso do computador na área de trabalho e opções da tela de bloqueio.
