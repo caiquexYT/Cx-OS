@@ -257,16 +257,17 @@ cat > "$R/usr/local/bin/cx-cap" <<'SH'
 #!/bin/sh
 f="$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela"; v="$(xdg-user-dir VIDEOS)/Cx OS/Gravações de tela"
 ultimo=$(ls -t "$v"/*.mp4 2>/dev/null | head -1)
-dur= som= vol=
+dur= som= vol= luz=
 if [ -n "$ultimo" ]; then
   dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$ultimo" | cut -d. -f1)
   som=$(ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$ultimo" | tr '\n' ',')
   vol=$(ffmpeg -hide_banner -nostdin -i "$ultimo" -vn -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-\?[0-9]*\).*/\1/p')
+  luz=$(ffmpeg -v error -nostdin -ss 1 -i "$ultimo" -an -frames:v 1 -vf signalstats,metadata=print:file=- -f null - 2>/dev/null | sed -n 's/.*signalstats.YMAX=//p' | head -1)
 fi
 camadas=$(hyprctl layers | grep -o 'namespace: [a-z-]*' | awk '{print $2}' | sort -u | tr '\n' ' ')
 foto=$(ls -t "$f"/* 2>/dev/null | head -1)
 dim=$([ -n "$foto" ] && ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$foto")
-echo "cap: dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
+echo "cap: luz=$luz dim=$dim selecoes=$(hyprctl layers | grep -c 'namespace: cxos-selecao') fotos=$(ls "$f" 2>/dev/null | wc -l) videos=$(ls "$v"/*.mp4 2>/dev/null | wc -l) dur=$dur som=$som vol=$vol gravar=$(/usr/lib/cxos/gravar estado | tr ' ' '_') clip=$(wl-paste --list-types 2>/dev/null | head -2 | tr '\n' ',') camadas=$camadas" >/dev/ttyS0
 SH
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'

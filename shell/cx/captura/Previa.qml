@@ -88,6 +88,11 @@ LazyLoader {
                 volume: volume.value
             }
             autoPlay: true
+            // No fim, volta ao primeiro quadro parado (sem isto a prévia fica preta).
+            onMediaStatusChanged: if (mediaStatus === MediaPlayer.EndOfMedia) {
+                video.pause();
+                video.position = 0;
+            }
         }
 
         ColumnLayout {
