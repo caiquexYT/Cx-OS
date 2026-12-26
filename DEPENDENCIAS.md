@@ -1,44 +1,52 @@
-# Cx OS: dependências do shell, com justificativa (F0)
+# Dependências e serviços, com o motivo de cada um
 
-Base: release v2.6.0. Fontes: README, `CMakeLists.txt`, `nix/default.nix` e os comandos chamados no QML. "Fica" ainda precisa passar pela medição da F2.
+Atualizado em 26/12/2026, pelo que o Cx OS instala hoje (`distro/pkg/cxos-desktop/PKGBUILD` e `distro/apps.txt`). Fish, ddcutil, swappy, aubio, cava e as fontes do shell de origem não são instalados.
 
-## Execução
+## Do pacote do Cx OS
 
-| Dependência | Para que o original usa | Cx |
-|---|---|---|
-| quickshell | base do shell | fica (oficial, D5) |
-| hyprland | compositor | fica (D4) |
-| qt6-base, -declarative, -svg, -wayland, -imageformats | interface | fica |
-| qt6-multimedia | som e vídeo na interface | fica até provar que sai |
-| pipewire, wireplumber | áudio | fica |
-| networkmanager | rede, via `nmcli` | fica |
-| brightnessctl | brilho de notebook | fica |
-| ddcutil | brilho de monitor externo | fica, opcional |
-| power-profiles-daemon, upower | energia e bateria | fica |
-| wl-clipboard | copiar | fica |
-| libqalculate | calculadora no menu | fica |
-| swappy | anotar capturas | fica |
-| libnotify (`notify-send`) | avisos do próprio shell | fica |
-| libxml2 (`xmllint`) | lista de layouts de teclado | fica |
-| sh, bash | scripts | fica |
-| fish | abrir a calculadora no terminal; compilar traduções | sai |
-| aubio | detectar batida da música | sai |
-| libcava (só no AUR) | visualizador de áudio | sai |
-| qt6-m3shapes (só no AUR) | formas decorativas | sai |
-| lm_sensors | painel de temperatura | sai com o painel |
-| caelestia-cli (Python, Pillow, materialyoucolor) | cores, papel de parede, captura | trocar por um `cxos` pequeno (D16) |
-| material-symbols | ícones | fica (D10) |
-| Rubik, Cascadia Code Nerd, Google Sans Flex | fontes | sai (D9) |
-| asdbctl, warp-cli, netbird, tailscale, wg-quick | monitor Apple e VPNs | sai |
+| Pacote | Para quê |
+|---|---|
+| hyprland, quickshell | janelas e interface |
+| qt6-base, -declarative, -svg, -wayland, -imageformats, -multimedia | a interface (imagens, vídeo da pré-visualização) |
+| mesa | vídeo |
+| pipewire, wireplumber, pipewire-pulse, pipewire-alsa | som |
+| networkmanager, bluez | rede e Bluetooth |
+| upower, power-profiles-daemon, brightnessctl | bateria, modos de energia, brilho |
+| hypridle | apagar a tela, bloquear e suspender sozinho |
+| polkit, greetd | senha de administrador e tela de entrada |
+| xkeyboard-config | teclados |
+| pacman-contrib | procurar atualizações sem instalar |
+| pciutils | relatório "Este computador" |
+| zram-generator | memória comprimida |
+| cliphist, wl-clipboard, xdg-user-dirs, libnotify | histórico de copiar, pastas da pessoa, avisos |
+| grim, wf-recorder, ffmpeg, libpulse | capturas e gravação (e desfocar o fundo do bloqueio) |
+| tesseract (por, eng) | copiar texto de imagens, no próprio computador |
+| btrfs-progs, snapper, snap-pac, grub-btrfs, inotify-tools | cópias do sistema antes de cada mudança |
+| cups-filters, avahi, nss-mdns, ipp-usb | impressoras de rede e USB sem driver |
+| orca, espeak-ng | leitor de tela |
+| nftables | firewall |
+| ntfs-3g, os-prober, efibootmgr | discos do Windows e Windows no menu de boot |
+| ttf-material-symbols-variable, inter-font, noto-fonts, noto-fonts-emoji | símbolos e letras |
+| adwaita-icon-theme, papirus-icon-theme | ícones dos programas |
+| xdg-desktop-portal-hyprland, -gtk | captura de tela pelos programas, abrir arquivos |
+| fwupd | firmware de dock, SSD e sensores, quando pedido |
+| python, python-gobject, python-xlib | ícones de bandeja de programas do Windows (só roda se houver Wine ou Bottles) |
 
-## Só para compilar
+## Programas que vêm instalados
+Firefox, LibreOffice, Arquivos (Nautilus), Editor de texto, Terminal (foot), Fotos (Loupe), Papers (PDF), Calculadora, mpv (vídeo e música), File Roller e 7zip (arquivos compactados), Loja (GNOME Software e Flatpak), CUPS e gerenciador de impressoras, Monitor do sistema, Caracteres, luz noturna (hyprsunset), acesso a celular, câmera, iPhone e pastas do Windows na rede (gvfs, usbmuxd) e as fontes com as medidas de Arial, Times, Calibri e Cambria.
 
-cmake, ninja, qt6-shadertools, gettext.
+## Serviços ligados no sistema instalado
+Vistos rodando na máquina virtual (instalação em disco vazio, 26/12/2026).
 
-## Do CLI e dos dotfiles (não entram, D16)
+| Serviço | Para quê |
+|---|---|
+| NetworkManager | rede |
+| dbus-broker, systemd-logind, systemd-journald, systemd-udevd, systemd-userdbd | base do sistema |
+| polkit | pedir senha para mudanças |
+| greetd | tela de entrada |
+| upower, power-profiles-daemon | bateria e modos de energia |
+| systemd-timesyncd | acertar o relógio |
+| avahi-daemon | achar impressoras na rede (não anuncia o computador) |
+| grub-btrfsd | pôr as cópias do sistema no menu de boot |
 
-python-pillow, python-materialyoucolor, dart-sass, grim, slurp, cliphist, fuzzel, gpu-screen-recorder, ffmpeg, ydotool, hyprpicker, trash-cli, polkit-gnome, papirus, starship, btop, fastfetch.
-
-## Acrescentados pelo Cx
-
-hyprbars (compilado com o Hyprland), greetd, nftables, xdg-desktop-portal-hyprland e -gtk, gnome-keyring, bluez, cups, calamares (compilado pelo Cx, só na ISO) e os aplicativos da D21.
+O Bluetooth só sobe quando há placa (a máquina virtual não tem), e o CUPS quando alguém vai imprimir.
