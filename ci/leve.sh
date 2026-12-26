@@ -114,7 +114,7 @@ tecla meta_l-ctrl-alt-k 6;                 foto 63-senha-admin
 tecla esc 3; tecla alt-f4 3
 tecla meta_l-ctrl-alt-w 6;                 foto 64-boas-vindas
 # "Próximo" fica no canto de baixo, à direita: passa por todos os passos.
-janela; for p in 2 3 4 5 6; do usar clicar "$((X + W - 54))" "$((Y + H - 28))"; sleep 3; foto "64-boas-vindas-$p"; done
+janela; for p in 2 3 4 5 6 7; do usar clicar "$((X + W - 54))" "$((Y + H - 28))"; sleep 3; foto "64-boas-vindas-$p"; done
 tecla alt-f4 4
 
 # Os dez apps: abre pelo menu, espera, captura, fecha e anota o que ficou aberto.

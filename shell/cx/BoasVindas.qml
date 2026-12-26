@@ -88,7 +88,7 @@ Scope {
             id: tela
 
             // Uma pergunta por tela.
-            readonly property var passos: [teclado, idioma, rede, aparencia, atualizacoes, privacidade]
+            readonly property var passos: [teclado, idioma, rede, aparencia, atualizacoes, normal, privacidade]
 
             title: qsTr("Boas-vindas")
             implicitWidth: 760
@@ -179,6 +179,34 @@ Scope {
                 }
             }
             Component { id: atualizacoes; AjAtualizacoes {} }
+
+            Component {
+                id: normal
+
+                Pagina {
+                    titulo: qsTr("O que é normal")
+
+                    Linha {
+                        nome: qsTr("A primeira vez demora mais")
+                        detalhe: qsTr("Ao abrir a Loja ou um programa pela primeira vez, o computador ainda está preparando coisas.")
+                    }
+
+                    Linha {
+                        nome: qsTr("A tela pode piscar")
+                        detalhe: qsTr("Ao ligar um monitor ou mudar o tamanho das coisas, a tela pode ficar preta por um instante.")
+                    }
+
+                    Linha {
+                        nome: qsTr("Nada se atualiza sozinho")
+                        detalhe: qsTr("As atualizações esperam você em Ajustes > Atualizações. Salve o que estiver fazendo antes.")
+                    }
+
+                    Linha {
+                        nome: qsTr("Dá para voltar atrás")
+                        detalhe: qsTr("Se algo ficar ruim depois de atualizar, volte em Ajustes > Atualizações ou pelo menu que aparece ao ligar.")
+                    }
+                }
+            }
 
             Component {
                 id: privacidade
