@@ -44,13 +44,14 @@ hl.bind("SUPER + CTRL + ALT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-impressora"
 hl.bind("SUPER + CTRL + ALT + N", hl.dsp.exec_cmd("/usr/local/bin/cx-wifi"))
 hl.bind("SUPER + CTRL + ALT + V", hl.dsp.exec_cmd("/usr/local/bin/cx-suspender"))
 hl.bind("SUPER + CTRL + ALT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-arquivos"))
-hl.bind("SUPER + CTRL + ALT + F1", hl.dsp.exec_cmd("/usr/local/bin/cx-cap"))
-hl.bind("SUPER + CTRL + ALT + F2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
-hl.bind("SUPER + CTRL + ALT + F3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
-hl.bind("SUPER + CTRL + ALT + F4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
-hl.bind("SUPER + CTRL + ALT + F5", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo-cap"))
-hl.bind("SUPER + CTRL + ALT + F6", hl.dsp.exec_cmd("/usr/local/bin/cx-ocr"))
-hl.bind("SUPER + CTRL + ALT + F7", hl.dsp.exec_cmd("/usr/local/bin/cx-rede"))
+-- Números e não F1..F7: Ctrl+Alt+F troca de terminal virtual e tira a sessão da tela.
+hl.bind("SUPER + CTRL + ALT + 1", hl.dsp.exec_cmd("/usr/local/bin/cx-cap"))
+hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
+hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
+hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
+hl.bind("SUPER + CTRL + ALT + 5", hl.dsp.exec_cmd("/usr/local/bin/cx-fundo-cap"))
+hl.bind("SUPER + CTRL + ALT + 6", hl.dsp.exec_cmd("/usr/local/bin/cx-ocr"))
+hl.bind("SUPER + CTRL + ALT + 7", hl.dsp.exec_cmd("/usr/local/bin/cx-rede"))
 LUA
 printf '%s\n' '#!/bin/sh' 'echo "abertas: $(hyprctl clients | sed -n "s/^\tclass: //p" | tr "\n" " ")" >/dev/ttyS0' > "$R/usr/local/bin/cx-abertas"
 printf '%s\n' '#!/bin/sh' 'hyprctl activewindow | awk "/^\tat: /{split(\$2,a,\",\")} /^\tsize: /{split(\$2,s,\",\")} END{print \"geometria:\", a[1], a[2], s[1], s[2]}" >/dev/ttyS0' > "$R/usr/local/bin/cx-geometria"

@@ -5,7 +5,7 @@ ler() { # prefixo, tecla
   antes=$(grep -c "^$1:" "$S" || true)
   tecla "$2" 1
   for _ in $(seq 10); do [ "$(grep -c "^$1:" "$S" || true)" -gt "$antes" ] && break; sleep 0.5; done
-  grep "^$1:" "$S" | tail -1 | tr -d '\r'
+  grep "^$1:" "$S" | tail -1 | tr -d '\r' || true # sem resposta vira FALHOU na conferência, não um fim mudo
 }
 confere() { # nome, texto, padrão, [nao]
   local achou=nao
