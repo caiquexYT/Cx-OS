@@ -1,159 +1,151 @@
-# Auditoria da lista mestre (26/12/2026)
+# Lista mestre de 26/12: situação item a item
 
-Situação de cada item no que o Cx OS instala hoje. "VM" quer dizer testado em máquina virtual; nada foi testado em computador real.
-
-Marcas: **feito** (com onde foi provado), **parte** (o que falta), **a fazer**, **só no PC** (a VM não prova), **premissa** (o pedido parte de algo que não é assim).
+Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máquina virtual: **nada foi testado em computador real**. Itens escritos mas ainda sem rodada que os prove ficam **ABERTO (em teste)**. Roteiros dos testes em computador real: [ROTEIROS-PC.md](ROTEIROS-PC.md).
 
 ## Premissas que não batem
-
-1. **O shell instalado não é o do Caelestia.** O repositório nasceu como cópia dele, mas o que vai para o computador é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia é instalado (D30). A licença GPL-3.0-only e o crédito em "Sobre" continuam. Por isso A-07, A-24, A-27, M-11, T-02 e parte de A-25 tratam de coisas que não existem no sistema instalado.
-2. **Preto aprovado e "sem preto puro" (X-04) convivem.** O fundo escuro é `#0b0c0f` e o papel de parede preto usa tons de 8 a 34; não há preto puro.
-3. **Fundo animado contra T-01.** Em 25/12 o dono pediu "manter animado" (D31). A lista pede animações em loop desligadas de fábrica. Precisa de resposta dele; nada foi mudado.
-4. **A-02 (Alt+Tab).** O Cx OS já tem seletor próprio com miniaturas, que lista também as janelas minimizadas.
-5. **NVIDIA (A-10, A-11, A-12).** O Cx OS usa o driver livre (nouveau); o driver da NVIDIA não é instalado (D19). Esses três só fazem sentido depois do D-10.
+1. O que é instalado é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia vai no sistema (D30, D51). Por isso A-07, A-24, A-27, T-04 e X-13 tratam de coisas que não existem.
+2. X-04: o fundo escuro é `#0b0c0f` (não é preto puro) e não há cor dinâmica do Material para desligar.
+3. Fundo animado contra T-01: você pediu "manter animado" em 25/12; nada foi mudado (decisão pendente, D56).
+4. A-10 a A-12 dependem do driver da NVIDIA, que o Cx OS ainda não instala (usa o nouveau).
 
 ## Arrumar
-
-| ID | P | Situação | Nota |
+| ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| A-01 foco | P0 | parte | Foco só muda com clique (`follow_mouse = 2`); falta o teste com 20 avisos e um monitor entrando |
-| A-02 Alt+Tab | P0 | parte | Feito e testado na VM (D25); falta a rodada com 10 apps de tipos diferentes |
-| A-03 monitor sai e volta | P0 | a fazer | O Hyprland move as janelas; o retorno ao monitor certo não foi testado. Dá para testar na VM |
-| A-04 dock e suspensão | P0 | só no PC | Precisa de dock Thunderbolt |
-| A-05 tela cheia e diálogo | P0 | a fazer | Sem teste; dá para testar na VM |
-| A-06 lembrar posição | P1 | a fazer | Hoje toda janela abre no centro |
-| A-07 scroll no indicador | P1 | premissa | Não há esse indicador no Cx OS |
-| A-08 bandeja | P0 | parte | Apps StatusNotifierItem aparecem; falta o auxiliar para Wine (XEmbed) e o teste depois de reiniciar o shell |
-| A-09 Electron no Wayland | P1 | a fazer | Falta `ELECTRON_OZONE_PLATFORM_HINT=auto` |
-| A-10 NVIDIA híbrida | P0 | só no PC | Depende de D-10 |
-| A-11 NVIDIA hibernação | P1 | só no PC | Depende de D-10 e M-04 |
-| A-12 NVIDIA CPU | P1 | só no PC | Depende de D-10 |
-| A-13 impressora HP | P1 | só no PC | HPLIP não vem instalado |
-| A-14 CUPS | P0 | parte | Ligado de fábrica e imprime na VM; falta imprimir depois de reiniciar e de atualizar. A primeira impressão falha às vezes (em investigação) |
-| A-15 arrasto no touchpad | P1 | só no PC | |
-| A-16 Wi-Fi MediaTek/Realtek | P0 | parte | Firmware incluído; sem kernel reserva; chips só no PC |
-| A-17 boot quebrado pelo Windows | P0 | a fazer | Falta a ferramenta de reparo (D-04). Com Secure Boot desligado o erro SBAT não ocorre (inferência) |
-| A-18 Fast Startup | P0 | a fazer | O instalador não avisa nem trava; hoje só o guia pede para desligar |
-| A-19 BitLocker | P0 | parte | O instalador mostra a partição como BitLocker e não mexe; falta o aviso da chave de 48 dígitos e o teste em VM com TPM |
-| A-20 config do Hyprland | P0 | parte | Versão presa pelo pacote; a config vai no pacote e a da pessoa fica separada; falta relatório de migração |
-| A-21 plugins | P1 | feito | Só o hyprbars, com versão presa, patch e teste da VM a cada mudança |
-| A-22 voltar atualização | P0 | feito | Cópia antes de cada mudança e volta pelo menu de boot, testado na VM (D33, D43) |
-| A-23 kernel reserva | P1 | a fazer | Só o kernel `linux`; o `linux-lts` aumenta o instalador (limite de 2 GB do GitHub) |
-| A-24 nome do CLI | P1 | feito | O comando instalado é `cxos`; o CLI do Caelestia não entra |
-| A-25 avisos de bateria | P1 | premissa | Não há texto exagerado; também não há aviso de bateria baixa: falta criar um calmo |
-| A-26 firmware AMD | P1 | a fazer | Não há canal de teste (M-15) |
-| A-27 timers do dashboard | P2 | premissa | Não há dashboard |
+| A-01 foco | P0 | ABERTO (em teste) | 20 avisos e um monitor não tiram o foco (VM). Falta a rodada com o ponteiro sobre a área de trabalho e janela aberta depois de um clique nela |
+| A-02 Alt+Tab | P0 | ABERTO (em teste) | Seletor próprio; com dez programas a VM só alternava dois: corrigido, falta a rodada |
+| A-03 monitor sai e volta | P0 | FECHADO EM VM | 20 ciclos, três janelas, nenhuma perdida |
+| A-04 dock e suspensão | P0 | PENDENTE DE HARDWARE | roteiro |
+| A-05 tela cheia e diálogo | P0 | FECHADO EM VM | editor, Writer e Firefox |
+| A-06 lembrar posição | P1 | ABERTO (em teste) | |
+| A-07 scroll no indicador | P1 | FORA DO ESCOPO | não há indicador de áreas na barra (premissa) |
+| A-08 bandeja, com Wine | P0 | ABERTO (em teste) | auxiliar próprio para XEmbed; passa no teste X11 do CI; falta a VM completa |
+| A-09 Electron no Wayland | P1 | FECHADO EM VM | app Electron nativo |
+| A-10 NVIDIA híbrida | P0 | PENDENTE DE HARDWARE | depende de D-12 |
+| A-11 NVIDIA e hibernação | P1 | PENDENTE DE HARDWARE | depende de D-12 e M-04 |
+| A-12 NVIDIA e processador | P1 | PENDENTE DE HARDWARE | |
+| A-13 impressora HP | P1 | PENDENTE DE HARDWARE | |
+| A-14 CUPS depois de atualizar | P0 | ABERTO (em teste) | o teste com impressora emulada falhava por um detalhe do CUPS 2.4.21; corrigido, falta a rodada |
+| A-15 touchpad | P1 | PENDENTE DE HARDWARE | |
+| A-16 Wi-Fi MediaTek/Realtek | P0 | PENDENTE DE HARDWARE | |
+| A-17 reparo de inicialização | P0 | ABERTO | passa em UEFI (VM); em BIOS o sistema instalado não ligava |
+| A-18 Fast Startup | P0 | FECHADO EM VM | o instalador só abre depois da confirmação |
+| A-19 BitLocker | P0 | PENDENTE DE HARDWARE | aviso e confirmação passam com volume BitLocker simulado; BitLocker real com TPM é no PC |
+| A-20 versão nova sem perder configuração | P0 | FECHADO EM VM | linha da pessoa mantida, relatório escrito |
+| A-21 plugins | P1 | FECHADO EM VM | só o hyprbars, fixado, testado depois de atualizar |
+| A-22 atualização quebrada | P0 | FECHADO EM VM | volta pelo menu de boot |
+| A-23 kernel reserva | P1 | ABERTO | decisão sua (D56) |
+| A-24 nome do CLI | P1 | FECHADO EM VM | comando `cxos`; nenhum "caelestia" instalado |
+| A-25 avisos de bateria | P1 | PENDENTE DE HARDWARE | textos calmos em 15% e 7%; a VM não tem bateria |
+| A-26 canal de firmware AMD | P1 | ABERTO | depende de M-15 (D56) |
+| A-27 timers com painel fechado | P2 | FECHADO EM VM | não há painel; a medição de 60 min mostra só timers do sistema |
 
 ## Melhorar
-
-| ID | P | Situação | Nota |
+| ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| M-01 boot | P0 | parte | Medido na VM (cerca de 9 s); falta enxugar e comparar |
-| M-02 repouso | P0 | parte | 0,0 a 0,4% de um núcleo parado, 3 h (D30); falta a lista do que acorda sozinho |
-| M-03 energia | P1 | feito | power-profiles-daemon, perfis nos Ajustes e nas configurações rápidas |
-| M-04 hibernar sozinho | P1 | a fazer | |
-| M-05 zram | P1 | parte | Ligado (metade da memória, zstd); falta medir com 10 abas |
-| M-06 limite de carga | P1 | a fazer | |
-| M-07 gestos | P1 | a fazer | Nenhum gesto configurado |
-| M-08 impressão e scanner | P1 | parte | Impressão e ipp-usb; não há app de scanner |
-| M-09 compartilhar tela | P1 | parte | Portal do Hyprland instalado; nenhum app testado |
-| M-10 Ajustes com tudo | P0 | parte | Tokens, presets, desfazer, exportar e voltar ao padrão da aparência; falta restaurar por seção |
-| M-11 base do Nexus | P1 | feito | Os Ajustes foram escritos do zero (D27, D29) |
-| M-12 acessibilidade | P1 | parte | Orca, contraste AA conferido no build, texto até 150%; falta 200% e teste do Orca |
-| M-13 guia para quem vem do Windows | P1 | parte | Há guia curto; faltam as 30 tarefas e a matriz pública |
-| M-14 causas de consumo | P2 | a fazer | |
-| M-15 canal beta e estável | P1 | a fazer | |
-| M-16 notas simples | P2 | parte | CHANGELOG em linguagem simples |
-| M-17 relatório de problema | P1 | a fazer | |
+| M-01 tempo para ligar | P0 | FECHADO EM VM | linha de base 1,6 s (kernel) + 3,8 s (sistema) = 5,4 s; nada relevante a cortar |
+| M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,27% (2 núcleos virtuais); quem acorda está listado |
+| M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
+| M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
+| M-05 memória comprimida | P1 | ABERTO (em teste) | |
+| M-06 limite de carga | P1 | PENDENTE DE HARDWARE | ajuste escrito |
+| M-07 gestos | P1 | PENDENTE DE HARDWARE | 3 e 4 dedos configuráveis |
+| M-08 impressão e scanner | P1 | PENDENTE DE HARDWARE | |
+| M-09 compartilhar tela | P1 | PENDENTE DE HARDWARE | precisa de contas reais |
+| M-10 restaurar por seção | P0 | FECHADO EM VM | oito partes mudam, restauram e desfazem sem reabrir |
+| M-11 base do Nexus | P1 | FECHADO EM VM | reescrito (D27, D29, D51) |
+| M-12 acessibilidade | P1 | ABERTO (em teste) | contraste AA no build; árvore do leitor de tela em teste |
+| M-13 guia para quem vem do Windows | P1 | ABERTO | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) escrito; publica com o ramo cx-os |
+| M-14 causas de consumo | P2 | ABERTO | |
+| M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
+| M-16 notas de versão | P2 | ABERTO | há CHANGELOG; falta revisor de fora |
+| M-17 relatório de problema | P1 | ABERTO (em teste) | arquivo local, nada enviado |
+| M-18 estados do sistema | P1 | ABERTO | bateria e disco quase cheio em teste; erro de disco não tem aviso |
+| M-19 escala 100 a 200% | P1 | ABERTO (em teste) | |
+| M-20 ABNT2 | P1 | PENDENTE DE HARDWARE | padrão no instalador em pt-BR |
+| M-21 relógio no dual boot | P1 | ABERTO (em teste) | |
+| M-22 busca em 100 mil arquivos | P1 | ABERTO (em teste) | |
+| M-23 latência depois de 1 h | P1 | PENDENTE DE HARDWARE | |
+| M-24 troca de tema em 4K | P1 | PENDENTE DE HARDWARE | |
+| M-25 primeiro uso | P1 | ABERTO | tela "O que é normal" escrita; falta revisor de fora |
+| M-26 contas, controle parental, fábrica | P1 | ABERTO | restaurar de fábrica em teste; controle parental não existe |
+| M-27 segurança básica | P1 | FECHADO EM VM | firewall, root sem senha, só o avahi escuta a rede (Lynis e `ss`) |
 
 ## Modificar
-
-| ID | P | Situação | Nota |
+| ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| X-01 nome | P0 | feito | No instalado, "Caelestia" só no crédito em Sobre. Código antigo não instalado continua no repositório |
-| X-02 barra embaixo, centralizada | P0 | feito | Com opção à esquerda |
-| X-03 botões da janela | P0 | parte | À direita e sem cor; falta o fechar vermelho no hover (o hyprbars não tem isso) |
-| X-04 preto e grafite | P0 | feito | Sem preto puro, um acento, contraste AA no build; sem cor do papel de parede |
-| X-05 Órbita | P1 | feito | SVG preto, branco e pequeno; legibilidade a 16 px não revisada por outra pessoa |
-| X-06 saída de áudio | P1 | feito | Nas configurações rápidas |
-| X-07 papéis de parede | P1 | parte | 3 próprios; o pedido é 6 a 8 |
-| X-08 animações | P1 | feito | 150 a 240 ms, sem quique, com reduzir movimento |
-| X-09 Lua e versão presa | P1 | feito | |
-| X-10 busca do menu | P1 | parte | Apps, arquivos, ajustes e contas; falta abrir ao digitar na área de trabalho |
-| X-11 blocos reordenáveis | P2 | feito | |
-| X-12 login e bloqueio | P1 | parte | Mesmo estilo; o desfoque é calculado na hora, não pré-pronto |
-| X-13 Google Agenda | P1 | feito | Não existe no sistema |
+| X-01 nome | P0 | FECHADO EM VM | nome antigo só no crédito e na mudança da pasta |
+| X-02 barra embaixo, centralizada | P0 | FECHADO EM VM | opção à esquerda nos Ajustes (captura em teste) |
+| X-03 fechar vermelho | P0 | FECHADO EM VM | só com o ponteiro em cima |
+| X-04 preto e grafite | P0 | FECHADO EM VM | AA conferido no build |
+| X-05 logotipo | P1 | FECHADO EM VM | legível em 16 px (render) |
+| X-06 saída de áudio | P1 | FECHADO EM VM | configurações rápidas |
+| X-07 papéis de parede | P1 | ABERTO (em teste) | sete próprios, menos de 200 KB ao todo |
+| X-08 animações | P1 | FECHADO EM VM | |
+| X-09 tudo em Lua | P1 | FECHADO EM VM | |
+| X-10 busca e digitar na área de trabalho | P1 | ABERTO (em teste) | |
+| X-11 blocos reordenáveis | P2 | FECHADO EM VM | |
+| X-12 login e bloqueio | P1 | ABERTO (em teste) | o desfoque agora é uma imagem pronta |
+| X-13 Google Agenda | P1 | FORA DO ESCOPO | não existe no sistema (premissa) |
+| X-14 português claro | P1 | ABERTO | falta revisor de fora |
 
 ## Tirar
-
-| ID | P | Situação | Nota |
+| ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| T-01 efeitos caros | P0 | parte | Blur desligado; sombras ligadas e fundo animado de fábrica (ver premissa 3) |
-| T-02 análise de áudio | P0 | feito | Não existe no instalado |
-| T-03 dependências sem uso | P1 | parte | Lista em DEPENDENCIAS.md precisa ser refeita com o que o pacote usa hoje |
-| T-04 assistente de IA | P1 | feito | Não há |
-| T-05 letras e mascote | P2 | feito | Não há |
-| T-06 ativos da Apple e Microsoft | P0 | feito | Inter, Material Symbols, Papirus e arte própria (LICENCAS.md) |
-| T-07 bateria | P1 | premissa | Ver A-25 |
-| T-08 USB acordando | P1 | só no PC | |
+| T-01 efeitos caros | P0 | ABERTO | sombra, transparência e desfoque desligados; o fundo animado espera sua decisão (D56) |
+| T-02 análise de áudio | P0 | FECHADO EM VM | zero analisadores nos 60 min |
+| T-03 dependências | P1 | FECHADO EM VM | [DEPENDENCIAS.md](../DEPENDENCIAS.md) |
+| T-04 assistente de IA | P1 | FECHADO EM VM | não há |
+| T-05 letras e mascote | P2 | FECHADO EM VM | não há |
+| T-06 ativos da Apple e Microsoft | P0 | FECHADO EM VM | zero arquivos no sistema instalado |
+| T-07 USB que acorda | P1 | PENDENTE DE HARDWARE | |
+| T-08 serviços | P1 | FECHADO EM VM | lista com motivo em DEPENDENCIAS.md |
 
 ## Adicionar
-
-| ID | P | Situação | Nota |
+| ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| D-01 assistente ao lado do Windows | P0 | parte | Mostra o plano e exige o nome do disco; falta Fast Startup e BitLocker (A-18, A-19) |
-| D-02 relatório de hardware | P0 | parte | CPU, memória, vídeo, Wi-Fi, Bluetooth, som, disco, UEFI e Secure Boot; testado em uma VM |
-| D-03 reiniciar no Windows | P0 | a fazer | |
-| D-04 reparo de boot | P0 | a fazer | |
-| D-05 kernel reserva e cópias | P1 | parte | Cópias feitas; kernel reserva não (A-23) |
-| D-06 importar do Windows | P1 | a fazer | Ler NTFS funciona (testado) |
-| D-07 digital | P1 | a fazer | |
-| D-08 rosto | P2 | a fazer | |
-| D-09 fwupd | P1 | a fazer | |
-| D-10 NVIDIA guiado | P1 | a fazer | |
-| D-11 hibernar na bateria baixa | P1 | a fazer | M-04 |
-| D-12 limite de carga | P1 | a fazer | M-06 |
-| D-13 não suspender | P1 | a fazer | |
-| D-14 atalho de energia | P1 | a fazer | |
-| D-15 foco | P1 | parte | A-01 |
-| D-16 posição por app | P1 | a fazer | A-06 |
-| D-17 janelas com monitor | P1 | a fazer | A-03 |
-| D-18 telefone | P2 | a fazer | |
-| D-19 áudio e área de transferência | P1 | feito | Configurações rápidas e Super+V |
-| D-20 OneDrive | P1 | a fazer | O cliente não está nos repositórios oficiais (VERIFICAR) |
-| D-21 Google Drive | P1 | a fazer | |
-| D-22 programas do Windows | P1 | parte | Explica e oferece o Bottles; nenhum programa testado |
-| D-23 jogos com anti-cheat | P1 | a fazer | Números da lista: VERIFICAR na fonte |
-| D-24 matriz de comunicação | P1 | a fazer | |
-| D-25 Office | P1 | parte | Aviso no guia; sem exemplos |
-| D-26 HDR | P2 | a fazer | |
-| D-27 scanner | P1 | a fazer | M-08 |
-| D-28 Orca | P1 | a fazer | |
-| D-29 OCR | P2 | parte | Há leitura de texto da tela (Super+Shift+T) |
-| D-30 pesquisa de hardware | P1 | a fazer | Precisa de um servidor: decisão do dono |
-| D-31 privacidade LGPD | P1 | parte | PRIVACY.md; revisão de advogado é do dono |
-| D-32 licenças | P1 | parte | LICENCAS.md; refazer com tudo o que é instalado |
-| D-33 suporte e versões | P1 | a fazer | |
-| D-34 pacote de registros | P2 | a fazer | |
+| D-01 instalar ao lado do Windows | P0 | PENDENTE DE HARDWARE | passa em VM com Windows falso e avisos; Windows 11 real com BitLocker e TPM é no PC |
+| D-02 relatório de hardware | P0 | FECHADO EM VM | três VMs (UEFI, BIOS, manual com avisos) |
+| D-03 reiniciar no Windows | P0 | FECHADO EM VM | UEFI |
+| D-04 reparo de inicialização | P0 | ABERTO | UEFI passa; BIOS em correção |
+| D-05 kernel reserva e cópia | P1 | ABERTO | cópia feita; kernel reserva é A-23 |
+| D-06 importar do Windows | P1 | ABERTO (em teste) | pastas; senhas e Wi-Fi do Windows são cifrados e não vêm |
+| D-07 senhas e favoritos do navegador | P1 | ABERTO | |
+| D-08 desinstalar | P1 | ABERTO (em teste) | só UEFI |
+| D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
+| D-10 rosto | P2 | ABERTO | |
+| D-11 fwupd | P1 | PENDENTE DE HARDWARE | botão escrito |
+| D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | não escrito |
+| D-13 não suspender | P1 | FECHADO EM VM | configurações rápidas |
+| D-14 atalho de energia | P1 | ABERTO (em teste) | Super+Alt+E |
+| D-15 foco | P1 | ver A-01 | |
+| D-16 posição das janelas | P1 | ver A-06 | |
+| D-17 janelas e monitor | P1 | ver A-03 | |
+| D-18 telefone | P2 | ABERTO | |
+| D-19 OneDrive | P1 | ABERTO | decisão sua (D56) |
+| D-20 Google Drive | P1 | ABERTO | decisão sua (D56) |
+| D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
+| D-22 jogos | P1 | ABERTO | [JOGOS.md](JOGOS.md), com data e fonte; publica com o ramo cx-os |
+| D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
+| D-24 Office e Adobe | P1 | ABERTO (em teste) | guia escrito; abrir .pptx em teste |
+| D-25 HDR | P2 | PENDENTE DE HARDWARE | |
+| D-26 ICP-Brasil | P1 | ABERTO | |
+| D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
+| D-28 Orca | P1 | ABERTO (em teste) | ver M-12 |
+| D-29 OCR para leitor de tela | P2 | ABERTO | há OCR da tela |
+| D-30 pesquisa de hardware | P1 | FORA DO ESCOPO (proposta) | sem servidor; o relatório local (M-17) serve |
+| D-31 privacidade e LGPD | P1 | ABERTO | [PRIVACY.md](../PRIVACY.md) feito; revisão de advogado é sua |
+| D-32 licenças | P1 | ABERTO (em teste) | lista automática de cada pacote da ISO |
+| D-33 suporte e versões | P1 | ABERTO | [SUPORTE.md](SUPORTE.md); publica com o ramo cx-os |
+| D-34 pacote de registros | P2 | ABERTO | parte em M-17 |
 
 ## Mudar
-
-| ID | P | Situação | Nota |
+| ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| S-01 ícones | - | feito | Material Symbols no sistema, Papirus nos apps |
-| S-02 fonte | - | parte | Inter em tudo; escala de texto vai até 150% |
-| S-03 pavucontrol | - | feito | Não é instalado |
-| S-04 minimizar | - | parte | Área especial, testado com app nativo; falta com Electron |
-| S-05 nome antigo | - | parte | Fora da interface; o CI já barra. VERIFICAR documentos |
-| S-06 cursor, sons, papéis | - | feito | Cursor Adwaita, sem sons, papéis próprios |
-| S-07 Google Drive | - | a fazer | D-21 |
-| S-08 bateria | - | premissa | Ver A-25 |
-
-## Ordem proposta (P0 primeiro)
-
-1. Testáveis na VM e sem decisão pendente: A-01, A-03, A-05, A-08, A-14, A-18, A-19, D-03, D-04, M-10.
-2. Depois: A-09, M-07, D-13, D-14, A-25, D-09, M-08 (P1 pequenos).
-3. Precisam do dono: T-01 (fundo animado e sombras), A-23 (tamanho do instalador), D-30 (servidor).
-4. Só no computador real: A-04, A-10, A-13, A-15, A-16, T-08.
-
-O texto recebido parece cortado no fim (termina num item vazio em "Não fazer").
+| S-01 ícones | - | FECHADO EM VM | Material Symbols (Apache-2.0); apps com Papirus |
+| S-02 fonte | - | ABERTO (em teste) | Inter; escala até 200% em teste (M-19) |
+| S-03 pavucontrol | - | FECHADO EM VM | não instalado |
+| S-04 minimizar | - | FECHADO EM VM | área especial |
+| S-05 nome antigo | - | FECHADO EM VM | nenhuma ocorrência de "CxIA" no código |
+| S-06 cursor, sons, papéis | - | FECHADO EM VM | cursor Adwaita, sem sons, papéis próprios |
+| S-07 Google Drive | - | ABERTO | ver D-20 |
+| S-08 avisos de bateria | - | PENDENTE DE HARDWARE | ver A-25 |
