@@ -8,8 +8,8 @@ Pagina {
     Opcao {
         nome: qsTr("Tamanho do texto nos apps")
         detalhe: qsTr("Para aumentar tudo, use o tamanho em Tela.")
-        valores: [1, 1.15, 1.3, 1.5]
-        nomes: ["100%", "115%", "130%", "150%"]
+        valores: [1, 1.25, 1.5, 1.75, 2]
+        nomes: ["100%", "125%", "150%", "175%", "200%"]
         valor: Preferencias.textoEscala
         onEscolhido: v => {
             Preferencias.textoEscala = v;
