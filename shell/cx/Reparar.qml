@@ -21,10 +21,11 @@ LazyLoader {
         property string andamento
         property string resultado // "OK" ou "ERRO", o começo da última linha do cxos-reparar
         readonly property bool reparando: conserto.running
+        property var removiveis: [] // [disco, tamanho, partições]: Cx OS ao lado do Windows (cxos-remover)
 
         title: qsTr("Reparar inicialização")
         implicitWidth: 560
-        implicitHeight: 420
+        implicitHeight: 520
         color: Tema.fundo
         onVisibleChanged: {
             if (!visible && !reparando)
@@ -43,6 +44,16 @@ LazyLoader {
         }
 
         Process {
+            id: buscaRemover
+
+            running: true
+            command: ["sudo", "-n", "cxos-remover", "listar"]
+            stdout: StdioCollector {
+                onStreamFinished: janela.removiveis = text.split("\n").filter(l => l).map(l => l.split("|"))
+            }
+        }
+
+        Process {
             id: conserto
 
             stdout: SplitParser {
@@ -57,7 +68,7 @@ LazyLoader {
             onExited: codigo => {
                 if (codigo !== 0 && janela.resultado !== "ERRO") {
                     janela.resultado = "ERRO";
-                    janela.andamento = qsTr("Não foi possível reparar. Nada foi apagado.");
+                    janela.andamento = qsTr("Não deu certo.");
                 }
             }
         }
@@ -128,6 +139,54 @@ LazyLoader {
                     wrapMode: Text.Wrap
                     color: janela.resultado === "OK" ? Tema.sucesso : janela.resultado === "ERRO" ? Tema.perigo : Tema.texto
                     font: Tema.fonte
+                }
+
+                // D-08: tirar o Cx OS e ficar só com o Windows. Apagar pede o nome do disco digitado.
+                Repeater {
+                    model: janela.removiveis
+
+                    ColumnLayout {
+                        id: retirar
+
+                        required property var modelData
+                        readonly property string nome: modelData[0].split("/").pop()
+
+                        Layout.fillWidth: true
+                        Layout.topMargin: 12
+                        spacing: 8
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Tirar o Cx OS e voltar só ao Windows: apaga a partição do Cx OS (%1) no disco %2, de %3, com os arquivos dele. Copie antes o que quiser guardar. Para confirmar, digite %2.").arg(retirar.modelData[2]).arg(retirar.nome).arg(retirar.modelData[1])
+                            wrapMode: Text.Wrap
+                            color: Tema.textoFraco
+                            font: Tema.fonte
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            Campo {
+                                id: confirmacao
+
+                                Layout.fillWidth: true
+                                placeholderText: qsTr("Nome do disco")
+                                Accessible.name: qsTr("Nome do disco para confirmar")
+                            }
+
+                            Acao {
+                                enabled: !janela.reparando && confirmacao.text === retirar.nome
+                                text: qsTr("Remover o Cx OS")
+                                onClicked: {
+                                    janela.resultado = "";
+                                    janela.andamento = qsTr("Removendo…");
+                                    conserto.exec(["sudo", "-n", "cxos-remover", "remover", retirar.modelData[0]]);
+                                    janela.removiveis = [];
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Item {

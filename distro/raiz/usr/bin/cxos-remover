@@ -1,0 +1,67 @@
+#!/bin/sh
+# D-08: tirar o Cx OS de um computador com Windows, pela sessão ao vivo. O Windows não é tocado.
+#   cxos-remover listar          uma linha "disco|tamanho|partições do Cx OS" por disco com Cx OS e Windows
+#   cxos-remover remover DISCO   como administrador: apaga as partições do Cx OS daquele disco e tira a
+#                                 entrada dele do arranque. Só UEFI. DISCO (ex.: /dev/sda) é a confirmação.
+set -eu
+if [ ! -d /sys/firmware/efi ]; then
+  [ "${1:-}" = listar ] && exit 0
+  echo "ERRO Em computador antigo (BIOS) a remoção automática não é feita: veja o guia."; exit 1
+fi
+M=$(mktemp -d)
+trap 'umount "$M" 2>/dev/null || true; rmdir "$M"' EXIT
+
+particoes() { lsblk -rpno NAME,FSTYPE "$1" | awk -v t="$2" '$2 ~ t { print $1 }'; }
+e_cx() { # partição: é a raiz de um Cx OS?
+  mount -o ro,subvol=@ "$1" "$M" 2>/dev/null || mount -o ro "$1" "$M" 2>/dev/null || return 1
+  r=1; grep -qs '^ID=cxos' "$M/etc/os-release" && r=0
+  umount "$M"; return $r
+}
+tem_windows() { # disco: o gerenciador de boot da Microsoft numa partição EFI dele
+  for p in $(particoes "$1" '^vfat$'); do
+    mount -o ro "$p" "$M" 2>/dev/null || continue
+    r=1; [ -e "$M/EFI/Microsoft/Boot/bootmgfw.efi" ] && r=0
+    umount "$M"
+    [ $r = 0 ] && return 0
+  done
+  return 1
+}
+raizes() { for p in $(particoes "$1" '^(btrfs|ext4)$'); do if e_cx "$p"; then echo "$p"; fi; done; }
+listar() {
+  for d in $(lsblk -dpno NAME,TYPE | awk '$2 == "disk" { print $1 }'); do
+    r=$(raizes "$d" | tr '\n' ' ')
+    if [ -n "$r" ] && tem_windows "$d"; then
+      printf '%s|%s|%s\n' "$d" "$(lsblk -dno SIZE "$d" | tr -d ' ')" "${r% }"
+    fi
+  done
+}
+
+case ${1:-} in
+listar) listar ;;
+remover)
+  d=${2:?disco}
+  listar | grep -q "^$d|" || { echo "ERRO $d não tem um Cx OS ao lado do Windows."; exit 1; }
+  echo "Apagando o Cx OS de $d"
+  # Do maior número para o menor, para os números não mudarem no meio.
+  for n in $(for p in $(raizes "$d"); do cat "/sys/class/block/${p##*/}/partition"; done | sort -rn); do
+    sfdisk -q --delete "$d" "$n"
+  done
+  udevadm settle
+  for p in $(particoes "$d" '^vfat$'); do
+    mount "$p" "$M" 2>/dev/null || continue
+    rm -rf "$M/EFI/cxos"
+    # O caminho reserva do Cx OS vira o do Windows de novo.
+    if [ -e "$M/EFI/BOOT/BOOTX64.EFI" ] && grep -qa GRUB "$M/EFI/BOOT/BOOTX64.EFI"; then
+      if [ -e "$M/EFI/Microsoft/Boot/bootmgfw.efi" ]; then cp "$M/EFI/Microsoft/Boot/bootmgfw.efi" "$M/EFI/BOOT/BOOTX64.EFI"
+      else rm "$M/EFI/BOOT/BOOTX64.EFI"; fi
+    fi
+    umount "$M"
+  done
+  for b in $(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\? cxos\(\t.*\)\?$/\1/p'); do
+    efibootmgr -q -B -b "$b" || true
+  done
+  sync
+  echo "OK O Cx OS foi removido. O espaço ficou livre: no Windows, use o Gerenciamento de Disco para aumentar a partição dele."
+  ;;
+*) echo "uso: cxos-remover listar | remover DISCO" >&2; exit 2 ;;
+esac

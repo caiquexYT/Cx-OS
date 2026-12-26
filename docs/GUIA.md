@@ -19,6 +19,9 @@ No pendrive dá para usar o Cx OS sem instalar. O botão **Instalar**, na faixa 
 - **Os atalhos são os do Windows**: Super+E arquivos, Super+I Ajustes, Super+A configurações rápidas, Super+X sair e desligar, Alt+Tab, Super+setas. A lista completa está em [ATALHOS.md](ATALHOS.md) e em Ajustes > Atalhos.
 - **Dia e hora na área de trabalho**: arraste para mudar de lugar; o botão direito neles abre as opções (o que aparece, letras, tamanho, cor, travar). O mesmo está em Ajustes > Aparência.
 
+## Tirar o Cx OS
+Se o Cx OS foi instalado ao lado do Windows: ligue pelo pendrive, abra **Reparar inicialização** e, embaixo, confirme digitando o nome do disco. A partição do Cx OS é apagada (com os arquivos dele) e o computador volta a ligar no Windows; depois, no Gerenciamento de Disco do Windows, aumente a partição dele. Em computador antigo (BIOS) isso não é automático: use o reparo de inicialização do Windows antes de apagar a partição.
+
 ## Atualizar e voltar atrás
 Ajustes > Atualizações: **Procurar** e **Atualizar agora**. Antes de cada instalação, remoção ou atualização o Cx OS guarda uma cópia do sistema (só em disco preparado pelo instalador, em btrfs). Para voltar:
 - em Ajustes > Atualizações, "Voltar a como estava antes", escolha a data e reinicie; ou

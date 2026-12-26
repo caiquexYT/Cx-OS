@@ -59,6 +59,14 @@ for n in $(partx -g -o NR "$disco"); do
   parte "$n" 2>/dev/null || continue # a partição estendida (MBR) não tem sistema
   [ "$(sudo blkid -p -o value -s TYPE "$L")" = btrfs ] && raiz=$n && break
 done
+if [ -n "${REMOVIDO:-}" ]; then
+  ok "partição do Cx OS apagada" test -z "$raiz"
+  parte 1; sudo mount -o ro "$L" "$M"
+  ok "arranque do Cx OS tirado da partição EFI" test ! -e "$M/EFI/cxos"
+  ok "caminho reserva é o do Windows" sudo cmp -s "$M/EFI/BOOT/BOOTX64.EFI" "$M/EFI/Microsoft/Boot/bootmgfw.efi"
+  sudo umount "$M"
+  [ "$erros" = 0 ]; exit
+fi
 ok "partição do Cx OS criada" test -n "$raiz"
 if [ -n "$raiz" ]; then
   parte "$raiz"; sudo mount -o ro,subvol=@ "$L" "$M"

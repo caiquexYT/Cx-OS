@@ -220,6 +220,18 @@ if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
   if grep -aq WINDOWS-DE-TESTE "$R/windows.log"; then echo "PASSOU D-03: reiniciou direto no Windows"
   else instalou=nao; echo "ERRO D-03: não chegou ao Windows"; fi
   desligar
+  # D-08: tirar o Cx OS pela sessão ao vivo; o computador tem de ligar direto no Windows.
+  if [ "${instalou:-sim}" = sim ]; then
+    ligar remover iso; sleep 100
+    usar clicar 1740 24; sleep 10;     foto 36-remover
+    tecla tab 1; tecla tab 1; digitar vda; tecla tab 1; tecla spc 30; foto 37-removido
+    desligar
+    REMOVIDO=1 bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao
+    ligar so-windows; sleep 60;        foto 38-so-windows
+    if grep -aq WINDOWS-DE-TESTE "$R/so-windows.log"; then echo "PASSOU D-08: Cx OS removido, o Windows liga"
+    else instalou=nao; echo "ERRO D-08: o Windows não ligou depois de remover"; fi
+    desligar
+  fi
 fi
 
 [[ $MODO == lado* ]] || { montar_cx; com_serial; soltar_cx; }
