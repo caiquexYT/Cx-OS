@@ -71,7 +71,7 @@ proximo 15;                         foto 05-particao
 legenda "Disco: apagar tudo (é o disco vazio de uma máquina virtual)"
 # Uma partição nova no espaço livre: clicar na barra, "Criar" (Alt+A) e preencher pelo teclado.
 # Ordem do Tab medida: tamanho, sistema de arquivos, criptografar, ponto de montagem.
-particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, teclas do ponto de montagem
+particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, teclas do ponto de montagem ("ro" é a tecla "/" no ABNT2)
   local k
   usar clicar 1000 150; tecla alt-a 4
   if [ -n "$1" ]; then tecla ctrl-a 0.5; digitar "$1"; fi
@@ -82,8 +82,8 @@ particao() { # tamanho em MiB (vazio = o resto), sistema de arquivos, teclas do 
 if [ "$MODO" = manual ]; then
   usar clicar 208 210; sleep 3 # "Particionamento manual"
   proximo 8;                          foto 06-manual
-  particao 512 'f a t 3 2' 'slash b o o t slash e f i'
-  particao '' 'e x t 4' 'slash'
+  particao 512 'f a t 3 2' 'ro b o o t ro e f i'
+  particao '' 'e x t 4' 'ro'
   foto 06-manual-pronto
 elif [[ $MODO == lado* ]]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
