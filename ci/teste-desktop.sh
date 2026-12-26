@@ -9,6 +9,7 @@ printf '[Service]\nExecStart=\nExecStart=-/usr/bin/agetty --autologin cx --nocle
 echo '[[ $(tty) == /dev/tty1 ]] && exec start-hyprland' > "$R/home/cx/.bash_profile"
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
+install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
@@ -514,6 +515,7 @@ cat > "$R/usr/local/bin/cx-medir" <<'SH'
 #!/usr/bin/env bash
 exec >/dev/ttyS0 2>&1
 grep -q 'cx\.resistencia=' /proc/cmdline && exec bash /usr/local/bin/cx-resistencia
+grep -q 'cx\.repouso=' /proc/cmdline && exec bash /usr/local/bin/cx-repouso
 ok=nao
 for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-barra' && { ok=sim; break; }; sleep 1; done
 echo "shell_visivel: $ok"
@@ -554,6 +556,7 @@ SH
 cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
 [Unit]
 ConditionKernelCommandLine=!cx.resistencia
+ConditionKernelCommandLine=!cx.repouso
 [Service]
 ExecStart=/bin/sh -c 'sleep 2700; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]

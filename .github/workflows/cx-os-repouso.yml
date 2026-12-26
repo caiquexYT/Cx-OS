@@ -1,0 +1,38 @@
+# M-02: o desktop parado por 60 minutos numa VM, contando processador e quem acorda. Só lê o repositório.
+name: cx-os-repouso
+on:
+  workflow_dispatch:
+  push:
+    branches: [cx-os, 'cx-os-teste*']
+    paths: ['ci/repouso*', '.github/workflows/cx-os-repouso.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar disco de teste
+        run: docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
+      - name: Instalar QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo chown -R "$USER" out
+      - name: Desktop parado por 60 minutos
+        run: CHAVE=repouso bash ci/resistencia.sh out/leve 4096 60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repouso
+          path: out/leve/resultado
