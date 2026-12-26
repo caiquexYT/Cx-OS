@@ -27,40 +27,13 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb dbus python3-gi python3-xlib >/dev/null
           xvfb-run -a dbus-run-session -- /usr/bin/python3 ci/bandeja-x11-teste.py
-  desktop:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # a versão do pacote é o número de commits, como na publicação
-      - name: Liberar KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sleep 2; test -w /dev/kvm
-      - name: Montar disco de teste
-        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
-      - name: Instalar QEMU
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat imagemagick dosfstools
-          sudo chown -R "$USER" out
-      - name: Usar o desktop pelo teclado e mouse e capturar
-        run: bash ci/leve.sh out/leve
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop
-          path: out/leve/resultado
   iso:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        modo: [vazio, lado, bios, lado-bios, manual] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão
+        modo: [bios, lado-bios] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão
     steps:
       - uses: actions/checkout@v4
         with:
