@@ -13,6 +13,7 @@ LazyLoader {
     property bool geral: false
     property int indice: 0
     property var janelas: []
+    property point ponteiro: Qt.point(-1, -1) // última posição vista; só um movimento de verdade escolhe
 
     function abrir(modoGeral) {
         const lista = Janelas.recentes();
@@ -21,6 +22,7 @@ LazyLoader {
         geral = modoGeral;
         janelas = modoGeral ? lista.slice().sort((a, b) => (a.workspace?.id ?? 0) - (b.workspace?.id ?? 0)) : lista;
         indice = modoGeral ? janelas.indexOf(lista[0]) : 0;
+        ponteiro = Qt.point(-1, -1);
         active = true;
         return true;
     }
@@ -154,8 +156,14 @@ LazyLoader {
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
-                        // Só muda a escolha se o ponteiro se mexer, não por a janela surgir embaixo dele.
-                        onPositionChanged: alternador.indice = cartao.index
+                        // Só muda a escolha se o ponteiro se mexer: a janela surgir ou se redesenhar embaixo dele
+                        // também gera "posição mudou", e o Alt solto escolheria o cartão sob o ponteiro.
+                        onPositionChanged: mouse => {
+                            const p = mapToItem(null, mouse.x, mouse.y);
+                            if (alternador.ponteiro.x >= 0 && (p.x !== alternador.ponteiro.x || p.y !== alternador.ponteiro.y))
+                                alternador.indice = cartao.index;
+                            alternador.ponteiro = p;
+                        }
                         onClicked: alternador.escolher(cartao.modelData)
                     }
                 }

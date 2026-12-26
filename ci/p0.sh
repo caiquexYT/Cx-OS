@@ -8,7 +8,9 @@ confere "A-02: dez programas de tipos diferentes abertos" "$(linha APPS)" 'total
 confere "A-09: o app Electron abre em Wayland" "$(linha APPS)" 'xwayland_electron=0'
 vistas=
 for i in $(seq 10); do
-  python3 -I "$AQUI/entrada.py" "$Q" baixar alt $(for _ in $(seq 9); do printf 'tocar tab esperar 0.3 '; done) soltar alt; sleep 2
+  python3 -I "$AQUI/entrada.py" "$Q" baixar alt $(for _ in $(seq 9); do printf 'tocar tab esperar 0.3 '; done)
+  [ "$i" != 1 ] || { sleep 1; foto 160b-alttab-nove-tabs; } # o cartão destacado tem de ser o último
+  python3 -I "$AQUI/entrada.py" "$Q" soltar alt; sleep 2
   vistas="$vistas $(ler ATIVA meta_l-ctrl-alt-shift-l | sed 's/ATIVA: //')"
 done
 total=$(tr ' ' '\n' <<<"$vistas" | grep -v '^$' | sort -u | wc -l)

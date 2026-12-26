@@ -216,7 +216,9 @@ SH
 cat > "$R/usr/local/bin/cx-impressora" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
-ippeveprinter -v -p 8631 "Cx Teste" >/tmp/ipp.log 2>&1 &
+# -n localhost: o ippeveprinter 2.4.21 responde "Bad Host" a "localhost" (que é como o CUPS chama um serviço
+# desta mesma máquina) se o nome dele for outro. Impressora de verdade tem o próprio nome e não passa por isto.
+ippeveprinter -v -n localhost -p 8631 "Cx Teste" >/tmp/ipp.log 2>&1 &
 for i in $(seq 30); do p=$(lpstat -e 2>/dev/null | grep -i cx_teste | head -1); [ -n "$p" ] && break; sleep 1; done
 echo "IMPRESSORA-ACHADA: $p"
 echo "página de teste do Cx OS" >/tmp/teste.txt
@@ -331,7 +333,7 @@ chmod 755 "$R/usr/local/bin/cx-janelas"
 # P0 da lista mestre (ci/p0.sh): dez programas de tipos diferentes, monitor em 20 ciclos, tela cheia em
 # três apps, digitação com avisos, bandeja e o fechar vermelho. Um passo por toque.
 e="$R/usr/local/share/cx-teste"; mkdir -p "$e/electron"
-pacman -S --noconfirm --needed mingw-w64-gcc >/dev/null # só para montar o programa de Windows do teste
+pacman -Syu --noconfirm --needed mingw-w64-gcc >/dev/null # só para montar o programa de Windows do teste (-u: o repositório cxos local ainda não foi sincronizado)
 x86_64-w64-mingw32-gcc -mwindows -O2 /repo/ci/bandeja-wine.c -o "$e/bandeja.exe" -lshell32
 printf '{"name":"cx-teste-electron","version":"1.0.0","main":"main.js"}\n' >"$e/electron/package.json"
 ffmpeg -loglevel error -y -f lavfi -i color=white:s=32x32 -frames:v 1 "$e/electron/icone.png"
@@ -405,7 +407,8 @@ case $n in
     hyprctl dispatch 'hl.dsp.exec_cmd("wine /usr/local/share/cx-teste/bandeja.exe")' >/dev/null; sleep 25
     do_x11() { n=0; for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | grep -q '"x11-' && n=$((n + 1)); done; echo "$n"; }
     bandeja() { busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2}'; }
-    echo "BANDEJA: antes=$(bandeja) windows=$(do_x11)"
+    itens() { for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | cut -d'"' -f2; done | tr '\n' ' '; }
+    echo "BANDEJA: antes=$(bandeja) windows=$(do_x11) ids=$(itens) rodando=$(pgrep -xc nm-applet)/$(pgrep -fc cx-teste/electron)"
     pkill -x quickshell; pkill -x qs; sleep 3
     hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
