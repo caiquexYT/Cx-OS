@@ -36,6 +36,7 @@ echo "$(linha FUNDO) (janela nova aberta por programa em segundo plano)"
 
 passo0; esperar_linha 'BANDEJA: depois' 60; foto 162-bandeja-depois-de-reiniciar
 confere "A-08: ícones de bandeja aparecem, com o de um programa do Windows" "$(grep '^BANDEJA: antes' "$S" | tr -d '\r')" 'antes=([3-9]|[1-9][0-9]) windows=[1-9]'
+confere "A-08: nada da bandeja fica solto na tela" "$(linha SOLTAS)" 'SOLTAS:$'
 confere "A-08: e voltam depois de reiniciar a interface" "$(grep '^BANDEJA: depois' "$S" | tr -d '\r')" 'depois=([3-9]|[1-9][0-9]) windows=[1-9]'
 
 passo0; esperar_linha FECHAR: 30
@@ -68,6 +69,11 @@ passo0; esperar_linha ATSPI-FIM 60; grep '^ATSPI:' "$S" | tr -d '\r'
 confere "M-12: o leitor de tela enxerga nomes de controles da interface" "$(grep -E '^ATSPI: (quickshell|qs) ' "$S" | tr -d '\r')" 'com_nome=([1-9][0-9]+|[5-9]) '
 antes=$(ler ENERGIA meta_l-ctrl-alt-shift-n); tecla meta_l-alt-e 4; foto 168-modo-de-energia; depois=$(ler ENERGIA meta_l-ctrl-alt-shift-n)
 confere "D-14: o atalho troca o modo de energia" "antes=${antes#ENERGIA: } depois=${depois#ENERGIA: }" 'antes=(balanced depois=power-saver|balanced depois=performance|performance depois=power-saver|power-saver depois=balanced)'
+passo0; esperar_linha NOTEPAD: 80; sleep 2; tecla alt-a 4; foto 170-menu-do-wine
+passo0; esperar_linha MENUWINE: 20
+read -r jx jy mx my < <(linha MENUWINE | sed -n 's/.*janela=\([0-9]*\),\([0-9]*\) menu=\([0-9]*\),\([0-9]*\).*/\1 \2 \3 \4/p')
+confere "X11: o menu de um programa do Windows abre junto da janela" "$(linha MENUWINE) $([ -n "$my" ] && [ $((mx - jx)) -ge -40 ] && [ $((mx - jx)) -le 200 ] && [ $((my - jy)) -ge 0 ] && [ $((my - jy)) -le 150 ] && echo junto || echo longe)" ' junto$'
+tecla esc 2
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60

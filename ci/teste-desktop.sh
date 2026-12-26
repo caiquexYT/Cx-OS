@@ -421,6 +421,8 @@ case $n in
     itens() { for i in $(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | grep -o '"[^"]*"' | tr -d '"'); do busctl --user get-property "${i%%/*}" "/${i#*/}" org.kde.StatusNotifierItem Id 2>/dev/null | cut -d'"' -f2; done | tr '\n' ' '; }
     echo "BANDEJA: antes=$(bandeja) windows=$(do_x11) ids=$(itens) rodando=$(pgrep -xc nm-applet)/$(pgrep -fc cx-teste/electron)"
     echo "PONTE: $(pgrep -af cxos-bandeja || echo parada) DISPLAY=$DISPLAY wine=$(pgrep -fc bandeja.exe) janelas=$(classes | tr '\n' ' ')"; grep -v libva /tmp/electron.log | tail -15; echo "--- ponte"; journalctl -b --no-pager 2>/dev/null | grep -a "cxos-bandeja\|Xlib.error" | tail -15
+    # A janela que hospeda o ícone do Wine não pode aparecer solta na tela (classe vazia, maior que 1x1).
+    echo "SOLTAS:$(hyprctl clients | awk 'function fim(){split(s,t,","); if (n && c=="" && h!="1" && (t[1]+0>1 || t[2]+0>1)) printf " [%s %s]", a, s} /^Window/{fim(); n=1; c=a=s=h=""} /^\tat:/{a=$2} /^\tsize:/{s=$2} /^\thidden:/{h=$2} /^\tclass:/{c=$2} END{fim()}')"
     pkill -x quickshell; pkill -x qs; sleep 3
     hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
@@ -450,7 +452,14 @@ case $n in
     busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true 2>/dev/null
     abrir gnome-text-editor --new-window; sleep 6; hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; sleep 4
     python3 -I /usr/local/share/cx-teste/atspi.py
-    hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; fechar_tudo; rm -f /tmp/cx-p0 ;;
+    hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; fechar_tudo ;;
+  27) # O menu de um programa do Windows abre junto dele, não no centro da tela
+    abrir env WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine notepad
+    for i in $(seq 40); do classes | grep -q notepad && ! classes | grep -q wineboot && break; sleep 3; done; sleep 4
+    hyprctl dispatch 'hl.dsp.window.move({ x = 150, y = 120 })' >/dev/null; sleep 2
+    echo "NOTEPAD: pronto" ;;
+  28) echo "MENUWINE: $(hyprctl clients | awk 'function fim(){if (tolower(c) ~ /notepad/) {if (t=="") m=a; else j=a}} /^Window/{fim(); c=a=t=""} /^\tat:/{a=$2} /^\tclass:/{c=$2} /^\ttitle:/{sub(/^\ttitle: ?/,""); t=$0} END{fim(); print "janela=" j " menu=" m}')"
+    fechar_tudo; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
