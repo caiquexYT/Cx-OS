@@ -172,11 +172,15 @@ arch-chroot "$R" systemctl enable nftables.service avahi-daemon.service
 printf '%s\n' interface=wlan1 ssid=CasaCx hw_mode=g channel=6 wpa=2 wpa_key_mgmt=WPA-PSK rsn_pairwise=CCMP wpa_passphrase=senha-da-casa >"$R/etc/hostapd-cx.conf"
 printf '[keyfile]\nunmanaged-devices=interface-name:wlan1\n' >"$R/etc/NetworkManager/conf.d/cx-teste.conf"
 cat > "$R/etc/systemd/system/cx-wifi.service" <<'CONF'
+[Unit]
+After=nftables.service
 [Service]
 ExecStartPre=/usr/bin/modprobe mac80211_hwsim radios=2
 ExecStartPre=/bin/sh -c 'sleep 2; ip addr add 192.168.77.1/24 dev wlan1'
 ExecStart=/usr/bin/hostapd /etc/hostapd-cx.conf
 ExecStartPost=/bin/sh -c 'sleep 3; dnsmasq --interface=wlan1 --bind-interfaces --dhcp-range=192.168.77.10,192.168.77.50 --port=0'
+# O roteador roda na mesma máquina: o firewall do Cx OS barraria o pedido de endereço que chega nele.
+ExecStartPost=/usr/bin/nft insert rule inet filtro entrada iifname wlan1 accept
 [Install]
 WantedBy=multi-user.target
 CONF
@@ -197,7 +201,7 @@ for i in $(seq 30); do p=$(lpstat -e 2>/dev/null | grep -i cx_teste | head -1); 
 echo "IMPRESSORA-ACHADA: $p"
 echo "página de teste do Cx OS" >/tmp/teste.txt
 # A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
-for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA: tentativa $t falhou"; sleep 5; done
+for t in 1 2 3; do lp -d "$p" /tmp/teste.txt && break; echo "IMPRESSORA-TENTATIVA: $t falhou"; sleep 5; done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
 if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; lpstat -W all -o; tail -8 /tmp/ipp.log; fi
 pkill -x ippeveprinter
@@ -240,7 +244,8 @@ for f in a.txt a.jpg a.pdf a.mp4 a.mp3 a.zip a.docx a.xlsx; do
   for i in $(seq 30); do classe=$(hyprctl activewindow | awk '$1=="class:"{print $2}'); [ "$classe" = soffice ] || break; sleep 1; done
   pid=$(hyprctl activewindow | awk '$1=="pid:"{print $2}')
   echo "ARQUIVO: ${f##*.} abriu=$classe titulo=$(hyprctl activewindow | sed -n 's/^\ttitle: //p')"
-  [ "${pid:-0}" -gt 1 ] && [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && kill "$pid"
+  # Fecha a janela como a pessoa: matar o processo fazia o LibreOffice abrir a "Recuperação de documentos".
+  [ "${pid:-0}" -gt 1 ] && [ "$(hyprctl clients | grep -c '^Window')" -gt "$antes" ] && hyprctl dispatch 'hl.dsp.window.close()' >/dev/null
   sleep 3
 done
 echo CX-ARQUIVOS
@@ -294,6 +299,7 @@ cat > "$R/usr/local/bin/cx-ocr" <<'SH'
 exec >/dev/ttyS0 2>&1
 ffmpeg -loglevel error -y -f lavfi -i color=white:s=900x90 -vf "drawtext=fontfile=$(fc-match -f '%{file}' Inter):text='Ação e informação no Cx OS em 2026':fontcolor=black:fontsize=30:x=20:y=28" -frames:v 1 /tmp/ocr.png
 echo "OCR: $(cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
+echo "OCR-POR: $(CXOS_IDIOMA=por cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
 echo "DICIONARIO: $(ls /usr/share/hunspell/pt_BR.dic 2>/dev/null) IDIOMAS: $(tesseract --list-langs 2>&1 | tr '\n' ' ')"
 SH
 cat > "$R/usr/local/bin/cx-rede" <<'SH'
