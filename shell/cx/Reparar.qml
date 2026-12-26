@@ -19,6 +19,7 @@ LazyLoader {
         property var sistemas: [] // [partição, disco, nome]
         property bool procurando: true
         property string andamento
+        property string resultado // "OK" ou "ERRO", o começo da última linha do cxos-reparar
         readonly property bool reparando: conserto.running
 
         title: qsTr("Reparar inicialização")
@@ -45,14 +46,19 @@ LazyLoader {
             id: conserto
 
             stdout: SplitParser {
-                onRead: linha => janela.andamento = linha
+                onRead: linha => {
+                    janela.resultado = linha.match(/^(OK|ERRO) /)?.[1] ?? "";
+                    janela.andamento = linha.replace(/^(OK|ERRO) /, "").replace(/^./, c => c.toUpperCase());
+                }
             }
             stderr: SplitParser {
                 onRead: linha => console.log("cxos-reparar:", linha)
             }
             onExited: codigo => {
-                if (codigo !== 0 && !janela.andamento.startsWith("ERRO"))
+                if (codigo !== 0 && janela.resultado !== "ERRO") {
+                    janela.resultado = "ERRO";
                     janela.andamento = qsTr("Não foi possível reparar. Nada foi apagado.");
+                }
             }
         }
 
@@ -107,6 +113,7 @@ LazyLoader {
                             enabled: !janela.reparando
                             text: qsTr("Reparar")
                             onClicked: {
+                                janela.resultado = "";
                                 janela.andamento = qsTr("Abrindo o sistema…");
                                 conserto.exec(["sudo", "-n", "cxos-reparar", "reparar", item.modelData[0]]);
                             }
@@ -119,7 +126,7 @@ LazyLoader {
                     text: janela.andamento
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    color: janela.andamento.startsWith("OK") ? Tema.sucesso : janela.andamento.startsWith("ERRO") ? Tema.perigo : Tema.texto
+                    color: janela.resultado === "OK" ? Tema.sucesso : janela.resultado === "ERRO" ? Tema.perigo : Tema.texto
                     font: Tema.fonte
                 }
 
