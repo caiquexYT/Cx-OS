@@ -20,6 +20,7 @@ depends=(
   nftables ntfs-3g os-prober efibootmgr # ficam quando o instalador sai: firewall, discos do Windows e Windows no menu de boot
   ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+  fwupd # firmware de dock, SSD e sensores (Ajustes > Atualizações)
   python python-gobject python-xlib # ícones de bandeja de programas do Windows (cxos-bandeja-x11)
 )
 makedepends=(git qt6-shadertools)
