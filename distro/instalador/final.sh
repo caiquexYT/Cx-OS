@@ -35,3 +35,8 @@ if [ "$(findmnt -no FSTYPE /.snapshots)" = btrfs ]; then
   systemctl enable grub-btrfsd.service snapper-cleanup.timer
   grub-mkconfig -o /boot/grub/grub.cfg # o menu já tinha sido gerado, antes destes ajustes
 fi
+# M-21: com Windows neste computador, o relógio da placa-mãe fica na hora local, que é o que o Windows
+# espera; senão, cada um acerta o relógio do outro e a hora aparece errada ao trocar de sistema.
+if os-prober 2>/dev/null | grep -qi windows; then
+  hwclock --systohc --localtime || printf '0.0 0 0.0\n0\nLOCAL\n' >/etc/adjtime
+fi
