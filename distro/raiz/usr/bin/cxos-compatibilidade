@@ -58,6 +58,8 @@ if [ -d "$r/sys/firmware/efi" ]; then
   s="$r/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
   if [ -f "$s" ] && [ "$(od -An -tu1 "$s" | awk '{print $NF}')" = 1 ]; then
     linha ajuste 'Secure Boot' "Está ligado. Desligue nas configurações da placa-mãe (BIOS) antes de instalar, ou o Cx OS não vai ligar."
+  else
+    linha ok 'Secure Boot' "Desligado."
   fi
 else
   linha ok Inicialização "BIOS (computador antigo)."
