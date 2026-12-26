@@ -75,4 +75,25 @@ Pagina {
         ligado: pagina.valor("semDigitar", true)
         onMudou: v => Preferencias.mudarEntrada({ semDigitar: v })
     }
+
+    Secao {
+        text: qsTr("Gestos no touchpad")
+    }
+
+    Repeater {
+        model: [["gesto3cima", qsTr("Três dedos para cima"), "visaoGeral"], ["gesto3baixo", qsTr("Três dedos para baixo"), "mostrarArea"],
+            ["gesto3lado", qsTr("Três dedos para os lados"), "areas"], ["gesto4cima", qsTr("Quatro dedos para cima"), "visaoGeral"],
+            ["gesto4baixo", qsTr("Quatro dedos para baixo"), "mostrarArea"], ["gesto4lado", qsTr("Quatro dedos para os lados"), "areas"]]
+
+        Opcao {
+            required property var modelData
+            readonly property bool lado: modelData[0].endsWith("lado")
+
+            nome: modelData[1]
+            valores: (lado ? ["areas"] : []).concat(["visaoGeral", "mostrarArea", "pesquisar", "rapidas", "central", "nada"])
+            nomes: (lado ? [qsTr("Trocar de área de trabalho")] : []).concat([qsTr("Ver todas as janelas"), qsTr("Mostrar a área de trabalho"), qsTr("Menu iniciar"), qsTr("Configurações rápidas"), qsTr("Notificações"), qsTr("Nada")])
+            valor: pagina.valor(modelData[0], modelData[2])
+            onEscolhido: v => Preferencias.mudarEntrada({ [modelData[0]]: v })
+        }
+    }
 }

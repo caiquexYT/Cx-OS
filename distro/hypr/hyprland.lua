@@ -225,6 +225,19 @@ hl.bind("SUPER + CTRL + Return", hl.dsp.exec_cmd("cxos-leitor"))
 hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("cxos-leitor"))
 hl.bind("SUPER + space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
+-- M-07: gestos de três e quatro dedos no touchpad, com os padrões do Windows 11; Ajustes > Mouse troca.
+cx_gestos_falhas = {}
+for _, g in ipairs({
+  { 3, "up", "gesto3cima", "visaoGeral" }, { 3, "down", "gesto3baixo", "mostrarArea" }, { 3, "horizontal", "gesto3lado", "areas" },
+  { 4, "up", "gesto4cima", "visaoGeral" }, { 4, "down", "gesto4baixo", "mostrarArea" }, { 4, "horizontal", "gesto4lado", "areas" },
+}) do
+  local acao = ou(entrada[g[3]], g[4])
+  if acao ~= "nada" then
+    local ok, erro = pcall(hl.gesture, { fingers = g[1], direction = g[2],
+      action = acao == "areas" and "workspace" or function() hl.dispatch(hl.dsp.global("cxos:" .. acao)) end })
+    if not ok then cx_gestos_falhas[#cx_gestos_falhas + 1] = tostring(erro) end
+  end
+end
 -- Fechar: sem janela, Alt+F4 oferece desligar, como no Windows.
 hl.bind("ALT + F4", function()
   if hl.get_active_window() then

@@ -448,6 +448,7 @@ letras cursorTamanho 32 24
 LISTA
 mesmo=nao; [ "$pid" = "$(pgrep -x qs; pgrep -x quickshell)" ] && mesmo=sim
 echo "RESTAURAR: ok=$ok mesma_interface=$mesmo falhas=$falhas"
+echo "GESTOS: $(hyprctl eval 'assert(#cx_gestos_falhas == 0, table.concat(cx_gestos_falhas, "; "))' | head -3 | tr '\n' ' ')"
 # A-20: como se a versão anterior fosse outra, com a pasta antiga e uma linha da pessoa no hyprland.lua.
 c=$HOME/.config; mkdir -p "$c/caelestia"; echo '{"x":1}' >"$c/caelestia/teste.json"
 echo '-- minha-linha-de-teste' >>"$c/hypr/hyprland.lua"
