@@ -127,7 +127,7 @@ hl.on("window.open", function(j)
   if not l or not m or not principal(j) then return end
   -- Guardado num monitor que não está mais ali: fica no centro.
   local x, y = l.x + l.w / 2 - m.x, l.y + l.h / 2 - m.y
-  if x < 0 or y < 0 or x > m.width / m.scale or y > m.height / m.scale then return end
+  if x < 0 or y < 0 or x > m.mode.width or y > m.mode.height then return end -- mode: tamanho lógico (escala e giro)
   local alvo = "address:" .. j.address
   hl.dispatch(hl.dsp.window.resize({ x = l.w, y = l.h, window = alvo }))
   hl.dispatch(hl.dsp.window.move({ x = l.x, y = l.y, window = alvo }))
