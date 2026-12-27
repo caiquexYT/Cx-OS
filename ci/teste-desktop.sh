@@ -607,7 +607,7 @@ case $n in
 XML
     sudo /usr/bin/nmcli connection delete CasaCx; sudo /usr/bin/nmcli device disconnect wlan0; sudo /usr/lib/cxos/importar-wifi /tmp/wifi-win
     sudo /usr/bin/nmcli -w 40 connection up id CasaCx
-    echo "WIFIWIN: $(nmcli -t -f DEVICE,STATE,CONNECTION device | grep '^wlan0:') arquivo=$(ls /etc/NetworkManager/system-connections/ | grep -c '^cxos-windows-')"; rm -f /tmp/cx-p0 ;;
+    echo "WIFIWIN: $(nmcli -t -f DEVICE,STATE,CONNECTION device | grep '^wlan0:') arquivo=$(sudo /usr/bin/nmcli -t -f FILENAME connection show | grep -c '/cxos-windows-')"; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
