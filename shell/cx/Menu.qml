@@ -105,7 +105,7 @@ LazyLoader {
         function abrir(app) {
             if (!app)
                 return;
-            app.execute();
+            Janelas.abrirApp(app);
             menu.fechar();
         }
 

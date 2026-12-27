@@ -460,7 +460,8 @@ Singleton {
     // Bateria baixa: um aviso calmo em 15% e outro em 7%, uma vez por descarga.
     readonly property int nivelBateria: {
         const p = Math.round((UPower.displayDevice?.percentage ?? 1) * 100);
-        return !UPower.onBattery || p > 15 ? 100 : p > 7 ? 15 : 7;
+        // isLaptopBattery: sem ele, a carga ainda não lida (0) avisaria "Bateria em 0%".
+        return !UPower.onBattery || !UPower.displayDevice?.isLaptopBattery || p > 15 ? 100 : p > 7 ? 15 : 7;
     }
     property int bateriaAvisada: 100
     onNivelBateriaChanged: {

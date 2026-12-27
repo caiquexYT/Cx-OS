@@ -112,7 +112,7 @@ PopupWindow {
                 simbolo: "open_in_new"
                 texto: qsTr("Nova janela")
                 onClicado: {
-                    menu.grupo.app.execute();
+                    Janelas.abrirApp(menu.grupo.app);
                     menu.visible = false;
                 }
             }

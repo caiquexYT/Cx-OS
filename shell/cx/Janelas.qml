@@ -36,6 +36,36 @@ Singleton {
         }
     }
 
+    // M-18: o programa que está abrindo, mostrado na barra até a janela aparecer (ou 15 s).
+    property string abrindo: ""
+
+    function abrirApp(app) {
+        if (!app)
+            return;
+        // Contas e arquivos do menu não têm id: não há janela nova a esperar.
+        if (app.id) {
+            abrindo = app.name;
+            fimAbrindo.restart();
+        }
+        app.execute();
+    }
+
+    Timer {
+        id: fimAbrindo
+
+        interval: 15000
+        onTriggered: root.abrindo = ""
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(evento) {
+            if (evento.name === "openwindow")
+                root.abrindo = "";
+        }
+    }
+
     function alvo(t) {
         return `"address:0x${t.address}"`;
     }
@@ -94,7 +124,7 @@ Singleton {
 
     function clicarGrupo(grupo) {
         if (grupo.janelas.length === 0) {
-            grupo.app.execute();
+            abrirApp(grupo.app);
         } else if (grupo.janelas.length === 1) {
             clicar(grupo.janelas[0]);
         } else {
@@ -112,7 +142,7 @@ Singleton {
         if (!grupo)
             return;
         if (novo)
-            grupo.app?.execute();
+            abrirApp(grupo.app);
         else
             clicarGrupo(grupo);
     }

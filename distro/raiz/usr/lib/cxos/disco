@@ -1,0 +1,9 @@
+#!/bin/sh
+# M-18: avisos do disco, uma vez ao entrar: quase cheio, e com defeito (SMART, lido pelo udisks).
+# "disco N" espera N segundos pela primeira leitura (60 se nada for dito).
+u=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+[ "${u:-0}" -lt 95 ] || notify-send -a 'Cx OS' -u critical 'Disco quase cheio' 'Apague arquivos ou programas para o computador não travar.'
+udisksctl status >/dev/null 2>&1
+sleep "${1:-60}"
+! udisksctl dump | grep -qE 'SmartFailing: +true|SmartCriticalWarning:.*(spare|degraded|readonly|volatile_mem)' ||
+  notify-send -a 'Cx OS' -u critical 'O disco está com defeito' 'Copie seus arquivos para outro lugar agora e troque o disco.'

@@ -49,10 +49,8 @@ ShellRoot {
         interval: 4000
         onTriggered: {
             Quickshell.execDetached(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]);
-            // Disco quase cheio: avisa ao entrar (uma conferência só, sem ficar olhando).
-            Quickshell.execDetached(["sh", "-c", "u=$(df --output=pcent / | tail -1 | tr -dc 0-9); [ \"${u:-0}\" -lt 95 ] || notify-send -a 'Cx OS' -u critical 'Disco quase cheio' 'Apague arquivos ou programas para o computador não travar.'"]);
-            // M-18: o próprio disco avisa quando está falhando (SMART, lido pelo udisks; espera a primeira leitura).
-            Quickshell.execDetached(["sh", "-c", "udisksctl status >/dev/null 2>&1; sleep 60; ! udisksctl dump | grep -qE 'SmartFailing: +true|SmartCriticalWarning:.*(spare|degraded|readonly|volatile_mem)' || notify-send -a 'Cx OS' -u critical 'O disco está com defeito' 'Copie seus arquivos para outro lugar agora e troque o disco.'"]);
+            // M-18: disco quase cheio ou com defeito, conferido uma vez ao entrar.
+            Quickshell.execDetached(["/usr/lib/cxos/disco"]);
             for (const id of Preferencias.inicio)
                 DesktopEntries.byId(id)?.execute();
         }

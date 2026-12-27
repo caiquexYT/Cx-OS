@@ -173,7 +173,7 @@ PanelWindow {
                     miniaturas.esconder();
                     Janelas.clicarGrupo(modelData);
                 }
-                onMeio: modelData.app?.execute()
+                onMeio: Janelas.abrirApp(modelData.app)
                 // Botão direito: janelas do app e ações, como no Windows.
                 onDireito: {
                     miniaturas.esconder();
@@ -221,6 +221,17 @@ PanelWindow {
         Keys.onLeftPressed: barra.andar(direita, false)
         Keys.onRightPressed: barra.andar(direita, true)
         Keys.onReleased: evento => barra.soltar(evento)
+
+        // M-18: o programa que está abrindo.
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            rightPadding: 8
+            visible: Janelas.abrindo !== ""
+            text: qsTr("Abrindo %1…").arg(Janelas.abrindo)
+            textFormat: Text.PlainText
+            color: Tema.textoFraco
+            font: Tema.fonte
+        }
 
         Repeater {
             model: SystemTray.items
