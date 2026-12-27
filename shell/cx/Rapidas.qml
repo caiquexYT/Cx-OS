@@ -126,7 +126,8 @@ LazyLoader {
                             implicitHeight: 64 * Tema.densidade
                             radius: Tema.raio
                             color: dados.ligado ? Tema.destaque : Tema.cartao
-                            border.color: janela.organizando ? Tema.destaque : Tema.linha
+                            // O foco tem de aparecer: no bloco ligado (claro) o anel é escuro.
+                            border.color: activeFocus ? (dados.ligado ? Tema.destaqueContraste : Tema.foco) : janela.organizando ? Tema.destaque : Tema.linha
 
                             Accessible.role: Accessible.Button
                             Accessible.name: dados.nome

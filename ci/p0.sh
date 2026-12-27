@@ -99,7 +99,7 @@ passo0; esperar_linha ONDAS: 60; foto 180-ondas-na-bateria
 confere "T-01: as ondas se mexem com placa e param na bateria" "$(linha ONDAS)" 'forcadas=mexe bateria=parado'
 passo0; esperar_linha 'ESTADO: bateria' 30; foto 181-bateria-baixa
 passo0; esperar_linha ONDAS2: 40
-confere "T-01: sem placa de vídeo as ondas ficam paradas" "$(linha ONDAS2)" 'semplaca=parado'
+confere "T-01: sem placa de vídeo as ondas ficam paradas" "$(grep -ao 'ONDAS2: semplaca=[a-z]*' "$S")" 'semplaca=parado'
 passo0; esperar_linha 'ESTADO: rede' 30; foto 182-sem-rede
 confere "M-18: sem rede" "$(grep -ao 'ESTADO: rede=[a-z]*' "$S")" 'rede=disabled'
 passo0; esperar_linha 'ESTADO: som' 30; foto 183-sem-som
@@ -127,7 +127,7 @@ passo0; esperar_linha COPIA: 30
 tecla meta_l-v 3; foto 190-copiados; tecla down 1; tecla ret 2
 passo0; esperar_linha COPIA2: 30
 confere "M-12: a área de transferência funciona só com o teclado" "$(linha COPIA2)" 'COPIA2: primeiro'
-tecla meta_l-a 3; tecla tab 1; tecla tab 1; foto 191-rapidas-teclado; tecla spc 3; foto 192-rapidas-acionado; tecla spc 2; tecla esc 2
+tecla meta_l-a 3; tecla tab 1; foto 191-rapidas-teclado; tecla tab 1; tecla tab 1; tecla spc 3; foto 192-rapidas-acionado; tecla spc 2; tecla esc 2
 tecla meta_l-n 3; tecla tab 1; tecla tab 1; tecla ret 2; foto 193-central-teclado; tecla esc 2
 grep '^ESCALA ' "$S" | tr -d '\r'
 
