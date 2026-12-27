@@ -5,7 +5,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 ## Premissas que não batem
 1. O que é instalado é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia vai no sistema (D30, D51). Por isso A-07, A-24, A-27, T-04 e X-13 tratam de coisas que não existem.
 2. X-04: o fundo escuro é `#0b0c0f` (não é preto puro) e não há cor dinâmica do Material para desligar.
-3. Fundo animado contra T-01: você pediu "manter animado" em 25/12; nada foi mudado (decisão pendente, D56).
+3. Fundo animado contra T-01: você decidiu "Manter animado" (27/12). É uma exceção só para as ondas; os outros efeitos do T-01 seguem desligados (D50).
 4. A-10 a A-12 dependem do driver da NVIDIA, que o Cx OS só instala quando a pessoa pede (D-12) e que nunca foi testado numa placa.
 
 ## Arrumar
@@ -91,7 +91,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 ## Tirar
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| T-01 efeitos caros | P0 | ABERTO | sombra, transparência e desfoque desligados; o fundo animado espera sua decisão (D56) |
+| T-01 efeitos caros | P0 | PENDENTE DE HARDWARE | sombra, transparência e desfoque desligados (VM); ondas animadas por decisão sua (27/12, D50); o gasto de placa de vídeo só se mede em PC real |
 | T-02 análise de áudio | P0 | FECHADO EM VM | zero analisadores nos 60 min |
 | T-03 dependências | P1 | FECHADO EM VM | [DEPENDENCIAS.md](../DEPENDENCIAS.md) |
 | T-04 assistente de IA | P1 | FECHADO EM VM | não há |

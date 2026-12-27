@@ -433,7 +433,7 @@ Wine e Bottles usam a bandeja antiga do X (XEmbed); a barra mostra StatusNotifie
 O hyprbars não muda a cor com o ponteiro. Segundo patch sobre o commit fixado (`distro/patches/hyprbars-vermelho.patch`): `hover_color` por botão. Custo: mais um patch para revisar a cada Hyprland novo.
 
 ## D50. Efeitos de fábrica (T-01)
-Sombra, transparência e desfoque desligados de fábrica; disponíveis com o custo avisado. **Pendente do dono:** as ondas animadas do papel de parede são uma animação em loop, que T-01 manda desligar, mas em 25/12 ele pediu "manter animado". Nada mudou; a medição de repouso (M-02) traz os números para ele decidir. A animação já para na bateria, sem placa 3D, com janelas na tela, com "reduzir movimento" e com o computador parado.
+Sombra, transparência e desfoque desligados de fábrica; disponíveis com o custo avisado. **Exceção do dono (27/12), só para as ondas:** elas são uma animação em loop, que T-01 manda desligar, mas ele decidiu "Manter animado" (como em 25/12). Os outros efeitos do T-01 seguem desligados. O gasto de placa de vídeo só se mede em PC real. A animação para na bateria, sem placa 3D, com janelas na tela, com "reduzir movimento" e com o computador parado.
 
 ## D51. Premissas da lista que não batem
 - O instalado é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia vai no sistema. A-07, A-24, A-27, M-11 (decidido: reescrito) e T-04 tratam de coisas que não existem.
@@ -464,7 +464,7 @@ A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpe
 | M-15 / A-26 canal estável | (a) apontar a base para o arquivo diário do Arch numa data testada; (b) espelho próprio; (c) um canal só | (a) atrasa correções de segurança e usa o arquivo de um jeito que ele não foi feito para; (b) servidor e manutenção; (c) nada | (c) até haver quem teste cada data |
 | D-19 OneDrive | (a) cliente comunitário do AUR, empacotado pelo Cx; (b) só o site | (a) mais um pacote para manter e atualizar; (b) sem sincronização | (b) por enquanto |
 | D-20 Google Drive | (a) rclone com credencial que você cria no Google; (b) só o site | (a) passos no painel do Google que um usuário comum não faz | (b) por enquanto |
-| T-01 fundo animado | (a) manter animado (seu pedido de 25/12); (b) parado de fábrica, como a lista pede | (a) um pouco de placa de vídeo com a área livre; (b) nenhum | você decide |
+| T-01 fundo animado | (a) manter animado (seu pedido de 25/12); (b) parado de fábrica, como a lista pede | (a) um pouco de placa de vídeo com a área livre; (b) nenhum | **decidido em 27/12: (a)** |
 | D-10 entrar com o rosto (P2) | (a) Howdy, do AUR, com câmera infravermelha; (b) não incluir | (a) mais um pacote fora dos repositórios, menos seguro que a senha, só testável em PC; (b) nada | (b) na 1.0 |
 | D-18 telefone (P2) | (a) KDE Connect, com app no celular; (b) não incluir | (a) bibliotecas do KDE na instalação e portas abertas no firewall; (b) nada | (b) na 1.0 |
 
