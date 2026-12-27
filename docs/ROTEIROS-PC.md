@@ -49,10 +49,10 @@ Em cada um, anote **passou**, **falhou** (com o que aconteceu) ou **não dá par
 | D-01 | Computador com Windows 11, BitLocker e Inicialização Rápida ligada: abra o instalador | Avisa dos dois e só avança depois da sua confirmação; escolher o disco pede o nome dele |
 | D-03 | Depois de instalado ao lado: Super+X > Reiniciar no Windows | Entra direto no Windows; anote se ele pediu a chave do BitLocker |
 | D-06/D-07 | No dual boot: Ajustes > Armazenamento > Copiar | Documentos e favoritos aparecem na pasta Windows |
-| D-09 | Leitor de digital. **Ainda não há** entrada por digital | |
+| D-09 | Notebook com leitor: Ajustes > Contas > Digital > Cadastrar. Depois Super+L e encoste o dedo (e, em outra vez, um dedo não cadastrado) | Destrava com o dedo cadastrado e não com o outro; a senha continua funcionando. Anote o modelo |
 | D-11 | Dock e SSD: Ajustes > Atualizações > Procurar firmware | Atualiza ou diz que não há |
 | D-12 | Placa GTX 16 ou RTX: Ajustes > Sistema > Driver da NVIDIA > Instalar; reinicie | A tela volta; anote o que Ajustes mostra |
-| D-21 | Instale 3 programas do Windows que você usa (pelo próprio arquivo .exe) | Anote, para cada um, se abre e o que falha |
+| D-21 | Abra 3 programas do Windows que você usa (dê dois cliques no .exe e em **Abrir**) | Anote, para cada um, se abre e o que falha |
 | D-23 / M-09 | Zoom, Teams, Meet, Discord e OBS: reunião de teste compartilhando a tela e uma janela | Os outros veem; anote versão e data |
 | D-26 | Certificado A1: siga o guia de certificado digital e entre num site que o peça | O site aceita |
 | D-27 | Com sua conta, entre no banco e no gov.br pelo Firefox; se quiser testar pagamento, um PIX de R$ 0,01 para você mesmo. **Não anote senhas, chaves nem saldos** | Entra e conclui |

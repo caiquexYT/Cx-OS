@@ -45,7 +45,7 @@ Teclas de aderência, OneDrive e Google Drive (fora da 1.0: use o site), limite 
 ## O que não há
 
 - Hibernação de fábrica: com a bateria no fim, o computador não guarda a sessão. Em notebook dá para ligar em Ajustes > Energia (em teste, só provado em máquina virtual).
-- Entrada por digital (depende de um sensor real para testar) ou por rosto (fora da 1.0).
+- Entrada por digital ao ligar o computador (a digital só destrava a tela e confirma ações; nenhum sensor real foi testado) e entrada por rosto (fora da 1.0).
 - Certificado digital A3 (token ou cartão): ver [o guia](docs/CERTIFICADO-DIGITAL.md).
 - Trazer senhas salvas e redes Wi-Fi do Windows sozinho: exporte antes no Windows (veja docs/VEIO-DO-WINDOWS.md). Redes de empresa e de escola não vêm.
 - Desinstalar e voltar só ao Windows em computador antigo (BIOS); em UEFI há.

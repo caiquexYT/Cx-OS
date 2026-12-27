@@ -33,7 +33,7 @@
 | Trazer as senhas salvas | antes de instalar, no Windows, exporte as senhas do navegador em CSV; no Firefox: Senhas > ⋯ > Importar de um arquivo; depois apague o CSV | não testado |
 | Impressora de rede | aparece sozinha | testado com impressora simulada; de verdade só no PC |
 | Instalar programas | Loja (Flathub) | existe, sem teste de instalação |
-| Programas .exe | o Cx OS explica os limites e oferece o Bottles | existe, sem teste com programas reais |
+| Programas .exe | o Cx OS explica os limites e abre no Bottles com um botão | 3 programas gratuitos testados (ver COMPATIBILIDADE.md) |
 | Atualizar o sistema | Ajustes > Atualizações | testado |
 | Voltar o sistema atrás | Ajustes > Atualizações, ou pelo menu ao ligar | testado |
 | Voltar para o Windows (dual boot) | Sair > Reiniciar no Windows | testado com Windows falso |
