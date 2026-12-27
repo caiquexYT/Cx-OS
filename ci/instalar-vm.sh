@@ -124,6 +124,9 @@ elif [[ $MODO == lado* ]]; then
   usar clicar 1074 852; sleep 8;     foto 06-lado-particao
 else
   usar clicar 208 156; sleep 3;      foto 06-apagar
+  if [ "$MODO" = cifrado ]; then # "Criptografar sistema" e a frase, duas vezes
+    usar clicar 208 820; sleep 2; tecla tab 1; digitar "$FRASE"; tecla tab 1; digitar "$FRASE"; sleep 2; foto 06b-cifrado
+  fi
 fi
 proximo 8;                          foto 07-usuarios
 legenda "Nome e senha de quem vai usar"
@@ -151,11 +154,13 @@ if [[ $MODO == lado* ]]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" ||
 montar_cx() {
   sudo modprobe nbd max_part=8; sudo qemu-nbd -f "$FORMATO" -c /dev/nbd0 "$DISCO"; sleep 2
   local r
+  r=$(sudo blkid -t TYPE=crypto_LUKS -o device /dev/nbd0p* | head -1 || true)
+  if [ -n "$r" ]; then printf %s "$FRASE" | sudo cryptsetup open --key-file=- "$r" cxcifrado; sudo mount -o subvol=@ /dev/mapper/cxcifrado /mnt; return; fi
   r=$(sudo blkid -t TYPE=btrfs -o device /dev/nbd0p* | head -1 || true)
   if [ -n "$r" ]; then sudo mount -o subvol=@ "$r" /mnt
   else sudo mount "$(sudo blkid -t TYPE=ext4 -o device /dev/nbd0p* | head -1)" /mnt; fi
 }
-soltar_cx() { sudo umount /mnt; sudo qemu-nbd -d /dev/nbd0; sleep 2; }
+soltar_cx() { sudo umount /mnt; [ ! -e /dev/mapper/cxcifrado ] || sudo cryptsetup close cxcifrado; sudo qemu-nbd -d /dev/nbd0; sleep 2; }
 # Só neste disco de teste: um login na porta serial, para provar que o sistema instalado liga.
 com_serial() {
   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
@@ -232,6 +237,8 @@ fi
 [ "$MODO" != vazio ] || DISCO2="$D/resultado/proxima.img" # a próxima versão e a atualização quebrada
 ligar instalado
 fator 5; legenda "Ligando pelo disco, já instalado (acelerado)"
+# Com o disco criptografado a frase é pedida pelo menu de inicialização e de novo pelo sistema.
+if [ "$MODO" = cifrado ]; then sleep 15; foto 12a-frase-no-menu; digitar "$FRASE"; tecla ret 40; foto 12b-frase-no-sistema; digitar "$FRASE"; tecla ret 5; fi
 sleep 75;                           foto 13-entrada
 fator 1; legenda "Tela de entrada: senha"
 digitar "$SENHA"; tecla ret 30;     foto 14-area
@@ -243,6 +250,11 @@ if [ "${instalou:-sim}" = sim ]; then
   if python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" 'for i in $(seq 90); do pgrep -f "[e]ntrada.qml|[c]x.qml" >/dev/null && break; sleep 2; done; pgrep -f "[e]ntrada.qml|[c]x.qml" >/dev/null'; then
     echo "LIGOU: o sistema instalado ligou e mostrou a interface"
   else instalou=nao; echo "ERRO o sistema instalado não ligou"; por_que_nao_ligou; fi
+fi
+if [ "$MODO" = cifrado ]; then
+  if python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" 'findmnt -no SOURCE / | grep /dev/mapper/'; then
+    echo "PASSOU instalação criptografada: pediu a frase, ligou e entrou"
+  else instalou=nao; echo "ERRO na instalação criptografada"; fi
 fi
 # M-01: linha de base do tempo para ligar, no sistema instalado.
 [ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \

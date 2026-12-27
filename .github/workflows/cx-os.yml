@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [vazio, lado, bios, lado-bios, manual] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão
+        modo: [vazio, lado, bios, lado-bios, manual, cifrado] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,7 +78,7 @@ jobs:
       - name: Instalar QEMU e firmware UEFI
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools cryptsetup
           sudo chown -R "$USER" out
       - name: Ligar a ISO em BIOS e em UEFI
         if: matrix.modo == 'vazio'
