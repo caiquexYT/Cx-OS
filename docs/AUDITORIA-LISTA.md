@@ -18,7 +18,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | A-05 tela cheia e diálogo | P0 | FECHADO EM VM | editor, Writer e Firefox |
 | A-06 lembrar posição | P1 | FECHADO EM VM | o programa reabre no lugar e tamanho (26/12) |
 | A-07 scroll no indicador | P1 | FORA DO ESCOPO | não há indicador de áreas na barra (premissa) |
-| A-08 bandeja, com Wine | P0 | ABERTO | na VM só o ícone do app GTK apareceu; Wine e Electron não (em correção) |
+| A-08 bandeja, com Wine | P0 | FECHADO EM VM | ícones de um app GTK, de um Electron e de um programa do Windows aparecem e voltam depois de reiniciar a interface; fechar todas as janelas não derruba a ponte (27/12). Discord, Steam e Dropbox de verdade: no roteiro de PC |
 | A-09 Electron no Wayland | P1 | FECHADO EM VM | app Electron nativo |
 | A-10 NVIDIA híbrida | P0 | PENDENTE DE HARDWARE | depende de D-12 |
 | A-11 NVIDIA e hibernação | P1 | PENDENTE DE HARDWARE | depende de D-12 e M-04 |
@@ -55,7 +55,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-11 base do Nexus | P1 | FECHADO EM VM | reescrito (D27, D29, D51) |
 | M-12 acessibilidade | P1 | ABERTO | ver D-28; contraste AA no build; texto até 200% |
 | M-13 guia para quem vem do Windows | P1 | FECHADO EM VM | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) (33 tarefas) e matriz em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) |
-| M-14 causas de consumo | P2 | FECHADO EM VM | Ajustes > Desempenho mostra quem gasta o processador e explica; não encerra nada |
+| M-14 causas de consumo | P2 | FECHADO EM VM | Ajustes > Desempenho mostra quem gasta o processador e explica; não encerra nada (27/12) |
 | M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
 | M-16 notas de versão | P2 | ABERTO | CHANGELOG em linguagem simples; falta revisor de fora |
 | M-17 relatório de problema | P1 | FECHADO EM VM | arquivo local sem nome nem pasta da pessoa; nada enviado |
