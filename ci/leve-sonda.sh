@@ -30,8 +30,9 @@ ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r'); echo "$ratos
 tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
 falhou=0
 esperar '^CX-PRONTO' 150 || falhou=1
-esperar 'SONDA FOTO0' 90 || true; tecla meta_l-l 5; foto 01-super-l; digitar teste123; tecla ret 4; foto 01b-destravado
-esperar 'SONDA FOTO2' 60 || true; foto 02-ipc-sem-digital; digitar teste123; tecla ret 4
+sleep 5; tecla meta_l-ctrl-alt-9 1
+esperar 'SONDA FOTO1' 30 || true; tecla meta_l-l 4; foto 01-super-l; digitar teste123; tecla ret 4; foto 01b-destravado
+esperar 'SONDA FOTO2' 60 || true; foto 02-ipc-sem-digital; usar mover 960 600 || true; foto 02b-ipc-depois-do-mouse; digitar teste123; tecla ret 4; foto 02c-depois-da-senha
 esperar 'SONDA FOTO3' 90 || true; foto 03-ipc-com-digital
 esperar 'SONDA FOTO4' 30 || true; foto 04-dedo-errado
 esperar 'SONDA FOTO5' 30 || true; foto 05-dedo-certo

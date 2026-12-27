@@ -46,26 +46,28 @@ cat >"$R/usr/local/bin/cx-sonda" <<'SH'
 exec >/dev/ttyS0 2>&1
 ipc() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call "$@"; }
 diz() { echo "SONDA $*"; }
-sleep 30
-diz FOTO0 "travado=$(ipc lock travado)"; sleep 12
-diz "depois do Super+L travado=$(ipc lock travado)"
-ipc lock lock; sleep 6; diz FOTO2 "ipc sem digital travado=$(ipc lock travado)"; sleep 12
-diz "depois da senha travado=$(ipc lock travado)"
-diz "fprintd-list: $(fprintd-list cx 2>&1 | tail -2 | tr '\n' ' ')"
+travado() { ipc lock travado; }
+diz FOTO1; sleep 30; diz "1 depois do Super+L e da senha: travado=$(travado)"
+ipc lock lock; sleep 6; diz FOTO2; sleep 25; diz "2 IPC sem digital, depois da senha: travado=$(travado)"
 (sudo -n timeout 90 stdbuf -oL fprintd-enroll cx >/tmp/cad.log 2>&1 &)
 sleep 5; for i in $(seq 10); do grep -q enroll-completed /tmp/cad.log && break; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 1; done
 diz "cadastro: $(tail -1 /tmp/cad.log) | $(fprintd-list cx 2>&1 | grep -c '#')"
-ipc lock lock; sleep 6; diz FOTO3 "ipc com digital travado=$(ipc lock travado)"; sleep 4
-python3 -I /usr/local/bin/cx-dedo "SCAN outro"; sleep 4; diz FOTO4 "errado travado=$(ipc lock travado)"; sleep 4
-python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 4; diz FOTO5 "certo travado=$(ipc lock travado)"; sleep 4
-diz LOG; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -60
+ipc lock lock; sleep 6; diz "3 travado=$(travado)"; diz FOTO3; sleep 8
+python3 -I /usr/local/bin/cx-dedo "SCAN outro"; diz "enviado errado $?"; sleep 6; diz "errado travado=$(travado)"; diz FOTO4; sleep 8
+python3 -I /usr/local/bin/cx-dedo "SCAN d1"; diz "enviado certo $?"; sleep 6; diz "certo travado=$(travado)"; diz FOTO5; sleep 6
+qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -a CXFP | tail -40 | sed 's/^/SONDA /'
 diz "journal: $(sudo -n journalctl -b -u fprintd --no-pager 2>&1 | tail -8 | tr '\n' ' ')"
 diz SONDA-FIM
 SH
 chmod 755 "$R/usr/local/bin/cx-sonda" "$R/usr/local/bin/cx-dedo"
 echo 'cx ALL=(root) NOPASSWD: ALL' >"$R/etc/sudoers.d/zz-sonda"; chmod 440 "$R/etc/sudoers.d/zz-sonda"
-echo 'hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-sonda") end)' >>"$R/home/cx/.config/hypr/hyprland.lua"
 
+q="$R/etc/xdg/quickshell/cxos/cx/Bloqueio.qml"
+sed -i 's/^            if (codigo === 0 \&\& trava.locked)$/            console.log("CXFP temDigital", codigo, trava.locked);\n&/' "$q"
+sed -i 's/^        config: "fprint"$/&\n        onActiveChanged: console.log("CXFP ativo", active)\n        onPamMessage: console.log("CXFP msg", message, messageIsError, responseRequired)\n        onError: e => console.log("CXFP erro", e)/' "$q"
+sed -i 's/^            if (resultado === PamResult.Success) {$/            console.log("CXFP fim", resultado);\n&/' "$q"
+[ "$(grep -c CXFP "$q")" = 5 ] || { echo "SONDA sed falhou"; exit 1; }
+echo 'hl.bind("SUPER + CTRL + ALT + 9", hl.dsp.exec_cmd("/usr/local/bin/cx-sonda"))' >>"$R/home/cx/.config/hypr/hyprland.lua"
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
 -- Super+Ctrl+Alt: combinação que o Windows não usa, para não atropelar os atalhos de verdade.
