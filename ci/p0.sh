@@ -89,6 +89,8 @@ confere "D-29: o leitor lê o texto de um app Electron por imagem" "$(linha OCR-
 confere "D-29: e o de um PDF digitalizado" "$(linha OCR-PDF)" 'OCR-PDF: [^ ]*[Pp]apers.*leitura'
 esperar_linha OCR-FIM 30; passo0; esperar_linha FAVORITOS: 60
 confere "D-07: o Firefox importa os favoritos do Windows" "$(linha FAVORITOS)" 'FAVORITOS: [1-9]'
+esperar_linha SENHAS: 60
+confere "D-07: o Firefox importa as senhas exportadas em CSV" "$(linha SENHAS)" 'SENHAS: 1$'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60

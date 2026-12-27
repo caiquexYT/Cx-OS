@@ -354,6 +354,46 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => app.quit());
 JS
+cat >"$e/marionette.py" <<'PY'
+# D-07: roda no Firefox o mesmo importador de senhas do "Importar de um arquivo" e confere o resultado.
+import json, socket, time
+
+def ler(s):
+    n = b""
+    while not n.endswith(b":"):
+        c = s.recv(1); assert c; n += c
+    t, d = int(n[:-1]), b""
+    while len(d) < t:
+        c = s.recv(t - len(d)); assert c; d += c
+    return json.loads(d)
+
+def pedir(s, comando, args, i=[0]):
+    i[0] += 1
+    m = json.dumps([0, i[0], comando, args]).encode()
+    s.sendall(str(len(m)).encode() + b":" + m)
+    _, _, erro, resposta = ler(s)
+    if erro:
+        raise SystemExit(f"{comando}: {erro.get('message')}")
+    return resposta
+
+for _ in range(60):
+    try:
+        s = socket.create_connection(("127.0.0.1", 2828), 30); break
+    except OSError:
+        time.sleep(1)
+ler(s)
+pedir(s, "WebDriver:NewSession", {})
+pedir(s, "Marionette:SetContext", {"value": "chrome"})
+js = """
+const [arquivo, fim] = arguments;
+const { LoginCSVImport } = ChromeUtils.importESModule("resource://gre/modules/LoginCSVImport.sys.mjs");
+LoginCSVImport.importFromCSV(arquivo).then(async () => {
+  const todos = await Services.logins.getAllLogins();
+  fim(todos.filter(l => l.origin == "https://cxos-exemplo.invalid" && l.username == "ana").length);
+}).catch(e => fim("erro " + e));
+"""
+print(pedir(s, "WebDriver:ExecuteAsyncScript", {"script": js, "args": ["/tmp/senhas.csv"]})["value"])
+PY
 cat >"$e/qt.qml" <<'QML'
 import QtQuick
 import QtQuick.Controls
@@ -482,6 +522,9 @@ case $n in
     printf 'user_pref("browser.places.importBookmarksHTML", true);\nuser_pref("browser.bookmarks.file", "/tmp/favoritos.html");\n' >"$p/user.js"
     abrir firefox --no-remote -profile "$p" about:blank; sleep 45; fechar_tudo; sleep 10
     echo "FAVORITOS: $(python3 -I -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("select count(*) from moz_places where url like ?", ("%cxos-exemplo%",)).fetchone()[0])' "$p/places.sqlite" 2>&1)"
+    printf 'name,url,username,password,note\nExemplo,https://cxos-exemplo.invalid/,ana,nao-e-senha-de-verdade,\n' >/tmp/senhas.csv
+    q=$(mktemp -d); abrir firefox --marionette --remote-allow-system-access --no-remote -profile "$q" about:blank
+    echo "SENHAS: $(timeout 90 python3 -I /usr/local/share/cx-teste/marionette.py 2>&1 | tail -1)"; fechar_tudo
     rm -f /tmp/cx-p0 ;;
 esac
 SH
