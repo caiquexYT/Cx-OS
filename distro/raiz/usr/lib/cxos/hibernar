@@ -1,0 +1,53 @@
+#!/bin/bash
+# M-04: hibernar quando a bateria estiver no fim. "hibernar estado|ligar|desligar"; ligar e desligar pedem
+# administrador e valem depois de reiniciar. Só em notebook e em disco btrfs. O usuário escolhe ligar.
+# shortcut: ainda não testado num notebook; o roteiro está em docs/ROTEIROS-PC.md.
+set -euo pipefail
+grub=/etc/default/grub
+ganchos=/etc/mkinitcpio.conf.d/cxos-hibernar.conf
+tampa=/etc/systemd/logind.conf.d/cxos-hibernar.conf
+arquivo=/swap/swapfile
+
+tem_bateria() {
+  [ -n "${CXOS_BATERIA:-}" ] && return 0 # só o teste em máquina virtual
+  local d
+  for d in /sys/class/power_supply/*; do
+    [ "$(cat "$d/type" 2>/dev/null)" = Battery ] && [ "$(cat "$d/scope" 2>/dev/null)" != Device ] && return 0
+  done
+  return 1
+}
+serve() { tem_bateria && [ "$(findmnt -no FSTYPE /)" = btrfs ]; }
+regravar() { mkinitcpio -P && grub-mkconfig -o /boot/grub/grub.cfg; }
+
+case ${1:?estado|ligar|desligar} in
+  estado)
+    if ! serve; then echo nao
+    elif grep -q '# cxos-hibernar$' "$grub"; then echo ligado
+    else echo desligado; fi ;;
+  ligar)
+    serve || { echo "Este computador não é um notebook com o disco em btrfs." >&2; exit 2; }
+    gib=$(awk '/^MemTotal:/ { g = int(($2 + 1048575) / 1048576); print g < 4 ? 4 : g > 16 ? 16 : g }' /proc/meminfo)
+    [ -e /swap ] || btrfs subvolume create /swap
+    # o instalador já pode ter criado o arquivo; só refaz se for menor que o necessário
+    if [ "$(stat -c %s "$arquivo" 2>/dev/null || echo 0)" -lt $((gib * 1024 * 1024 * 1024)) ]; then
+      swapoff "$arquivo" 2>/dev/null || true
+      rm -f "$arquivo"
+      btrfs filesystem mkswapfile --size "${gib}g" "$arquivo"
+    fi
+    swapon --show=NAME --noheadings | grep -qx "$arquivo" || swapon "$arquivo"
+    grep -qE "^$arquivo[[:space:]]" /etc/fstab || echo "$arquivo none swap defaults,nofail 0 0" >>/etc/fstab
+    onde=$(findmnt -no UUID -T "$arquivo")
+    deslocamento=$(btrfs inspect-internal map-swapfile -r "$arquivo")
+    sed -i '/# cxos-hibernar$/d' "$grub"
+    echo "GRUB_CMDLINE_LINUX=\"\$GRUB_CMDLINE_LINUX resume=UUID=$onde resume_offset=$deslocamento\" # cxos-hibernar" >>"$grub"
+    # sem o gancho "resume" o sistema liga do zero e a sessão se perde
+    echo '[[ " ${HOOKS[*]} " == *" resume "* ]] || HOOKS=(${HOOKS[@]/filesystems/resume filesystems})' >"$ganchos"
+    mkdir -p "${tampa%/*}"
+    printf '[Login]\nHandleLidSwitch=suspend-then-hibernate\n' >"$tampa"
+    regravar ;;
+  desligar)
+    sed -i '/# cxos-hibernar$/d' "$grub"
+    rm -f "$ganchos" "$tampa"
+    regravar ;; # o arquivo de troca fica: o sistema continua usando como memória extra
+  *) echo "uso: $0 estado|ligar|desligar" >&2; exit 1 ;;
+esac

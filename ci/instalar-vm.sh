@@ -59,6 +59,7 @@ desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
 
 # O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
 SENHA=kx7qv2mn9p
+FRASE=frase9cx7 # da instalação com o disco criptografado (só letras e números: o GRUB usa o teclado americano)
 # A-18/A-19: na instalação manual, um segundo disco com um Windows hibernado (o que a Inicialização
 # Rápida deixa) e um volume com a assinatura do BitLocker. O instalador tem de esperar a confirmação.
 if [ "$MODO" = manual ]; then
@@ -338,6 +339,17 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     'mkdir -p ~/m22 && cd ~/m22 && for d in $(seq 1000); do mkdir -p p$((d % 10))/d$d && (cd p$((d % 10))/d$d && touch $(seq -f "arquivo%g.txt" 100)); done; cd; find m22 -type f | wc -l' \
     'sync; s sh -c "echo 3 >/proc/sys/vm/drop_caches"; TIMEFORMAT="M-22 sem cache: %Rs"; time find ~ -mindepth 1 -maxdepth 4 -name ".*" -prune -o -iname "*relatorio*" -print | wc -l' \
     'TIMEFORMAT="M-22 com cache: %Rs"; time find ~ -mindepth 1 -maxdepth 4 -name ".*" -prune -o -iname "*relatorio*" -print | wc -l' 'rm -rf ~/m22' || true
+  # M-04: ligar a hibernação (a VM não tem bateria: CXOS_BATERIA), hibernar e voltar com a mesma sessão.
+  serial 's env CXOS_BATERIA=1 /usr/lib/cxos/hibernar ligar' 'CXOS_BATERIA=1 /usr/lib/cxos/hibernar estado' 'swapon --show' 'grep -E "^(CriticalPowerAction|PercentageAction)" /etc/UPower/UPower.conf' 's systemctl reboot' || { instalou=nao; echo "ERRO M-04 ao ligar"; }
+  esperar_entrada; digitar "$SENHA"; tecla ret 30
+  # shellcheck disable=SC2016 # expandidos dentro da VM
+  serial 'grep -o "resume[^ ]*" /proc/cmdline' 'cat /proc/sys/kernel/random/boot_id >~/antes; (setsid sleep 4321 >/dev/null 2>&1 &)' 's systemctl hibernate # reboot' || instalou=nao
+  for _ in $(seq 90); do kill -0 "$(cat "$M.pid")" 2>/dev/null || break; sleep 2; done
+  if kill -0 "$(cat "$M.pid")" 2>/dev/null; then echo "ERRO M-04: não desligou ao hibernar"; instalou=nao; desligar; fi
+  ligar hibernado; sleep 60; foto 25-voltou-da-hibernacao
+  # shellcheck disable=SC2016 # expandidos dentro da VM
+  if serial 'test "$(cat /proc/sys/kernel/random/boot_id)" = "$(cat ~/antes)"' 'pgrep -f "sleep 432[1]"'; then
+    echo "PASSOU M-04: voltou da hibernação com a mesma sessão"; else instalou=nao; echo "ERRO M-04: não voltou a sessão"; fi
 fi
 # D-08 (por último: apaga o Cx OS do disco). Só em UEFI, ao lado do Windows falso que anuncia o próprio arranque.
 if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then

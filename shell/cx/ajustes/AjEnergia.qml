@@ -21,6 +21,18 @@ Pagina {
         command: ["sh", "-c", "cat /sys/class/power_supply/BAT*/charge_control_end_threshold 2>/dev/null | head -1"]
     }
 
+    Comando {
+        id: hibernacao
+
+        command: ["/usr/lib/cxos/hibernar", "estado"]
+    }
+
+    Acionar {
+        id: hibernar
+
+        onFeito: hibernacao.repetir()
+    }
+
     Acionar {
         id: gravarLimite
 
@@ -40,6 +52,15 @@ Pagina {
         detalhe: qsTr("A bateria dura mais anos. Desligue antes de uma viagem, para carregar até 100%.")
         ligado: Number(limite.texto) <= 80
         onMudou: v => gravarLimite.rodar(["pkexec", "/usr/lib/cxos/bateria", v ? "80" : "100"])
+    }
+
+    // Só em notebook com o disco em btrfs; desligado até a pessoa pedir.
+    Liga {
+        visible: hibernacao.texto === "ligado" || hibernacao.texto === "desligado"
+        nome: qsTr("Hibernar quando a bateria estiver no fim")
+        detalhe: hibernar.running ? qsTr("Preparando… pode demorar um minuto.") : hibernar.falhou ? qsTr("Não deu certo. Confira o espaço livre no disco.") : qsTr("Em teste, ainda não conferido num notebook. Usa de 4 a 16 GB do disco e vale depois de reiniciar.")
+        ligado: hibernacao.texto === "ligado"
+        onMudou: v => hibernar.rodar(["pkexec", "/usr/lib/cxos/hibernar", v ? "ligar" : "desligar"])
     }
 
     Linha {
