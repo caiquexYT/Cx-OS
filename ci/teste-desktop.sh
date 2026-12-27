@@ -508,7 +508,14 @@ case $n in
     f=$(cxos-relatorio); setsid -f xdg-open "$f" >/dev/null 2>&1; sleep 8 # o xdg-open espera o editor fechar
     echo "RELATORIO: $(hyprctl activewindow | awk '$1=="title:"' | tr -d '\t') erros=$(grep -c '^== Erros' "$f")" ;;
   31) # D-29: com o leitor ligado, o texto de um app Electron e de um PDF digitalizado sai por imagem
-    fechar_tudo; setsid -f cxos-leitor >/dev/null 2>&1; setsid -f electron /usr/local/share/cx-teste/electron >/dev/null 2>&1; sleep 12
+    # D-28: a fala do Orca, gravada da saída de som: antes de ligar (silêncio) e depois, ao abrir um programa.
+    fechar_tudo
+    gravar() { timeout -s INT "$1" pw-record --format s16 --rate 16000 --channels 1 -P '{ stream.capture.sink = true }' "$2" >/dev/null 2>&1; }
+    som() { python3 -I -c 'import array, sys, wave; w = wave.open(sys.argv[1]); a = array.array("h", w.readframes(w.getnframes())); print(sum(abs(x) > 500 for x in a) * 10 // w.getframerate())' "$1" 2>&1 | tail -1; }
+    gravar 6 /tmp/antes.wav
+    gravar 20 /tmp/orca.wav & g=$!
+    setsid -f cxos-leitor >/dev/null 2>&1; sleep 6; setsid -f electron /usr/local/share/cx-teste/electron >/dev/null 2>&1; sleep 12; wait $g
+    echo "FALA: saida=$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk -F'"' '/node.name/{print $2; exit}') antes=$(som /tmp/antes.wav) orca=$(som /tmp/orca.wav)"
     echo "OCR-ELECTRON: $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
     grim -g "$(hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,s,",")} END{print p[1] "," p[2] " " s[1] "x" s[2]}')" /tmp/escaneado.png
     fechar_tudo; soffice --headless --convert-to pdf --outdir /tmp /tmp/escaneado.png >/dev/null 2>&1

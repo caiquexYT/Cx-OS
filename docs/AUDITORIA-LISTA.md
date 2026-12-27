@@ -42,7 +42,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 ## Melhorar
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| M-01 tempo para ligar | P0 | FECHADO EM VM | 1,5 s (kernel) + 3,8 s (sistema) = 5,3 s (antes 5,4 s); nada relevante a cortar |
+| M-01 tempo para ligar | P0 | FECHADO EM VM | 1,6 s (kernel) + 3,7 s (sistema) = 5,3 s (antes 5,4 s); nada relevante a cortar |
 | M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema; o fundo animado não roda na VM (sem placa de vídeo) |
 | M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
 | M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
@@ -131,12 +131,12 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-26 ICP-Brasil | P1 | PENDENTE DE HARDWARE | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): A1 pelo Firefox; A3 exige driver do fabricante, fora da 1.0 |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
 | D-28 Orca | P1 | ABERTO | [ACESSIBILIDADE.md](ACESSIBILIDADE.md): nomes visíveis ao leitor; a fala não foi verificada |
-| D-29 OCR para leitor de tela | P2 | ABERTO | há OCR da tela |
+| D-29 OCR para leitor de tela | P2 | FECHADO EM VM | com o leitor ligado, Super+Alt+O lê por imagem um app Electron e um PDF digitalizado; desligado por padrão (27/12) |
 | D-30 pesquisa de hardware | P1 | FORA DO ESCOPO (proposta) | sem servidor; o relatório local (M-17) serve |
 | D-31 privacidade e LGPD | P1 | ABERTO | [PRIVACY.md](../PRIVACY.md) feito; revisão de advogado é sua |
 | D-32 licenças | P1 | FECHADO EM VM | [LICENCAS.md](../LICENCAS.md) e [a lista de cada pacote](LICENCAS-PACOTES.txt) |
 | D-33 suporte e versões | P1 | ABERTO | [SUPORTE.md](SUPORTE.md); publica com o ramo cx-os |
-| D-34 pacote de registros | P2 | ABERTO | parte em M-17 |
+| D-34 pacote de registros | P2 | FECHADO EM VM | o relatório com os erros abre para ler antes de mandar; nada é enviado (27/12) |
 
 ## Mudar
 | ID | P | Situação | Evidência e nota |
