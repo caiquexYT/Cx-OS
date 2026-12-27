@@ -589,8 +589,9 @@ case $n in
   47) pkill -CONT -f gnome-calculator; pkill -f hyprland-dialog; fechar_tudo; echo "ESTADO: livre" ;;
   48) sleep 10; echo "ABRIU: $(ativa)"; fechar_tudo ;; # M-18: o que a barra disse que estava abrindo
   49) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
-  50) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
-  51) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe; rm -f /tmp/cx-p0 ;;
+  50) sleep 6; echo "TECLADO-BARRA: $(ativa)"; fechar_tudo ;; # M-12: menu de um app da barra
+  51) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
+  52) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

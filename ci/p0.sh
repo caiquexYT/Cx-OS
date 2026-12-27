@@ -118,6 +118,9 @@ confere "M-18: o programa aberto pelo menu é o que a barra anunciou" "$(linha A
 tecla meta_l 2; tecla tab 1; tecla tab 1; foto 189-menu-teclado; tecla ret 2
 passo0; esperar_linha TECLADO-MENU: 30
 confere "M-12: o menu abre um fixado só com o teclado" "$(linha TECLADO-MENU)" 'TECLADO-MENU: [a-zA-Z]'
+tecla meta_l-t 3; tecla right 1; tecla shift-f10 2; foto 189b-barra-teclado; tecla ret 4
+passo0; esperar_linha TECLADO-BARRA: 30
+confere "M-12: o menu de um app da barra abre e age só com o teclado" "$(linha TECLADO-BARRA)" 'TECLADO-BARRA: [a-zA-Z]'
 tecla meta_l-v 3; tecla tab 1; tecla spc 2; tecla esc 1
 passo0; esperar_linha COPIA: 30
 tecla meta_l-v 3; foto 190-copiados; tecla down 1; tecla ret 2

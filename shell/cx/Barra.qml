@@ -67,7 +67,7 @@ PanelWindow {
     }
 
     HyprlandFocusGrab {
-        windows: [barra]
+        windows: menuApp.visible ? [barra, menuApp] : [barra]
         // Só depois que a barra recebeu o teclado: pedido antes disso, o Hyprland solta na hora.
         active: barra.teclado && centro.Window.active
         onCleared: barra.teclado = false
@@ -177,7 +177,7 @@ PanelWindow {
                 // Botão direito: janelas do app e ações, como no Windows.
                 onDireito: {
                     miniaturas.esconder();
-                    menuApp.abrir(modelData, entrada);
+                    menuApp.abrir(modelData, entrada, barra.teclado);
                 }
                 onSobreChanged: {
                     if (sobre && modelData.janelas.length > 0 && !menuApp.visible) {
@@ -361,6 +361,9 @@ PanelWindow {
 
     MenuApp {
         id: menuApp
+
+        // Escolhida a opção (ou Esc), o teclado volta para as janelas.
+        onVisibleChanged: if (!visible) barra.teclado = false
     }
 
     Miniaturas {

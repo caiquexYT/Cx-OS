@@ -24,6 +24,14 @@ Rectangle {
     Keys.onSpacePressed: clicado()
     Keys.onReturnPressed: clicado()
     Keys.onEnterPressed: clicado()
+    // O botão direito pelo teclado: tecla Menu ou Shift+F10.
+    Keys.onMenuPressed: direito()
+    Keys.onPressed: evento => {
+        if (evento.key === Qt.Key_F10 && evento.modifiers & Qt.ShiftModifier) {
+            direito();
+            evento.accepted = true;
+        }
+    }
     border.width: activeFocus ? 2 : 0
     border.color: Tema.foco
 

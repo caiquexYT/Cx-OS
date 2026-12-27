@@ -19,8 +19,19 @@ PopupWindow {
         height: 32
         radius: Tema.raio
         color: area.containsMouse ? Tema.fundoAlto : "transparent"
+        border.width: activeFocus ? 2 : 0
+        border.color: Tema.foco
         Accessible.role: Accessible.MenuItem
         Accessible.name: texto
+        Accessible.onPressAction: clicado()
+
+        activeFocusOnTab: true
+        Keys.onSpacePressed: clicado()
+        Keys.onReturnPressed: clicado()
+        Keys.onEnterPressed: clicado()
+        Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus()
+        Keys.onDownPressed: nextItemInFocusChain(true).forceActiveFocus()
+        Keys.onEscapePressed: menu.visible = false
 
         Text {
             x: 8
@@ -51,10 +62,12 @@ PopupWindow {
         }
     }
 
-    function abrir(g, item) {
+    function abrir(g, item, peloTeclado) {
         anchor.item = item;
         grupo = g;
         visible = true;
+        if (peloTeclado)
+            Qt.callLater(() => coluna.nextItemInFocusChain(true)?.forceActiveFocus());
     }
 
     anchor.edges: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
