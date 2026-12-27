@@ -47,15 +47,18 @@ exec >/dev/ttyS0 2>&1
 ipc() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call "$@"; }
 diz() { echo "SONDA $*"; }
 travado() { ipc lock travado; }
-diz FOTO1; sleep 30; diz "1 depois do Super+L e da senha: travado=$(travado)"
-ipc lock lock; sleep 6; diz FOTO2; sleep 25; diz "2 IPC sem digital, depois da senha: travado=$(travado)"
+registro() { qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -a CXFP | tail -n +$((n + 1)) | sed 's/^/SONDA /'; n=$(qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -ac CXFP); }
+n=0
+diz FOTO1; sleep 30; diz "1 depois do Super+L e da senha: travado=$(travado)"; registro
 (sudo -n timeout 90 stdbuf -oL fprintd-enroll cx >/tmp/cad.log 2>&1 &)
 sleep 5; for i in $(seq 10); do grep -q enroll-completed /tmp/cad.log && break; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 1; done
 diz "cadastro: $(tail -1 /tmp/cad.log) | $(fprintd-list cx 2>&1 | grep -c '#')"
+ipc lock lock; sleep 6; diz FOTO2; sleep 25; diz "2 senha com a digital esperando: travado=$(travado)"; registro
+diz "leitor livre logo depois: $( (sleep 3; python3 -I /usr/local/bin/cx-dedo 'SCAN d1'; sleep 2; python3 -I /usr/local/bin/cx-dedo 'SCAN d1') >/dev/null 2>&1 & timeout 40 fprintd-verify cx 2>&1 | tail -2 | tr '\n' ' ')"
 ipc lock lock; sleep 6; diz "3 travado=$(travado)"; diz FOTO3; sleep 8
 python3 -I /usr/local/bin/cx-dedo "SCAN outro"; diz "enviado errado $?"; sleep 6; diz "errado travado=$(travado)"; diz FOTO4; sleep 8
 python3 -I /usr/local/bin/cx-dedo "SCAN d1"; diz "enviado certo $?"; sleep 6; diz "certo travado=$(travado)"; diz FOTO5; sleep 6
-qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -a CXFP | tail -40 | sed 's/^/SONDA /'
+registro
 diz "journal: $(sudo -n journalctl -b -u fprintd --no-pager 2>&1 | tail -8 | tr '\n' ' ')"
 diz SONDA-FIM
 SH
@@ -65,8 +68,9 @@ echo 'cx ALL=(root) NOPASSWD: ALL' >"$R/etc/sudoers.d/zz-sonda"; chmod 440 "$R/e
 q="$R/etc/xdg/quickshell/cxos/cx/Bloqueio.qml"
 sed -i 's/^            if (codigo === 0 \&\& trava.locked)$/            console.log("CXFP temDigital", codigo, trava.locked);\n&/' "$q"
 sed -i 's/^        config: "fprint"$/&\n        onActiveChanged: console.log("CXFP ativo", active)\n        onPamMessage: console.log("CXFP msg", message, messageIsError, responseRequired)\n        onError: e => console.log("CXFP erro", e)/' "$q"
-sed -i 's/^            if (resultado === PamResult.Success) {$/            console.log("CXFP fim", resultado);\n&/' "$q"
-[ "$(grep -c CXFP "$q")" = 5 ] || { echo "SONDA sed falhou"; exit 1; }
+sed -i '/config: "fprint"/,/config: "cxos-bloqueio"/ s/^            if (resultado === PamResult.Success) {$/            console.log("CXFP fim", resultado);\n&/' "$q"
+sed -i 's/^        onLockedChanged: {$/&\n            console.log("CXFP onLockedChanged", locked);/' "$q"
+[ "$(grep -c CXFP "$q")" = 6 ] || { echo "SONDA sed falhou"; exit 1; }
 echo 'hl.bind("SUPER + CTRL + ALT + 9", hl.dsp.exec_cmd("/usr/local/bin/cx-sonda"))' >>"$R/home/cx/.config/hypr/hyprland.lua"
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.

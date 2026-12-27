@@ -13,9 +13,13 @@ Scope {
 
     property string senha
     property string erro
-    readonly property bool travado: trava.locked
     property int dedosErrados: 0
     property int esperas: 0
+
+    // Função, e não propriedade: ao destravar com a senha, a propriedade ligada a trava.locked ficava em "true".
+    function travado() {
+        return trava.locked;
+    }
 
     function bloquear() {
         if (Preferencias.aoVivo)
@@ -90,10 +94,12 @@ Scope {
         }
         onCompleted: resultado => {
             root.senha = "";
-            if (resultado === PamResult.Success)
+            if (resultado === PamResult.Success) {
                 trava.locked = false;
-            else
+                digital.abort(); // solta o leitor já, para o sudo poder usá-lo
+            } else {
                 root.erro = qsTr("Senha incorreta");
+            }
         }
     }
 
