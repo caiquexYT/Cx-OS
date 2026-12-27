@@ -36,7 +36,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | A-23 kernel reserva | P1 | FECHADO EM VM | kernel trocado pela versão anterior do Arch; o menu ligou o de antes (D57) |
 | A-24 nome do CLI | P1 | FECHADO EM VM | comando `cxos`; nenhum "caelestia" instalado |
 | A-25 avisos de bateria | P1 | PENDENTE DE HARDWARE | textos calmos em 15% e 7%; a VM não tem bateria |
-| A-26 canal de firmware AMD | P1 | ABERTO | depende de M-15 (D56) |
+| A-26 canal de firmware AMD | P1 | FORA DO ESCOPO | um canal só, por decisão sua (27/12, D56) |
 | A-27 timers com painel fechado | P2 | FECHADO EM VM | não há painel; a medição de 60 min mostra só timers do sistema |
 
 ## Melhorar
@@ -45,7 +45,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-01 tempo para ligar | P0 | FECHADO EM VM | 5,2 a 5,7 s (kernel + sistema) em quatro rodadas de 27/12, antes 5,4 s; a variação é da VM; nada relevante a cortar |
 | M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema; o fundo animado não roda na VM (sem placa de vídeo) |
 | M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
-| M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
+| M-04 hibernar com bateria baixa | P1 | PENDENTE DE HARDWARE | chave em Ajustes > Energia, desligada de fábrica; na VM hiberna, desliga e volta com a mesma sessão (27/12, D59); drenagem de bateria é no notebook |
 | M-05 memória comprimida | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
 | M-06 limite de carga | P1 | PENDENTE DE HARDWARE | ajuste escrito |
 | M-07 gestos | P1 | PENDENTE DE HARDWARE | 3 e 4 dedos configuráveis |
@@ -53,13 +53,13 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-09 compartilhar tela | P1 | PENDENTE DE HARDWARE | precisa de contas reais |
 | M-10 restaurar por seção | P0 | FECHADO EM VM | oito partes mudam, restauram e desfazem sem reabrir |
 | M-11 base do Nexus | P1 | FECHADO EM VM | reescrito (D27, D29, D51) |
-| M-12 acessibilidade | P1 | ABERTO | relatório do Orca e contraste AA feitos; Ajustes pelo teclado (VM); falta conferir teclado nas demais telas |
+| M-12 acessibilidade | P1 | FECHADO EM VM | toda a interface pelo teclado, com o item marcado (221 testes, 27/12); contraste AA; relatório do Orca em [ACESSIBILIDADE.md](ACESSIBILIDADE.md), a voz não foi ouvida |
 | M-13 guia para quem vem do Windows | P1 | FECHADO EM VM | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) (33 tarefas) e matriz em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) |
 | M-14 causas de consumo | P2 | FECHADO EM VM | Ajustes > Desempenho mostra quem gasta o processador e explica; não encerra nada (27/12) |
-| M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
+| M-15 canal beta e estável | P1 | FORA DO ESCOPO | um canal só, sem beta, por decisão sua (27/12) |
 | M-16 notas de versão | P2 | ABERTO | CHANGELOG em linguagem simples; falta revisor de fora |
 | M-17 relatório de problema | P1 | FECHADO EM VM | arquivo local sem nome nem pasta da pessoa; nada enviado |
-| M-18 estados do sistema | P1 | ABERTO | há sinal para rede, som, modo avião, atualização, bateria (15% e 7%) e disco; falta aviso de programa abrindo, capturas de cada estado e disco com defeito real |
+| M-18 estados do sistema | P1 | PENDENTE DE HARDWARE | sinais com captura para rede, som, modo avião, atualização, abrindo, bateria e disco (VM, 27/12); a janela de programa travado precisa de vídeo acelerado e o defeito de disco foi simulado |
 | M-19 escala 100 a 200% | P1 | FECHADO EM VM | 12 combinações capturadas; falta sua aprovação das capturas |
 | M-20 ABNT2 | P1 | PENDENTE DE HARDWARE | padrão no instalador em pt-BR |
 | M-21 relógio no dual boot | P1 | FECHADO EM VM | hora local ao lado do Windows |
@@ -67,7 +67,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-23 latência depois de 1 h | P1 | PENDENTE DE HARDWARE | |
 | M-24 troca de tema em 4K | P1 | PENDENTE DE HARDWARE | |
 | M-25 primeiro uso | P1 | ABERTO | tela "O que é normal" escrita; falta revisor de fora |
-| M-26 contas, controle parental, fábrica | P1 | ABERTO | fábrica restaurada com os arquivos da pessoa (VM); conta nova não é administradora; controle parental não existe |
+| M-26 contas, controle parental, fábrica | P1 | FECHADO EM VM | conta nova não é administradora; fábrica restaurada com os arquivos (VM); controle parental fora da 1.0 por decisão sua (27/12) |
 | M-27 segurança básica | P1 | FECHADO EM VM | firewall, root sem senha, só o avahi escuta a rede (Lynis e `ss`) |
 
 ## Modificar
@@ -108,11 +108,11 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-03 reiniciar no Windows | P0 | FECHADO EM VM | UEFI |
 | D-04 reparo de inicialização | P0 | FECHADO EM VM | ver A-17 |
 | D-05 kernel reserva e cópia | P1 | FECHADO EM VM | ver A-22 e A-23 |
-| D-06 importar do Windows | P1 | FECHADO EM VM | pastas copiadas; gravar e ler NTFS pelo gerenciador de arquivos; Wi-Fi do Windows não vem |
+| D-06 importar do Windows | P1 | FECHADO EM VM | pastas e redes Wi-Fi exportadas no Windows chegam (VM, 27/12); gravar e ler NTFS; redes de empresa não vêm |
 | D-07 senhas e favoritos do navegador | P1 | FECHADO EM VM | favoritos do Windows convertidos e importados no Firefox; senhas em CSV importadas (CSV de teste); a exportação no Windows é manual (27/12) |
 | D-08 desinstalar | P1 | FECHADO EM VM | Cx OS removido e o Windows liga; só UEFI |
 | D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
-| D-10 rosto | P2 | ABERTO | decisão sua (D56) |
+| D-10 rosto | P2 | FORA DO ESCOPO | decisão sua (27/12) |
 | D-11 fwupd | P1 | PENDENTE DE HARDWARE | botão escrito |
 | D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema; pacotes existem; nunca instalado numa placa |
 | D-13 não suspender | P1 | FECHADO EM VM | configurações rápidas |
@@ -120,19 +120,19 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-15 regras contra roubo de foco | P1 | FECHADO EM VM | ver A-01 |
 | D-16 posição das janelas | P1 | FECHADO EM VM | ver A-06 |
 | D-17 janelas e monitor | P1 | FECHADO EM VM | ver A-03 |
-| D-18 telefone | P2 | ABERTO | decisão sua (D56) |
-| D-19 OneDrive | P1 | ABERTO | decisão sua (D56) |
-| D-20 Google Drive | P1 | ABERTO | decisão sua (D56) |
+| D-18 telefone | P2 | FORA DO ESCOPO | decisão sua (27/12) |
+| D-19 OneDrive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
+| D-20 Google Drive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
 | D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
 | D-22 jogos | P1 | FECHADO EM VM | [JOGOS.md](JOGOS.md), com data e fonte, publicado no ramo cx-os |
 | D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
 | D-24 Office e Adobe | P1 | ABERTO | .docx, .xlsx e .pptx abrem (VM); faltam exemplos de diferença, sem Office para comparar |
 | D-25 HDR | P2 | PENDENTE DE HARDWARE | |
-| D-26 ICP-Brasil | P1 | PENDENTE DE HARDWARE | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): A1 pelo Firefox; A3 exige driver do fabricante, fora da 1.0 |
+| D-26 ICP-Brasil | P1 | FECHADO EM VM | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): certificado A1 de teste entra num site que o exige e assina PDF (contêiner Arch, 27/12); A3 fora da 1.0; certificado real é no seu PC |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
 | D-28 Orca | P1 | FECHADO EM VM | relatório em [ACESSIBILIDADE.md](ACESSIBILIDADE.md): o Orca emite fala e recebe nomes da interface, GTK e Qt; o conteúdo falado não foi conferido (27/12) |
 | D-29 OCR para leitor de tela | P2 | FECHADO EM VM | com o leitor ligado, Super+Alt+O lê por imagem um app Electron e um PDF digitalizado; desligado por padrão (27/12) |
-| D-30 pesquisa de hardware | P1 | FORA DO ESCOPO (proposta) | sem servidor; o relatório local (M-17) serve |
+| D-30 pesquisa de hardware | P1 | FORA DO ESCOPO | o relatório fica só no computador, por decisão sua (27/12) |
 | D-31 privacidade e LGPD | P1 | ABERTO | [PRIVACY.md](../PRIVACY.md) feito; revisão de advogado é sua |
 | D-32 licenças | P1 | FECHADO EM VM | [LICENCAS.md](../LICENCAS.md) e [a lista de cada pacote](LICENCAS-PACOTES.txt) |
 | D-33 suporte e versões | P1 | FECHADO EM VM | [SUPORTE.md](SUPORTE.md), publicado no ramo cx-os |
@@ -147,5 +147,5 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | S-04 minimizar | - | FECHADO EM VM | área especial |
 | S-05 nome antigo | - | FECHADO EM VM | nenhuma ocorrência de "CxIA" no código |
 | S-06 cursor, sons, papéis | - | FECHADO EM VM | cursor Adwaita, sem sons, papéis próprios |
-| S-07 Google Drive | - | ABERTO | ver D-20 |
+| S-07 Google Drive | - | FORA DO ESCOPO | ver D-20 |
 | S-08 avisos de bateria | - | PENDENTE DE HARDWARE | ver A-25 |

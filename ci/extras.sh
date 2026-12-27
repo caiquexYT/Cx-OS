@@ -7,11 +7,14 @@ confere() { if entrar "$2" >/dev/null; then echo "PASSOU $1"; else instalou=nao;
 dedo() { rodar "python3 -I /usr/local/bin/cx-dedo 'SCAN $1'"; sleep 4; }
 
 tecla esc 2 # o menu Iniciar ficou aberto
+tecla alt-f4 3 # as boas-vindas do primeiro login
+rodar 'pkill -x hypridle; true' # sem isto a tela apaga e trava enquanto o Bottles baixa
 # O leitor virtual e a permissão para a porta serial já foram gravados no disco (com_serial).
 rodar 'fprintd-list cx'
 confere "D-09: o relatório do computador mostra o leitor" 'cxos-compatibilidade | grep "^ok|Digital|"'
 # Cadastra um dedo para cx e liga o sudo (o que o botão "Cadastrar" faz, sem a janela de senha).
-rodar '(s timeout 60 stdbuf -oL fprintd-enroll cx >/tmp/cadastro.log 2>&1 &); sleep 5; for i in 1 2 3 4 5; do python3 -I /usr/local/bin/cx-dedo "SCAN d1"; done; sleep 3; cat /tmp/cadastro.log'
+# O leitor virtual pede seis leituras; manda até o cadastro terminar.
+rodar '(s timeout 90 stdbuf -oL fprintd-enroll cx >/tmp/cadastro.log 2>&1 &); sleep 5; for i in $(seq 10); do grep -q enroll-completed /tmp/cadastro.log && break; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 1; done; cat /tmp/cadastro.log'
 confere "D-09: digital cadastrada" 'grep enroll-completed /tmp/cadastro.log && fprintd-list cx | grep -- "- #"'
 # A senha vazia no sudo só passa se o dedo valer.
 confere "D-09: o dedo vale no lugar da senha no sudo" '(sleep 6; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 3; python3 -I /usr/local/bin/cx-dedo "SCAN d1") >/dev/null 2>&1 & sleep 0; s true; s /usr/lib/cxos/digital ligar; sudo -k; echo | timeout 60 sudo -S -p "" true'
@@ -31,11 +34,12 @@ n=3
 for p in "npp/notepad++.exe|notepad[+][+][.]exe" "7z2606-x64.exe|7z2606-x64[.]exe" "WinMerge-2.16.60.2-x64-Setup.exe|WinMerge"; do
   arq=${p%|*}; proc=${p#*|}; n=$((n + 1))
   rodar "$ipc windows abrir /home/cx/Downloads/$arq"; sleep 5; foto "3$n-a-janela"
-  tecla tab 1; tecla spc 5
+  tecla tab 1; tecla spc 5; foto "3$n-aa-depois-do-abrir"
   achou=
   # Na primeira vez baixa o Bottles e o ambiente; cada consulta cabe no prazo da porta serial.
-  for i in $(seq 60); do
+  for i in $(seq $((n == 4 ? 60 : 24))); do
     if entrar "ps -eo args | grep -v 'bottles-cli\|grep' | grep -i '$proc'" >/dev/null 2>&1; then achou=sim; break; fi
+    if [ $((i % 8)) = 0 ]; then rodar "flatpak list --user --app --columns=application; ps -eo args | grep -E 'programa-windows|flatpak|bottles' | grep -v grep | cut -c1-150 | head -8"; fi
     sleep 15
   done
   sleep 30; foto "3$n-b-programa"
