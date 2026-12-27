@@ -11,6 +11,7 @@ depends=(
   pipewire wireplumber pipewire-pulse pipewire-alsa
   networkmanager bluez upower power-profiles-daemon brightnessctl hypridle polkit greetd
   xkeyboard-config pacman-contrib pciutils zram-generator udisks2
+  fakeroot # o checkupdates ("Procurar atualizações") não roda sem ele
   cliphist wl-clipboard xdg-user-dirs libnotify # Super+V e avisos com ações
   grim wf-recorder ffmpeg libpulse qt6-multimedia # captura, gravação e pré-visualização
   tesseract tesseract-data-por tesseract-data-eng # texto das imagens (Super+Shift+T), no próprio computador
