@@ -96,6 +96,8 @@ if registros:
     casa = janela.query_tree().parent
     confere("a janela que hospeda o ícone não recebe cliques", not casa.shape_get_rectangles(shape.SK.Input).rectangles
             and casa.get_wm_class() == ("cxos-bandeja", "cxos-bandeja"), str(casa.get_wm_class()))
+    # Sem WM_DELETE_WINDOW, um pedido de fechar (o Hyprland mata a ligação) derruba a ponte.
+    confere("um pedido de fechar não derruba a ponte", app.intern_atom("WM_DELETE_WINDOW") in (casa.get_wm_protocols() or []))
     confere("o título é o do programa", propriedade("Title") == "Programa de teste", repr(propriedade("Title")))
     esperar(lambda: (meio() or (0, 0, b""))[2] == b"\xff\xff\x00\x00")
     confere("a imagem do ícone chega em ARGB", (meio() or (0, 0, b""))[2] == b"\xff\xff\x00\x00", str(meio()))

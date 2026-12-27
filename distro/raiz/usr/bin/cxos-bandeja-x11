@@ -63,6 +63,8 @@ class Icone:
         # Fora da tela não adianta: ele traz de volta. Sem área de toque, o clique passa para o que está atrás.
         self.casa.set_wm_name("cxos-bandeja")
         self.casa.set_wm_class("cxos-bandeja", "cxos-bandeja")
+        # Um pedido de fechar vira só um aviso (ignorado); sem isto o Hyprland mata a ponte inteira.
+        self.casa.set_wm_protocols([ATOMO("WM_DELETE_WINDOW")])
         self.casa.shape_rectangles(shape.SO.Set, shape.SK.Input, X.Unsorted, 0, 0, [])
         self.casa.map()
         self.janela.change_attributes(event_mask=X.StructureNotifyMask)

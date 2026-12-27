@@ -43,6 +43,7 @@ confere "A-08: a janela que guarda o ícone não aparece no canto" "canto=$c1 ao
 confere "A-08: e voltam depois de reiniciar a interface" "$(grep '^BANDEJA: depois' "$S" | tr -d '\r')" 'depois=([3-9]|[1-9][0-9]) windows=[1-9]'
 
 passo0; esperar_linha FECHAR: 30
+confere "A-08: fechar todas as janelas não derruba a ponte dos ícones" "$(linha SOBRA)" 'SOBRA: ponte=1 '
 read -r _ fx fy < <(grep '^FECHAR:' "$S" | tail -1 | tr -d '\r')
 usar mover "$fx" "$fy"; foto 163-fechar-vermelho
 cor=$(convert "$R/163-fechar-vermelho.png" -format "%[fx:int(255*p{$fx,$((fy - 7))}.r)] %[fx:int(255*p{$fx,$((fy - 7))}.g)]" info:)

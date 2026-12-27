@@ -425,7 +425,10 @@ case $n in
     pkill -x quickshell; pkill -x qs; sleep 3
     hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 20
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
-  14) pkill -x nm-applet; fechar_tudo; abrir gnome-text-editor --new-window; sleep 8
+  14) pkill -x nm-applet; fechar_tudo
+    # Fechar todas as janelas não pode derrubar a ponte nem deixar janela solta na tela.
+    echo "SOBRA: ponte=$(pgrep -fc cxos-bandeja-x11) $(hyprctl clients | awk '$1=="at:"||$1=="size:"||$1=="class:"||$1=="title:"||$1=="xwayland:"' | tr -d '\t' | tr '\n' ' ')"
+    abrir gnome-text-editor --new-window; sleep 8
     hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,t,",")} END{print "FECHAR: " p[1]+t[1]-20 " " p[2]-18}' ;;
   15) # M-05: memória com o navegador em 10 abas, nos 4 GB da VM
     fechar_tudo
