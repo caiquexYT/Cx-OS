@@ -1,7 +1,8 @@
-// Tela de bloqueio. Só trava; destravar é sempre com a senha (não há comando para isso).
+// Tela de bloqueio. Só trava; destravar é com a senha ou a digital (não há comando para isso).
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.cx
@@ -12,12 +13,62 @@ Scope {
 
     property string senha
     property string erro
+    readonly property bool travado: trava.locked
+    property int dedosErrados: 0
+    property int esperas: 0
 
     function bloquear() {
         if (Preferencias.aoVivo)
             return;
         erro = "";
+        dedosErrados = 0;
+        esperas = 0;
         trava.locked = true;
+        temDigital.running = true;
+    }
+
+    // D-09: com digital cadastrada, o dedo também destrava, sem esperar a senha.
+    Process {
+        id: temDigital
+
+        command: ["sh", "-c", "fprintd-list \"$USER\" 2>/dev/null | grep -q -- '- #'"]
+        onExited: codigo => {
+            if (codigo === 0 && trava.locked)
+                digital.start();
+        }
+    }
+
+    PamContext {
+        id: digital
+
+        config: "fprint"
+        configDirectory: Quickshell.shellPath("assets/pam.d")
+        onCompleted: resultado => {
+            if (resultado === PamResult.Success) {
+                trava.locked = false;
+                return;
+            }
+            // Erro é o tempo de espera do leitor acabar; os outros são um dedo que não bateu.
+            if (resultado === PamResult.Error)
+                root.esperas++;
+            else {
+                root.dedosErrados++;
+                root.erro = qsTr("Digital não reconhecida");
+            }
+            // Cinco dedos errados ou um leitor que só dá erro: fica só a senha até a próxima vez.
+            if (trava.locked && root.dedosErrados < 5 && root.esperas < 30)
+                outraVez.start();
+        }
+    }
+
+    Timer {
+        id: outraVez
+
+        interval: 1000
+        onTriggered: {
+            if (trava.locked)
+                digital.start();
+        }
     }
 
     function tentar(texto) {
@@ -48,6 +99,11 @@ Scope {
 
     WlSessionLock {
         id: trava
+
+        onLockedChanged: {
+            if (!locked)
+                digital.abort();
+        }
 
         WlSessionLockSurface {
             id: superficie
@@ -164,6 +220,15 @@ Scope {
                             font: Tema.fonte
                         }
                     }
+                }
+
+                Text {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: digital.active
+                    text: qsTr("Ou encoste o dedo no leitor")
+                    color: "#ffffff"
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 14
                 }
 
                 Text {

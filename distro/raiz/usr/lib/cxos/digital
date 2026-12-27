@@ -1,0 +1,26 @@
+#!/bin/sh
+# D-09: entrada por digital. "cadastrar" e "apagar" são os botões de Ajustes > Contas; "ligar" e
+# "desligar" (como administrador) fazem o sudo e as janelas de administrador aceitarem o dedo.
+set -eu
+R=${CXOS_RAIZ:-} # CXOS_RAIZ serve ao teste
+MARCA='# cxos-digital'
+
+pam() { # ligar | desligar
+  for s in sudo polkit-1; do
+    f=$R/etc/pam.d/$s modelo=$R/usr/lib/pam.d/$s
+    if [ ! -f "$f" ]; then
+      [ "$1" = ligar ] && [ -f "$modelo" ] || continue
+      install -Dm644 "$modelo" "$f"
+    fi
+    sed -i "/^$MARCA\$/,+1d" "$f"
+    if [ "$1" = ligar ]; then sed -i "0,/^auth/s/^auth/$MARCA\nauth sufficient pam_fprintd.so\nauth/" "$f"
+    elif [ -f "$modelo" ] && cmp -s "$f" "$modelo"; then rm "$f"; fi
+  done
+}
+
+case ${1:-} in
+  ligar | desligar) pam "$1" ;;
+  cadastrar) stdbuf -oL fprintd-enroll "$USER" && pkexec /usr/lib/cxos/digital ligar ;;
+  apagar) fprintd-delete "$USER" && pkexec /usr/lib/cxos/digital desligar ;;
+  *) echo "uso: digital cadastrar|apagar" >&2 && exit 2 ;;
+esac

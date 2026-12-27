@@ -310,6 +310,10 @@ Scope {
             root.bloqueio.bloquear();
         }
 
+        function travado(): bool {
+            return root.bloqueio.travado;
+        }
+
         target: "lock"
     }
 
