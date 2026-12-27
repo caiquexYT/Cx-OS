@@ -473,3 +473,12 @@ A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpe
 - **Custo:** (a) a ISO (1,92 GiB em 26/12) passaria do limite de 2 GiB por arquivo do GitHub; (b) dois ganchos do pacman e uma entrada própria no menu, mais uns 200 MB no disco; (c) nada, mas não há entrada "kernel anterior".
 - **Escolha:** (b). Os arquivos ficam fora de `/boot/vmlinuz-*`, então o GRUB nunca escolhe o anterior sozinho. No instalado, a tecla `k` no menu de inicialização liga por ele.
 - **Limite:** até a primeira atualização do kernel não há entrada, e não protege contra um defeito que venha em duas versões seguidas. Para isso, `linux-lts` continua possível depois.
+
+## D58. A instalação de atualizações roda fora da janela dos Ajustes (M-18)
+A atualização era um processo da própria página: trocar de seção ou fechar a janela destruía o objeto e
+o cano de saída, e o pacman podia parar no meio (atualização parcial). **Escolha:** um objeto único da
+interface (`Atualizador.qml`) roda o `pkexec`, com a saída num arquivo, e serve a página, o driver da
+NVIDIA e a barra ("Atualizando"). Custo: se a interface reiniciar no meio, a instalação termina, mas o
+sinal na barra some. **Recusado:** `systemd-run` como serviço do sistema (sobrevive a tudo, mas muda a
+pergunta de senha e a leitura do registro); fica para quando houver atualização automática.
+O firmware não mudou: quem grava é o serviço `fwupd`, que não depende da janela (NÃO VERIFICADO em PC real).
