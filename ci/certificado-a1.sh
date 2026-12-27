@@ -21,7 +21,7 @@ openssl s_server -accept 4433 -cert s.pem -key s.key -Verify 1 -CAfile ac.pem -v
 sleep 2
 HOME=/tmp/c timeout 90 firefox --headless --no-remote --profile /tmp/c/perfil --screenshot /tmp/c/site.png https://localhost:4433/ >firefox.log 2>&1 || true
 grep -E "depth=0|verify return|subject=" servidor.log | head -5
-if grep -q "depth=0 CN *= *PESSOA DE TESTE" servidor.log; then echo "PASSOU D-26: o Firefox entregou o certificado A1 ao site que exige"; else echo "FALHOU D-26: certificado no site"; tail -5 servidor.log firefox.log; fi
+if grep -q "depth=0 CN *= *PESSOA DE TESTE" servidor.log; then echo "PASSOU D-26: o Firefox entregou o certificado A1 ao site que exige"; else echo "FALHOU D-26: certificado no site"; echo "--- servidor"; head -n 40 servidor.log; echo "--- firefox"; head -n 20 firefox.log; ls -l site.png 2>/dev/null || true; fi
 # Assinar um PDF com o mesmo certificado (o motor de assinatura dos leitores de PDF).
 python3 - <<'P' 2>/dev/null || pacman -S --noconfirm python >/dev/null 2>&1
 P
