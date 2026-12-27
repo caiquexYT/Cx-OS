@@ -77,7 +77,7 @@ ColumnLayout {
 
     Linha {
         nome: raiz.aviso || (raiz.ligadaPor ? qsTr("Você ligou o computador por uma cópia anterior.") : !raiz.temCopias ? qsTr("Este computador não guarda cópias do sistema.") : raiz.copias.length === 0 ? qsTr("Ainda não há cópias. A primeira é feita na próxima mudança.") : qsTr("Os arquivos pessoais não mudam."))
-        detalhe: raiz.ligadaPor ? qsTr("Para ficar com ela, volte o sistema e reinicie. Os arquivos pessoais não mudam.") : raiz.temCopias ? qsTr("Se o computador não ligar direito, o menu de inicialização também tem as cópias.") : qsTr("Elas só existem quando o disco foi preparado pelo instalador (btrfs).")
+        detalhe: raiz.ligadaPor ? qsTr("Para ficar com ela, volte o sistema e reinicie. Os arquivos pessoais não mudam.") : raiz.temCopias ? qsTr("Se o computador não ligar direito, o menu de inicialização também tem as cópias.") : qsTr("Elas só existem quando o disco foi preparado pelo instalador.")
 
         Confirmar {
             visible: raiz.ligadaPor !== "" && !raiz.aviso

@@ -32,7 +32,7 @@ Pagina {
         }
         onExited: codigo => {
             pagina.lista = codigo === 0 ? saida.text.trim().split("\n") : [];
-            pagina.mensagem = codigo === 0 ? qsTr("%1 pacotes para atualizar.").arg(pagina.lista.length) : codigo === 2 ? qsTr("O sistema está em dia.") : qsTr("Não foi possível procurar. Verifique a internet.");
+            pagina.mensagem = codigo === 0 ? (pagina.lista.length === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(pagina.lista.length)) : codigo === 2 ? qsTr("O sistema está em dia.") : qsTr("Não foi possível procurar. Verifique a internet.");
         }
     }
 
