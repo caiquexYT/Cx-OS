@@ -5,9 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
-  extras:
+  bloqueio:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,17 +18,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           sleep 2; test -w /dev/kvm
-      - name: Montar a ISO
-        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" archlinux:base-devel bash /repo/ci/construir.sh iso
-      - name: Instalar QEMU e firmware UEFI
+      - name: Montar disco de teste
+        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
+      - name: Instalar QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools cryptsetup
+          sudo apt-get install -y qemu-system-x86 socat imagemagick dosfstools
           sudo chown -R "$USER" out
-      - name: Instalar e entrar no sistema instalado
-        run: bash ci/instalar-vm.sh out/iso extras
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: iso-telas-extras
-          path: out/iso/resultado
+      - run: bash ci/leve-sonda.sh out/leve

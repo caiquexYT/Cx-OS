@@ -37,6 +37,35 @@ mkdir -p "$R/etc/sudoers.d"
 echo 'cx ALL=(root) NOPASSWD: /usr/local/bin/cx-bateria-falsa, /usr/local/bin/cx-bateria-real, /usr/bin/nmcli, /usr/lib/cxos/importar-wifi' >"$R/etc/sudoers.d/cx-teste"
 chmod 440 "$R/etc/sudoers.d/cx-teste"
 
+# SONDA: bloqueio por IPC, com e sem digital (leitor virtual do libfprint)
+mkdir -p "$R/etc/systemd/system/fprintd.service.d"
+printf '%s\n' '[Service]' 'Environment=FP_VIRTUAL_DEVICE_STORAGE=/run/cxfp/s' 'RuntimeDirectory=cxfp' 'UMask=0000' 'ExecStart=' 'ExecStart=/usr/lib/fprintd -t' >"$R/etc/systemd/system/fprintd.service.d/sonda.conf"
+printf '%s\n' 'import socket, sys, time' 'for _ in range(100):' '    s = socket.socket(socket.AF_UNIX)' '    try: s.connect("/run/cxfp/s"); break' '    except OSError: time.sleep(0.2)' 's.sendall(sys.argv[1].encode()); s.close(); time.sleep(0.6)' >"$R/usr/local/bin/cx-dedo"
+cat >"$R/usr/local/bin/cx-sonda" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+ipc() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call "$@"; }
+diz() { echo "SONDA $*"; }
+sleep 30
+diz FOTO0 "travado=$(ipc lock travado)"; sleep 12
+diz "depois do Super+L travado=$(ipc lock travado)"
+ipc lock lock; sleep 6; diz FOTO2 "ipc sem digital travado=$(ipc lock travado)"; sleep 12
+diz "depois da senha travado=$(ipc lock travado)"
+diz "fprintd-list: $(fprintd-list cx 2>&1 | tail -2 | tr '\n' ' ')"
+(sudo -n timeout 90 stdbuf -oL fprintd-enroll cx >/tmp/cad.log 2>&1 &)
+sleep 5; for i in $(seq 10); do grep -q enroll-completed /tmp/cad.log && break; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 1; done
+diz "cadastro: $(tail -1 /tmp/cad.log) | $(fprintd-list cx 2>&1 | grep -c '#')"
+ipc lock lock; sleep 6; diz FOTO3 "ipc com digital travado=$(ipc lock travado)"; sleep 4
+python3 -I /usr/local/bin/cx-dedo "SCAN outro"; sleep 4; diz FOTO4 "errado travado=$(ipc lock travado)"; sleep 4
+python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 4; diz FOTO5 "certo travado=$(ipc lock travado)"; sleep 4
+diz LOG; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | tail -60
+diz "journal: $(sudo -n journalctl -b -u fprintd --no-pager 2>&1 | tail -8 | tr '\n' ' ')"
+diz SONDA-FIM
+SH
+chmod 755 "$R/usr/local/bin/cx-sonda" "$R/usr/local/bin/cx-dedo"
+echo 'cx ALL=(root) NOPASSWD: ALL' >"$R/etc/sudoers.d/zz-sonda"; chmod 440 "$R/etc/sudoers.d/zz-sonda"
+echo 'hl.on("hyprland.start", function() hl.exec_cmd("/usr/local/bin/cx-sonda") end)' >>"$R/home/cx/.config/hypr/hyprland.lua"
+
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
 -- Super+Ctrl+Alt: combinação que o Windows não usa, para não atropelar os atalhos de verdade.
