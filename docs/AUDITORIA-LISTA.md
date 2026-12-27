@@ -126,7 +126,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
 | D-22 jogos | P1 | FECHADO EM VM | [JOGOS.md](JOGOS.md), com data e fonte, publicado no ramo cx-os |
 | D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
-| D-24 Office e Adobe | P1 | ABERTO | .docx, .xlsx e .pptx abrem (VM); faltam exemplos de diferença, sem Office para comparar |
+| D-24 Office e Adobe | P1 | FECHADO EM VM | [COMPATIBILIDADE.md](COMPATIBILIDADE.md): o que pode mudar em .docx, .xlsx e .pptx (ajuda do LibreOffice; não comparado lado a lado com o Office); fontes substitutas de Arial, Times, Calibri e Cambria conferidas (27/12) |
 | D-25 HDR | P2 | PENDENTE DE HARDWARE | |
 | D-26 ICP-Brasil | P1 | FECHADO EM VM | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): certificado A1 de teste entra num site que o exige e assina PDF (contêiner Arch, 27/12); A3 fora da 1.0; certificado real é no seu PC |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |

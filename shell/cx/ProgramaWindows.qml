@@ -12,14 +12,28 @@ LazyLoader {
     property string arquivo
 
     function abrir(caminho) {
+        // um de cada vez: fechar a janela agora interromperia o que está sendo baixado
+        if (active && item.ocupado) {
+            item.aviso = caminho !== arquivo;
+            return;
+        }
         arquivo = caminho;
         active = true;
+        item.limpar(); // a janela pode ter ficado aberta com o resultado do programa anterior
     }
 
     FloatingWindow {
         id: janela
 
         property string andamento
+        property bool aviso
+        readonly property bool ocupado: abrir.running
+
+        function limpar() {
+            fechar.stop();
+            andamento = "";
+            aviso = false;
+        }
 
         title: qsTr("Programa do Windows")
         implicitWidth: 560
@@ -85,7 +99,7 @@ LazyLoader {
                     Layout.fillWidth: true
                     visible: text !== ""
                     wrapMode: Text.Wrap
-                    text: janela.andamento
+                    text: janela.aviso ? janela.andamento + "\n" + qsTr("Para abrir outro programa, espere este terminar.") : janela.andamento
                     color: Tema.texto
                     font: Tema.fonte
                 }

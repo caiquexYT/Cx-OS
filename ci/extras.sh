@@ -21,6 +21,7 @@ confere "D-09: o dedo vale no lugar da senha no sudo" '(sleep 6; python3 -I /usr
 rodar "$ipc ajustes abrir contas"; sleep 6; foto 36-contas-digital
 tecla alt-f4 3
 rodar "$ipc lock lock"; sleep 5; foto 37-bloqueio-digital
+rodar "XDG_RUNTIME_DIR=/run/user/\$(id -u) qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -ai 'warn\|error\|lock' | tail -8"
 confere "D-09: tela travada" "$ipc lock travado | grep true"
 dedo outro; foto 38-dedo-errado
 confere "D-09: o dedo errado não destrava" "$ipc lock travado | grep true"
@@ -37,12 +38,12 @@ for p in "npp/notepad++.exe|notepad[+][+][.]exe" "7z2606-x64.exe|7z2606-x64[.]ex
   tecla tab 1; tecla spc 5; foto "3$n-aa-depois-do-abrir"
   achou=
   # Na primeira vez baixa o Bottles e o ambiente; cada consulta cabe no prazo da porta serial.
-  for i in $(seq $((n == 4 ? 60 : 24))); do
-    if entrar "ps -eo args | grep -v 'bottles-cli\|grep' | grep -i '$proc'" >/dev/null 2>&1; then achou=sim; break; fi
+  for i in $(seq $((n == 4 ? 100 : 30))); do
+    if entrar "ps -eo args | grep -v 'bottles-cli\|programa-windows\|grep' | grep -i '$proc'" >/dev/null 2>&1; then achou=sim; break; fi
     if [ $((i % 8)) = 0 ]; then rodar "flatpak list --user --app --columns=application; ps -eo args | grep -E 'programa-windows|flatpak|bottles' | grep -v grep | cut -c1-150 | head -8"; fi
     sleep 15
   done
-  sleep 30; foto "3$n-b-programa"
+  sleep 60; foto "3$n-b-programa"
   if [ -n "$achou" ]; then echo "PASSOU D-21: ${arq##*/} abriu pelo botão Abrir"; else instalou=nao; echo "FALHOU D-21: ${arq##*/}"; fi
   rodar 'flatpak kill com.usebottles.bottles; pkill -f wineserver; true'; sleep 8
 done
