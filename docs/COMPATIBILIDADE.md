@@ -27,6 +27,20 @@ O LibreOffice abre e salva .docx, .xlsx e .pptx (abertura conferida em máquina 
 
 **Adobe:** os programas não rodam. Para tarefas simples há o Photopea no navegador e o GIMP ou o Inkscape pela Loja; arquivos .psd e .ai podem abrir com diferenças.
 
+## Programas do Windows
+Ao abrir um .exe ou .msi, o Cx OS explica o que pode falhar e, no botão **Abrir**, instala o Bottles (Wine, do Flathub) na primeira vez, cria o ambiente "cx" e abre o programa. Três programas gratuitos, testados em 27/12 com o mesmo script do botão e o Bottles 67.13, em máquina virtual Ubuntu com tela virtual (sem placa de vídeo):
+
+| Programa | Resultado |
+|---|---|
+| Notepad++ 8.9.9.1 (portátil) | abre |
+| 7-Zip 26.06 | instala e o gerenciador abre |
+| WinMerge 2.16.60.2 | instala e abre |
+
+Isso não vale para qualquer programa. Jogos com proteção contra trapaça no sistema, Office, Adobe e drivers de aparelhos continuam sem promessa.
+
+## Leitor de digital
+O Cx OS usa o fprintd/libfprint; a lista de sensores aceitos é a [do projeto libfprint](https://fprint.freedesktop.org/supported-devices.html). Cadastro em **Ajustes > Contas > Digital**: vale para destravar a tela, no `sudo` e nas janelas de administrador. Ao ligar o computador, a senha continua sendo pedida. O relatório "Este computador" avisa quando há um leitor sem suporte. Nenhum sensor real foi testado.
+
 ## Peças com histórico de problema
 | Peça | Driver no kernel | Situação |
 |---|---|---|

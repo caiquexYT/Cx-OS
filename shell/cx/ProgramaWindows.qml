@@ -1,4 +1,5 @@
-// Ao abrir um .exe ou .msi: explica o que pode falhar e oferece o Bottles (Wine), que não vem instalado.
+// Ao abrir um .exe ou .msi: explica o que pode falhar e, se a pessoa quiser, abre no Bottles (Wine), que
+// não vem instalado.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -18,7 +19,6 @@ LazyLoader {
     FloatingWindow {
         id: janela
 
-        property bool temBottles: false
         property string andamento
 
         title: qsTr("Programa do Windows")
@@ -31,21 +31,26 @@ LazyLoader {
         }
 
         Process {
-            running: true
-            command: ["flatpak", "info", "com.usebottles.bottles"]
-            onExited: codigo => janela.temBottles = codigo === 0
+            id: abrir
+
+            command: ["/usr/lib/cxos/programa-windows", programa.arquivo]
+            stdout: SplitParser {
+                onRead: etapa => janela.andamento = etapa === "instalando" ? qsTr("Baixando o Bottles. Só na primeira vez, pode levar alguns minutos.")
+                    : etapa === "preparando" ? qsTr("Preparando o ambiente. Só na primeira vez, pode levar alguns minutos.") : qsTr("Abrindo…")
+            }
+            onExited: codigo => {
+                if (codigo === 0)
+                    fechar.start();
+                else
+                    janela.andamento = qsTr("Não deu certo. Verifique a internet e tente de novo.");
+            }
         }
 
-        Process {
-            id: instalar
+        Timer {
+            id: fechar
 
-            command: ["sh", "-c", "flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install --user -y --noninteractive flathub com.usebottles.bottles"]
-            onExited: codigo => {
-                janela.temBottles = codigo === 0;
-                if (codigo === 0)
-                    Quickshell.execDetached(["cxos-bandeja-x11"]); // ícones dele na barra já nesta sessão
-                janela.andamento = codigo === 0 ? qsTr("Pronto. Abra o Bottles, crie um ambiente e escolha o arquivo em \"Executar\".") : qsTr("Não deu para instalar. Verifique a internet.");
-            }
+            interval: 4000
+            onTriggered: programa.active = false
         }
 
         Paleta {
@@ -72,7 +77,7 @@ LazyLoader {
                     wrapMode: Text.Wrap
                     color: Tema.textoFraco
                     font: Tema.fonte
-                    text: qsTr("Este programa foi feito para o Windows. O Cx OS pode tentar abri-lo com o Bottles, mas não há garantia:\n\n• Jogos com proteção contra trapaça no nível do sistema não funcionam.\n• O Microsoft Office e os programas da Adobe costumam falhar; há o LibreOffice e versões na web.\n• Drivers de aparelhos (impressora, leitora de cartão) feitos para Windows não funcionam.\n\nSó abra programas de quem você confia.")
+                    text: qsTr("Este programa foi feito para o Windows. O Cx OS pode tentar abri-lo com o Bottles (gratuito), mas não há garantia:\n\n• Jogos com proteção contra trapaça no nível do sistema não funcionam.\n• O Microsoft Office e os programas da Adobe costumam falhar; há o LibreOffice e versões na web.\n• Drivers de aparelhos (impressora, leitora de cartão) feitos para Windows não funcionam.\n\nSó abra programas de quem você confia.")
                 }
 
                 Text {
@@ -93,22 +98,18 @@ LazyLoader {
                     spacing: 8
 
                     Acao {
+                        focus: true // abrir um programa desconhecido nunca acontece com uma tecla distraída
                         text: qsTr("Fechar")
                         onClicked: programa.active = false
                     }
 
                     Acao {
                         highlighted: true
-                        enabled: !instalar.running
-                        text: janela.temBottles ? qsTr("Abrir o Bottles") : instalar.running ? qsTr("Instalando…") : qsTr("Instalar o Bottles (grátis)")
+                        enabled: !abrir.running && !fechar.running
+                        text: enabled ? qsTr("Abrir") : qsTr("Aguarde…")
                         onClicked: {
-                            if (janela.temBottles) {
-                                Quickshell.execDetached(["flatpak", "run", "com.usebottles.bottles"]);
-                                programa.active = false;
-                            } else {
-                                janela.andamento = qsTr("Baixando do Flathub. Pode levar alguns minutos.");
-                                instalar.running = true;
-                            }
+                            janela.andamento = qsTr("Abrindo…");
+                            abrir.running = true;
                         }
                     }
                 }

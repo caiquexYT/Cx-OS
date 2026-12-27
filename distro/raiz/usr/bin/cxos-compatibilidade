@@ -36,6 +36,13 @@ else linha ajuste Wi-Fi "Nenhuma placa de Wi-Fi encontrada. Com cabo funciona.";
 if ls "$r"/sys/class/bluetooth/hci* >/dev/null 2>&1; then linha ok Bluetooth "Reconhecido."
 else linha ajuste Bluetooth "Não encontrado neste computador."; fi
 
+# Leitor de digital (D-09): só aparece quando há um. Fabricantes de leitor USB sem driver são avisados.
+if fprintd-list "$(id -un)" 2>/dev/null | grep -q '^found [1-9]'; then
+  linha ok Digital "Leitor reconhecido. Cadastre depois em Ajustes > Contas."
+elif cat "$r"/sys/bus/usb/devices/*/idVendor 2>/dev/null | grep -qxiE '06cb|138a|27c6|10a5|1c7a'; then
+  linha ajuste Digital "Há um leitor de digital que o Cx OS não reconhece. A senha continua funcionando."
+fi
+
 if grep -q '^ *[0-9]' "$r/proc/asound/cards" 2>/dev/null; then linha ok Som "Placa de som reconhecida."
 else linha nao Som "Nenhuma placa de som reconhecida."; fi
 

@@ -497,3 +497,15 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) a pessoa exporta no Windows com `netsh ... key=clear` e o Cx OS importa; (b) decifrar no disco do Windows as senhas guardadas.
 - **Custo:** (a) um comando no Windows e arquivos com senha aberta no disco até a pessoa apagar; (b) extrair chaves do sistema do Windows, frágil e perigoso se errado.
 - **Escolha:** (a), no mesmo botão que já copia os arquivos. Redes de empresa e de escola ficam de fora.
+
+## D61. Programa do Windows abre num botão (D-21, 27/12)
+- **Opções:** (a) instalar o Bottles e a pessoa criar o ambiente e escolher o arquivo dentro dele; (b) o Cx OS criar o ambiente e abrir o arquivo, pelo `bottles-cli`.
+- **Custo:** (a) quatro passos num programa que a pessoa não conhece; (b) um script nosso que depende da linha de comando do Bottles.
+- **Escolha:** (b). Testado com três programas (Bottles 67.13). O programa ganha acesso à própria pasta (os portáteis gravam nela; com a pasta só para leitura o Notepad++ não abria); solto na pasta pessoal, só lê.
+
+## D62. Digital: bloqueio, sudo e janelas de administrador (D-09, 27/12)
+- **Bloqueio:** o dedo é lido em paralelo à senha; cinco dedos errados deixam só a senha até o próximo bloqueio.
+- **sudo e janelas de administrador:** `pam_fprintd` só entra quando a pessoa cadastra, e sai quando ela apaga.
+- **Ao ligar o computador:** continua a senha. No PAM, o leitor pediria o dedo antes de aceitar a senha digitada (espera de até 30 s) na tela de entrada, e um erro ali impede de entrar. **Recusado** por enquanto; diverge do aceite, que cita o login.
+- **Limite:** provado só com o leitor virtual do libfprint.
+

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.cx
 
 Pagina {
@@ -9,7 +10,42 @@ Pagina {
     readonly property var pessoas: lista.texto ? lista.texto.split("\n").map(l => l.split(":")) : []
     readonly property var admins: grupo.texto.split(":").pop().split(",")
 
+    // D-09: a seção só aparece quando o fprintd reconhece um leitor de digital.
+    readonly property bool temLeitor: /^found [1-9]/m.test(digitais.texto)
+    readonly property bool temDigital: /- #\d/.test(digitais.texto)
+
     titulo: qsTr("Contas")
+
+    Comando {
+        id: digitais
+
+        command: ["sh", "-c", "fprintd-list \"$USER\" 2>/dev/null; true"]
+    }
+
+    Process {
+        id: digital
+
+        property int leituras: 0
+        property bool falhou: false
+
+        function rodar(acao) {
+            leituras = 0;
+            falhou = false;
+            command = ["/usr/lib/cxos/digital", acao];
+            running = true;
+        }
+
+        stdout: SplitParser {
+            onRead: linha => {
+                if (linha.includes("enroll-stage-passed"))
+                    digital.leituras++;
+            }
+        }
+        onExited: codigo => {
+            falhou = codigo !== 0;
+            digitais.repetir();
+        }
+    }
 
     Comando {
         id: lista
@@ -91,6 +127,32 @@ Pagina {
                 senha1.text = "";
                 senha2.text = "";
             }
+        }
+    }
+
+    Secao {
+        visible: pagina.temLeitor
+        text: qsTr("Digital")
+    }
+
+    Linha {
+        visible: pagina.temLeitor
+        nome: digital.running ? qsTr("Encoste o dedo no leitor várias vezes") : pagina.temDigital ? qsTr("Digital cadastrada") : qsTr("Nenhuma digital cadastrada")
+        detalhe: digital.running ? qsTr("Leituras aceitas: %1").arg(digital.leituras) : digital.falhou ? qsTr("Não deu certo. Tente de novo.") : qsTr("Destrava a tela e confirma ações de administrador. Ao ligar o computador, a senha continua sendo pedida.")
+        alerta: !digital.running && digital.falhou
+
+        Acao {
+            visible: !pagina.temDigital
+            enabled: !digital.running
+            text: qsTr("Cadastrar")
+            onClicked: digital.rodar("cadastrar")
+        }
+
+        Confirmar {
+            visible: pagina.temDigital
+            rotulo: qsTr("Apagar")
+            pergunta: qsTr("Apagar a digital?")
+            onConfirmado: digital.rodar("apagar")
         }
     }
 

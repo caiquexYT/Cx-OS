@@ -1,6 +1,6 @@
 # Certificado digital (ICP-Brasil) no Cx OS
 
-**Nada aqui foi testado com um certificado real.** O que segue vem de documentação pública, consultada em 26/12/2026.
+**Nada aqui foi testado com um certificado real.** Em 27/12, com um certificado A1 **de teste** (autoridade e pessoa inventadas) e os pacotes do Arch que vão no Cx OS, o Firefox entrou num site que exigia o certificado e um PDF foi assinado e conferido como válido (`ci/certificado-a1.sh`). O que segue vem de documentação pública, consultada em 26/12/2026.
 
 ## A1 (arquivo .pfx ou .p12)
 1. No Firefox, abra **Configurações > Privacidade e segurança > Certificados > Ver certificados**.

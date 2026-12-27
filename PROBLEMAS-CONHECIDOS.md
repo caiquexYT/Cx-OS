@@ -6,6 +6,7 @@ Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 
 - Instalar em disco vazio, ao lado de um Windows falso (em computador novo e antigo) e em computador antigo (BIOS); ligar o pendrive em BIOS e UEFI.
 - Voltar a uma cópia do sistema, atualizar pelo endereço do Cx OS e atualizar o kernel.
+- Instalar com o disco criptografado e ligar.
 - Suspender e voltar, pendrive USB, impressora de rede sem driver, discos NTFS e exFAT, achar uma rede Wi-Fi simulada.
 
 ## Riscos para quem for instalar
@@ -14,7 +15,7 @@ Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 - **Ao lado do Windows:** testado só com um Windows falso (arquivos de boot e documentos). Antes, desligue a Inicialização Rápida do Windows e suspenda o BitLocker. Faça cópia dos seus arquivos.
 - **Os pacotes de atualização não têm assinatura:** a proteção é o HTTPS e a conta do GitHub onde são publicados.
 - **Versão nova do Hyprland:** quando a base trocar a versão dele, o "Atualizar" para com um aviso até o Cx OS ser publicado de novo para ela. Nada é alterado.
-- **Criptografia do disco:** não testada.
+- **Disco criptografado** (testado em máquina virtual, UEFI, disco inteiro): a frase é pedida **duas vezes** ao ligar, em inglês. No primeiro pedido o teclado é o americano, então use só letras e números na frase. Sem a frase não há como recuperar os arquivos.
 - A instalação manual em ext4 não tem cópias para voltar o sistema.
 - A primeira impressão numa impressora de rede recém-achada falhou uma vez em três ("arquivo inexistente"); imprimir de novo funcionou nas outras rodadas.
 - A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
@@ -45,7 +46,7 @@ Teclas de aderência, OneDrive e Google Drive (fora da 1.0: use o site), limite 
 ## O que não há
 
 - Hibernação de fábrica: com a bateria no fim, o computador não guarda a sessão. Em notebook dá para ligar em Ajustes > Energia (em teste, só provado em máquina virtual).
-- Entrada por digital (depende de um sensor real para testar) ou por rosto (fora da 1.0).
+- Entrada por digital ao ligar o computador (a digital só destrava a tela e confirma ações; nenhum sensor real foi testado) e entrada por rosto (fora da 1.0).
 - Certificado digital A3 (token ou cartão): ver [o guia](docs/CERTIFICADO-DIGITAL.md).
 - Trazer senhas salvas e redes Wi-Fi do Windows sozinho: exporte antes no Windows (veja docs/VEIO-DO-WINDOWS.md). Redes de empresa e de escola não vêm.
 - Desinstalar e voltar só ao Windows em computador antigo (BIOS); em UEFI há.

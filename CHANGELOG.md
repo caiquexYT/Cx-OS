@@ -8,6 +8,8 @@
 - Sinais na barra quando um programa está abrindo, quando há atualização em andamento, modo avião ou som desligado; aviso de disco cheio ou com defeito.
 - A atualização continua mesmo se você fechar a janela dos Ajustes.
 - Redes Wi-Fi exportadas do Windows entram junto com os arquivos.
+- Programa do Windows (.exe): um botão "Abrir" faz tudo, inclusive a preparação da primeira vez.
+- Leitor de digital: cadastre em Ajustes > Contas para destravar a tela e confirmar ações de administrador.
 - Em notebook, dá para ligar a hibernação (em teste) em Ajustes > Energia.
 - Trocar entre programas com Alt+Tab, monitor que sai e volta, tela cheia e foco: corrigidos e testados.
 - Programas do Windows: os menus abrem onde devem, e o ícone deles fica na barra em vez de solto na tela.
