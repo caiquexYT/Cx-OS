@@ -14,5 +14,8 @@ if ! flatpak run --command=bottles-cli "$app" list bottles 2>/dev/null | grep -q
   flatpak run --command=bottles-cli "$app" new --bottle-name cx --environment application >&2
 fi
 echo abrindo
-# O programa só enxerga a própria pasta, e só para ler.
-exec setsid -f flatpak run --filesystem="$(dirname -- "$1")":ro --command=bottles-cli "$app" run -b cx -e "$1" >/dev/null 2>&1
+# Além do que o Bottles já enxerga, o programa vê a própria pasta (programas portáteis gravam nela). Se ele
+# estiver solto na pasta pessoal, só para ler: assim não ganha a pasta toda para escrever.
+pasta=$(dirname -- "$1")
+[ "$pasta" != "$HOME" ] || pasta=$pasta:ro
+exec setsid -f flatpak run --filesystem="$pasta" --command=bottles-cli "$app" run -b cx -e "$1" >/dev/null 2>&1
