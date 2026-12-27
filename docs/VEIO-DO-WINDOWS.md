@@ -11,7 +11,7 @@
 | Área de trabalho virtual | Super + Ctrl + D, ← e → | testado |
 | Mostrar a área de trabalho | Super + D | testado |
 | Abrir os arquivos | Super + E | testado |
-| Abrir documento .docx, .xlsx, .pptx | dois cliques (LibreOffice); ver as diferenças abaixo | .docx e .xlsx testados; .pptx em teste |
+| Abrir documento .docx, .xlsx, .pptx | dois cliques (LibreOffice); ver as diferenças em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) | testado |
 | Ler PDF | dois cliques | testado |
 | Abrir fotos, vídeos e músicas | dois cliques | testado |
 | Abrir um .zip | dois cliques | testado |

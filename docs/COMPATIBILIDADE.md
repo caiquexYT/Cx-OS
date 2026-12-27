@@ -10,6 +10,23 @@ Os testes em máquina real são feitos pelo dono do projeto (documento mestre, r
 
 Passo a passo para quem vai testar: [TESTAR-NO-PC.md](TESTAR-NO-PC.md). Itens que só o computador real prova: [ROTEIROS-PC.md](ROTEIROS-PC.md).
 
+## Documentos do Office
+
+O LibreOffice abre e salva .docx, .xlsx e .pptx (abertura conferida em máquina virtual). **Não comparamos lado a lado com o Microsoft Office**, que não temos; a lista abaixo é a da ajuda do LibreOffice sobre o que pode mudar na conversão ([About Converting Microsoft Office Documents](https://help.libreoffice.org/latest/mk/text/shared/guide/ms_import_export_limitations.html)).
+
+| Arquivo | O que pode mudar | Exemplo |
+|---|---|---|
+| Word | controle de alterações, formulários e controles, índices, tabelas, molduras e colunas, links e marcadores, WordArt, texto animado | um contrato com revisões ou um formulário para preencher |
+| Excel | tabelas dinâmicas, tipos novos de gráfico, formatação condicional, algumas funções, controles de formulário | uma planilha de controle com tabela dinâmica |
+| PowerPoint | formas automáticas, espaçamento de texto, fundo do slide mestre, objetos agrupados, alguns efeitos de mídia | uma apresentação com o modelo da empresa |
+
+- **Macros (VBA):** o LibreOffice não roda todas; algumas de Excel rodam se a opção estiver ligada.
+- **Arquivos com senha:** abre os protegidos com AES128; outros tipos de proteção, não.
+- **Fontes:** as da Microsoft não vêm. Carlito, Caladea e Liberation têm as mesmas medidas de Calibri, Cambria, Arial e Times New Roman, então as linhas quebram no mesmo lugar.
+- Antes de enviar um documento importante, confira no Office ou na versão web.
+
+**Adobe:** os programas não rodam. Para tarefas simples há o Photopea no navegador e o GIMP ou o Inkscape pela Loja; arquivos .psd e .ai podem abrir com diferenças.
+
 ## Peças com histórico de problema
 | Peça | Driver no kernel | Situação |
 |---|---|---|
