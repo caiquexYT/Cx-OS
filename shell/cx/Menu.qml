@@ -365,7 +365,17 @@ LazyLoader {
                         Layout.preferredWidth: 1
                         implicitHeight: 100
                         radius: Tema.raio
-                        color: area.containsMouse ? Tema.cartao : "transparent"
+                        color: area.containsMouse || activeFocus ? Tema.cartao : "transparent"
+                        border.width: activeFocus ? 2 : 0
+                        border.color: Tema.foco
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.name
+                        Accessible.onPressAction: janela.abrir(modelData)
+                        Keys.onReturnPressed: janela.abrir(modelData)
+                        Keys.onEnterPressed: janela.abrir(modelData)
+                        Keys.onSpacePressed: janela.abrir(modelData)
+                        Keys.onEscapePressed: menu.fechar()
 
                         IconImage {
                             anchors.horizontalCenter: parent.horizontalCenter
@@ -429,7 +439,17 @@ LazyLoader {
                         Layout.preferredWidth: 1
                         implicitHeight: 48
                         radius: Tema.raio
-                        color: sobre.containsMouse ? Tema.cartao : "transparent"
+                        color: sobre.containsMouse || activeFocus ? Tema.cartao : "transparent"
+                        border.width: activeFocus ? 2 : 0
+                        border.color: Tema.foco
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.nome
+                        Accessible.onPressAction: janela.abrirArquivo(modelData.caminho)
+                        Keys.onReturnPressed: janela.abrirArquivo(modelData.caminho)
+                        Keys.onEnterPressed: janela.abrirArquivo(modelData.caminho)
+                        Keys.onSpacePressed: janela.abrirArquivo(modelData.caminho)
+                        Keys.onEscapePressed: menu.fechar()
 
                         IconImage {
                             x: 10

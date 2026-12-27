@@ -12,7 +12,11 @@ Rectangle {
     implicitHeight: conteudo.implicitHeight + 24
     radius: Tema.raioJanela
     color: Tema.cartao
-    border.color: Tema.linha
+    border.color: activeFocus ? Tema.foco : Tema.linha
+    // Pelo teclado (central de notificações): Tab chega no aviso, Enter abre.
+    activeFocusOnTab: true
+    Keys.onReturnPressed: Avisos.abrir(aviso)
+    Keys.onEnterPressed: Avisos.abrir(aviso)
 
     MouseArea {
         anchors.fill: parent

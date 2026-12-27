@@ -96,6 +96,18 @@ LazyLoader {
                 }
 
                 ListView {
+                    id: lista
+
+                    function copiar(linha) {
+                        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$0\" | cliphist decode | wl-copy", linha]);
+                        copiados.active = false;
+                    }
+
+                    // Pelo teclado: a lista já abre com o foco; setas escolhem e Enter copia.
+                    activeFocusOnTab: true
+                    onCountChanged: if (count > 0) forceActiveFocus()
+                    Keys.onReturnPressed: if (currentItem) copiar(currentItem.modelData)
+                    Keys.onEnterPressed: if (currentItem) copiar(currentItem.modelData)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     visible: Preferencias.historicoCopia
@@ -114,6 +126,8 @@ LazyLoader {
                         height: 40
                         radius: Tema.raio
                         color: toque.containsMouse ? Tema.fundoAlto : Tema.cartao
+                        border.width: ListView.isCurrentItem && lista.activeFocus ? 2 : 0
+                        border.color: Tema.foco
                         Accessible.role: Accessible.Button
                         Accessible.name: texto.text
 
@@ -135,10 +149,7 @@ LazyLoader {
 
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: {
-                                Quickshell.execDetached(["sh", "-c", "printf '%s' \"$0\" | cliphist decode | wl-copy", item.modelData]);
-                                copiados.active = false;
-                            }
+                            onClicked: lista.copiar(item.modelData)
                         }
                     }
                 }
