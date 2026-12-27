@@ -10,10 +10,11 @@ openssl req -newkey rsa:2048 -nodes -subj "/CN=PESSOA DE TESTE:00000000000" -key
 printf 'extendedKeyUsage=clientAuth,emailProtection\nkeyUsage=digitalSignature,nonRepudiation,keyEncipherment\n' > p.ext
 openssl x509 -req -in p.csr -CA ac.pem -CAkey ac.key -CAcreateserial -days 2 -extfile p.ext -out p.pem 2>/dev/null
 openssl pkcs12 -export -inkey p.key -in p.pem -certfile ac.pem -name teste-a1 -passout pass:teste123 -out a1.pfx
-openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost" -keyout s.key -out s.pem 2>/dev/null
+openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -keyout s.key -out s.csr 2>/dev/null
+printf 'basicConstraints=CA:FALSE\nsubjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n' > s.ext
+openssl x509 -req -in s.csr -CA ac.pem -CAkey ac.key -CAcreateserial -days 2 -extfile s.ext -out s.pem 2>/dev/null
 certutil -N -d sql:perfil --empty-password
 pk12util -i a1.pfx -d sql:perfil -W teste123 >/dev/null
-certutil -A -d sql:perfil -n servidor -t "CT,C,C" -i s.pem
 certutil -A -d sql:perfil -n actest -t "CT,C,C" -i ac.pem
 certutil -L -d sql:perfil
 printf 'user_pref("security.default_personal_cert", "Select Automatically");\n' > perfil/user.js
@@ -32,6 +33,6 @@ for i,c in enumerate(o,1): x.append(len(d)); d+=b"%d 0 obj\n%s\nendobj\n"%(i,c)
 s=len(d); d+=b"xref\n0 4\n0000000000 65535 f \n"+b"".join(b"%010d 00000 n \n"%p for p in x)+b"trailer\n<</Size 4/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF\n"%s
 open("doc.pdf","wb").write(d)
 P
-pdfsig -nssdir sql:/tmp/c/perfil -add-signature -nick teste-a1 -new-signature-name Assinatura doc.pdf assinado.pdf
+pdfsig -nssdir sql:/tmp/c/perfil doc.pdf assinado.pdf -add-signature -nick teste-a1 || { pdfsig -h; exit 1; }
 pdfsig -nssdir sql:/tmp/c/perfil assinado.pdf | tee ver.log
 if grep -q "Signature is Valid" ver.log && grep -q "PESSOA DE TESTE" ver.log; then echo "PASSOU D-26: PDF assinado com o A1 e assinatura válida"; else echo "FALHOU D-26: assinatura do PDF"; fi
