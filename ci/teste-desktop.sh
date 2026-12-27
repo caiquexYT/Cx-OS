@@ -579,7 +579,9 @@ case $n in
     printf '#!/bin/sh\nfor i in $(seq 60); do echo "pacote $i"; sleep 1; done; echo ok >/tmp/atualizou\n' >/tmp/falso/pkexec; chmod +x /tmp/falso/pkexec
     reabrir "env PATH=/tmp/falso:/usr/local/bin:/usr/bin"; painel atualizacoes instalar; painel ajustes abrir atualizacoes; sleep 6; echo "ESTADO: atualizando" ;;
   43) fechar_tudo; sleep 3; echo "ESTADO: fechado" ;;
-  44) reabrir ""; sleep 40; painel ajustes abrir atualizacoes; sleep 6; echo "ESTADO: atualizou=$(cat /tmp/atualizou 2>/dev/null)" ;;
+  44) reabrir ""; sleep 40; painel ajustes abrir atualizacoes; sleep 6
+    checkupdates --nocolor >/tmp/procura.log 2>&1; c=$?; echo "PROCURA: codigo=$c $(tail -4 /tmp/procura.log | tr '\n' ' ')"
+    echo "ESTADO: atualizou=$(cat /tmp/atualizou 2>/dev/null)" ;;
   45) # o aviso de disco, com um df e um udisksctl falsos (o defeito de verdade só se prova num disco)
     fechar_tudo; f=/tmp/falso; mkdir -p $f
     printf '#!/bin/sh\necho Use%%; echo 97%%\n' >$f/df
