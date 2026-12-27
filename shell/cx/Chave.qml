@@ -15,7 +15,8 @@ Switch {
         implicitHeight: 22
         radius: height / 2
         color: chave.checked ? Tema.destaque : "transparent"
-        border.color: chave.checked ? Tema.destaque : Tema.textoFraco
+        border.width: chave.visualFocus ? 2 : 1
+        border.color: chave.visualFocus ? Tema.foco : chave.checked ? Tema.destaque : Tema.textoFraco
 
         Rectangle {
             x: chave.checked ? parent.width - width - 3 : 3

@@ -355,7 +355,7 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => app.quit());
 JS
 cat >"$e/marionette.py" <<'PY'
-# D-07: roda no Firefox o mesmo importador de senhas do "Importar de um arquivo" e confere o resultado.
+# D-07: roda no Firefox o mesmo código dos menus "Importar de arquivo HTML" e "Importar de um arquivo" (senhas).
 import json, socket, time
 
 def ler(s):
@@ -385,14 +385,18 @@ ler(s)
 pedir(s, "WebDriver:NewSession", {})
 pedir(s, "Marionette:SetContext", {"value": "chrome"})
 js = """
-const [arquivo, fim] = arguments;
-const { LoginCSVImport } = ChromeUtils.importESModule("resource://gre/modules/LoginCSVImport.sys.mjs");
-LoginCSVImport.importFromCSV(arquivo).then(async () => {
-  const todos = await Services.logins.getAllLogins();
-  fim(todos.filter(l => l.origin == "https://cxos-exemplo.invalid" && l.username == "ana").length);
-}).catch(e => fim("erro " + e));
+const [html, csv, fim] = arguments;
+const de = m => ChromeUtils.importESModule("resource://gre/modules/" + m + ".sys.mjs")[m];
+(async () => {
+  await de("BookmarkHTMLUtils").importFromFile(html);
+  const f = await de("PlacesUtils").bookmarks.fetch({ url: "https://cxos-exemplo.invalid/" });
+  await de("LoginCSVImport").importFromCSV(csv);
+  const s = (await Services.logins.getAllLogins()).filter(l => l.origin == "https://cxos-exemplo.invalid" && l.username == "ana");
+  fim(`favoritos=${f ? 1 : 0} senhas=${s.length}`);
+})().catch(e => fim("erro " + e));
 """
-print(pedir(s, "WebDriver:ExecuteAsyncScript", {"script": js, "args": ["/tmp/senhas.csv"]})["value"])
+r = pedir(s, "WebDriver:ExecuteAsyncScript", {"script": js, "args": ["/tmp/favoritos.html", "/tmp/senhas.csv"]})
+print(r["value"])
 PY
 cat >"$e/qt.qml" <<'QML'
 import QtQuick
@@ -467,7 +471,7 @@ case $n in
     echo "BANDEJA: depois=$(bandeja) windows=$(do_x11)" ;;
   14) pkill -x nm-applet; fechar_tudo
     # Fechar todas as janelas não pode derrubar a ponte nem deixar janela solta na tela.
-    echo "SOBRA: ponte=$(pgrep -fc cxos-bandeja-x11) $(hyprctl clients | awk '$1=="at:"||$1=="size:"||$1=="class:"||$1=="title:"||$1=="xwayland:"' | tr -d '\t' | tr '\n' ' ')"
+    echo "SOBRA: ponte=$(pgrep -fc cxos-bandeja-x11) windows=$(pgrep -fc 'bandeja\.exe|explorer\.exe') $(hyprctl clients | awk '$1=="at:"||$1=="size:"||$1=="class:"||$1=="title:"||$1=="xwayland:"' | tr -d '\t' | tr '\n' ' ')"
     abrir gnome-text-editor --new-window; sleep 8
     hyprctl activewindow | awk '$1=="at:"{split($2,p,",")} $1=="size:"{split($2,t,",")} END{print "FECHAR: " p[1]+t[1]-20 " " p[2]-18}' ;;
   15) # M-05: memória com o navegador em 10 abas, nos 4 GB da VM
@@ -522,17 +526,16 @@ case $n in
     setsid -f xdg-open /tmp/escaneado.pdf >/dev/null 2>&1; sleep 10
     echo "OCR-PDF: $(hyprctl activewindow | awk '$1=="class:"{print $2}') $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
     cxos-leitor >/dev/null 2>&1; fechar_tudo; echo "OCR-FIM" ;;
-  32) # D-07: o Firefox, aberto na sessão, importa os favoritos trazidos do Windows (o sem janela não importa)
+  32) # D-07: o Firefox importa os favoritos e as senhas trazidos do Windows
     w="/tmp/win-falso/AppData/Local/Google/Chrome/User Data/Default"; mkdir -p "$w"
     echo '{"roots":{"bookmark_bar":{"type":"folder","name":"Barra","children":[{"type":"url","name":"Exemplo","url":"https://cxos-exemplo.invalid/"}]}}}' >"$w/Bookmarks"
-    python3 -I /usr/lib/cxos/favoritos /tmp/win-falso /tmp/favoritos.html; p=$(mktemp -d)
-    printf 'user_pref("browser.places.importBookmarksHTML", true);\nuser_pref("browser.bookmarks.file", "/tmp/favoritos.html");\n' >"$p/user.js"
-    abrir firefox --no-remote -profile "$p" about:blank; sleep 45; fechar_tudo; sleep 10
-    echo "FAVORITOS: $(python3 -I -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("select count(*) from moz_places where url like ?", ("%cxos-exemplo%",)).fetchone()[0])' "$p/places.sqlite" 2>&1)"
+    python3 -I /usr/lib/cxos/favoritos /tmp/win-falso /tmp/favoritos.html
     printf 'name,url,username,password,note\nExemplo,https://cxos-exemplo.invalid/,ana,nao-e-senha-de-verdade,\n' >/tmp/senhas.csv
-    q=$(mktemp -d); abrir firefox --marionette --remote-allow-system-access --no-remote -profile "$q" about:blank
-    echo "SENHAS: $(timeout 90 python3 -I /usr/local/share/cx-teste/marionette.py 2>&1 | tail -1)"; fechar_tudo
-    rm -f /tmp/cx-p0 ;;
+    q=$(mktemp -d); abrir env MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 firefox --marionette --no-remote -profile "$q" about:blank
+    echo "IMPORTADOS: $(timeout 90 python3 -I /usr/local/share/cx-teste/marionette.py 2>&1 | tail -1)"; fechar_tudo ;;
+  33) # M-12: Ajustes pelo teclado (o teste aperta Tab e seta para baixo em seguida)
+    fechar_tudo; qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir sistema >/dev/null; sleep 4; echo "TECLADO: aberto" ;;
+  34 | 35) echo "TECLADO$n: $(qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes atual 2>&1 | tail -1)"; if [ $n = 35 ]; then fechar_tudo; rm -f /tmp/cx-p0; fi ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

@@ -163,6 +163,15 @@ LazyLoader {
                                 positionViewAtIndex(i, ListView.Contain);
                         }
                         Component.onCompleted: Qt.callLater(mostrarAtual)
+                        // Pelo teclado: Tab chega na lista, setas trocam de seção.
+                        activeFocusOnTab: true
+                        Keys.onUpPressed: andar(-1)
+                        Keys.onDownPressed: andar(1)
+                        function andar(passo) {
+                            const i = model.findIndex(s => s.id === ajustes.secao);
+                            if (model.length > 0)
+                                ajustes.secao = model[Math.max(0, Math.min(model.length - 1, i + passo))].id;
+                        }
                         Connections {
                             target: ajustes
 
@@ -202,6 +211,11 @@ LazyLoader {
                             height: 36
                             radius: Tema.raio
                             color: ajustes.secao === modelData.id ? Tema.selecao : toque.containsMouse ? Tema.fundoAlto : "transparent"
+                            border.width: lista.activeFocus && ajustes.secao === modelData.id ? 2 : 0
+                            border.color: Tema.foco
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.nome
+                            Accessible.onPressAction: ajustes.secao = modelData.id
 
                             Rectangle {
                                 x: 10

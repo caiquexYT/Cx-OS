@@ -80,11 +80,15 @@ Pagina {
                 implicitHeight: 24
                 radius: 12
                 color: index === 0 && Tema.escuro ? modelData[3] : modelData[0] // o primeiro é preto e branco
-                border.width: Preferencias.destaque === modelData[0] ? 3 : 0
-                border.color: Tema.texto
+                border.width: Preferencias.destaque === modelData[0] || activeFocus ? 3 : 0
+                border.color: activeFocus ? Tema.foco : Tema.texto
 
                 Accessible.name: modelData[2]
                 Accessible.role: Accessible.Button
+                Accessible.onPressAction: pagina.mudar("destaque", modelData[0])
+                activeFocusOnTab: true
+                Keys.onSpacePressed: pagina.mudar("destaque", modelData[0])
+                Keys.onReturnPressed: pagina.mudar("destaque", modelData[0])
 
                 MouseArea {
                     anchors.fill: parent

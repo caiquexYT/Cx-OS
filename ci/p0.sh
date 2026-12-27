@@ -88,10 +88,13 @@ passo0; esperar_linha OCR-PDF: 90; foto 173-ocr-pdf
 confere "D-29: o leitor lê o texto de um app Electron por imagem" "$(linha OCR-ELECTRON)" 'leitura'
 confere "D-29: e o de um PDF digitalizado" "$(linha OCR-PDF)" 'OCR-PDF: [^ ]*[Pp]apers.*leitura'
 confere "D-28: o Orca fala (som gravado da saída; antes de ligar, silêncio)" "$(linha FALA)" 'antes=0 orca=([3-9]|[1-9][0-9]+)$'
-esperar_linha OCR-FIM 30; passo0; esperar_linha FAVORITOS: 60
-confere "D-07: o Firefox importa os favoritos do Windows" "$(linha FAVORITOS)" 'FAVORITOS: [1-9]'
-esperar_linha SENHAS: 60
-confere "D-07: o Firefox importa as senhas exportadas em CSV" "$(linha SENHAS)" 'SENHAS: 1$'
+esperar_linha OCR-FIM 30; passo0; esperar_linha IMPORTADOS: 60
+confere "D-07: o Firefox importa os favoritos do Windows" "$(linha IMPORTADOS)" 'favoritos=1'
+confere "D-07: o Firefox importa as senhas exportadas em CSV" "$(linha IMPORTADOS)" 'senhas=1$'
+passo0; esperar_linha TECLADO: 30
+tecla tab 1; tecla down 2; foto 174-ajustes-teclado; passo0; esperar_linha TECLADO34: 20
+tecla tab 1; tecla down 2; passo0; esperar_linha TECLADO35: 20
+confere "M-12: os Ajustes trocam de seção só com o teclado" "$(linha TECLADO34) $(linha TECLADO35)" ': tela'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60

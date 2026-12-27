@@ -30,6 +30,6 @@ Slider {
         radius: 9
         color: Tema.destaque
         border.width: 3
-        border.color: Tema.cartao
+        border.color: deslizante.visualFocus ? Tema.foco : Tema.cartao
     }
 }

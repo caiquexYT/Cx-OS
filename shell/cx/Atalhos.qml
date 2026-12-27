@@ -211,6 +211,10 @@ Scope {
             root.ajustes.abrir(secao);
         }
 
+        function atual(): string {
+            return root.ajustes.secao;
+        }
+
         target: "ajustes"
     }
 
