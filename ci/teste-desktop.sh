@@ -28,6 +28,8 @@ cat >"$R/usr/local/bin/cx-bateria-real" <<'SH'
 pkill -f 'dbusmock --system --template upower'; systemctl unmask --runtime upower; systemctl start upower
 SH
 chmod 755 "$R/usr/local/bin/cx-bateria-falsa" "$R/usr/local/bin/cx-bateria-real"
+# um programa que demora a abrir, para a barra mostrar "Abrindo" (M-18)
+printf '[Desktop Entry]\nType=Application\nName=Programa Lento\nIcon=org.gnome.Calculator\nExec=sh -c "sleep 8; exec gnome-calculator"\n' >"$R/usr/share/applications/cx-teste-lento.desktop"
 # no barramento do sistema, chamar os métodos de teste do UPower falso precisa de permissão
 mkdir -p "$R/etc/dbus-1/system.d"
 echo '<busconfig><policy user="root"><allow send_destination="org.freedesktop.UPower"/></policy></busconfig>' >"$R/etc/dbus-1/system.d/cx-teste-upower.conf"
@@ -585,7 +587,11 @@ case $n in
     chmod +x $f/df $f/udisksctl; PATH=$f:$PATH /usr/lib/cxos/disco 0; sleep 3; echo "ESTADO: disco" ;;
   46) # programa travado: o Hyprland oferece esperar ou fechar
     fechar_tudo; abrir gnome-calculator; sleep 6; pkill -STOP -f gnome-calculator; sleep 25
-    echo "ESTADO: travado=$(pgrep -fc hyprland-dialog)" ;;
+    # só vale a janela do aviso na tela; o resto é para saber por que ela não veio
+    echo "ESTADO: travado=$(hyprctl clients | grep -c 'class: hyprland-dialog') processos=$(pgrep -fc hyprland-dialog) janelas=$(classes | tr '\n' ' ')"
+    pgrep -af hyprland-dialog; hyprctl clients | grep -B2 -A22 -i dialog | head -40
+    timeout 10 hyprland-dialog --title Teste --text Teste --buttons ok >/tmp/dialogo.log 2>&1 &
+    sleep 7; echo "DIALOGO: janelas=$(classes | tr '\n' ' ')"; wait; tail -5 /tmp/dialogo.log ;;
   47) pkill -CONT -f gnome-calculator; pkill -f hyprland-dialog; fechar_tudo; echo "ESTADO: livre" ;;
   48) sleep 10; echo "ABRIU: $(ativa)"; fechar_tudo ;; # M-18: o que a barra disse que estava abrindo
   49) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
@@ -768,7 +774,7 @@ cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
 ConditionKernelCommandLine=!cx.resistencia
 ConditionKernelCommandLine=!cx.repouso
 [Service]
-ExecStart=/bin/sh -c 'sleep 2700; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
+ExecStart=/bin/sh -c 'sleep 3600; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]
 WantedBy=multi-user.target
 CONF

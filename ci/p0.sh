@@ -101,7 +101,7 @@ passo0; esperar_linha 'ESTADO: bateria' 30; foto 181-bateria-baixa
 passo0; esperar_linha ONDAS2: 40
 confere "T-01: sem placa de vídeo as ondas ficam paradas" "$(linha ONDAS2)" 'semplaca=parado'
 passo0; esperar_linha 'ESTADO: rede' 30; foto 182-sem-rede
-confere "M-18: sem rede" "$(grep '^ESTADO: rede' "$S" | tr -d '\r')" 'rede=disabled'
+confere "M-18: sem rede" "$(grep -ao 'ESTADO: rede=[a-z]*' "$S")" 'rede=disabled'
 passo0; esperar_linha 'ESTADO: som' 30; foto 183-sem-som
 passo0; esperar_linha 'ESTADO: aviao' 30; foto 184-modo-aviao
 passo0; esperar_linha 'ESTADO: atualizando' 40; foto 185-atualizando
@@ -109,12 +109,12 @@ passo0; esperar_linha 'ESTADO: fechado' 30; foto 185b-atualizando-na-barra
 passo0; esperar_linha 'ESTADO: atualizou' 60
 confere "M-18: a atualização termina mesmo com os Ajustes fechados e a interface reiniciada" "$(grep '^ESTADO: atualizou' "$S" | tr -d '\r')" 'atualizou=ok'
 passo0; esperar_linha 'ESTADO: disco' 30; foto 186-disco
-passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado
+passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado; sleep 5; foto 187b-dialogo-a-mao; esperar_linha DIALOGO: 20
 confere "M-18: programa travado abre o aviso de esperar ou fechar" "$(grep '^ESTADO: travado' "$S" | tr -d '\r')" 'travado=[1-9]'
 passo0; esperar_linha 'ESTADO: livre' 30
-tecla meta_l 2; for k in w r i t e r; do tecla "$k" 0.2; done; tecla ret 1; foto 188-abrindo
+tecla meta_l 2; for k in l e n t o; do tecla "$k" 0.2; done; tecla ret 3; foto 188-abrindo
 passo0; esperar_linha ABRIU: 30
-confere "M-18: o programa aberto pelo menu é o que a barra anunciou" "$(linha ABRIU)" 'writer'
+confere "M-18: o programa demorado aberto pelo menu chega a abrir" "$(linha ABRIU)" 'alculator'
 tecla meta_l 2; tecla tab 1; tecla tab 1; foto 189-menu-teclado; tecla ret 2
 passo0; esperar_linha TECLADO-MENU: 30
 confere "M-12: o menu abre um fixado só com o teclado" "$(linha TECLADO-MENU)" 'TECLADO-MENU: [a-zA-Z]'
@@ -126,6 +126,8 @@ passo0; esperar_linha COPIA: 30
 tecla meta_l-v 3; foto 190-copiados; tecla down 1; tecla ret 2
 passo0; esperar_linha COPIA2: 30
 confere "M-12: a área de transferência funciona só com o teclado" "$(linha COPIA2)" 'COPIA2: primeiro'
+tecla meta_l-a 3; tecla tab 1; tecla tab 1; foto 191-rapidas-teclado; tecla spc 3; foto 192-rapidas-acionado; tecla spc 2; tecla esc 2
+tecla meta_l-n 3; tecla tab 1; tecla tab 1; tecla ret 2; foto 193-central-teclado; tecla esc 2
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
