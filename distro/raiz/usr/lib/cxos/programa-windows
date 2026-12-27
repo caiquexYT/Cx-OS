@@ -1,0 +1,18 @@
+#!/bin/sh
+# D-21: abre um .exe ou .msi no Bottles (Wine), instalando o Bottles e criando o ambiente "cx" na
+# primeira vez. Cada linha que escreve é uma etapa, mostrada pela janela "Programa do Windows".
+set -e
+app=com.usebottles.bottles
+if ! flatpak info "$app" >/dev/null 2>&1; then
+  echo instalando
+  flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  flatpak install --user -y --noninteractive flathub "$app" >&2
+  command -v cxos-bandeja-x11 >/dev/null && setsid -f cxos-bandeja-x11 >/dev/null 2>&1 # ícones dele na barra
+fi
+if ! flatpak run --command=bottles-cli "$app" list bottles 2>/dev/null | grep -qx -- '- cx'; then
+  echo preparando
+  flatpak run --command=bottles-cli "$app" new --bottle-name cx --environment application >&2
+fi
+echo abrindo
+# O programa só enxerga a própria pasta, e só para ler.
+exec setsid -f flatpak run --filesystem="$(dirname -- "$1")":ro --command=bottles-cli "$app" run -b cx -e "$1" >/dev/null 2>&1
