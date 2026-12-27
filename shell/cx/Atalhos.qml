@@ -311,7 +311,7 @@ Scope {
         }
 
         function travado(): bool {
-            return root.bloqueio.travado;
+            return root.bloqueio.travado();
         }
 
         target: "lock"

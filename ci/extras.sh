@@ -21,6 +21,7 @@ confere "D-09: o dedo vale no lugar da senha no sudo" '(sleep 6; python3 -I /usr
 rodar "$ipc ajustes abrir contas"; sleep 6; foto 36-contas-digital
 tecla alt-f4 3
 rodar "$ipc lock lock"; sleep 5; foto 37-bloqueio-digital
+rodar "XDG_RUNTIME_DIR=/run/user/\$(id -u) qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -ai 'warn\|error\|lock' | tail -8"
 confere "D-09: tela travada" "$ipc lock travado | grep true"
 dedo outro; foto 38-dedo-errado
 confere "D-09: o dedo errado não destrava" "$ipc lock travado | grep true"
