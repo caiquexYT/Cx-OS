@@ -109,8 +109,8 @@ passo0; esperar_linha 'ESTADO: fechado' 30; foto 185b-atualizando-na-barra
 passo0; esperar_linha 'ESTADO: atualizou' 60
 confere "M-18: a atualização termina mesmo com os Ajustes fechados e a interface reiniciada" "$(grep '^ESTADO: atualizou' "$S" | tr -d '\r')" 'atualizou=ok'
 passo0; esperar_linha 'ESTADO: disco' 30; foto 186-disco
-passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado; sleep 5; foto 187b-dialogo-a-mao; esperar_linha DIALOGO: 20
-confere "M-18: programa travado abre o aviso de esperar ou fechar" "$(grep '^ESTADO: travado' "$S" | tr -d '\r')" 'travado=[1-9]'
+passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado
+confere "M-18: programa travado faz o Hyprland pedir o aviso de encerrar ou esperar (o desenho dele só se vê num PC)" "$(grep '^ESTADO: travado' "$S" | tr -d '\r')" 'travado=[1-9]'
 passo0; esperar_linha 'ESTADO: livre' 30
 tecla meta_l 2; for k in l e n t o; do tecla "$k" 0.2; done; tecla ret 3; foto 188-abrindo
 passo0; esperar_linha ABRIU: 30
@@ -118,7 +118,7 @@ confere "M-18: o programa demorado aberto pelo menu chega a abrir" "$(linha ABRI
 tecla meta_l 2; tecla tab 1; tecla tab 1; foto 189-menu-teclado; tecla ret 2
 passo0; esperar_linha TECLADO-MENU: 30
 confere "M-12: o menu abre um fixado só com o teclado" "$(linha TECLADO-MENU)" 'TECLADO-MENU: [a-zA-Z]'
-tecla meta_l-t 3; tecla right 1; tecla shift-f10 2; foto 189b-barra-teclado; tecla ret 4
+tecla meta_l-t 3; tecla right 1; tecla shift-f10 2; tecla down 1; tecla up 1; foto 189b-barra-teclado; tecla ret 4
 passo0; esperar_linha TECLADO-BARRA: 30
 confere "M-12: o menu de um app da barra abre e age só com o teclado" "$(linha TECLADO-BARRA)" 'TECLADO-BARRA: [a-zA-Z]'
 tecla meta_l-v 3; tecla tab 1; tecla spc 2; tecla esc 1

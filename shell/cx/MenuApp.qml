@@ -7,6 +7,8 @@ PopupWindow {
     id: menu
 
     property var grupo: null
+    // Pelo teclado, as teclas ficam com a barra (um popup não as recebe): ela anda por aqui com andar e acionar.
+    property bool peloTeclado: false
 
     component Opcao: Rectangle {
         id: opcao
@@ -14,24 +16,17 @@ PopupWindow {
         property string texto
         property string simbolo
         signal clicado
+        readonly property bool marcada: parent?.marcada === opcao
 
         width: parent?.width ?? 0
         height: 32
         radius: Tema.raio
-        color: area.containsMouse ? Tema.fundoAlto : "transparent"
-        border.width: activeFocus ? 2 : 0
+        color: area.containsMouse || marcada ? Tema.fundoAlto : "transparent"
+        border.width: marcada ? 2 : 0
         border.color: Tema.foco
         Accessible.role: Accessible.MenuItem
         Accessible.name: texto
         Accessible.onPressAction: clicado()
-
-        activeFocusOnTab: true
-        Keys.onSpacePressed: clicado()
-        Keys.onReturnPressed: clicado()
-        Keys.onEnterPressed: clicado()
-        Keys.onUpPressed: nextItemInFocusChain(false).forceActiveFocus()
-        Keys.onDownPressed: nextItemInFocusChain(true).forceActiveFocus()
-        Keys.onEscapePressed: menu.visible = false
 
         Text {
             x: 8
@@ -62,17 +57,29 @@ PopupWindow {
         }
     }
 
-    function abrir(g, item, peloTeclado) {
+    function abrir(g, item, teclado) {
         anchor.item = item;
         grupo = g;
+        peloTeclado = teclado ?? false;
+        coluna.marcada = null;
         visible = true;
         if (peloTeclado)
-            Qt.callLater(() => coluna.nextItemInFocusChain(true)?.forceActiveFocus());
+            Qt.callLater(() => andar(1));
+    }
+
+    function andar(passo) {
+        const l = Array.from(coluna.children).filter(o => o.texto !== undefined && o.visible);
+        const i = l.indexOf(coluna.marcada);
+        coluna.marcada = l[i < 0 ? 0 : (i + passo + l.length) % l.length] ?? null;
+    }
+
+    function acionar() {
+        coluna.marcada?.clicado();
     }
 
     anchor.edges: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
     anchor.gravity: Preferencias.barraTopo ? Edges.Bottom : Edges.Top
-    grabFocus: true
+    grabFocus: !peloTeclado
     implicitWidth: 280
     implicitHeight: coluna.implicitHeight + 20
     color: "transparent"
@@ -90,6 +97,8 @@ PopupWindow {
 
         Column {
             id: coluna
+
+            property Item marcada: null
 
             x: 6
             y: 6

@@ -43,6 +43,12 @@ Pagina {
         }
     }
 
+    // M-18: a lista leva alguns segundos; sem isto a página parece vazia.
+    Linha {
+        visible: pagina.wifi !== null && Networking.wifiEnabled && pagina.redes.length === 0
+        nome: qsTr("Procurando redes…")
+    }
+
     Repeater {
         model: pagina.redes
 

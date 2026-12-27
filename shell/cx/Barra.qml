@@ -44,6 +44,7 @@ PanelWindow {
 
     // Pelo teclado (Super+T e Super+B): setas ou Tab andam, Enter abre, Esc devolve o teclado.
     property bool teclado: false
+    onTecladoChanged: if (!teclado && menuApp.peloTeclado) menuApp.visible = false
 
     function andar(linha, frente) {
         linha.Window.activeFocusItem?.nextItemInFocusChain(frente).forceActiveFocus();
@@ -178,6 +179,8 @@ PanelWindow {
                 onDireito: {
                     miniaturas.esconder();
                     menuApp.abrir(modelData, entrada, barra.teclado);
+                    if (barra.teclado)
+                        teclasMenu.forceActiveFocus();
                 }
                 onSobreChanged: {
                     if (sobre && modelData.janelas.length > 0 && !menuApp.visible) {
@@ -357,6 +360,18 @@ PanelWindow {
                 onClicked: Janelas.mostrarAreaDeTrabalho()
             }
         }
+    }
+
+    // O menu de um app aberto pelo teclado é comandado daqui.
+    Item {
+        id: teclasMenu
+
+        Keys.onUpPressed: menuApp.andar(-1)
+        Keys.onDownPressed: menuApp.andar(1)
+        Keys.onReturnPressed: menuApp.acionar()
+        Keys.onEnterPressed: menuApp.acionar()
+        Keys.onSpacePressed: menuApp.acionar()
+        Keys.onEscapePressed: menuApp.visible = false
     }
 
     MenuApp {
