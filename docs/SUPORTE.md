@@ -12,4 +12,4 @@ O Cx OS é um projeto pequeno: **não há prazo prometido de resposta nem de cor
 - Quando uma versão nova do Hyprland muda algo que o Cx OS usa, o "Atualizar" para com um aviso até o Cx OS ser publicado para ela.
 
 ## Canais
-Hoje há um só canal de atualização. Um canal beta, com kernel novo liberado alguns dias depois, ainda não existe (item M-15 da lista).
+Há um só canal de atualização, por decisão do dono (27/12/2026): não há versão beta nem espera antes de um kernel ou firmware novo. Se uma atualização der problema, o menu de inicialização liga por uma cópia anterior do sistema ou pelo kernel anterior.

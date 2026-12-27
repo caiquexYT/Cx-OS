@@ -460,13 +460,15 @@ A instalação em btrfs termina com uma cópia "Estado de fábrica", que a limpe
 ## D56. Pendentes do dono (decisões com custo)
 | Item | Opções | Custo | Recomendação |
 |---|---|---|---|
-| M-04 hibernar com bateria baixa | (a) arquivo de troca do tamanho da memória; (b) não hibernar | (a) ocupa 4 a 16 GB do disco e precisa de teste em PC real; (b) nada | (a) só em notebook, depois do teste no PC |
-| M-15 / A-26 canal estável | (a) apontar a base para o arquivo diário do Arch numa data testada; (b) espelho próprio; (c) um canal só | (a) atrasa correções de segurança e usa o arquivo de um jeito que ele não foi feito para; (b) servidor e manutenção; (c) nada | (c) até haver quem teste cada data |
-| D-19 OneDrive | (a) cliente comunitário do AUR, empacotado pelo Cx; (b) só o site | (a) mais um pacote para manter e atualizar; (b) sem sincronização | (b) por enquanto |
-| D-20 Google Drive | (a) rclone com credencial que você cria no Google; (b) só o site | (a) passos no painel do Google que um usuário comum não faz | (b) por enquanto |
+| M-04 hibernar com bateria baixa | (a) arquivo de troca do tamanho da memória; (b) não hibernar | (a) ocupa 4 a 16 GB do disco e precisa de teste em PC real; (b) nada | **decidido em 27/12:** só em notebook e depois de teste no PC (D59) |
+| M-15 / A-26 canal estável | (a) apontar a base para o arquivo diário do Arch numa data testada; (b) espelho próprio; (c) um canal só | (a) atrasa correções de segurança e usa o arquivo de um jeito que ele não foi feito para; (b) servidor e manutenção; (c) nada | **decidido em 27/12: (c)**, um canal só |
+| D-19 OneDrive | (a) cliente comunitário do AUR, empacotado pelo Cx; (b) só o site | (a) mais um pacote para manter e atualizar; (b) sem sincronização | **decidido em 27/12: (b)**, fora da 1.0 |
+| D-20 Google Drive | (a) rclone com credencial que você cria no Google; (b) só o site | (a) passos no painel do Google que um usuário comum não faz | **decidido em 27/12: (b)**, fora da 1.0 |
 | T-01 fundo animado | (a) manter animado (seu pedido de 25/12); (b) parado de fábrica, como a lista pede | (a) um pouco de placa de vídeo com a área livre; (b) nenhum | **decidido em 27/12: (a)** |
-| D-10 entrar com o rosto (P2) | (a) Howdy, do AUR, com câmera infravermelha; (b) não incluir | (a) mais um pacote fora dos repositórios, menos seguro que a senha, só testável em PC; (b) nada | (b) na 1.0 |
-| D-18 telefone (P2) | (a) KDE Connect, com app no celular; (b) não incluir | (a) bibliotecas do KDE na instalação e portas abertas no firewall; (b) nada | (b) na 1.0 |
+| D-10 entrar com o rosto (P2) | (a) Howdy, do AUR, com câmera infravermelha; (b) não incluir | (a) mais um pacote fora dos repositórios, menos seguro que a senha, só testável em PC; (b) nada | **decidido em 27/12: (b)**, fora da 1.0 |
+| D-18 telefone (P2) | (a) KDE Connect, com app no celular; (b) não incluir | (a) bibliotecas do KDE na instalação e portas abertas no firewall; (b) nada | **decidido em 27/12: (b)**, fora da 1.0 |
+| M-26 controle dos pais (P1) | (a) escolher, manter e testar um programa de limite de tempo e filtro; (b) fora da 1.0 | (a) um programa novo para manter; (b) só conta sem administrador | **decidido em 27/12: (b)** |
+| D-30 pesquisa de hardware (P1) | (a) só o relatório no computador; (b) servidor que recebe dados | (a) nada; (b) servidor e LGPD | **decidido em 27/12: (a)** |
 
 ## D57. Kernel de reserva: guardar o anterior (A-23)
 - **Opções:** (a) `linux-lts` junto; (b) guardar o kernel anterior a cada atualização; (c) só as cópias do sistema (A-22).
@@ -482,3 +484,16 @@ NVIDIA e a barra ("Atualizando"). Custo: se a interface reiniciar no meio, a ins
 sinal na barra some. **Recusado:** `systemd-run` como serviço do sistema (sobrevive a tudo, mas muda a
 pergunta de senha e a leitura do registro); fica para quando houver atualização automática.
 O firmware não mudou: quem grava é o serviço `fwupd`, que não depende da janela (NÃO VERIFICADO em PC real).
+
+## D59. Hibernação em notebook (M-04, 27/12)
+Decisão do dono: hibernar só em notebook e depois de teste em PC, usando de 4 a 16 GB do disco.
+**Escolha:** uma chave em Ajustes > Energia, **desligada de fábrica** e visível só em notebook com o disco em
+btrfs. Ligar usa o arquivo de troca que o instalador já cria (ou faz um do tamanho da memória, de 4 a 16 GB),
+acrescenta `resume=` no GRUB e o gancho `resume` no initramfs, e faz a tampa fechada suspender e depois
+hibernar. A ação de bateria no fim é a do UPower, que não mudamos. **Limite:** provado só em máquina virtual;
+sai do "em teste" depois do roteiro M-04 num notebook.
+
+## D60. Redes Wi-Fi do Windows (D-06, 27/12)
+- **Opções:** (a) a pessoa exporta no Windows com `netsh ... key=clear` e o Cx OS importa; (b) decifrar no disco do Windows as senhas guardadas.
+- **Custo:** (a) um comando no Windows e arquivos com senha aberta no disco até a pessoa apagar; (b) extrair chaves do sistema do Windows, frágil e perigoso se errado.
+- **Escolha:** (a), no mesmo botão que já copia os arquivos. Redes de empresa e de escola ficam de fora.

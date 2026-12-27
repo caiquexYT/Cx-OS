@@ -32,7 +32,8 @@ Em cada um, anote **passou**, **falhou** (com o que aconteceu) ou **não dá par
 | A-08 | Instale o Discord e o Steam pela Loja (ou outros apps com ícone perto do relógio) e um programa do Windows: entre, depois reinicie o computador | Os ícones aparecem depois de ligar |
 | A-09 | Em um PC Intel e um AMD: abra o Chromium e um app de conversa e use por 10 minutos | Sem piscar nem travar |
 | A-10 | Notebook com Intel e NVIDIA, driver da NVIDIA instalado: ligue e abra um app Electron (por exemplo, o Discord) | Abre em até 10 segundos |
-| A-11 | Mesmo notebook: hibernar e voltar 5 vezes. **Ainda não dá:** o Cx OS não configura hibernação (M-04) | Volta nas 5 |
+| M-04 | Notebook, instalado com "Apagar o disco": Ajustes > Energia > ligar "Hibernar quando a bateria estiver no fim" e reiniciar. Com um texto aberto, no Terminal: `systemctl hibernate`; ligue de novo. Depois deixe a bateria chegar ao fim com o texto aberto | O computador desliga e volta com o texto como estava, nas duas vezes |
+| A-11 | No notebook com NVIDIA, com a hibernação do M-04 ligada: hibernar e voltar 5 vezes | Volta nas 5 |
 | A-19 | Windows 11 com BitLocker: **chave salva fora do PC primeiro**. Instale ao lado; depois ligue o Windows pelo menu do Cx OS | O instalador avisa e não mexe no volume sem confirmação; anote se o Windows pediu a chave |
 | A-12 | Mesmo notebook parado por 10 minutos: anote o processador e a temperatura em Ajustes > Desempenho | Sem uso alto sem motivo |
 | A-13 | Impressora HP: imprima uma página de texto e uma com imagem, pela rede e por USB | As duas saem certas; anote qual caminho funcionou |

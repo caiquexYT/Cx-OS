@@ -40,16 +40,16 @@ Começam com o driver livre (nouveau). O driver oficial é opcional, em Ajustes 
 
 ## Fora dos Ajustes por enquanto
 
-Teclas de aderência, contas on-line (OneDrive e Google Drive: sem cliente incluído; use a web), limite de tempo e filtro de sites para crianças (há conta sem administrador), cópia de segurança dos arquivos pessoais, rede com IP manual, importar arquivo de VPN, papel de parede fora da pasta Imagens.
+Teclas de aderência, OneDrive e Google Drive (fora da 1.0: use o site), limite de tempo e filtro de sites para crianças (fora da 1.0; há conta sem administrador), cópia de segurança dos arquivos pessoais, rede com IP manual, importar arquivo de VPN, papel de parede fora da pasta Imagens.
 
 ## O que não há
 
-- Hibernação: com a bateria no fim, o computador não se salva sozinho.
-- Entrada por digital ou rosto.
+- Hibernação de fábrica: com a bateria no fim, o computador não guarda a sessão. Em notebook dá para ligar em Ajustes > Energia (em teste, só provado em máquina virtual).
+- Entrada por digital (depende de um sensor real para testar) ou por rosto (fora da 1.0).
 - Certificado digital A3 (token ou cartão): ver [o guia](docs/CERTIFICADO-DIGITAL.md).
-- Importar senhas salvas e redes Wi-Fi do Windows.
+- Trazer senhas salvas e redes Wi-Fi do Windows sozinho: exporte antes no Windows (veja docs/VEIO-DO-WINDOWS.md). Redes de empresa e de escola não vêm.
 - Desinstalar e voltar só ao Windows em computador antigo (BIOS); em UEFI há.
-- Canal beta ou espera antes de um kernel novo: há um canal só.
+- Canal beta ou espera antes de um kernel novo: há um canal só, por decisão do dono.
 
 ## Teclado e leitor de tela
 
