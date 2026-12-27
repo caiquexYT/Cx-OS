@@ -572,20 +572,25 @@ case $n in
   39) sudo /usr/bin/nmcli networking off; sleep 4; echo "ESTADO: rede=$(nmcli networking)" ;;
   40) sudo /usr/bin/nmcli networking on; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; sleep 3; echo "ESTADO: som=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | tr -s ' ')" ;;
   41) wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; sudo /usr/bin/nmcli radio all off; painel ajustes abrir rede; sleep 5; echo "ESTADO: aviao=$(nmcli radio all | tail -1 | tr -s ' ')" ;;
-  42) sudo /usr/bin/nmcli radio all on; painel ajustes abrir atualizacoes; sleep 4; echo "ESTADO: atualizacoes" ;;
-  43) # o aviso de disco, com um df e um udisksctl falsos (o defeito de verdade só se prova num disco)
+  42) # M-18: atualização em andamento. Um pkexec de mentira faz de conta que é o pacman por 60 s.
+    sudo /usr/bin/nmcli radio all on; mkdir -p /tmp/falso; rm -f /tmp/atualizou
+    printf '#!/bin/sh\nfor i in $(seq 60); do echo "pacote $i"; sleep 1; done; echo ok >/tmp/atualizou\n' >/tmp/falso/pkexec; chmod +x /tmp/falso/pkexec
+    reabrir "env PATH=/tmp/falso:/usr/local/bin:/usr/bin"; painel atualizacoes instalar; painel ajustes abrir atualizacoes; sleep 6; echo "ESTADO: atualizando" ;;
+  43) fechar_tudo; sleep 3; echo "ESTADO: fechado" ;;
+  44) reabrir ""; sleep 40; echo "ESTADO: atualizou=$(cat /tmp/atualizou 2>/dev/null)" ;;
+  45) # o aviso de disco, com um df e um udisksctl falsos (o defeito de verdade só se prova num disco)
     fechar_tudo; f=/tmp/falso; mkdir -p $f
     printf '#!/bin/sh\necho Use%%; echo 97%%\n' >$f/df
     printf '#!/bin/sh\n[ "$1" != dump ] || echo "    SmartFailing:    true"\n' >$f/udisksctl
     chmod +x $f/df $f/udisksctl; PATH=$f:$PATH /usr/lib/cxos/disco 0; sleep 3; echo "ESTADO: disco" ;;
-  44) # programa travado: o Hyprland oferece esperar ou fechar
+  46) # programa travado: o Hyprland oferece esperar ou fechar
     fechar_tudo; abrir gnome-calculator; sleep 6; pkill -STOP -f gnome-calculator; sleep 25
     echo "ESTADO: travado=$(pgrep -fc hyprland-dialog)" ;;
-  45) pkill -CONT -f gnome-calculator; pkill -f hyprland-dialog; fechar_tudo; echo "ESTADO: livre" ;;
-  46) sleep 10; echo "ABRIU: $(ativa)"; fechar_tudo ;; # M-18: o que a barra disse que estava abrindo
-  47) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
-  48) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
-  49) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe; rm -f /tmp/cx-p0 ;;
+  47) pkill -CONT -f gnome-calculator; pkill -f hyprland-dialog; fechar_tudo; echo "ESTADO: livre" ;;
+  48) sleep 10; echo "ABRIU: $(ativa)"; fechar_tudo ;; # M-18: o que a barra disse que estava abrindo
+  49) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
+  50) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
+  51) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

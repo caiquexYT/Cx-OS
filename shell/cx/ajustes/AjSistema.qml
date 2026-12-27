@@ -54,23 +54,27 @@ Pagina {
         command: ["/usr/lib/cxos/nvidia", "estado"]
     }
 
-    Acionar {
-        id: instalarNvidia
+    Connections {
+        target: Atualizador
 
-        onFeito: nvidia.repetir()
+        function onResultadoChanged() {
+            nvidia.repetir();
+        }
     }
 
     Linha {
         visible: nvidia.texto !== "" && nvidia.texto !== "nao"
         nome: qsTr("Driver da NVIDIA")
-        detalhe: instalarNvidia.running ? qsTr("Baixando e instalando… pode demorar.") : instalarNvidia.falhou ? qsTr("Não instalou. Confira a internet e tente de novo.") : instalarNvidia.resultado !== "" ? qsTr("Instalado. Reinicie o computador.") : nvidia.texto === "disponivel" ? qsTr("Melhora o desempenho e a suspensão. Antes o Cx OS guarda uma cópia: se a tela não aparecer, volte pelo menu de inicialização.") : nvidia.texto === "instalado" ? qsTr("Instalado.") : qsTr("Placa antiga para o driver atual: o Cx OS segue com o driver livre.")
-        alerta: instalarNvidia.falhou
+        readonly property bool desta: Atualizador.oQue === "nvidia"
+
+        detalhe: desta && Atualizador.emAndamento ? qsTr("Baixando e instalando… pode demorar.") : desta && Atualizador.resultado !== "" ? (Atualizador.terminou ? qsTr("Instalado. Reinicie o computador.") : qsTr("Não instalou. Confira a internet e tente de novo.")) : nvidia.texto === "disponivel" ? qsTr("Melhora o desempenho e a suspensão. Antes o Cx OS guarda uma cópia: se a tela não aparecer, volte pelo menu de inicialização.") : nvidia.texto === "instalado" ? qsTr("Instalado.") : qsTr("Placa antiga para o driver atual: o Cx OS segue com o driver livre.")
+        alerta: desta && Atualizador.resultado !== "" && !Atualizador.terminou
 
         Acao {
             visible: nvidia.texto === "disponivel"
-            enabled: !instalarNvidia.running
+            enabled: !Atualizador.emAndamento
             text: qsTr("Instalar")
-            onClicked: instalarNvidia.rodar(["pkexec", "/usr/lib/cxos/nvidia", "instalar"])
+            onClicked: Atualizador.instalar(["pkexec", "/usr/lib/cxos/nvidia", "instalar"], "nvidia")
         }
     }
 

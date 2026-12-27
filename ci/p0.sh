@@ -104,7 +104,10 @@ passo0; esperar_linha 'ESTADO: rede' 30; foto 182-sem-rede
 confere "M-18: sem rede" "$(grep '^ESTADO: rede' "$S" | tr -d '\r')" 'rede=disabled'
 passo0; esperar_linha 'ESTADO: som' 30; foto 183-sem-som
 passo0; esperar_linha 'ESTADO: aviao' 30; foto 184-modo-aviao
-passo0; esperar_linha 'ESTADO: atualizacoes' 30; tecla tab 1; tecla tab 1; tecla tab 1; tecla ret 45; foto 185-atualizacoes
+passo0; esperar_linha 'ESTADO: atualizando' 40; foto 185-atualizando
+passo0; esperar_linha 'ESTADO: fechado' 30; foto 185b-atualizando-na-barra
+passo0; esperar_linha 'ESTADO: atualizou' 60
+confere "M-18: a atualização termina mesmo com os Ajustes fechados e a interface reiniciada" "$(grep '^ESTADO: atualizou' "$S" | tr -d '\r')" 'atualizou=ok'
 passo0; esperar_linha 'ESTADO: disco' 30; foto 186-disco
 passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado
 confere "M-18: programa travado abre o aviso de esperar ou fechar" "$(grep '^ESTADO: travado' "$S" | tr -d '\r')" 'travado=[1-9]'

@@ -36,23 +36,6 @@ Pagina {
         }
     }
 
-    Process {
-        id: atualizar
-
-        command: ["pkexec", "pacman", "-Syu", "--noconfirm", "--noprogressbar"]
-        stdout: SplitParser {
-            onRead: linha => pagina.anotar(linha)
-        }
-        stderr: SplitParser {
-            onRead: linha => pagina.anotar(linha)
-        }
-        onExited: codigo => {
-            pagina.mensagem = codigo === 0 ? qsTr("Atualizado. Reinicie para usar as novidades.") : codigo === 126 || codigo === 127 ? qsTr("Atualização cancelada.") : /'hyprland=[^\n]*cxos-desktop/.test(pagina.registro) ? qsTr("A base lançou uma versão nova que o Cx OS ainda está preparando. Nada foi alterado; tente de novo amanhã.") : qsTr("A atualização falhou. Nada deve ser desligado agora; veja os detalhes abaixo.");
-            if (codigo === 0)
-                pagina.lista = [];
-        }
-    }
-
     // Firmware de dock, SSD e sensores pelo serviço fwupd (catálogo dos fabricantes, o LVFS).
     Process {
         id: firmware
@@ -71,21 +54,24 @@ Pagina {
     }
 
     Linha {
-        nome: atualizar.running ? qsTr("Atualizando… não desligue o computador.") : procurar.running ? qsTr("Procurando…") : pagina.mensagem
+        nome: Atualizador.emAndamento ? qsTr("Atualizando… não desligue o computador.") : procurar.running ? qsTr("Procurando…") : Atualizador.resultado || pagina.mensagem
 
         Acao {
-            enabled: !procurar.running && !atualizar.running
+            enabled: !procurar.running && !Atualizador.emAndamento
             text: qsTr("Procurar")
-            onClicked: procurar.running = true
+            onClicked: {
+                Atualizador.limpar();
+                procurar.running = true;
+            }
         }
 
         Acao {
-            visible: pagina.lista.length > 0
-            enabled: !atualizar.running
+            visible: pagina.lista.length > 0 && !Atualizador.terminou
+            enabled: !Atualizador.emAndamento
             text: qsTr("Atualizar agora")
             onClicked: {
                 pagina.registro = "";
-                atualizar.running = true;
+                Atualizador.sistema();
             }
         }
     }
@@ -136,7 +122,7 @@ Pagina {
     Text {
         Layout.fillWidth: true
         Layout.topMargin: 12
-        text: pagina.registro || pagina.lista.join("\n")
+        text: Atualizador.emAndamento ? Atualizador.registro : pagina.registro || Atualizador.registro || pagina.lista.join("\n")
         textFormat: Text.PlainText
         wrapMode: Text.WrapAnywhere
         color: Tema.textoFraco

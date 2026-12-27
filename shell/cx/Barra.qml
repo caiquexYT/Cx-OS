@@ -233,6 +233,22 @@ PanelWindow {
             font: Tema.fonte
         }
 
+        Botao {
+            visible: Atualizador.emAndamento
+            simbolo: "sync"
+            rotulo: qsTr("Atualizando")
+            nome: qsTr("Atualização em andamento, não desligue o computador")
+            onClicado: barra.ajustes.abrir("atualizacoes")
+        }
+
+        // Modo avião: o mesmo que o interruptor de Ajustes > Rede desliga.
+        Botao {
+            visible: !Networking.wifiEnabled
+            simbolo: "flight"
+            nome: qsTr("Modo avião")
+            onClicado: barra.ajustes.abrir("rede")
+        }
+
         Repeater {
             model: SystemTray.items
 
@@ -267,11 +283,10 @@ PanelWindow {
 
         // Clique abre as configurações rápidas; o botão do meio silencia.
         Botao {
-            visible: barra.som !== null
-            simbolo: barra.som?.muted ? "volume_off" : "volume_up"
-            Accessible.name: qsTr("Som")
+            simbolo: !barra.som || barra.som.muted ? "volume_off" : "volume_up"
+            Accessible.name: !barra.som || barra.som.muted ? qsTr("Sem som") : qsTr("Som")
             onClicado: barra.rapidas.alternar()
-            onMeio: barra.som.muted = !barra.som.muted
+            onMeio: if (barra.som) barra.som.muted = !barra.som.muted
         }
 
         Botao {
