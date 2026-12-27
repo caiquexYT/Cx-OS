@@ -8,6 +8,7 @@ Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 - Voltar a uma cópia do sistema, atualizar pelo endereço do Cx OS e atualizar o kernel.
 - Instalar com o disco criptografado e ligar.
 - Suspender e voltar, pendrive USB, impressora de rede sem driver, discos NTFS e exFAT, achar uma rede Wi-Fi simulada.
+- Abrir três programas do Windows pela janela do Cx OS, hibernar e voltar, trazer redes Wi-Fi exportadas do Windows, e digital (com leitor virtual) na tela de bloqueio e no `sudo`.
 
 ## Riscos para quem for instalar
 
