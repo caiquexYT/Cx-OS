@@ -401,7 +401,7 @@ PY
 cat >"$e/qt.qml" <<'QML'
 import QtQuick
 import QtQuick.Controls
-ApplicationWindow { visible: true; width: 500; height: 300; title: "Qt"; Label { anchors.centerIn: parent; text: "Qt" } }
+ApplicationWindow { visible: true; width: 500; height: 300; title: "Qt"; Column { anchors.centerIn: parent; Label { text: "Qt" } Button { text: "Botão de teste" } } }
 QML
 cat > "$R/usr/local/bin/cx-ativa" <<'SH'
 #!/bin/sh
@@ -494,9 +494,9 @@ case $n in
   23) /usr/local/bin/cx-escalas ;;
   24) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar barraCentro false >/dev/null ;; # X-02: à esquerda
   25) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia restaurar barra >/dev/null ;;
-  26) # M-12/D-28: o que um leitor de tela consegue ler, com o menu e um programa GTK abertos
+  26) # M-12/D-28: o que um leitor de tela consegue ler, com o menu, um programa GTK e um Qt abertos
     busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true 2>/dev/null
-    abrir gnome-text-editor --new-window; sleep 6; hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; sleep 4
+    abrir qml6 /usr/local/share/cx-teste/qt.qml; sleep 3; abrir gnome-text-editor --new-window; sleep 6; hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; sleep 4
     python3 -I /usr/local/share/cx-teste/atspi.py
     hyprctl dispatch 'hl.dsp.global("cxos:pesquisar")' >/dev/null; fechar_tudo ;;
   27) # O menu de um programa do Windows abre junto dele, não no centro da tela
