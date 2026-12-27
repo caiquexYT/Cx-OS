@@ -596,7 +596,8 @@ case $n in
   49) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
   50) sleep 6; echo "TECLADO-BARRA: $(ativa)"; fechar_tudo ;; # M-12: menu de um app da barra
   51) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
-  52) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe; rm -f /tmp/cx-p0 ;;
+  52) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe ;;
+  53) sleep 4; echo "TECLADO-RAPIDO: $(ativa)"; fechar_tudo; rm -f /tmp/cx-p0 ;; # M-12: menu do Super+X
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

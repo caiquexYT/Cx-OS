@@ -129,6 +129,11 @@ passo0; esperar_linha COPIA2: 30
 confere "M-12: a área de transferência funciona só com o teclado" "$(linha COPIA2)" 'COPIA2: primeiro'
 tecla meta_l-a 3; tecla tab 1; foto 191-rapidas-teclado; tecla tab 1; tecla tab 1; tecla spc 3; foto 192-rapidas-acionado; tecla spc 2; tecla esc 2
 tecla meta_l-n 3; tecla tab 1; tecla tab 1; tecla ret 2; foto 193-central-teclado; tecla esc 2
+tecla meta_l-x 3; tecla down 1; tecla ret 3
+passo0; esperar_linha TECLADO-RAPIDO: 30
+confere "M-12: o menu do Super+X abre os Arquivos só com o teclado" "$(grep -ao 'TECLADO-RAPIDO: [A-Za-z.]*' "$S")" 'Nautilus'
+tecla meta_l-ctrl-alt-w 6; tecla tab 1; tecla tab 1; foto 194-boas-vindas-teclado; tecla ret 3; foto 195-boas-vindas-depois-do-enter; tecla alt-f4 3
+tecla meta_l-c 4; tecla tab 1; foto 196-modelos-teclado; tecla esc 2
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
