@@ -17,11 +17,12 @@ confere "D-09: o relatório do computador mostra o leitor" 'cxos-compatibilidade
 rodar '(s timeout 90 stdbuf -oL fprintd-enroll cx >/tmp/cadastro.log 2>&1 &); sleep 5; for i in $(seq 10); do grep -q enroll-completed /tmp/cadastro.log && break; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 1; done; cat /tmp/cadastro.log'
 confere "D-09: digital cadastrada" 'grep enroll-completed /tmp/cadastro.log && fprintd-list cx | grep -- "- #"'
 # A senha vazia no sudo só passa se o dedo valer.
-confere "D-09: o dedo vale no lugar da senha no sudo" '(sleep 6; python3 -I /usr/local/bin/cx-dedo "SCAN d1"; sleep 3; python3 -I /usr/local/bin/cx-dedo "SCAN d1") >/dev/null 2>&1 & sleep 0; s true; s /usr/lib/cxos/digital ligar; sudo -k; echo | timeout 60 sudo -S -p "" true'
+# Uma leitura só: uma que sobrasse ficaria esperando o leitor e destravaria a tela logo adiante.
+confere "D-09: o dedo vale no lugar da senha no sudo" '(sleep 6; python3 -I /usr/local/bin/cx-dedo "SCAN d1") >/dev/null 2>&1 & s true; s /usr/lib/cxos/digital ligar; sudo -k; echo | timeout 60 sudo -S -p "" true'
 rodar "$ipc ajustes abrir contas"; sleep 6; foto 36-contas-digital
 tecla alt-f4 3
+rodar "pkill -f '[c]x-dedo'; true"
 rodar "$ipc lock lock"; sleep 5; foto 37-bloqueio-digital
-rodar "XDG_RUNTIME_DIR=/run/user/\$(id -u) qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -ai 'warn\|error\|lock' | tail -8"
 confere "D-09: tela travada" "$ipc lock travado | grep true"
 dedo outro; foto 38-dedo-errado
 confere "D-09: o dedo errado não destrava" "$ipc lock travado | grep true"
