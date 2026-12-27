@@ -42,7 +42,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 ## Melhorar
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
-| M-01 tempo para ligar | P0 | FECHADO EM VM | 1,6 s (kernel) + 3,7 s (sistema) = 5,3 s (antes 5,4 s); nada relevante a cortar |
+| M-01 tempo para ligar | P0 | FECHADO EM VM | 5,2 a 5,7 s (kernel + sistema) em quatro rodadas de 27/12, antes 5,4 s; a variação é da VM; nada relevante a cortar |
 | M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema; o fundo animado não roda na VM (sem placa de vídeo) |
 | M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
 | M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
@@ -53,13 +53,13 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-09 compartilhar tela | P1 | PENDENTE DE HARDWARE | precisa de contas reais |
 | M-10 restaurar por seção | P0 | FECHADO EM VM | oito partes mudam, restauram e desfazem sem reabrir |
 | M-11 base do Nexus | P1 | FECHADO EM VM | reescrito (D27, D29, D51) |
-| M-12 acessibilidade | P1 | ABERTO | ver D-28; contraste AA no build; texto até 200% |
+| M-12 acessibilidade | P1 | ABERTO | relatório do Orca e contraste AA feitos; Ajustes pelo teclado (VM); falta conferir teclado nas demais telas |
 | M-13 guia para quem vem do Windows | P1 | FECHADO EM VM | [VEIO-DO-WINDOWS.md](VEIO-DO-WINDOWS.md) (33 tarefas) e matriz em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) |
 | M-14 causas de consumo | P2 | FECHADO EM VM | Ajustes > Desempenho mostra quem gasta o processador e explica; não encerra nada (27/12) |
 | M-15 canal beta e estável | P1 | ABERTO | decisão sua (D56) |
 | M-16 notas de versão | P2 | ABERTO | CHANGELOG em linguagem simples; falta revisor de fora |
 | M-17 relatório de problema | P1 | FECHADO EM VM | arquivo local sem nome nem pasta da pessoa; nada enviado |
-| M-18 estados do sistema | P1 | ABERTO (em teste) | avisos de bateria, disco quase cheio e disco com defeito (SMART); o defeito só se prova com um disco real |
+| M-18 estados do sistema | P1 | ABERTO | há sinal para rede, som, modo avião, atualização, bateria (15% e 7%) e disco; falta aviso de programa abrindo, capturas de cada estado e disco com defeito real |
 | M-19 escala 100 a 200% | P1 | FECHADO EM VM | 12 combinações capturadas; falta sua aprovação das capturas |
 | M-20 ABNT2 | P1 | PENDENTE DE HARDWARE | padrão no instalador em pt-BR |
 | M-21 relógio no dual boot | P1 | FECHADO EM VM | hora local ao lado do Windows |
@@ -109,7 +109,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-04 reparo de inicialização | P0 | FECHADO EM VM | ver A-17 |
 | D-05 kernel reserva e cópia | P1 | FECHADO EM VM | ver A-22 e A-23 |
 | D-06 importar do Windows | P1 | FECHADO EM VM | pastas copiadas; gravar e ler NTFS pelo gerenciador de arquivos; Wi-Fi do Windows não vem |
-| D-07 senhas e favoritos do navegador | P1 | ABERTO | favoritos convertidos (VM); falta testar a importação no Firefox; senhas só por CSV |
+| D-07 senhas e favoritos do navegador | P1 | FECHADO EM VM | favoritos do Windows convertidos e importados no Firefox; senhas em CSV importadas (CSV de teste); a exportação no Windows é manual (27/12) |
 | D-08 desinstalar | P1 | FECHADO EM VM | Cx OS removido e o Windows liga; só UEFI |
 | D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
 | D-10 rosto | P2 | ABERTO | decisão sua (D56) |
@@ -117,25 +117,25 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema; pacotes existem; nunca instalado numa placa |
 | D-13 não suspender | P1 | FECHADO EM VM | configurações rápidas |
 | D-14 atalho de energia | P1 | FECHADO EM VM | Super+Alt+E |
-| D-15 foco | P1 | ver A-01 | |
-| D-16 posição das janelas | P1 | ver A-06 | |
-| D-17 janelas e monitor | P1 | ver A-03 | |
+| D-15 regras contra roubo de foco | P1 | FECHADO EM VM | ver A-01 |
+| D-16 posição das janelas | P1 | FECHADO EM VM | ver A-06 |
+| D-17 janelas e monitor | P1 | FECHADO EM VM | ver A-03 |
 | D-18 telefone | P2 | ABERTO | decisão sua (D56) |
 | D-19 OneDrive | P1 | ABERTO | decisão sua (D56) |
 | D-20 Google Drive | P1 | ABERTO | decisão sua (D56) |
 | D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
-| D-22 jogos | P1 | ABERTO | [JOGOS.md](JOGOS.md), com data e fonte; publica com o ramo cx-os |
+| D-22 jogos | P1 | FECHADO EM VM | [JOGOS.md](JOGOS.md), com data e fonte, publicado no ramo cx-os |
 | D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
 | D-24 Office e Adobe | P1 | ABERTO | .docx, .xlsx e .pptx abrem (VM); faltam exemplos de diferença, sem Office para comparar |
 | D-25 HDR | P2 | PENDENTE DE HARDWARE | |
 | D-26 ICP-Brasil | P1 | PENDENTE DE HARDWARE | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): A1 pelo Firefox; A3 exige driver do fabricante, fora da 1.0 |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
-| D-28 Orca | P1 | ABERTO | [ACESSIBILIDADE.md](ACESSIBILIDADE.md): nomes visíveis ao leitor; a fala não foi verificada |
+| D-28 Orca | P1 | FECHADO EM VM | relatório em [ACESSIBILIDADE.md](ACESSIBILIDADE.md): o Orca emite fala e recebe nomes da interface, GTK e Qt; o conteúdo falado não foi conferido (27/12) |
 | D-29 OCR para leitor de tela | P2 | FECHADO EM VM | com o leitor ligado, Super+Alt+O lê por imagem um app Electron e um PDF digitalizado; desligado por padrão (27/12) |
 | D-30 pesquisa de hardware | P1 | FORA DO ESCOPO (proposta) | sem servidor; o relatório local (M-17) serve |
 | D-31 privacidade e LGPD | P1 | ABERTO | [PRIVACY.md](../PRIVACY.md) feito; revisão de advogado é sua |
 | D-32 licenças | P1 | FECHADO EM VM | [LICENCAS.md](../LICENCAS.md) e [a lista de cada pacote](LICENCAS-PACOTES.txt) |
-| D-33 suporte e versões | P1 | ABERTO | [SUPORTE.md](SUPORTE.md); publica com o ramo cx-os |
+| D-33 suporte e versões | P1 | FECHADO EM VM | [SUPORTE.md](SUPORTE.md), publicado no ramo cx-os |
 | D-34 pacote de registros | P2 | FECHADO EM VM | o relatório com os erros abre para ler antes de mandar; nada é enviado (27/12) |
 
 ## Mudar
