@@ -163,6 +163,11 @@ montar_cx() {
 soltar_cx() { sudo umount /mnt; [ ! -e /dev/mapper/cxcifrado ] || sudo cryptsetup close cxcifrado; sudo qemu-nbd -d /dev/nbd0; sleep 2; }
 # Só neste disco de teste: um login na porta serial, para provar que o sistema instalado liga.
 com_serial() {
+  if [ "$MODO" = extras ]; then # o "dedo" do leitor virtual (protocolo dos testes do libfprint)
+    printf '%s\n' 'import socket, sys, time' 'for _ in range(100):' \
+      '    s = socket.socket(socket.AF_UNIX)' '    try: s.connect("/run/cxfp/s"); break' '    except OSError: time.sleep(0.2)' \
+      's.sendall(sys.argv[1].encode()); s.close(); time.sleep(0.6)' | sudo tee /mnt/usr/local/bin/cx-dedo >/dev/null
+  fi
   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
   sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
 }
@@ -256,6 +261,7 @@ if [ "$MODO" = cifrado ]; then
     echo "PASSOU instalação criptografada: pediu a frase, ligou e entrou"
   else instalou=nao; echo "ERRO na instalação criptografada"; fi
 fi
+if [ "$MODO" = extras ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/extras.sh"; fi
 # M-01: linha de base do tempo para ligar, no sistema instalado.
 [ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \
   's sleep 30' 'systemd-analyze' 'systemd-analyze blame --no-pager | head -20' 'systemd-analyze critical-chain --no-pager' \
