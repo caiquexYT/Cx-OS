@@ -27,7 +27,8 @@
 | Mudar a escala da tela | Ajustes > Tela | testado em 150% |
 | Segundo monitor | liga sozinho; Ajustes > Tela | testado com monitor virtual |
 | Pendrive | abre no gerenciador de arquivos | testado |
-| Trazer arquivos do Windows | Ajustes > Armazenamento > Copiar (as senhas salvas e o Wi-Fi não vêm) | em teste |
+| Trazer arquivos do Windows | Ajustes > Armazenamento > Copiar (as senhas salvas não vêm sozinhas) | testado com Windows falso |
+| Trazer as redes Wi-Fi | antes, no Windows, no Prompt de Comando como administrador: `netsh wlan export profile key=clear folder=%USERPROFILE%\Documents`; depois, no Cx OS, o mesmo botão Copiar. Os arquivos têm as senhas abertas: apague-os depois. Redes de empresa e de escola não vêm | testado com rede simulada |
 | Trazer os favoritos do Chrome, Edge ou Brave | o mesmo botão cria `favoritos-do-navegador.html`; no Firefox: Favoritos > Gerenciar favoritos > Importar de arquivo HTML | em teste |
 | Trazer as senhas salvas | antes de instalar, no Windows, exporte as senhas do navegador em CSV; no Firefox: Senhas > ⋯ > Importar de um arquivo; depois apague o CSV | não testado |
 | Impressora de rede | aparece sozinha | testado com impressora simulada; de verdade só no PC |

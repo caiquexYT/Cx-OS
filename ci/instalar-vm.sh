@@ -214,6 +214,7 @@ if [ "$MODO" = lado ] && [ "${instalou:-sim}" = sim ] && [ -f "$WINEFI" ]; then
   s_ "s efibootmgr -q -C -d /dev/vda -p 1 -L 'Windows Boot Manager' -l '\\EFI\\Microsoft\\Boot\\bootmgfw.efi'" \
     '/usr/lib/cxos/windows' 'timedatectl show -p LocalRTC | grep -x LocalRTC=yes && echo "PASSOU M-21: relógio em hora local ao lado do Windows" || echo "ERRO M-21: relógio não está em hora local"' \
     's /usr/lib/cxos/importar-windows' 'grep -x "documento importante" ~/Windows/ana/Documents/importante.txt && echo "PASSOU D-06: arquivos do Windows copiados" || echo "ERRO D-06"' \
+    'nmcli -g NAME connection show | grep -x RedeDoWindows && echo "PASSOU D-06: rede Wi-Fi exportada no Windows chegou" || echo "ERRO D-06 Wi-Fi"' \
     'grep -q cxos-exemplo.invalid ~/Windows/ana/favoritos-do-navegador.html && echo "PASSOU D-07: favoritos do Windows convertidos" || echo "ERRO D-07"' \
     's systemctl reboot' || true
   sleep 75; digitar "$SENHA"; tecla ret 30

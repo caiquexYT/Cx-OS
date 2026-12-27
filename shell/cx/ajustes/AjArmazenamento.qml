@@ -61,7 +61,7 @@ Pagina {
 
     Linha {
         nome: qsTr("Trazer arquivos do Windows")
-        detalhe: importar.running ? qsTr("Copiando… pode demorar.") : importar.resultado === "" ? qsTr("Copia Documentos, Imagens, Downloads, favoritos do navegador e outras pastas do Windows para a pasta Windows. O Windows não é alterado.") : importar.falhou ? qsTr("Não copiou. O Windows precisa estar neste computador, sem BitLocker, e deve haver espaço livre.") : qsTr("Copiado para a pasta Windows.")
+        detalhe: importar.running ? qsTr("Copiando… pode demorar.") : importar.resultado === "" ? qsTr("Copia Documentos, Imagens, Downloads, favoritos do navegador e outras pastas do Windows para a pasta Windows. Traz também as redes Wi-Fi que você exportar no Windows. O Windows não é alterado.") : importar.falhou ? qsTr("Não copiou. O Windows precisa estar neste computador, sem BitLocker, e deve haver espaço livre.") : qsTr("Copiado para a pasta Windows.")
         alerta: importar.falhou
 
         Acao {

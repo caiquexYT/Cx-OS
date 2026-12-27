@@ -39,6 +39,7 @@ if [ "$acao" = criar ]; then
   sudo mkdir -p "$M/Users/ana/Documents" "$M/Windows/System32"
   head -c 200M /dev/urandom | sudo tee "$M/Users/ana/Documents/fotos.zip" >/dev/null
   echo "documento importante" | sudo tee "$M/Users/ana/Documents/importante.txt" >/dev/null
+  echo '<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>RedeDoWindows</name><SSIDConfig><SSID><name>RedeDoWindows</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>auto</connectionMode><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>senha-de-teste</keyMaterial></sharedKey></security></MSM></WLANProfile>' | sudo tee "$M/Users/ana/Documents/Wi-Fi-RedeDoWindows.xml" >/dev/null # D-06
   fav="$M/Users/ana/AppData/Local/Google/Chrome/User Data/Default" # D-07
   sudo mkdir -p "$fav"
   echo '{"roots":{"bookmark_bar":{"type":"folder","name":"Barra","children":[{"type":"url","name":"Exemplo","url":"https://cxos-exemplo.invalid/"}]}}}' | sudo tee "$fav/Bookmarks" >/dev/null

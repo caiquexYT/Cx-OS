@@ -1,0 +1,78 @@
+#!/usr/bin/python3 -I
+# D-06: redes Wi-Fi exportadas no Windows ("netsh wlan export profile key=clear folder=...") viram
+# conexões do NetworkManager. Uso, como administrador: importar-wifi PASTA... (olha também um nível abaixo).
+# Redes de empresa e de escola (usuário e certificado) e perfis sem a senha aberta ficam de fora.
+import glob
+import hashlib
+import os
+import subprocess
+import sys
+import uuid
+import xml.etree.ElementTree as ET
+
+DESTINO = os.environ.get("CXOS_NM_DIR", "/etc/NetworkManager/system-connections")
+CHAVES = {"open": None, "WPAPSK": "wpa-psk", "WPA2PSK": "wpa-psk", "WPA3SAE": "sae"}
+
+
+def valor(texto):  # como o GKeyFile escapa um texto
+    v = texto.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+    return "\\s" + v[1:] if v.startswith(" ") else v
+
+
+def perfil(caminho):
+    """(nome da rede em bytes, texto da conexão) ou None quando não é uma rede que dá para trazer."""
+    if os.path.getsize(caminho) > 65536:
+        return None
+    raiz = ET.parse(caminho).getroot()
+    if not raiz.tag.endswith("WLANProfile"):
+        return None
+    em_hex = raiz.findtext("{*}SSIDConfig/{*}SSID/{*}hex")
+    nome = raiz.findtext("{*}SSIDConfig/{*}SSID/{*}name")
+    ssid = bytes.fromhex(em_hex) if em_hex else (nome or "").encode()
+    tipo = raiz.findtext(".//{*}authentication")
+    if not ssid or tipo not in CHAVES or raiz.findtext(".//{*}useOneX") == "true":
+        return None
+    if tipo == "open" and raiz.findtext(".//{*}encryption") != "none":  # WEP
+        return None
+    senha = raiz.findtext(".//{*}keyMaterial")
+    if CHAVES[tipo] and (not senha or raiz.findtext(".//{*}protected") == "true"):
+        return None
+    automatica = "false" if raiz.findtext("{*}connectionMode") == "manual" else "true"
+    linhas = ["[connection]", "id=" + valor(ssid.decode(errors="replace")), f"uuid={uuid.uuid4()}", "type=wifi",
+              "autoconnect=" + automatica, "", "[wifi]", "mode=infrastructure", "ssid=" + "".join(f"{b};" for b in ssid)]
+    if raiz.findtext("{*}SSIDConfig/{*}nonBroadcast") == "true":
+        linhas.append("hidden=true")
+    if CHAVES[tipo]:
+        linhas += ["", "[wifi-security]", "key-mgmt=" + CHAVES[tipo], "psk=" + valor(senha)]
+    return ssid, "\n".join(linhas + ["", "[ipv4]", "method=auto", "", "[ipv6]", "method=auto", ""])
+
+
+def importar(pastas):
+    trazidas = puladas = 0
+    for pasta in pastas:
+        base = glob.escape(pasta)
+        for arquivo in sorted(glob.glob(base + "/*.xml") + glob.glob(base + "/*/*.xml")):
+            try:
+                achado = perfil(arquivo)
+            except (OSError, ET.ParseError, ValueError):
+                continue
+            if achado is None:
+                puladas += 1
+                continue
+            ssid, texto = achado
+            destino = os.path.join(DESTINO, f"cxos-windows-{hashlib.sha256(ssid).hexdigest()[:16]}.nmconnection")
+            try:  # o que já existe fica como está; só o administrador lê (tem a senha)
+                with os.fdopen(os.open(destino, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+                    f.write(texto)
+            except FileExistsError:
+                continue
+            trazidas += 1
+    return trazidas, puladas
+
+
+if __name__ == "__main__":
+    trazidas, puladas = importar(sys.argv[1:])
+    if trazidas and "CXOS_NM_DIR" not in os.environ:
+        subprocess.run(["nmcli", "connection", "reload"], check=False)
+    if trazidas or puladas:
+        print(f"Redes Wi-Fi trazidas: {trazidas}. De fora (empresa, sem senha aberta): {puladas}.")

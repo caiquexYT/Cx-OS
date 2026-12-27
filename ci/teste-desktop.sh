@@ -34,7 +34,7 @@ printf '[Desktop Entry]\nType=Application\nName=Programa Lento\nIcon=org.gnome.C
 mkdir -p "$R/etc/dbus-1/system.d"
 echo '<busconfig><policy user="root"><allow send_destination="org.freedesktop.UPower"/></policy></busconfig>' >"$R/etc/dbus-1/system.d/cx-teste-upower.conf"
 mkdir -p "$R/etc/sudoers.d"
-echo 'cx ALL=(root) NOPASSWD: /usr/local/bin/cx-bateria-falsa, /usr/local/bin/cx-bateria-real, /usr/bin/nmcli' >"$R/etc/sudoers.d/cx-teste"
+echo 'cx ALL=(root) NOPASSWD: /usr/local/bin/cx-bateria-falsa, /usr/local/bin/cx-bateria-real, /usr/bin/nmcli, /usr/lib/cxos/importar-wifi' >"$R/etc/sudoers.d/cx-teste"
 chmod 440 "$R/etc/sudoers.d/cx-teste"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
@@ -597,7 +597,14 @@ case $n in
   50) sleep 6; echo "TECLADO-BARRA: $(ativa)"; fechar_tudo ;; # M-12: menu de um app da barra
   51) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
   52) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe ;;
-  53) sleep 4; echo "TECLADO-RAPIDO: $(ativa)"; fechar_tudo; rm -f /tmp/cx-p0 ;; # M-12: menu do Super+X
+  53) sleep 4; echo "TECLADO-RAPIDO: $(ativa)"; fechar_tudo ;; # M-12: menu do Super+X
+  54) # D-06: a rede exportada no Windows (netsh) conecta sem digitar a senha de novo
+    mkdir -p /tmp/wifi-win; cat >/tmp/wifi-win/Wi-Fi-CasaCx.xml <<'XML'
+<?xml version="1.0"?><WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1"><name>CasaCx</name><SSIDConfig><SSID><name>CasaCx</name></SSID></SSIDConfig><connectionType>ESS</connectionType><connectionMode>auto</connectionMode><MSM><security><authEncryption><authentication>WPA2PSK</authentication><encryption>AES</encryption><useOneX>false</useOneX></authEncryption><sharedKey><keyType>passPhrase</keyType><protected>false</protected><keyMaterial>senha-da-casa</keyMaterial></sharedKey></security></MSM></WLANProfile>
+XML
+    sudo /usr/bin/nmcli connection delete CasaCx; sudo /usr/bin/nmcli device disconnect wlan0; sudo /usr/lib/cxos/importar-wifi /tmp/wifi-win
+    sudo /usr/bin/nmcli -w 40 connection up id CasaCx
+    echo "WIFIWIN: $(nmcli -t -f DEVICE,STATE,CONNECTION device | grep '^wlan0:') arquivo=$(ls /etc/NetworkManager/system-connections/ | grep -c '^cxos-windows-')"; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

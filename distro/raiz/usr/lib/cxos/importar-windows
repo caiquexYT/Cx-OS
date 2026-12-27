@@ -14,6 +14,9 @@ for d in $(lsblk -rpno NAME,FSTYPE | awk '$2 == "ntfs" { print $1 }'); do
   for conta in "$m"/Users/*/; do
     nome=$(basename "$conta")
     case $nome in '*' | Public | Default | "Default User" | "All Users") continue ;; esac
+    # Redes Wi-Fi que a pessoa exportou no Windows (docs/VEIO-DO-WINDOWS.md): o administrador é quem grava.
+    wifi=$(/usr/lib/cxos/importar-wifi "$conta/Documents" "$conta/Desktop" "$conta/Downloads") || wifi=
+    [ -z "$wifi" ] || { echo "$wifi"; achou=1; }
     if runuser -u "$pessoa" -- python3 -I /usr/lib/cxos/favoritos "$conta" "$destino/$nome/favoritos-do-navegador.html"; then achou=1; fi
     for pasta in Documents Pictures Downloads Desktop Music Videos; do
       [ -d "$conta$pasta" ] || continue
