@@ -95,6 +95,31 @@ passo0; esperar_linha TECLADO: 30
 tecla tab 1; tecla down 2; foto 174-ajustes-teclado; passo0; esperar_linha TECLADO34: 20
 tecla tab 1; tecla down 2; passo0; esperar_linha TECLADO35: 20
 confere "M-12: os Ajustes trocam de seção só com o teclado" "$(linha TECLADO34) $(linha TECLADO35)" ': tela'
+passo0; esperar_linha ONDAS: 60; foto 180-ondas-na-bateria
+confere "T-01: as ondas se mexem com placa e param na bateria" "$(linha ONDAS)" 'forcadas=mexe bateria=parado'
+passo0; esperar_linha 'ESTADO: bateria' 30; foto 181-bateria-baixa
+passo0; esperar_linha ONDAS2: 40
+confere "T-01: sem placa de vídeo as ondas ficam paradas" "$(linha ONDAS2)" 'semplaca=parado'
+passo0; esperar_linha 'ESTADO: rede' 30; foto 182-sem-rede
+confere "M-18: sem rede" "$(grep '^ESTADO: rede' "$S" | tr -d '\r')" 'rede=disabled'
+passo0; esperar_linha 'ESTADO: som' 30; foto 183-sem-som
+passo0; esperar_linha 'ESTADO: aviao' 30; foto 184-modo-aviao
+passo0; esperar_linha 'ESTADO: atualizacoes' 30; tecla tab 1; tecla tab 1; tecla tab 1; tecla ret 45; foto 185-atualizacoes
+passo0; esperar_linha 'ESTADO: disco' 30; foto 186-disco
+passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado
+confere "M-18: programa travado abre o aviso de esperar ou fechar" "$(grep '^ESTADO: travado' "$S" | tr -d '\r')" 'travado=[1-9]'
+passo0; esperar_linha 'ESTADO: livre' 30
+tecla meta_l 2; for k in w r i t e r; do tecla "$k" 0.2; done; tecla ret 1; foto 188-abrindo
+passo0; esperar_linha ABRIU: 30
+confere "M-18: o programa aberto pelo menu é o que a barra anunciou" "$(linha ABRIU)" 'writer'
+tecla meta_l 2; tecla tab 1; tecla tab 1; foto 189-menu-teclado; tecla ret 2
+passo0; esperar_linha TECLADO-MENU: 30
+confere "M-12: o menu abre um fixado só com o teclado" "$(linha TECLADO-MENU)" 'TECLADO-MENU: [a-zA-Z]'
+tecla meta_l-v 3; tecla tab 1; tecla spc 2; tecla esc 1
+passo0; esperar_linha COPIA: 30
+tecla meta_l-v 3; foto 190-copiados; tecla down 1; tecla ret 2
+passo0; esperar_linha COPIA2: 30
+confere "M-12: a área de transferência funciona só com o teclado" "$(linha COPIA2)" 'COPIA2: primeiro'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60

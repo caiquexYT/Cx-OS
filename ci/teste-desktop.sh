@@ -11,6 +11,29 @@ install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
 install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
+# M-18 e T-01: bateria de mentira (um UPower falso) e rede ligada e desligada pelo teste.
+cat >"$R/usr/local/bin/cx-bateria-falsa" <<'SH'
+#!/bin/sh
+u="gdbus call --system -d org.freedesktop.UPower -o /org/freedesktop/UPower -m org.freedesktop.DBus.Mock"
+tela=/org/freedesktop/UPower/devices/DisplayDevice
+if [ "${1:-}" = baixa ]; then exec $u.SetDeviceProperties $tela "{'Percentage': <10.0>}"; fi
+systemctl mask --runtime upower; systemctl stop upower
+setsid -f python3 -m dbusmock --system --template upower -p '{"OnBattery": true}' >/tmp/upower-falso.log 2>&1
+gdbus wait --system --timeout 20 org.freedesktop.UPower
+$u.SetupDisplayDevice 2 2 80.0 80.0 100.0 5.0 14400 0 true battery-good-symbolic 1
+gdbus call --system -d org.freedesktop.UPower -o $tela -m org.freedesktop.DBus.Mock.AddProperty org.freedesktop.UPower.Device PowerSupply "<true>"
+SH
+cat >"$R/usr/local/bin/cx-bateria-real" <<'SH'
+#!/bin/sh
+pkill -f 'dbusmock --system --template upower'; systemctl unmask --runtime upower; systemctl start upower
+SH
+chmod 755 "$R/usr/local/bin/cx-bateria-falsa" "$R/usr/local/bin/cx-bateria-real"
+# no barramento do sistema, chamar os métodos de teste do UPower falso precisa de permissão
+mkdir -p "$R/etc/dbus-1/system.d"
+echo '<busconfig><policy user="root"><allow send_destination="org.freedesktop.UPower"/></policy></busconfig>' >"$R/etc/dbus-1/system.d/cx-teste-upower.conf"
+mkdir -p "$R/etc/sudoers.d"
+echo 'cx ALL=(root) NOPASSWD: /usr/local/bin/cx-bateria-falsa, /usr/local/bin/cx-bateria-real, /usr/bin/nmcli' >"$R/etc/sudoers.d/cx-teste"
+chmod 440 "$R/etc/sudoers.d/cx-teste"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
 -- Só na imagem de teste: medição, e uma tecla que manda uma notificação.
@@ -417,6 +440,10 @@ onde() { hyprctl clients | awk -v c="$1" 'function fim(){if (cl==c) print "monit
 todas() { hyprctl clients | grep -c '^Window'; }
 fechar_tudo() { for a in $(hyprctl clients | awk '$1=="Window"{print $2}'); do hyprctl dispatch "hl.dsp.window.close({ window = \"address:0x$a\" })" >/dev/null; done; sleep 2; pkill -f 'soffice|wineserver|electron' ; sleep 3; }
 abrir() { setsid -f "$@" >/dev/null 2>&1; }
+reabrir() { pkill -x quickshell; pkill -x qs; sleep 3; hyprctl dispatch "hl.dsp.exec_cmd(\"$1 qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d\")" >/dev/null; sleep 15; }
+# duas capturas da parte de baixo do fundo (sem relógio, barra nem avisos), com 3 s entre elas
+onda() { rm -f /tmp/o1.ppm /tmp/o2.ppm; grim -g "0,720 1300x260" -t ppm /tmp/o1.ppm; sleep 3; grim -g "0,720 1300x260" -t ppm /tmp/o2.ppm; if [ ! -s /tmp/o1.ppm ] || [ ! -s /tmp/o2.ppm ]; then echo erro; elif cmp -s /tmp/o1.ppm /tmp/o2.ppm; then echo parado; else echo mexe; fi; }
+painel() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call "$@" >/dev/null; }
 case $n in
   1) # A-02: dez programas de tipos diferentes
     fechar_tudo; mkdir -p /tmp/cx-p0d # sobras de outros testes viravam uma 11ª janela e o Alt+Tab do teste não chegava nela
@@ -535,7 +562,30 @@ case $n in
     echo "IMPORTADOS: $(timeout 90 python3 -I /usr/local/share/cx-teste/marionette.py 2>&1 | tail -1)"; fechar_tudo ;;
   33) # M-12: Ajustes pelo teclado (o teste aperta Tab e seta para baixo em seguida)
     fechar_tudo; qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir sistema >/dev/null; sleep 4; echo "TECLADO: aberto" ;;
-  34 | 35) echo "TECLADO$n: $(qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes atual 2>&1 | tail -1)"; if [ $n = 35 ]; then fechar_tudo; rm -f /tmp/cx-p0; fi ;;
+  34 | 35) echo "TECLADO$n: $(qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes atual 2>&1 | tail -1)"; if [ $n = 35 ]; then fechar_tudo; fi ;;
+  36) # T-01: com "placa" (forçada) as ondas se mexem; na bateria param
+    fechar_tudo; hyprctl dispatch 'hl.dsp.focus({ workspace = "emptyn" })' >/dev/null
+    for g in fundo relogio janelas widgets; do painel aparencia restaurar $g; done; reabrir "env CXOS_ANIMAR=1"; a=$(onda)
+    sudo /usr/local/bin/cx-bateria-falsa >/dev/null; reabrir "env CXOS_ANIMAR=1"; echo "ONDAS: forcadas=$a bateria=$(onda)" ;;
+  37) sudo /usr/local/bin/cx-bateria-falsa baixa >/dev/null; sleep 5; echo "ESTADO: bateria" ;; # M-18
+  38) sudo /usr/local/bin/cx-bateria-real; reabrir ""; echo "ONDAS2: semplaca=$(onda)" ;; # a placa da VM não anima
+  39) sudo /usr/bin/nmcli networking off; sleep 4; echo "ESTADO: rede=$(nmcli networking)" ;;
+  40) sudo /usr/bin/nmcli networking on; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; sleep 3; echo "ESTADO: som=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | tr -s ' ')" ;;
+  41) wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; sudo /usr/bin/nmcli radio all off; painel ajustes abrir rede; sleep 5; echo "ESTADO: aviao=$(nmcli radio all | tail -1 | tr -s ' ')" ;;
+  42) sudo /usr/bin/nmcli radio all on; painel ajustes abrir atualizacoes; sleep 4; echo "ESTADO: atualizacoes" ;;
+  43) # o aviso de disco, com um df e um udisksctl falsos (o defeito de verdade só se prova num disco)
+    fechar_tudo; f=/tmp/falso; mkdir -p $f
+    printf '#!/bin/sh\necho Use%%; echo 97%%\n' >$f/df
+    printf '#!/bin/sh\n[ "$1" != dump ] || echo "    SmartFailing:    true"\n' >$f/udisksctl
+    chmod +x $f/df $f/udisksctl; PATH=$f:$PATH /usr/lib/cxos/disco 0; sleep 3; echo "ESTADO: disco" ;;
+  44) # programa travado: o Hyprland oferece esperar ou fechar
+    fechar_tudo; abrir gnome-calculator; sleep 6; pkill -STOP -f gnome-calculator; sleep 25
+    echo "ESTADO: travado=$(pgrep -fc hyprland-dialog)" ;;
+  45) pkill -CONT -f gnome-calculator; pkill -f hyprland-dialog; fechar_tudo; echo "ESTADO: livre" ;;
+  46) sleep 10; echo "ABRIU: $(ativa)"; fechar_tudo ;; # M-18: o que a barra disse que estava abrindo
+  47) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
+  48) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
+  49) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
