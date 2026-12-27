@@ -45,7 +45,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | M-01 tempo para ligar | P0 | FECHADO EM VM | 5,2 a 5,7 s (kernel + sistema) em quatro rodadas de 27/12, antes 5,4 s; a variação é da VM; nada relevante a cortar |
 | M-02 repouso 60 min | P0 | FECHADO EM VM | processador 0,23 a 0,25% (2 núcleos virtuais), sem analisador de áudio; 3 timers do sistema; o fundo animado não roda na VM (sem placa de vídeo) |
 | M-03 perfis de energia | P1 | PENDENTE DE HARDWARE | power-profiles-daemon; consumo só se mede no PC |
-| M-04 hibernar com bateria baixa | P1 | ABERTO | precisa de arquivo de troca (D56) |
+| M-04 hibernar com bateria baixa | P1 | PENDENTE DE HARDWARE | chave em Ajustes > Energia, desligada de fábrica; na VM hiberna, desliga e volta com a mesma sessão (27/12, D59); drenagem de bateria é no notebook |
 | M-05 memória comprimida | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
 | M-06 limite de carga | P1 | PENDENTE DE HARDWARE | ajuste escrito |
 | M-07 gestos | P1 | PENDENTE DE HARDWARE | 3 e 4 dedos configuráveis |

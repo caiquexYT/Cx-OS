@@ -55,6 +55,7 @@ LazyLoader {
 
         Paleta {
             anchors.fill: parent
+            focus: true // sem isto o foco não começa em "Fechar"
 
             ColumnLayout {
                 anchors.fill: parent
