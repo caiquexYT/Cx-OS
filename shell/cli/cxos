@@ -49,7 +49,8 @@ medir() {
 # Uma linha "programa:%" do processador inteiro para quem passa de 5% nos 2 segundos medidos (M-14).
 gastando() {
   # pid, tempo de processador (utime + stime) e nome, de cada processo.
-  amostra() { cat /proc/[0-9]*/stat 2>/dev/null | awk '{ pid = $1; nome = $0; sub(/^[0-9]+ \(/, "", nome); sub(/\) [^)]*$/, "", nome); sub(/^.*\) /, ""); print pid, $12 + $13, nome }'; }
+  # "|| true": um processo que fecha entre a lista e a leitura faz o cat falhar e derrubaria o comando.
+  amostra() { { cat /proc/[0-9]*/stat 2>/dev/null || true; } | awk '{ pid = $1; nome = $0; sub(/^[0-9]+ \(/, "", nome); sub(/\) [^)]*$/, "", nome); sub(/^.*\) /, ""); print pid, $12 + $13, nome }'; }
   local antes
   antes=$(amostra); sleep 2
   awk -v tiques="$(getconf CLK_TCK)" -v nucleos="$(nproc)" '
