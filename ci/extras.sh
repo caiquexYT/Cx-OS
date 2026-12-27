@@ -38,7 +38,7 @@ for p in "npp/notepad++.exe|notepad[+][+][.]exe" "7z2606-x64.exe|7z2606-x64[.]ex
   achou=
   # Na primeira vez baixa o Bottles e o ambiente; cada consulta cabe no prazo da porta serial.
   for i in $(seq $((n == 4 ? 60 : 24))); do
-    if entrar "ps -eo args | grep -v 'bottles-cli\|grep' | grep -i '$proc'" >/dev/null 2>&1; then achou=sim; break; fi
+    if entrar "ps -eo args | grep -v 'bottles-cli\|programa-windows\|grep' | grep -i '$proc'" >/dev/null 2>&1; then achou=sim; break; fi
     if [ $((i % 8)) = 0 ]; then rodar "flatpak list --user --app --columns=application; ps -eo args | grep -E 'programa-windows|flatpak|bottles' | grep -v grep | cut -c1-150 | head -8"; fi
     sleep 15
   done
