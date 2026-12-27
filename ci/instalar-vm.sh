@@ -167,6 +167,14 @@ com_serial() {
     printf '%s\n' 'import socket, sys, time' 'for _ in range(100):' \
       '    s = socket.socket(socket.AF_UNIX)' '    try: s.connect("/run/cxfp/s"); break' '    except OSError: time.sleep(0.2)' \
       's.sendall(sys.argv[1].encode()); s.close(); time.sleep(0.6)' | sudo tee /mnt/usr/local/bin/cx-dedo >/dev/null
+    sudo mkdir -p /mnt/etc/systemd/system/fprintd.service.d
+    printf '%s\n' '[Service]' 'Environment=FP_VIRTUAL_DEVICE_STORAGE=/run/cxfp/s' 'RuntimeDirectory=cxfp' 'UMask=0000' \
+      'ExecStart=' 'ExecStart=/usr/lib/fprintd -t' | sudo tee /mnt/etc/systemd/system/fprintd.service.d/teste.conf >/dev/null
+    # A porta serial não é uma sessão local para o polkit: só neste disco ela pode usar o leitor. A sessão
+    # gráfica, onde a tela de bloqueio e os Ajustes rodam, segue a regra de fábrica.
+    printf '%s\n' 'polkit.addRule(function (a, s) {' \
+      '  if (a.id.indexOf("net.reactivated.fprint.") == 0 && s.user == "cx" && s.local == false) return polkit.Result.YES;' '});' |
+      sudo tee /mnt/etc/polkit-1/rules.d/49-cx-teste-digital.rules >/dev/null
   fi
   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
   sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
