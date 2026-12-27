@@ -471,7 +471,15 @@ case $n in
     fechar_tudo; soffice --headless --convert-to pdf --outdir /tmp /tmp/escaneado.png >/dev/null 2>&1
     setsid -f xdg-open /tmp/escaneado.pdf >/dev/null 2>&1; sleep 10
     echo "OCR-PDF: $(hyprctl activewindow | awk '$1=="class:"{print $2}') $(cxos-leitor ler 2>/dev/null | tr '\n' ' ' | head -c 200)"
-    cxos-leitor >/dev/null 2>&1; fechar_tudo; rm -f /tmp/cx-p0 ;;
+    cxos-leitor >/dev/null 2>&1; fechar_tudo; echo "OCR-FIM" ;;
+  32) # D-07: o Firefox, aberto na sessão, importa os favoritos trazidos do Windows (o sem janela não importa)
+    w="/tmp/win-falso/AppData/Local/Google/Chrome/User Data/Default"; mkdir -p "$w"
+    echo '{"roots":{"bookmark_bar":{"type":"folder","name":"Barra","children":[{"type":"url","name":"Exemplo","url":"https://cxos-exemplo.invalid/"}]}}}' >"$w/Bookmarks"
+    python3 -I /usr/lib/cxos/favoritos /tmp/win-falso /tmp/favoritos.html; p=$(mktemp -d)
+    printf 'user_pref("browser.places.importBookmarksHTML", true);\nuser_pref("browser.bookmarks.file", "/tmp/favoritos.html");\n' >"$p/user.js"
+    abrir firefox --no-remote -profile "$p" about:blank; sleep 45; fechar_tudo; sleep 10
+    echo "FAVORITOS: $(python3 -I -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("select count(*) from moz_places where url like ?", ("%cxos-exemplo%",)).fetchone()[0])' "$p/places.sqlite" 2>&1)"
+    rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"

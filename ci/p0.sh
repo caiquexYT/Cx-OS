@@ -86,6 +86,8 @@ confere "D-34: o relatório com os erros abre para a pessoa ler" "$(linha RELATO
 passo0; esperar_linha OCR-PDF: 90; foto 173-ocr-pdf
 confere "D-29: o leitor lê o texto de um app Electron por imagem" "$(linha OCR-ELECTRON)" 'leitura'
 confere "D-29: e o de um PDF digitalizado" "$(linha OCR-PDF)" 'OCR-PDF: [^ ]*[Pp]apers.*leitura'
+esperar_linha OCR-FIM 30; passo0; esperar_linha FAVORITOS: 60
+confere "D-07: o Firefox importa os favoritos do Windows" "$(linha FAVORITOS)" 'FAVORITOS: [1-9]'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
 tecla meta_l-ctrl-alt-shift-m 2; esperar_linha RESTAURAR: 60
