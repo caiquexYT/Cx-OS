@@ -36,6 +36,8 @@ Ao abrir um .exe ou .msi, o Cx OS explica o que pode falhar e, no botão **Abrir
 | 7-Zip 26.06 | instala e o gerenciador abre |
 | WinMerge 2.16.60.2 | instala e abre |
 
+No Cx OS instalado (máquina virtual, 27/12), os três também abriram pela janela "Programa do Windows": o Notepad++ na tela e os instaladores do 7-Zip e do WinMerge (junto do WinMerge aparece uma janela branca a mais).
+
 Isso não vale para qualquer programa. Jogos com proteção contra trapaça no sistema, Office, Adobe e drivers de aparelhos continuam sem promessa.
 
 ## Leitor de digital

@@ -111,7 +111,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-06 importar do Windows | P1 | FECHADO EM VM | pastas e redes Wi-Fi exportadas no Windows chegam (VM, 27/12); gravar e ler NTFS; redes de empresa não vêm |
 | D-07 senhas e favoritos do navegador | P1 | FECHADO EM VM | favoritos do Windows convertidos e importados no Firefox; senhas em CSV importadas (CSV de teste); a exportação no Windows é manual (27/12) |
 | D-08 desinstalar | P1 | FECHADO EM VM | Cx OS removido e o Windows liga; só UEFI |
-| D-09 digital | P1 | PENDENTE DE HARDWARE | ainda não instalado |
+| D-09 digital | P1 | PENDENTE DE HARDWARE | com o leitor virtual do libfprint: cadastro pelos Ajustes, dedo no `sudo` e na tela de bloqueio (27/12); ao ligar o computador continua a senha (D62); sensor real no seu PC ([roteiro](ROTEIROS-PC.md)) |
 | D-10 rosto | P2 | FORA DO ESCOPO | decisão sua (27/12) |
 | D-11 fwupd | P1 | PENDENTE DE HARDWARE | botão escrito |
 | D-12 driver NVIDIA guiado | P1 | PENDENTE DE HARDWARE | botão em Ajustes > Sistema; pacotes existem; nunca instalado numa placa |
@@ -123,7 +123,7 @@ Situação com os quatro estados da lista, mais **FORA DO ESCOPO**. "VM" é máq
 | D-18 telefone | P2 | FORA DO ESCOPO | decisão sua (27/12) |
 | D-19 OneDrive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
 | D-20 Google Drive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
-| D-21 programas do Windows | P1 | PENDENTE DE HARDWARE | fluxo existe; faltam três programas testados |
+| D-21 programas do Windows | P1 | FECHADO EM VM | Notepad++, 7-Zip e WinMerge abrem pelo botão da janela do Cx OS no sistema instalado; documentados em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) (27/12) |
 | D-22 jogos | P1 | FECHADO EM VM | [JOGOS.md](JOGOS.md), com data e fonte, publicado no ramo cx-os |
 | D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | |
 | D-24 Office e Adobe | P1 | FECHADO EM VM | [COMPATIBILIDADE.md](COMPATIBILIDADE.md): o que pode mudar em .docx, .xlsx e .pptx (ajuda do LibreOffice; não comparado lado a lado com o Office); fontes substitutas de Arial, Times, Calibri e Cambria conferidas (27/12) |
