@@ -108,7 +108,7 @@ passo0; esperar_linha 'ESTADO: atualizando' 40; foto 185-atualizando
 passo0; esperar_linha 'ESTADO: fechado' 30; foto 185b-atualizando-na-barra
 passo0; esperar_linha 'ESTADO: atualizou' 60
 usar clicar 1386 274; sleep 45; foto 185c-em-dia # "Procurar" de verdade: em dia ou quantos pacotes
-confere "A-22: procurar atualizações funciona (0 há, 2 em dia)" "$(grep -ao 'PROCURA: codigo=[0-9]*' "$S")" 'codigo=[02]$'
+confere "M-18: procurar atualizações responde (0 há, 2 em dia)" "$(grep -ao 'PROCURA: codigo=[0-9]*' "$S")" 'codigo=[02]$'
 confere "M-18: a atualização termina mesmo com os Ajustes fechados e a interface reiniciada" "$(grep '^ESTADO: atualizou' "$S" | tr -d '\r')" 'atualizou=ok'
 passo0; esperar_linha 'ESTADO: disco' 30; foto 186-disco
 passo0; esperar_linha 'ESTADO: travado' 40; foto 187-travado
