@@ -5,45 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
-  digital:
+  certificado:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: libfprint e fprintd do Arch
-        run: |
-          docker run --rm archlinux:base-devel bash -c 'pacman -Sy --noconfirm fprintd >/dev/null 2>&1; pacman -Q libfprint fprintd; strings /usr/lib/libfprint-2.so | grep -E "FP_VIRTUAL|^virtual_" | sort -u; grep -A8 "device.enroll\b\|device.verify\b" /usr/share/polkit-1/actions/net.reactivated.fprint.device.policy | grep -E "id=|allow_"'
-  bottles:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - name: Flatpak e Bottles
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq flatpak xvfb dbus-x11 imagemagick x11-apps >/dev/null
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y --noninteractive flathub com.usebottles.bottles
-          flatpak info --user com.usebottles.bottles | head -20
-      - name: O que o bottles-cli sabe fazer
-        run: |
-          b() { timeout 600 dbus-run-session flatpak run --command=bottles-cli com.usebottles.bottles "$@"; }
-          b --help || true; b new --help || true; b run --help || true; b list bottles || true; b list components || true
-      - name: Três programas
-        run: |
-          mkdir -p ~/Downloads && cd ~/Downloads
-          pegar() { gh api "repos/$1/releases/latest" --jq "[.assets[] | select(.name|test(\"$2\"))][0].browser_download_url" ; }
-          for par in 'ip7z/7zip:^7z[0-9]+-x64.exe$' 'notepad-plus-plus/notepad-plus-plus:portable.x64.zip$' 'WinMerge/winmerge:x64-Setup.exe$'; do
-            u=$(pegar "${par%%:*}" "${par#*:}"); echo "BAIXA $u"; curl -sSLO "$u"; done
-          ls -l; for z in *.zip; do unzip -qo "$z" -d npp; done
-          Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 3; export DISPLAY=:9
-          b() { timeout 900 dbus-run-session flatpak run --filesystem=home --command=bottles-cli com.usebottles.bottles "$@"; }
-          b new --bottle-name cx --environment application 2>&1 | tail -30 || true
-          b list bottles || true; b list components || true
-          for f in 7z*.exe npp/notepad++.exe WinMerge*.exe; do
-            echo "=== $f"; (b run -b cx -e "$HOME/Downloads/$f" 2>&1 | tail -20) & sleep 90
-            import -window root "/tmp/$(basename "$f" .exe).png" 2>/dev/null || true
-            ps -eo args | grep -i "\.exe" | grep -v grep | head -5
-            pkill -f wineserver || true; pkill -f "\.exe" || true; sleep 5
-          done
-          for p in /tmp/*.png; do convert "$p" -resize 640x400 -quality 55 "${p%.png}.jpg"; echo "--- BASE64 $(basename "${p%.png}")"; base64 -w 120 "${p%.png}.jpg"; echo "--- FIM-BASE64"; done
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
