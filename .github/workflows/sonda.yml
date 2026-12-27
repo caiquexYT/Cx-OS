@@ -5,9 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
-  certificado:
+  digital:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
+      - run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/digital.sh
