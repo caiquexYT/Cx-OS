@@ -17,6 +17,7 @@ Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 - **Versão nova do Hyprland:** quando a base trocar a versão dele, o "Atualizar" para com um aviso até o Cx OS ser publicado de novo para ela. Nada é alterado.
 - **Disco criptografado** (testado em máquina virtual, UEFI, disco inteiro): a frase é pedida **duas vezes** ao ligar, em inglês. No primeiro pedido o teclado é o americano, então use só letras e números na frase. Sem a frase não há como recuperar os arquivos.
 - A instalação manual em ext4 não tem cópias para voltar o sistema.
+- **Na imagem de teste 1.0-teste1** (de 26/12), "Procurar atualizações" sempre falha, por faltar um programa (fakeroot). O sistema montado a partir do código atual já o inclui.
 - A primeira impressão numa impressora de rede recém-achada falhou uma vez em três ("arquivo inexistente"); imprimir de novo funcionou nas outras rodadas.
 - A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
 - **Suspender na máquina virtual:** com a placa virtual virtio a imagem não volta depois de acordar; com outra placa virtual (qxl) voltou normal, com a senha pedida. Em computador real não foi testado.
