@@ -1,6 +1,6 @@
 # Cx OS: o que ainda não funciona ou não foi testado
 
-Atualizado em 26/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
+Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
 
 ## Testado em máquina virtual (passou)
 
@@ -19,6 +19,7 @@ Atualizado em 26/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 - A primeira impressão numa impressora de rede recém-achada falhou uma vez em três ("arquivo inexistente"); imprimir de novo funcionou nas outras rodadas.
 - A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
 - **Suspender na máquina virtual:** com a placa virtual virtio a imagem não volta depois de acordar; com outra placa virtual (qxl) voltou normal, com a senha pedida. Em computador real não foi testado.
+- **Programa travado:** o aviso "encerrar ou esperar" é desenhado pelo Hyprland e precisa de aceleração de vídeo. Na máquina virtual sem 3D ele é pedido e não aparece; use o Gerenciador de tarefas (Super + X). Em computador real não foi testado.
 - O pacote Quickshell da base foi compilado para uma versão anterior do Qt e avisa que pode travar. Não travou nos testes.
 
 ## Não testado em computador real
@@ -52,7 +53,7 @@ Teclas de aderência, contas on-line (OneDrive e Google Drive: sem cliente inclu
 
 ## Teclado e leitor de tela
 
-A barra se navega com Super + T e Super + B. O leitor de tela não foi testado por quem usa um.
+A barra se navega com Super + T e Super + B; num app, a tecla Menu ou Shift + F10 abre as opções. O leitor de tela não foi testado por quem usa um.
 
 ## Programas do Windows
 
