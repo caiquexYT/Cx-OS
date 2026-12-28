@@ -42,6 +42,11 @@ Singleton {
             aviso.tracked = true;
             if (Preferencias.naoPerturbe)
                 root.ocultar(aviso);
+            // As capturas avisam por aqui: o som delas é o do obturador, mesmo com "não perturbe".
+            if (aviso.appName === "Cx OS" && aviso.summary === "Captura de tela")
+                Som.tocar("captura");
+            else if (!Preferencias.naoPerturbe)
+                Som.tocar("avisos");
             // A central guarda as últimas 50, para não crescer sem fim.
             if (servidor.trackedNotifications.values.length > 50)
                 servidor.trackedNotifications.values[0].dismiss();

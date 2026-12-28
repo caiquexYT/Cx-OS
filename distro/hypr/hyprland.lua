@@ -58,6 +58,7 @@ hl.config({
 })
 -- Apps feitos em Electron (chats, editores) desenham direto no Wayland: sem piscar nem borrar na escala.
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("QS_ICON_THEME", cx_icones or "Papirus")
 if cx_cursor and cx_cursor ~= 24 then
   hl.env("XCURSOR_SIZE", tostring(cx_cursor))
 end

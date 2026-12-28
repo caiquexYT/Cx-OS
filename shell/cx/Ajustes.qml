@@ -229,7 +229,8 @@ LazyLoader {
                                     anchors.centerIn: parent
                                     text: item.modelData.icone
                                     color: Tema.texto
-                                    font.family: "Material Symbols Outlined"
+                                    font.family: Tema.simbolos
+                                    font.variableAxes: Tema.eixosSimbolos
                                     font.pixelSize: 16
                                 }
                             }

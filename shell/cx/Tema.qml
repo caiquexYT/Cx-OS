@@ -40,5 +40,8 @@ Singleton {
     // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
     readonly property real densidade: Tokens.densidades[Preferencias.densidade] ?? 1
     readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? Tokens.tempoRapido : Tokens.tempoPadrao
+    // Símbolos da interface (Material Symbols): desenho e preenchimento.
+    readonly property string simbolos: "Material Symbols " + (({ arredondado: "Rounded", reto: "Sharp" })[Preferencias.simbolos] ?? "Outlined")
+    readonly property var eixosSimbolos: ({ FILL: Preferencias.simbolosCheios ? 1 : 0 })
     readonly property font fonte: Qt.font({ family: Preferencias.fonte, pixelSize: 13 })
 }

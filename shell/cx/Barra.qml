@@ -139,7 +139,8 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "search"
                 color: Tema.textoFraco
-                font.family: "Material Symbols Outlined"
+                font.family: Tema.simbolos
+                font.variableAxes: Tema.eixosSimbolos
                 font.pixelSize: 18
             }
 

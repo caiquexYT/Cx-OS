@@ -81,6 +81,27 @@ Singleton {
     property alias bloqueioData: dados.bloqueioData
     property alias bloqueioAvatar: dados.bloqueioAvatar
     property alias bloqueioRelogio: dados.bloqueioRelogio
+    property alias bloqueioMensagem: dados.bloqueioMensagem
+    property alias somConjunto: dados.somConjunto
+    property alias somEntrada: dados.somEntrada
+    property alias somAvisos: dados.somAvisos
+    property alias somCaptura: dados.somCaptura
+    property alias somVolume: dados.somVolume
+    property alias somErro: dados.somErro
+    property alias simbolos: dados.simbolos
+    property alias simbolosCheios: dados.simbolosCheios
+    property alias temaIcones: dados.temaIcones
+    property alias mostrarCalendario: dados.mostrarCalendario
+    property alias mostrarMusica: dados.mostrarMusica
+    property alias mostrarFotos: dados.mostrarFotos
+    property alias fotosMinutos: dados.fotosMinutos
+    property alias widgetsOpacidade: dados.widgetsOpacidade
+    property alias calendarioX: dados.calendarioX
+    property alias calendarioY: dados.calendarioY
+    property alias musicaX: dados.musicaX
+    property alias musicaY: dados.musicaY
+    property alias fotosX: dados.fotosX
+    property alias fotosY: dados.fotosY
     property alias barraCentro: dados.barraCentro
     property alias mostrarPesquisa: dados.mostrarPesquisa
     property alias mostrarData: dados.mostrarData
@@ -167,7 +188,11 @@ Singleton {
             borda: 1, bordaDestaque: false, tituloAltura: "normal", botoesEsquerda: false, tituloCentro: false,
             fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5,
             mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.08, usoX: 0.015, usoY: 0.08,
-            bloqueioFundo: "area", bloqueioData: true, bloqueioAvatar: true, bloqueioRelogio: "normal" })
+            bloqueioFundo: "area", bloqueioData: true, bloqueioAvatar: true, bloqueioRelogio: "normal", bloqueioMensagem: "",
+            somConjunto: "nenhum", somEntrada: true, somAvisos: true, somCaptura: true, somVolume: true, somErro: true,
+            simbolos: "contorno", simbolosCheios: false, temaIcones: "Papirus",
+            mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, fotosMinutos: 5, widgetsOpacidade: 1,
+            calendarioX: 0.84, calendarioY: 0.45, musicaX: 0.015, musicaY: 0.36, fotosX: 0.015, fotosY: 0.58 })
     // Listas de valores, faixas de números ou o formato de textos; o resto só confere o tipo.
     readonly property var regras: ({ tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"],
             densidade: ["compacta", "normal", "confortavel"], cantos: ["quadrado", "padrao", "arredondado"], barraAltura: ["pequena", "normal", "grande"],
@@ -176,7 +201,10 @@ Singleton {
             textoEscala: { de: 1, ate: 2 }, relogioTamanho: { de: 0.6, ate: 1.8 }, relogioOpacidade: { de: 0.25, ate: 1 }, relogioX: { de: 0, ate: 1 }, relogioY: { de: 0, ate: 1 },
             opacidadeVidro: { de: 0.5, ate: 1 }, opacidadeJanelas: { de: 0.7, ate: 1 }, cursorTamanho: { de: 24, ate: 64 }, borda: { de: 0, ate: 3 }, avisoSegundos: { de: 2, ate: 30 },
             notasX: { de: 0, ate: 1 }, notasY: { de: 0, ate: 1 }, usoX: { de: 0, ate: 1 }, usoY: { de: 0, ate: 1 },
-            bloqueioFundo: ["area", "ondas", "cor"], bloqueioRelogio: ["normal", "grande"] })
+            bloqueioFundo: ["area", "ondas", "cor"], bloqueioRelogio: ["normal", "grande"], bloqueioMensagem: /^[^\n]{0,80}$/,
+            somConjunto: ["nenhum", "suave", "nitido"], simbolos: ["contorno", "arredondado", "reto"], temaIcones: ["Papirus", "Adwaita"],
+            fotosMinutos: [1, 5, 30], widgetsOpacidade: { de: 0.5, ate: 1 }, calendarioX: { de: 0, ate: 1 }, calendarioY: { de: 0, ate: 1 },
+            musicaX: { de: 0, ate: 1 }, musicaY: { de: 0, ate: 1 }, fotosX: { de: 0, ate: 1 }, fotosY: { de: 0, ate: 1 } })
 
     function valorValido(chave, v) {
         if (!(chave in fabrica) || typeof v !== typeof fabrica[chave])
@@ -196,8 +224,10 @@ Singleton {
             cores: ["tema", "destaque", "altoContraste"],
             fundo: ["papel", "corFundo", "animarFundo"],
             relogio: ["mostrarDiaHora", "relogioDia", "relogioData", "relogioHora", "relogioSegundos", "relogio12h", "relogioEstilo", "relogioTamanho", "relogioOpacidade", "relogioSombra", "relogioX", "relogioY", "relogioTravado", "corTexto"],
-            widgets: ["mostrarNotas", "mostrarUso", "notasX", "notasY", "usoX", "usoY"],
-            bloqueio: ["bloqueioFundo", "bloqueioData", "bloqueioAvatar", "bloqueioRelogio"],
+            widgets: ["mostrarNotas", "mostrarUso", "mostrarCalendario", "mostrarMusica", "mostrarFotos", "fotosMinutos", "widgetsOpacidade", "notasX", "notasY", "usoX", "usoY", "calendarioX", "calendarioY", "musicaX", "musicaY", "fotosX", "fotosY"],
+            bloqueio: ["bloqueioFundo", "bloqueioData", "bloqueioAvatar", "bloqueioRelogio", "bloqueioMensagem"],
+            sons: ["somConjunto", "somEntrada", "somAvisos", "somCaptura", "somVolume", "somErro"],
+            icones: ["simbolos", "simbolosCheios", "temaIcones"],
             barra: ["barraTopo", "barraCentro", "barraAltura", "iconeTamanho", "mostrarPesquisa", "mostrarData", "segundos", "ocultarBarra", "mostrarRecentes", "avisoSegundos"],
             janelas: ["cantos", "sombras", "material", "opacidadeVidro", "opacidadeJanelas", "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "movimento", "densidade"],
             letras: ["fonte", "textoEscala", "cursorTamanho"]
@@ -407,7 +437,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, `cx_icones = ${lua(temaIcones)}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -415,7 +445,11 @@ Singleton {
         gtk.setText(`[Settings]\ngtk-application-prefer-dark-theme=${escuro}\ngtk-decoration-layout=:\n`);
         const nome = destaques.find(d => d[0] === destaque)?.[1] ?? "blue";
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "accent-color", nome]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", temaIcones]);
         aplicarHyprland();
+        // Os ícones da própria interface só mudam quando ela abre de novo.
+        if (temaIcones !== (Quickshell.env("QS_ICON_THEME") || "Papirus"))
+            Quickshell.execDetached(["sh", "-c", 'i=/etc/xdg/quickshell/cxos/cx.qml; sleep 0.5; qs -p "$i" kill; sleep 0.5; QS_ICON_THEME="$0" exec qs -p "$i" -n -d', temaIcones]);
     }
 
     function aplicarEnergia() {
@@ -449,6 +483,7 @@ Singleton {
     onCursorTamanhoChanged: if (pronto) aplicarAcessibilidade()
     onAltoContrasteChanged: if (pronto) aplicarAcessibilidade()
     onDestaqueChanged: if (pronto) aplicarTema()
+    onTemaIconesChanged: if (pronto) aplicarTema()
     onOpacidadeJanelasChanged: if (pronto) aplicarHyprland()
     onBordaChanged: if (pronto) aplicarHyprland()
     onBordaDestaqueChanged: if (pronto) aplicarHyprland()
@@ -582,6 +617,27 @@ Singleton {
             property bool bloqueioData: true
             property bool bloqueioAvatar: true
             property string bloqueioRelogio: "normal"
+            property string bloqueioMensagem: ""
+            property string somConjunto: "nenhum"
+            property bool somEntrada: true
+            property bool somAvisos: true
+            property bool somCaptura: true
+            property bool somVolume: true
+            property bool somErro: true
+            property string simbolos: "contorno"
+            property bool simbolosCheios: false
+            property string temaIcones: "Papirus"
+            property bool mostrarCalendario: false
+            property bool mostrarMusica: false
+            property bool mostrarFotos: false
+            property int fotosMinutos: 5
+            property real widgetsOpacidade: 1
+            property real calendarioX: 0.84
+            property real calendarioY: 0.45
+            property real musicaX: 0.015
+            property real musicaY: 0.36
+            property real fotosX: 0.015
+            property real fotosY: 0.58
             property bool barraCentro: true
             property bool mostrarPesquisa: true
             property bool mostrarData: true

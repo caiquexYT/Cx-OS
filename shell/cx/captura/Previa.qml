@@ -166,7 +166,8 @@ LazyLoader {
                 Text {
                     text: volume.value === 0 ? "volume_off" : "volume_up"
                     color: Tema.textoFraco
-                    font.family: "Material Symbols Outlined"
+                    font.family: Tema.simbolos
+                    font.variableAxes: Tema.eixosSimbolos
                     font.pixelSize: 20
                 }
 

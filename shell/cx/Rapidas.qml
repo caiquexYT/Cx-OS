@@ -154,7 +154,8 @@ LazyLoader {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     text: janela.organizando ? "arrow_back" : bloco.dados.simbolo
                                     color: bloco.dados.ligado ? Tema.destaqueContraste : bloco.dados.pode ? Tema.texto : Tema.textoInativo
-                                    font.family: "Material Symbols Outlined"
+                                    font.family: Tema.simbolos
+                                    font.variableAxes: Tema.eixosSimbolos
                                     font.pixelSize: 20
                                 }
 

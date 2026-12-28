@@ -65,7 +65,8 @@ Rectangle {
             visible: botao.simbolo !== ""
             text: botao.simbolo
             color: Tema.texto
-            font.family: "Material Symbols Outlined"
+            font.family: Tema.simbolos
+            font.variableAxes: Tema.eixosSimbolos
             font.pixelSize: 20
         }
 

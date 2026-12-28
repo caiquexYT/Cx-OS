@@ -33,7 +33,8 @@ PopupWindow {
             anchors.verticalCenter: parent.verticalCenter
             text: opcao.simbolo
             color: Tema.textoFraco
-            font.family: "Material Symbols Outlined"
+            font.family: Tema.simbolos
+            font.variableAxes: Tema.eixosSimbolos
             font.pixelSize: 16
         }
 

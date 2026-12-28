@@ -96,7 +96,8 @@ LazyLoader {
                             Layout.alignment: Qt.AlignTop
                             text: item.modelData[0] === "ok" ? "check_circle" : item.modelData[0] === "nao" ? "cancel" : "warning"
                             color: item.modelData[0] === "ok" ? Tema.sucesso : item.modelData[0] === "nao" ? Tema.perigo : Tema.aviso
-                            font.family: "Material Symbols Outlined"
+                            font.family: Tema.simbolos
+                            font.variableAxes: Tema.eixosSimbolos
                             font.pixelSize: 20
                             Accessible.name: item.modelData[0] === "ok" ? qsTr("Funciona") : item.modelData[0] === "nao" ? qsTr("Não funciona") : qsTr("Atenção")
                         }

@@ -13,6 +13,7 @@ Scope {
 
     property string senha
     property string erro
+    onErroChanged: if (erro) Som.tocar("erro")
     property int dedosErrados: 0
     property int esperas: 0
 

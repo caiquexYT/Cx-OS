@@ -138,7 +138,8 @@ Scope {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: extra.simbolo
                         color: Tema.texto
-                        font.family: "Material Symbols Outlined"
+                        font.family: Tema.simbolos
+                        font.variableAxes: Tema.eixosSimbolos
                         font.pixelSize: 40
                     }
 
@@ -287,7 +288,8 @@ Scope {
                                                 anchors.centerIn: parent
                                                 text: "more_horiz"
                                                 color: "#ffffff"
-                                                font.family: "Material Symbols Outlined"
+                                                font.family: Tema.simbolos
+                                                font.variableAxes: Tema.eixosSimbolos
                                                 font.pixelSize: 22
                                             }
 
@@ -605,7 +607,7 @@ Scope {
                         spacing: 4
 
                         Repeater {
-                            model: [["cores", qsTr("Cores")], ["fundo", qsTr("Fundo")], ["relogio", qsTr("Dia e hora")], ["widgets", qsTr("Widgets")], ["bloqueio", qsTr("Tela de bloqueio")], ["barra", qsTr("Barra e menu")], ["janelas", qsTr("Janelas")], ["letras", qsTr("Letras e ponteiro")]]
+                            model: [["cores", qsTr("Cores")], ["fundo", qsTr("Fundo")], ["relogio", qsTr("Dia e hora")], ["widgets", qsTr("Widgets")], ["bloqueio", qsTr("Tela de bloqueio")], ["barra", qsTr("Barra e menu")], ["janelas", qsTr("Janelas")], ["letras", qsTr("Letras e ponteiro")], ["icones", qsTr("Ícones")], ["sons", qsTr("Sons")]]
 
                             Botao {
                                 required property var modelData
@@ -640,7 +642,7 @@ Scope {
                                 id: opcoes
 
                                 width: parent.width - 14
-                                sourceComponent: ({ cores: abaCores, fundo: abaFundo, relogio: abaRelogio, widgets: abaWidgets, bloqueio: abaBloqueio, barra: abaBarra, janelas: abaJanelas, letras: abaLetras })[modelos.aba]
+                                sourceComponent: ({ cores: abaCores, fundo: abaFundo, relogio: abaRelogio, widgets: abaWidgets, bloqueio: abaBloqueio, barra: abaBarra, janelas: abaJanelas, letras: abaLetras, icones: abaIcones, sons: abaSons })[modelos.aba]
                                 onSourceComponentChanged: rolagem.contentY = 0
                             }
                         }
@@ -792,6 +794,84 @@ Scope {
                         nome: qsTr("Mostrar a inicial do nome")
                         detalhe: qsTr("Super+L bloqueia para ver.")
                         chave: "bloqueioAvatar"
+                    }
+                }
+            }
+
+            Component {
+                id: abaIcones
+
+                ColumnLayout {
+                    spacing: 0
+
+                    Escolher {
+                        nome: qsTr("Desenho dos símbolos")
+                        detalhe: qsTr("Os símbolos da barra, do menu e dos Ajustes.")
+                        chave: "simbolos"
+                        valores: ["contorno", "arredondado", "reto"]
+                        nomes: [qsTr("Contorno"), qsTr("Arredondado"), qsTr("Reto")]
+                    }
+
+                    Chavinha {
+                        nome: qsTr("Símbolos preenchidos")
+                        chave: "simbolosCheios"
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 10
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "home search settings folder wifi volume_up power_settings_new"
+                        color: Tema.texto
+                        font.family: Tema.simbolos
+                        font.variableAxes: Tema.eixosSimbolos
+                        font.pixelSize: 28
+                        wrapMode: Text.Wrap
+                        Accessible.ignored: true
+                    }
+
+                    Escolher {
+                        nome: qsTr("Ícones dos programas")
+                        detalhe: qsTr("A barra fecha e abre de novo para trocar.")
+                        chave: "temaIcones"
+                        valores: ["Papirus", "Adwaita"]
+                        nomes: [qsTr("Papirus (coloridos)"), qsTr("Os de cada programa")]
+                    }
+                }
+            }
+
+            Component {
+                id: abaSons
+
+                ColumnLayout {
+                    spacing: 0
+
+                    Opcao {
+                        nome: qsTr("Sons do sistema")
+                        detalhe: qsTr("Feitos para o Cx OS. Vêm desligados.")
+                        valor: Preferencias.somConjunto
+                        valores: ["nenhum", "suave", "nitido"]
+                        nomes: [qsTr("Sem sons"), qsTr("Suave"), qsTr("Nítido")]
+                        onEscolhido: v => {
+                            Preferencias.somConjunto = v;
+                            Som.tocar("avisos");
+                        }
+                    }
+
+                    Repeater {
+                        model: [["somEntrada", "entrada", qsTr("Ao entrar")], ["somAvisos", "avisos", qsTr("Notificações")], ["somCaptura", "captura", qsTr("Captura de tela")], ["somVolume", "volume", qsTr("Ao mudar o volume")], ["somErro", "erro", qsTr("Senha errada")]]
+
+                        Liga {
+                            required property var modelData
+
+                            nome: modelData[2]
+                            enabled: Preferencias.somConjunto !== "nenhum"
+                            ligado: Preferencias[modelData[0]]
+                            onMudou: v => {
+                                Preferencias[modelData[0]] = v;
+                                Som.tocar(modelData[1]); // ligar já faz ouvir
+                            }
+                        }
                     }
                 }
             }

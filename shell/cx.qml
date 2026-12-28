@@ -1,7 +1,7 @@
 //@ pragma Env QS_CRASHREPORT_URL=https://github.com/caiquexYT/Cx-OS/issues/new
 //@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
 //@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=1
-//@ pragma IconTheme Papirus
+//@ pragma DefaultEnv QS_ICON_THEME=Papirus
 
 // Interface leve do Cx OS (D24): papel de parede, barra de tarefas, menu de apps, troca de
 // janelas, notificações, bloqueio de tela, ajustes, autorização e boas-vindas.
@@ -26,6 +26,8 @@ ShellRoot {
             Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes; rapidas: painelRapido; central: centralAvisos }
         }
     }
+
+    Component.onCompleted: Som.entrada()
 
     // Fechada, a Loja continua na memória; quando a janela dela some, pede para encerrar.
     readonly property bool lojaAberta: Hyprland.toplevels.values.some(t => t.wayland?.appId === "org.gnome.Software")

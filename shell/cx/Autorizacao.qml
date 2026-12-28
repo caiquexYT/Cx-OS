@@ -60,6 +60,9 @@ Scope {
                     }
 
                     Text {
+                        readonly property bool falhou: janela.pedido?.failed ?? false
+                        onFalhouChanged: if (falhou) Som.tocar("erro")
+
                         Layout.fillWidth: true
                         text: janela.pedido?.failed ? qsTr("Senha incorreta. Tente de novo.") : (janela.pedido?.supplementaryMessage ?? "")
                         textFormat: Text.PlainText
