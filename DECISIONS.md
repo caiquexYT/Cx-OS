@@ -438,6 +438,7 @@ Sombra, transparência e desfoque desligados de fábrica; disponíveis com o cus
 ## D51. Premissas da lista que não batem
 - O instalado é `shell/cx`, escrito para o Cx OS; nenhum QML ou C++ do Caelestia vai no sistema. A-07, A-24, A-27, M-11 (decidido: reescrito) e T-04 tratam de coisas que não existem.
 - X-04: o fundo escuro já não é preto puro (`#0b0c0f`), e não há cor dinâmica do Material para virar opção.
+  Em 28/12 o dono escolheu manter o grafite em vez de voltar ao preto puro aprovado em 25/12.
 - A-10/A-11: só fazem sentido com o driver da NVIDIA instalado (D19); vêm com o D-12.
 
 ## D52. Versões e atualização (A-20, A-22)
