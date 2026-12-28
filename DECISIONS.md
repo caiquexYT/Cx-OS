@@ -510,3 +510,9 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Ao ligar o computador:** continua a senha. No PAM, o leitor pediria o dedo antes de aceitar a senha digitada (espera de até 30 s) na tela de entrada, e um erro ali impede de entrar. **Recusado** por enquanto; diverge do aceite, que cita o login.
 - **Limite:** provado só com o leitor virtual do libfprint.
 
+## D63. Níveis de suporte (seções 10 e 12 da lista de 28/12)
+- **Opções:** (a) o relatório "Este computador" calcula o nível a partir do que já lê; (b) um banco de dados de peças baixado ou embutido.
+- **Custo:** (a) umas 20 linhas; só reconhece os casos que a lista cita; (b) manter a base, que envelhece.
+- **Escolha:** (a). Nível 4 = algo que não funciona (o mesmo vermelho do relatório) e pede uma marca antes de abrir o instalador; não bloqueia. Nível 3 = NVIDIA, duas placas, vídeo não testado, MediaTek MT792x, digital sem suporte. Nível 1 = modelo em `/usr/share/cxos/maquinas-nivel1` (vazia até haver máquina de referência). Computador sem nenhuma placa de som não conta como som sem driver.
+- A lista de 28/12 também tirou o antigo D-05 e baixou em um o número dos itens D seguintes; as decisões acima usam a numeração antiga.
+
