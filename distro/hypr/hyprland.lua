@@ -113,7 +113,7 @@ if anteriores then
 end
 -- Flutuante, fora de tela cheia e a única do seu programa.
 local function principal(janela)
-  if not janela.floating or janela.fullscreen ~= 0 or janela.class == "" then return false end
+  if not janela.floating or janela.fullscreen ~= 0 or janela.class == "" or janela.title == "Autorização" then return false end
   for _, outra in ipairs(hl.get_windows()) do
     if outra.address ~= janela.address and outra.class == janela.class then return false end
   end

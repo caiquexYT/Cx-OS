@@ -706,7 +706,7 @@ case $n in
 13) painel modelos editar bloqueio; sleep 4; grim -t png /tmp/tela.png; ffmpeg -loglevel error -y -i /tmp/tela.png -vf scale=iw*2:-2 /tmp/tela2.png
   echo "POS: $(tesseract /tmp/tela2.png - -l por tsv 2>/dev/null | awk -F'\t' '$12=="Usar"{printf "%d %d", ($7+$9/2)/2, ($8+$10/2)/2; exit}')" ;;
 14) sleep 3; echo "ENTRADA: $(tr '\n' ' ' </var/lib/cxos/entrada)foto=$(stat -c %s /var/lib/cxos/entrada-fundo 2>/dev/null || echo 0)" ;;
-15) q somConjunto '"nenhum"'; q papel '""'; q bloqueioMensagem '""'; echo "FIM11: ok" ;;
+15) q somConjunto '"nenhum"'; q papel '""'; q bloqueioMensagem '""'; painel modelos abrir; sleep 2; echo "FIM11: ok" ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-v11"

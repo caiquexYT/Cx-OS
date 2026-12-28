@@ -513,6 +513,11 @@ Scope {
             // Sem prender o teclado: dá para mexer na área de trabalho com o editor aberto.
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
+            // Enquanto a janela da senha de administrador está aberta, o editor sai da frente: por cima
+            // dela, escondia a janela e ficava com o teclado.
+            property bool cedendo: false
+            visible: !cedendo
+
             // Uma barra de arrastar com nome, para os números.
             component Faixa: Linha {
                 id: faixa
@@ -874,6 +879,8 @@ Scope {
                         id: entradaGravar
 
                         property string aviso
+
+                        onRunningChanged: lateral.cedendo = running
 
                         // A foto vai pela entrada padrão: o ajudante, como administrador, não abre arquivo da pessoa.
                         function gravar(padrao) {

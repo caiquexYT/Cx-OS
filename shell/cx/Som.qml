@@ -27,8 +27,19 @@ Singleton {
     }
 
     // Só na primeira vez que a interface abre nesta sessão: reabrir a barra não toca de novo.
+    // Antes de os ajustes carregarem o conjunto ainda é "nenhum", e a marca gastaria a vez sem tocar.
     function entrada() {
+        if (!Preferencias.pronto)
+            return;
         Quickshell.execDetached(["sh", "-c", 'm="$XDG_RUNTIME_DIR/cxos-entrou"; [ -e "$m" ] && exit; : >"$m"; [ -n "$0" ] && sleep 2 && exec pw-play "$0"', caminho("entrada")]);
+    }
+
+    Connections {
+        target: Preferencias
+
+        function onProntoChanged() {
+            root.entrada();
+        }
     }
 
     // Um toque quando o volume muda, depois de parar de mexer. Os primeiros segundos não contam: é o

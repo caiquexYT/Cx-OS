@@ -73,7 +73,7 @@ rodar "$ipc lock lock"; sleep 5; foto 40-bloqueio-com-mensagem
 digitar "$SENHA"; tecla ret 5
 rodar "s /usr/lib/cxos/digital desligar; s /usr/lib/cxos/entrada data=1 h12=0 relogio=grande fundo=ondas cor=#0b0c0f 'mensagem=$m'"
 confere "1.1 telas: a tela de entrada guarda a escolha" "grep -x 'mensagem=$m' /var/lib/cxos/entrada"
-rodar '(sleep 3; s systemctl restart greetd) >/dev/null 2>&1 &'
+rodar '(sleep 3; s systemctl restart greetd) >/dev/null 2>&1 & true' # o serial acrescenta "; echo" depois: sem o "true", erro de sintaxe
 sleep 30; rodar 'until pgrep -f "[e]ntrada.qml" >/dev/null; do sleep 2; done'; sleep 10; foto 41-tela-de-entrada-personalizada
 digitar "$SENHA"; tecla ret 30; foto 42-depois-de-entrar
 confere "1.1 telas: depois da tela de entrada nova, a área de trabalho abre" 'pgrep -f "[c]x.qml"'
