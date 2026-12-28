@@ -19,7 +19,7 @@ Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 - **Disco criptografado** (testado em máquina virtual, UEFI, disco inteiro): a frase é pedida **duas vezes** ao ligar, em inglês. No primeiro pedido o teclado é o americano, então use só letras e números na frase. Sem a frase não há como recuperar os arquivos.
 - A instalação manual em ext4 não tem cópias para voltar o sistema.
 - **Na imagem de teste 1.0-teste1** (de 26/12), "Procurar atualizações" sempre falha, por faltar um programa (fakeroot). O sistema montado a partir do código atual já o inclui.
-- A primeira impressão numa impressora de rede recém-achada falhou uma vez em três ("arquivo inexistente"); imprimir de novo funcionou nas outras rodadas.
+- A primeira impressão numa impressora de rede recém-achada às vezes falha na máquina virtual ("arquivo inexistente"). Na maioria das rodadas, imprimir de novo funcionou; numa rodada de 28/12 falhou nas três tentativas, porque o nome da impressora na rede não respondeu. Em computador real não foi testado.
 - A Loja (GNOME Software) fechou sozinha algumas vezes nos testes de horas. Abrir de novo resolve.
 - **Suspender na máquina virtual:** com a placa virtual virtio a imagem não volta depois de acordar; com outra placa virtual (qxl) voltou normal, com a senha pedida. Em computador real não foi testado.
 - **Programa travado:** o aviso "encerrar ou esperar" é desenhado pelo Hyprland e precisa de aceleração de vídeo. Na máquina virtual sem 3D ele é pedido e não aparece; use o Gerenciador de tarefas (Super + X). Em computador real não foi testado.
