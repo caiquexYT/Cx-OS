@@ -175,6 +175,13 @@ com_serial() {
     printf '%s\n' 'polkit.addRule(function (a, s) {' \
       '  if (a.id.indexOf("net.reactivated.fprint.") == 0 && s.user == "cx" && s.local == false) return polkit.Result.YES;' '});' |
       sudo tee /mnt/etc/polkit-1/rules.d/49-cx-teste-digital.rules >/dev/null
+    # Seção 12: o relatório de um computador com 2 GB (o resto é desta VM) e um instalador de mentira.
+    printf '%s\n' '#!/bin/sh' '[ -e /tmp/cx-nivel4 ] || exec /usr/bin/cxos-compatibilidade' \
+      'd=$(mktemp -d); mkdir "$d/proc"; ln -s /sys "$d/sys"; ln -s /usr "$d/usr"; ln -s /proc/asound /proc/cpuinfo "$d/proc/"' \
+      'echo "MemTotal: 2000000 kB" >"$d/proc/meminfo"; CXOS_RAIZ=$d exec /usr/bin/cxos-compatibilidade' |
+      sudo tee /mnt/usr/local/bin/cxos-compatibilidade >/dev/null
+    printf '%s\n' '#!/bin/sh' 'echo "$*" >/tmp/cxos-instalar.chamado' | sudo tee /mnt/usr/local/bin/cxos-instalar >/dev/null
+    sudo chmod 755 /mnt/usr/local/bin/cxos-compatibilidade /mnt/usr/local/bin/cxos-instalar
   fi
   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
   sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
@@ -396,7 +403,7 @@ if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6
 desligar
 [ "$MODO" = vazio ] && python3 -I "$AQUI/rede.py" "$R"/instalacao.pcap "$R"/instalado.pcap
 
-for png in "$R"/[0123]*.png; do
+for png in "$R"/[0-4]*.png; do
   convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
   echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
 done

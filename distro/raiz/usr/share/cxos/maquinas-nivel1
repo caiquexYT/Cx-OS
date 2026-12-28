@@ -1,0 +1,2 @@
+# Modelos testados pelo projeto (nível 1), um por linha: fabricante|modelo, como aparecem em
+# /sys/class/dmi/id/sys_vendor e /sys/class/dmi/id/product_name. Nenhum computador real testado ainda.

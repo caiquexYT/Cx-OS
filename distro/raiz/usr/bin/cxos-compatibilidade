@@ -1,10 +1,14 @@
 #!/bin/sh
 # O que funciona neste computador, uma linha por item: estado|item|explicação.
 # Estados: ok, ajuste (funciona com um passo a mais ou pior), confirmar (o instalador só abre depois que a
-# pessoa diz que leu) e nao. Só lê; não muda nada.
+# pessoa diz que leu) e nao. A última linha é "nivel|N|explicação", o nível de suporte do computador:
+# 1 modelo testado (usr/share/cxos/maquinas-nivel1), 2 deve funcionar, 3 com ressalvas, 4 não suportado
+# (há algum "nao"). Só lê; não muda nada.
 # CXOS_RAIZ e CXOS_PARTICOES servem ao teste: outra pasta e outra lista de "partição tipo".
 r=${CXOS_RAIZ:-}
-linha() { printf '%s|%s|%s\n' "$1" "$2" "$3"; }
+nao= ressalvas=
+linha() { printf '%s|%s|%s\n' "$1" "$2" "$3"; case $1 in nao) nao=1 ;; esac; }
+ressalva() { ressalvas="$ressalvas${ressalvas:+, }$1"; }
 
 modelo=$(sed -n 's/^model name[^:]*: //p' "$r/proc/cpuinfo" | head -1)
 if grep -qw lm "$r/proc/cpuinfo"; then linha ok Processador "${modelo:-x86} (64 bits)"
@@ -15,21 +19,26 @@ gb=$(awk -v k="$kb" 'BEGIN{printf "%.1f", k/1048576}' | tr . ,)
 if [ "$kb" -ge 3500000 ]; then linha ok Memória "$gb GB"
 else linha nao Memória "$gb GB. O mínimo é 4 GB."; fi
 
-placas=0
+placas=0 fisicas=0
 for c in "$r"/sys/class/drm/card*/device/vendor; do
   [ -f "$c" ] || continue
   placas=1
   case $(cat "$c") in
-    0x8086) linha ok Vídeo "Intel, com driver livre." ;;
-    0x1002) linha ok Vídeo "AMD, com driver livre." ;;
-    0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre. Depois de instalar, o driver oficial está em Ajustes > Sistema (placas GTX 16, RTX ou mais novas)." ;;
+    0x8086) linha ok Vídeo "Intel, com driver livre."; fisicas=$((fisicas + 1)) ;;
+    0x1002) linha ok Vídeo "AMD, com driver livre."; fisicas=$((fisicas + 1)) ;;
+    0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre. Depois de instalar, o driver oficial está em Ajustes > Sistema (placas GTX 16, RTX ou mais novas)."; fisicas=$((fisicas + 1)); ressalva "placa NVIDIA" ;;
     0x1af4 | 0x1234 | 0x15ad | 0x80ee) linha ok Vídeo "Máquina virtual." ;;
-    *) linha ajuste Vídeo "Placa não testada; pode funcionar só sem aceleração." ;;
+    *) linha ajuste Vídeo "Placa não testada; pode funcionar só sem aceleração."; ressalva "placa de vídeo não testada" ;;
   esac
 done
 [ "$placas" = 1 ] || linha nao Vídeo "Nenhuma placa de vídeo reconhecida."
+[ "$fisicas" -le 1 ] || ressalva "duas placas de vídeo"
 
-if ls -d "$r"/sys/class/net/*/wireless >/dev/null 2>&1; then linha ok Wi-Fi "Reconhecido."
+if ls -d "$r"/sys/class/net/*/wireless >/dev/null 2>&1; then
+  # MT7921, MT7922 (mesmo driver) e MT7925 tiveram regressões em 2026 (lista mestre, A-16).
+  if readlink "$r"/sys/class/net/*/device/driver 2>/dev/null | grep -q 'mt792[15]'; then
+    linha ajuste Wi-Fi "Reconhecido. Este chip MediaTek já falhou depois de suspender em algumas versões do sistema."; ressalva "Wi-Fi MediaTek"
+  else linha ok Wi-Fi "Reconhecido."; fi
 elif lspci -k 2>/dev/null | grep -A3 'Network controller' | grep -q .; then linha nao Wi-Fi "A placa existe, mas não há driver incluído. Use cabo ou um adaptador USB."
 else linha ajuste Wi-Fi "Nenhuma placa de Wi-Fi encontrada. Com cabo funciona."; fi
 
@@ -40,11 +49,12 @@ else linha ajuste Bluetooth "Não encontrado neste computador."; fi
 if fprintd-list "$(id -un)" 2>/dev/null | grep -q '^found [1-9]'; then
   linha ok Digital "Leitor reconhecido. Cadastre depois em Ajustes > Contas."
 elif cat "$r"/sys/bus/usb/devices/*/idVendor 2>/dev/null | grep -qxiE '06cb|138a|27c6|10a5|1c7a'; then
-  linha ajuste Digital "Há um leitor de digital que o Cx OS não reconhece. A senha continua funcionando."
+  linha ajuste Digital "Há um leitor de digital que o Cx OS não reconhece. A senha continua funcionando."; ressalva "leitor de digital sem suporte"
 fi
 
 if grep -q '^ *[0-9]' "$r/proc/asound/cards" 2>/dev/null; then linha ok Som "Placa de som reconhecida."
-else linha nao Som "Nenhuma placa de som reconhecida."; fi
+elif lspci 2>/dev/null | grep -qiE 'audio device|multimedia audio'; then linha nao Som "A placa de som existe, mas não há driver incluído."
+else linha ajuste Som "Nenhuma placa de som encontrada."; fi
 
 # Discos fixos de 15 GB ou mais (o mínimo do instalador).
 disco=
@@ -83,3 +93,10 @@ fi
         case $? in 14 | 15) linha confirmar 'Windows' "$dev não foi desligado por completo (Inicialização Rápida ou hibernação). No Windows, desligue a Inicialização Rápida e escolha Desligar antes de instalar." ;; esac ;;
     esac
   done
+
+maquina="$(cat "$r/sys/class/dmi/id/sys_vendor" 2>/dev/null)|$(cat "$r/sys/class/dmi/id/product_name" 2>/dev/null)"
+if [ -n "$nao" ]; then linha nivel 4 "O que está marcado em vermelho não funciona."
+elif grep -qxF -- "$maquina" "$r/usr/share/cxos/maquinas-nivel1" 2>/dev/null; then linha nivel 1 "Este modelo foi testado pelo projeto."
+elif [ -n "$ressalvas" ]; then linha nivel 3 "Com ressalvas: $ressalvas."
+else linha nivel 2 "Este modelo não foi testado: não há garantia."
+fi

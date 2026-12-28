@@ -16,9 +16,12 @@ LazyLoader {
         id: janela
 
         property var linhas: []
-        readonly property bool exigeLeitura: linhas.some(l => l[0] === "confirmar")
+        property string nivel: ""
+        property string motivo: ""
+        readonly property bool naoSuportado: nivel === "4"
+        readonly property bool exigeLeitura: naoSuportado || linhas.some(l => l[0] === "confirmar")
         readonly property bool podeContinuar: linhas.length > 0 && (!exigeLeitura || li.checked)
-        readonly property string veredito: linhas.length === 0 ? qsTr("Verificando…") : linhas.some(l => l[0] === "nao") ? qsTr("Não recomendado") : linhas.some(l => l[0] !== "ok") ? qsTr("Compatível com ajustes") : qsTr("Compatível")
+        readonly property string veredito: ({ "1": qsTr("Testado pelo projeto"), "2": qsTr("Deve funcionar"), "3": qsTr("Funciona com ressalvas"), "4": qsTr("Computador não suportado") })[nivel] ?? qsTr("Verificando…")
 
         function continuar() {
             if (!podeContinuar)
@@ -40,7 +43,13 @@ LazyLoader {
             running: true
             command: ["cxos-compatibilidade"]
             stdout: StdioCollector {
-                onStreamFinished: janela.linhas = text.split("\n").filter(l => l).map(l => l.split("|"))
+                onStreamFinished: {
+                    const todas = text.split("\n").filter(l => l).map(l => l.split("|"));
+                    const n = todas.find(l => l[0] === "nivel") ?? ["", "", ""];
+                    janela.nivel = n[1];
+                    janela.motivo = n[2];
+                    janela.linhas = todas.filter(l => l[0] !== "nivel");
+                }
             }
         }
 
@@ -57,7 +66,7 @@ LazyLoader {
 
                 Text {
                     text: janela.veredito
-                    color: Tema.texto
+                    color: janela.naoSuportado ? Tema.perigo : Tema.texto
                     font.family: Tema.fonte.family
                     font.pixelSize: 22
                     font.weight: Font.DemiBold
@@ -65,7 +74,9 @@ LazyLoader {
 
                 Text {
                     Layout.bottomMargin: 8
-                    text: qsTr("Nada no disco foi alterado.")
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: (janela.nivel ? qsTr("Nível %1 de 4. %2").arg(janela.nivel).arg(janela.motivo) + " " : "") + qsTr("Nada no disco foi alterado.")
                     color: Tema.textoFraco
                     font: Tema.fonte
                 }
@@ -117,7 +128,7 @@ LazyLoader {
                     id: li
 
                     visible: janela.exigeLeitura
-                    text: qsTr("Li os avisos do Windows e quero continuar")
+                    text: janela.naoSuportado ? qsTr("Sei que não é suportado e quero continuar") : qsTr("Li os avisos do Windows e quero continuar")
                 }
 
                 RowLayout {

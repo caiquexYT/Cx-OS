@@ -31,6 +31,8 @@ jobs:
         run: python3 -I ci/importar-wifi-teste.py
       - name: Digital no sudo e nas janelas de administrador (D-09)
         run: sh ci/digital-teste.sh
+      - name: Níveis de suporte do computador (seção 12)
+        run: sh ci/nivel-teste.sh
       - name: Certificado A1 de teste no Firefox e em PDF (D-26)
         run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
   desktop:
