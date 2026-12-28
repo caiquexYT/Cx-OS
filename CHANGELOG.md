@@ -4,6 +4,8 @@
 
 **Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel.
 
+- Novo no painel de modelos (Super+C): sons do sistema (vêm desligados; dois conjuntos, um por momento), estilo dos ícones, widgets de calendário, "tocando agora" e porta-retrato, mensagem na tela de bloqueio.
+- A tela de entrada (quando o computador liga) pode usar o fundo, a hora, a data e a mensagem do bloqueio; pede a senha de administrador.
 - "Este computador" diz o nível de suporte (1 a 4) e avisa antes de instalar num computador não suportado.
 - A medição gravada em Ajustes > Desempenho traz o tempo para ligar.
 - Tudo se usa só com o teclado: barra, menu, avisos, configurações rápidas e histórico de copiar, com o item escolhido sempre marcado.

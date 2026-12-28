@@ -107,6 +107,10 @@ Scope {
             root.modelos.abrir();
         }
 
+        function editar(aba: string): void {
+            root.modelos.verAba(aba);
+        }
+
         target: "modelos"
     }
 

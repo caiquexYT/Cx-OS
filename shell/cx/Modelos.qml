@@ -34,6 +34,14 @@ Scope {
         editor.active = false;
     }
 
+    // O editor direto numa aba ("sons", "icones", "bloqueio"...), sem trocar de modelo.
+    function verAba(nome) {
+        aba = nome;
+        aviso = "";
+        selecao.active = false;
+        editor.active = true;
+    }
+
     // Editar usa o modelo, para cada mudança aparecer na hora.
     function editar(id) {
         Preferencias.aplicarModelo(id);

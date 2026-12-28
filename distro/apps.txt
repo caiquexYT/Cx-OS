@@ -10,6 +10,8 @@ loupe
 papers
 gnome-calculator
 mpv
+# Sem isto o que toca no mpv não aparece em "Tocando agora" nem responde às teclas de mídia.
+mpv-mpris
 file-roller
 flatpak
 gnome-software

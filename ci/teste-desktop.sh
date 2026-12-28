@@ -78,6 +78,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + K", hl.dsp.exec_cmd("/usr/local/bin/cx-p0"
 hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ativa"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-restaurar"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -652,6 +653,63 @@ echo "PROPRIETARIOS: $( { fc-list : family file; find /usr/share/sounds /usr/sha
 echo "NOMEANTIGO: $(grep -rli caelestia /etc/xdg /usr/bin/cxos* /usr/lib/cxos /usr/share/cxos* /etc/skel 2>/dev/null | sed 's|.*/||' | sort | tr '\n' ' ')"
 SH
 chmod 755 "$R/usr/local/bin/cx-restaurar"
+# 1.1 (ci/v11.sh): sons, ícones, widgets e telas; um passo por toque.
+cat > "$R/usr/local/bin/cx-v11" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-v11 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-v11
+painel() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call "$@" >/dev/null; }
+q() { painel aparencia mudar "$@"; sleep 1; }
+gravar() { exec timeout "$1" parec -d @DEFAULT_MONITOR@ --raw --format=s16le --rate=44100 --channels=1 >"$2"; }
+maior() { python3 -I -c 'import array,sys;d=open(sys.argv[1],"rb").read();print(max(map(abs,array.array("h",d[:len(d)//2*2])),default=0))' "$1"; }
+# maior amostra que saiu pela placa (o monitor da saída) enquanto o comando roda
+pico() { t=$1; shift; (gravar "$t" /tmp/m.raw) & g=$!; sleep 1; "$@" >/dev/null 2>&1; wait $g; maior /tmp/m.raw; }
+reabrir() { pkill -x quickshell; pkill -x qs; sleep 3; hyprctl dispatch 'hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")' >/dev/null; sleep 15; }
+ambiente() { tr '\0' '\n' </proc/"$( (pgrep -x qs; pgrep -x quickshell) | head -1)"/environ | sed -n 's/^QS_ICON_THEME=//p'; }
+case $n in
+1) wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.8; sleep 3
+  sem=$(pico 4 notify-send -a Teste "sem som")
+  q somConjunto '"suave"'
+  aviso=$(pico 4 notify-send -a Teste "com som")
+  captura=$(pico 6 sh -c 'cxos-captura tela >/dev/null 2>&1 &')
+  volume=$(pico 4 wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.7)
+  q somAvisos false; desligado=$(pico 4 notify-send -a Teste "desligado"); q somAvisos true
+  echo "SONS: sem=$sem aviso=$aviso captura=$captura volume=$volume desligado=$desligado" ;;
+2) # o som de entrar: toca ao abrir a interface pela primeira vez na sessão, e não ao reabrir
+  rm -f "$XDG_RUNTIME_DIR/cxos-entrou"; entrada=$(pico 25 reabrir); denovo=$(pico 25 reabrir)
+  echo "ENTRADA-SOM: entrada=$entrada de-novo=$denovo" ;;
+3) setsid -f sh -c 'exec timeout 20 parec -d @DEFAULT_MONITOR@ --raw --format=s16le --rate=44100 --channels=1 >/tmp/erro.raw'; echo "GRAVANDO: sim" ;;
+4) sleep 8; echo "ERRO-SOM: pico=$(maior /tmp/erro.raw)" ;;
+5) q simbolos '"arredondado"'; q simbolosCheios true
+  echo "SIMBOLOS: $(fc-list : family | grep -o 'Material Symbols [A-Za-z]*' | sort -u | cut -d' ' -f3 | tr '\n' ' ')" ;;
+6) painel aparencia mudar temaIcones '"Adwaita"'; sleep 18; a=$(ambiente); reabrir
+  echo "ICONES: trocou=$a reaberto=$(ambiente) sistema=$(gsettings get org.gnome.desktop.interface icon-theme) arquivo=$(grep -c 'cx_icones = "Adwaita"' ~/.config/hypr/cxos-usuario.lua)" ;;
+7) painel modelos editar icones ;;
+8) painel modelos editar sons ;;
+9) q simbolos '"contorno"'; q simbolosCheios false; painel aparencia mudar temaIcones '"Papirus"'; sleep 18
+  p=$(xdg-user-dir PICTURES); mkdir -p "$p"
+  ffmpeg -loglevel error -y -f lavfi -i gradients=s=1280x800:c0=0x1d3557:c1=0xe9c46a -frames:v 1 "$p/a-viagem.jpg"
+  ffmpeg -loglevel error -y -f lavfi -i gradients=s=1280x800:c0=0x2a9d8f:c1=0xf4a261 -frames:v 1 "$p/b-praia.jpg"
+  ffmpeg -loglevel error -y -f lavfi -i sine=frequency=330:duration=120 -metadata title="Música de teste" -metadata artist="Teste do Cx OS" /tmp/musica.mp3
+  setsid -f mpv --really-quiet --no-video /tmp/musica.mp3 >/dev/null 2>&1
+  q mostrarCalendario true; q mostrarMusica true; q mostrarFotos true; sleep 5
+  echo "WIDGETS: mpris=$(busctl --user list | grep -c '^org.mpris.MediaPlayer2.mpv') interface=$(ambiente)" ;;
+10) m=$(busctl --user list | grep -o '^org.mpris.MediaPlayer2.mpv[^ ]*' | head -1)
+  echo "TOCANDO: $(busctl --user get-property "$m" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus)" ;;
+11) q widgetsOpacidade 0.6; reabrir
+  j=$(tr -d '\n ' <~/.config/cxos/ajustes.json); ok=0
+  for c in '"mostrarCalendario":true' '"mostrarMusica":true' '"mostrarFotos":true' '"widgetsOpacidade":0.6' '"somConjunto":"suave"'; do case $j in *"$c"*) ok=$((ok + 1)) ;; esac; done
+  echo "REABRIU: guardados=$ok" ;;
+12) pkill -x mpv; q mostrarCalendario false; q mostrarMusica false; q mostrarFotos false; q widgetsOpacidade 1
+  q bloqueioMensagem '"Achou este computador? Ligue para a escola."'
+  q papel "\"$(xdg-user-dir PICTURES)/a-viagem.jpg\""; sleep 8; echo "TELA: pronta" ;;
+13) painel modelos editar bloqueio; sleep 4; grim -t png /tmp/tela.png; ffmpeg -loglevel error -y -i /tmp/tela.png -vf scale=iw*2:-2 /tmp/tela2.png
+  echo "POS: $(tesseract /tmp/tela2.png - -l por tsv 2>/dev/null | awk -F'\t' '$12=="Usar"{printf "%d %d", ($7+$9/2)/2, ($8+$10/2)/2; exit}')" ;;
+14) sleep 3; echo "ENTRADA: $(tr '\n' ' ' </var/lib/cxos/entrada)foto=$(stat -c %s /var/lib/cxos/entrada-fundo 2>/dev/null || echo 0)" ;;
+15) q somConjunto '"nenhum"'; q papel '""'; q bloqueioMensagem '""'; echo "FIM11: ok" ;;
+esac
+SH
+chmod 755 "$R/usr/local/bin/cx-v11"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh

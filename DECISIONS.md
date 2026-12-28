@@ -516,3 +516,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Escolha:** (a). Nível 4 = algo que não funciona (o mesmo vermelho do relatório) e pede uma marca antes de abrir o instalador; não bloqueia. Nível 3 = NVIDIA, duas placas, vídeo não testado, MediaTek MT792x, digital sem suporte. Nível 1 = modelo em `/usr/share/cxos/maquinas-nivel1` (vazia até haver máquina de referência). Computador sem nenhuma placa de som não conta como som sem driver.
 - A lista de 28/12 também tirou o antigo D-05 e baixou em um o número dos itens D seguintes; as decisões acima usam a numeração antiga.
 
+## D64. Sons, ícones, widgets e telas (1.1, 28/12)
+- **Sons:** vêm desligados; gerados por `design/sons.py` (autoria própria), um `pw-play` por aviso, nada em segundo plano. Cerca de 210 KB.
+- **Ícones:** símbolos do Cx OS nos três desenhos da mesma fonte; ícones dos programas Papirus ou os de cada programa (Adwaita). Trocar este último reabre a barra, porque o Qt lê o tema ao abrir.
+- **Widgets:** vêm desligados. "Tocando agora" usa o padrão de mídia do sistema (MPRIS); `mpv-mpris` entrou para o reprodutor padrão aparecer. O porta-retrato só lê a pasta Imagens.
+- **Tela de entrada:** (a) a tela ler a configuração de quem usa; (b) uma cópia em `/var/lib/cxos`, gravada por um ajudante com `pkexec` que só aceita valores conhecidos. **Escolha:** (b): a tela de entrada roda antes de qualquer pessoa entrar e não deve ler a pasta de ninguém.
