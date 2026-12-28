@@ -135,7 +135,7 @@ passo0; esperar_linha TECLADO-RAPIDO: 30
 confere "M-12: o menu do Super+X abre os Arquivos só com o teclado" "$(grep -ao 'TECLADO-RAPIDO: [A-Za-z.]*' "$S")" 'Nautilus'
 tecla meta_l-ctrl-alt-w 6; tecla tab 1; tecla tab 1; foto 194-boas-vindas-teclado; tecla ret 3; foto 195-boas-vindas-depois-do-enter; tecla alt-f4 3
 tecla meta_l-c 4; tecla tab 1; foto 196-modelos-teclado; tecla esc 2
-passo0; esperar_linha WIFIWIN: 60
+passo0; esperar_linha 'WIFIWIN: .*arquivo=[0-9]' 60 # a linha inteira: a serial grava aos poucos
 confere "D-06: a rede Wi-Fi exportada do Windows conecta sem digitar a senha" "$(grep -ao 'WIFIWIN: [^\r]*' "$S")" 'wlan0:connected:CasaCx arquivo=1'
 grep '^ESCALA ' "$S" | tr -d '\r'
 
