@@ -86,7 +86,7 @@ jobs:
       - name: Instalar QEMU e firmware UEFI
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools cryptsetup
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools cryptsetup tesseract-ocr
           sudo chown -R "$USER" out
       - name: Ligar a ISO em BIOS e em UEFI
         if: matrix.modo == 'vazio'

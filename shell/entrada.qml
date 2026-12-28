@@ -23,7 +23,6 @@ ShellRoot {
     FileView {
         path: "/var/lib/cxos/entrada"
         printErrors: false
-        blockLoading: true
         onLoaded: root.escolhas = Object.fromEntries(text().split("\n").filter(l => l.includes("=")).map(l => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]))
     }
 
