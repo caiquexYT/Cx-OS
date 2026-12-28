@@ -1,0 +1,21 @@
+#!/bin/sh
+# Tela de entrada: só o administrador grava (pkexec, pela interface). Argumentos chave=valor e, na entrada
+# padrão, a foto de fundo já desfocada (ou nada). "padrao" volta ao desenho de fábrica.
+set -eu
+d=${CXOS_RAIZ:-}/var/lib/cxos
+mkdir -p "$d"; chmod 755 "$d"
+if [ "${1:-}" = padrao ]; then rm -f "$d/entrada" "$d/entrada-fundo"; exit 0; fi
+t=$(mktemp "$d/entrada.XXXXXX"); trap 'rm -f "$t"' EXIT
+for a in "$@"; do
+  case $a in
+    data=[01] | h12=[01] | relogio=normal | relogio=grande | fundo=ondas | fundo=cor | fundo=foto) ;;
+    cor=\#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) ;;
+    mensagem=*) a=mensagem=$(printf '%s' "${a#mensagem=}" | tr '\n\r' '  ' | head -c 320) ;;
+    *) echo "cxos: valor não aceito: $a" >&2; exit 2 ;;
+  esac
+  printf '%s\n' "$a" >>"$t"
+done
+head -c 8388608 >"$d/entrada-fundo"
+if [ -s "$d/entrada-fundo" ]; then chmod 644 "$d/entrada-fundo"
+else rm -f "$d/entrada-fundo"; sed -i 's/^fundo=foto$/fundo=ondas/' "$t"; fi
+chmod 644 "$t"; mv "$t" "$d/entrada"

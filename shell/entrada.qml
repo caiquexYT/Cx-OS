@@ -17,6 +17,15 @@ ShellRoot {
     property string senha
     property string erro
     property bool ocupado: false
+    // Escolhas gravadas pelo administrador em Super+C > Tela de bloqueio (/usr/lib/cxos/entrada).
+    property var escolhas: ({})
+
+    FileView {
+        path: "/var/lib/cxos/entrada"
+        printErrors: false
+        blockLoading: true
+        onLoaded: root.escolhas = Object.fromEntries(text().split("\n").filter(l => l.includes("=")).map(l => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]))
+    }
 
     function entrar() {
         if (ocupado || !usuario || !senha)
@@ -78,7 +87,14 @@ ShellRoot {
         Image {
             anchors.fill: parent
             fillMode: Image.PreserveAspectCrop
-            source: Quickshell.shellPath("assets/ondas-desfocado.webp")
+            cache: false
+            source: root.escolhas.fundo === "foto" ? "file:///var/lib/cxos/entrada-fundo" : Quickshell.shellPath("assets/ondas-desfocado.webp")
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            visible: root.escolhas.fundo === "cor"
+            color: root.escolhas.cor ?? "#0b0c0f"
         }
 
         Rectangle {
@@ -106,12 +122,40 @@ ShellRoot {
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.bottomMargin: 24
-                text: Qt.formatDateTime(relogio.date, "HH:mm")
+                Layout.bottomMargin: dataHoje.visible || mensagem.visible ? 0 : 24
+                text: Qt.formatDateTime(relogio.date, root.escolhas.h12 === "1" ? "h:mm AP" : "HH:mm")
                 color: "#ffffff"
                 font.family: "Inter"
-                font.pixelSize: 96
+                font.pixelSize: root.escolhas.relogio === "grande" ? 144 : 96
                 font.weight: Font.DemiBold
+            }
+
+            Text {
+                id: dataHoje
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.bottomMargin: mensagem.visible ? 0 : 24
+                visible: root.escolhas.data === "1"
+                text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
+                color: "#ffffff"
+                font.family: "Inter"
+                font.pixelSize: 16
+            }
+
+            Text {
+                id: mensagem
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: 600
+                Layout.bottomMargin: 24
+                visible: text !== ""
+                text: root.escolhas.mensagem ?? ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                color: "#ffffff"
+                font.family: "Inter"
+                font.pixelSize: 16
             }
 
             Campo {

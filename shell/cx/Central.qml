@@ -21,8 +21,6 @@ LazyLoader {
         readonly property var hoje: new Date()
         property int ano: hoje.getFullYear()
         property int mes: hoje.getMonth()
-        readonly property int primeiro: new Date(ano, mes, 1).getDay()
-        readonly property int dias: new Date(ano, mes + 1, 0).getDate()
         // Grupos por app, o da notificação mais nova primeiro.
         readonly property var grupos: {
             const g = [];
@@ -106,59 +104,11 @@ LazyLoader {
                     }
                 }
 
-                GridLayout {
+                Calendario {
                     Layout.fillWidth: true
-                    columns: 7
-                    columnSpacing: 0
-                    rowSpacing: 0
-
-                    Repeater {
-                        model: ["D", "S", "T", "Q", "Q", "S", "S"]
-
-                        Text {
-                            required property string modelData
-
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            horizontalAlignment: Text.AlignHCenter
-                            text: modelData
-                            color: Tema.textoFraco
-                            font: Tema.fonte
-                        }
-                    }
-
-                    Repeater {
-                        model: janela.primeiro + janela.dias
-
-                        Item {
-                            id: celula
-
-                            required property int index
-                            readonly property int dia: index - janela.primeiro + 1
-                            readonly property bool ehHoje: dia === janela.hoje.getDate() && janela.mes === janela.hoje.getMonth() && janela.ano === janela.hoje.getFullYear()
-
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            implicitHeight: 28
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                visible: celula.ehHoje
-                                width: 26
-                                height: 26
-                                radius: 13
-                                color: Tema.destaque
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                visible: celula.dia > 0
-                                text: celula.dia
-                                color: celula.ehHoje ? Tema.destaqueContraste : Tema.texto
-                                font: Tema.fonte
-                            }
-                        }
-                    }
+                    ano: janela.ano
+                    mes: janela.mes
+                    hoje: janela.hoje
                 }
 
                 Rectangle {

@@ -167,9 +167,25 @@ Scope {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.bottomMargin: 32
+                    Layout.bottomMargin: recado.visible ? 0 : 32
                     visible: Preferencias.bloqueioData
                     text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
+                    color: "#ffffff"
+                    font.family: Tema.fonte.family
+                    font.pixelSize: 16
+                }
+
+                Text {
+                    id: recado
+
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.maximumWidth: 600
+                    Layout.bottomMargin: 32
+                    visible: text !== ""
+                    text: Preferencias.bloqueioMensagem
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    horizontalAlignment: Text.AlignHCenter
                     color: "#ffffff"
                     font.family: Tema.fonte.family
                     font.pixelSize: 16

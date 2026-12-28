@@ -17,6 +17,7 @@ Rectangle {
     height: corpo.y + corpo.height + 14
     radius: Tema.raio + 4
     color: Tema.cartao
+    opacity: Preferencias.widgetsOpacidade
     border.color: Tema.linha
 
     Binding {

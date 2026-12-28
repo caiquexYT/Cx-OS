@@ -225,6 +225,27 @@ PanelWindow {
     }
 
     Loader {
+        active: Preferencias.mostrarCalendario
+        sourceComponent: CalendarioWidget {
+            area: papel.contentItem
+        }
+    }
+
+    Loader {
+        active: Preferencias.mostrarMusica
+        sourceComponent: TocandoWidget {
+            area: papel.contentItem
+        }
+    }
+
+    Loader {
+        active: Preferencias.mostrarFotos
+        sourceComponent: FotosWidget {
+            area: papel.contentItem
+        }
+    }
+
+    Loader {
         active: Preferencias.mostrarNotas
         sourceComponent: Notas {
             area: papel.contentItem

@@ -762,6 +762,39 @@ Scope {
                         detalhe: qsTr("Processador e memória, conferidos a cada 2 segundos.")
                         chave: "mostrarUso"
                     }
+
+                    Chavinha {
+                        nome: qsTr("Calendário")
+                        detalhe: qsTr("O mês atual.")
+                        chave: "mostrarCalendario"
+                    }
+
+                    Chavinha {
+                        nome: qsTr("Tocando agora")
+                        detalhe: qsTr("Música ou vídeo, com voltar, pausar e avançar.")
+                        chave: "mostrarMusica"
+                    }
+
+                    Chavinha {
+                        nome: qsTr("Porta-retrato")
+                        detalhe: qsTr("Fotos da pasta Imagens. Clique para passar.")
+                        chave: "mostrarFotos"
+                    }
+
+                    Escolher {
+                        nome: qsTr("Trocar de foto a cada")
+                        enabled: Preferencias.mostrarFotos
+                        chave: "fotosMinutos"
+                        valores: [1, 5, 30]
+                        nomes: [qsTr("1 minuto"), qsTr("5 minutos"), qsTr("30 minutos")]
+                    }
+
+                    Faixa {
+                        nome: qsTr("Opacidade dos widgets")
+                        chave: "widgetsOpacidade"
+                        de: 0.5
+                        ate: 1
+                    }
                 }
             }
 
@@ -794,6 +827,56 @@ Scope {
                         nome: qsTr("Mostrar a inicial do nome")
                         detalhe: qsTr("Super+L bloqueia para ver.")
                         chave: "bloqueioAvatar"
+                    }
+
+                    Linha {
+                        nome: qsTr("Mensagem na tela")
+                        detalhe: qsTr("Por exemplo, a quem devolver o computador. Quem passar vê.")
+
+                        Campo {
+                            readonly property string atual: Preferencias.bloqueioMensagem
+
+                            implicitWidth: 240
+                            maximumLength: 80
+                            Accessible.name: qsTr("Mensagem na tela de bloqueio")
+                            onAtualChanged: text = atual
+                            Component.onCompleted: text = atual
+                            onEditingFinished: Preferencias.bloqueioMensagem = text
+                        }
+                    }
+
+                    Linha {
+                        nome: qsTr("Tela de entrada (quando liga)")
+                        detalhe: entradaGravar.aviso || qsTr("Usa o fundo, a hora, a data e a mensagem daqui. Pede a senha de administrador.")
+
+                        Acao {
+                            text: qsTr("Usar lá também")
+                            enabled: !entradaGravar.running
+                            onClicked: entradaGravar.gravar(false)
+                        }
+
+                        Acao {
+                            text: qsTr("Padrão")
+                            enabled: !entradaGravar.running
+                            onClicked: entradaGravar.gravar(true)
+                        }
+                    }
+
+                    Process {
+                        id: entradaGravar
+
+                        property string aviso
+
+                        // A foto vai pela entrada padrão: o ajudante, como administrador, não abre arquivo da pessoa.
+                        function gravar(padrao) {
+                            const foto = !padrao && Preferencias.bloqueioFundo === "area" && Preferencias.papel;
+                            const args = padrao ? ["padrao"] : [`data=${Preferencias.bloqueioData ? 1 : 0}`, `h12=${Preferencias.relogio12h ? 1 : 0}`, `relogio=${Preferencias.bloqueioRelogio}`, `fundo=${foto ? "foto" : Preferencias.bloqueioFundo === "cor" ? "cor" : "ondas"}`, `cor=${Preferencias.corFundo || "#0b0c0f"}`, `mensagem=${Preferencias.bloqueioMensagem}`];
+                            aviso = "";
+                            command = ["sh", "-c", 'f=$0; [ -f "$f" ] || f=/dev/null; exec pkexec /usr/lib/cxos/entrada "$@" <"$f"', foto ? Preferencias.papelDesfocado : "/dev/null"].concat(args);
+                            running = true;
+                        }
+
+                        onExited: codigo => aviso = codigo === 0 ? qsTr("Pronto: a tela de entrada mudou.") : qsTr("Nada mudou na tela de entrada.")
                     }
                 }
             }
