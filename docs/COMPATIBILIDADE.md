@@ -48,7 +48,7 @@ O Cx OS usa o fprintd/libfprint; a lista de sensores aceitos é a [do projeto li
 |---|---|---|
 | Wi-Fi MediaTek MT7921, MT7922, MT7925 | mt7921e / mt7925e, firmware incluído | não testado (A-16) |
 | Wi-Fi Realtek (RTL8852 e outros) | rtw88 / rtw89, firmware incluído | não testado (A-16) |
-| NVIDIA GTX 16 e RTX | nouveau, ou nvidia-open pelo botão | não testado (D-12) |
+| NVIDIA GTX 16 e RTX | nouveau, ou nvidia-open pelo botão | não testado (D-11) |
 | Impressoras HP | CUPS sem driver (IPP); HPLIP não vem | não testado (A-13) |
 
 ## Roteiro (cerca de 30 minutos)

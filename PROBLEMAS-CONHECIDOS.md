@@ -1,6 +1,6 @@
 # Cx OS: o que ainda não funciona ou não foi testado
 
-Atualizado em 27/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
+Atualizado em 28/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computador real.
 
 ## Testado em máquina virtual (passou)
 
