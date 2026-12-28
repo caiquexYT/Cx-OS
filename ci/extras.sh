@@ -29,6 +29,23 @@ confere "D-09: o dedo errado não destrava" "$ipc lock travado | grep true"
 dedo d1; foto 39-destravado
 confere "D-09: o dedo certo destrava a tela" "$ipc lock travado | grep false"
 
+# Seção 12: num computador de nível 4 o instalador só segue depois de a pessoa marcar a caixa.
+rodar 'touch /tmp/cx-nivel4'
+confere "Seção 12: o relatório diz nível 4" 'cxos-compatibilidade | grep "^nivel|4|"'
+rodar "$ipc compatibilidade abrir"; sleep 6; foto 40-nivel-4
+tecla ret 3
+confere "Seção 12: sem marcar a caixa o instalador não abre" 'test ! -e /tmp/cxos-instalar.chamado'
+tecla tab 1; tecla spc 2; foto 40-nivel-4-marcado
+tecla ret 3
+confere "Seção 12: com a caixa marcada o instalador abre" 'grep -qx -- --agora /tmp/cxos-instalar.chamado'
+rodar 'rm -f /tmp/cx-nivel4 /tmp/cxos-instalar.chamado'
+rodar "$ipc compatibilidade abrir"; sleep 6; foto 41-nivel-2
+confere "Seção 12: esta máquina virtual é nível 2" 'cxos-compatibilidade | grep "^nivel|2|"'
+tecla esc 2
+
+# M-01: o arquivo de medição traz o tempo para ligar.
+confere "M-01: a medição gravada traz o tempo para ligar" 'cxos medir gravar 0 && grep -h "^# ligar: Startup finished" "$(xdg-user-dir DOCUMENTS)"/cxos-desempenho-*.csv'
+
 u=https://github.com
 rodar "cd ~/Downloads && curl -sSLfO $u/ip7z/7zip/releases/download/26.06/7z2606-x64.exe -O $u/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.portable.x64.zip -O $u/WinMerge/winmerge/releases/download/v2.16.60.2/WinMerge-2.16.60.2-x64-Setup.exe && python3 -m zipfile -e npp.8.9.9.1.portable.x64.zip npp && ls -l . npp/notepad++.exe"
 confere "D-21: .exe abre a janela do Cx OS" 'xdg-mime query default "$(xdg-mime query filetype ~/Downloads/npp/notepad++.exe)" | grep cxos-windows'

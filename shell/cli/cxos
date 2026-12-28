@@ -97,7 +97,8 @@ case "${1:-}" in
         pasta=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME")
         mkdir -p "$pasta"
         arquivo="$pasta/cxos-desempenho-$(date +%Y-%m-%d-%H%M).csv"
-        echo "hora,cpu_pct,ram_usada_mib,ram_total_mib,troca_mib,temperatura_c,interface_mib,compositor_mib,processos,maiores" >"$arquivo"
+        echo "# ligar: $(systemd-analyze 2>/dev/null | head -1)" >"$arquivo"
+        echo "hora,cpu_pct,ram_usada_mib,ram_total_mib,troca_mib,temperatura_c,interface_mib,compositor_mib,processos,maiores" >>"$arquivo"
         fim=$(($(date +%s) + ${3:-60} * 60))
         while [ "$(date +%s)" -lt "$fim" ]; do medir >>"$arquivo"; sleep 29; done ;;
       *) echo "cxos: uso: cxos medir [gravar MINUTOS]" >&2; exit 2 ;;
