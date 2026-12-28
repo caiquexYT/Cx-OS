@@ -622,7 +622,7 @@ Scope {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: 12
+                        radius: Tema.raioJanela
                         color: Tema.cartao
                         border.color: Tema.linha
 

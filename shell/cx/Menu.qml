@@ -168,7 +168,7 @@ LazyLoader {
 
         Rectangle {
             anchors.fill: parent
-            radius: 14
+            radius: 14 * Tema.fator
             color: Tema.vidro
             border.color: Tema.linha
         }

@@ -222,7 +222,7 @@ LazyLoader {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: 6 * Tema.fator
                                 color: Tema.fundoAlto
 
                                 Text {
