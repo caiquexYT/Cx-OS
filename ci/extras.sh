@@ -82,3 +82,6 @@ if tesseract /tmp/entrada-ocr.png stdout 2>/dev/null | grep -q escola; then echo
 else instalou=nao; echo "FALHOU 1.1 telas: a mensagem não apareceu na tela de entrada"; fi
 digitar "$SENHA"; tecla ret 30; foto 42-depois-de-entrar
 confere "1.1 telas: depois da tela de entrada nova, a área de trabalho abre" 'pgrep -f "[c]x.qml"'
+l=$(entrar 's /usr/local/bin/cx-log-shell' || true); echo "$l"
+if grep -qE 'LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0' <<<"$l"; then echo "PASSOU interface: nenhum erro de QML/JS no sistema instalado"
+else instalou=nao; echo "FALHOU interface: erros de QML/JS no registro (ou registro não lido)"; fi

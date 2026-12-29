@@ -8,6 +8,7 @@ mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/usr/local/bin"
 printf '[Service]\nExecStart=\nExecStart=-/usr/bin/agetty --autologin cx --noclear %%I $TERM\n' > "$R/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 echo '[[ $(tty) == /dev/tty1 ]] && exec start-hyprland' > "$R/home/cx/.bash_profile"
 install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
+install -m755 /repo/ci/log-shell.sh "$R/usr/local/bin/cx-log-shell"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
 install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
@@ -65,7 +66,7 @@ end)
 hl.bind("SUPER + CTRL + ALT + E", hl.dsp.exec_cmd("/usr/local/bin/cx-estado"))
 hl.bind("SUPER + CTRL + ALT + A", hl.dsp.exec_cmd("/usr/local/bin/cx-gravado"))
 hl.bind("SUPER + CTRL + ALT + S", hl.dsp.exec_cmd("/usr/local/bin/cx-reabrir"))
-hl.bind("SUPER + CTRL + ALT + I", hl.dsp.exec_cmd("systemctl reboot"))
+hl.bind("SUPER + CTRL + ALT + I", hl.dsp.exec_cmd("sh -c '/usr/local/bin/cx-log-shell >/dev/ttyS0; systemctl reboot'"))
 hl.bind("SUPER + CTRL + ALT + D", hl.dsp.exec_cmd("/usr/local/bin/cx-pendrive"))
 hl.bind("SUPER + CTRL + ALT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-impressora"))
 hl.bind("SUPER + CTRL + ALT + N", hl.dsp.exec_cmd("/usr/local/bin/cx-wifi"))
@@ -838,7 +839,7 @@ atual=$(hyprctl activewindow 2>/dev/null | awk '/^\tclass:/{c=$2} /^\tfloating:/
 if [ -n "$atual" ] && [ "${atual%% *}" != "${ultima%% *}" ]; then echo "janela: $atual"; ultima=$atual; fi
 sleep 2
 done
-echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E "WARN|ERROR|Error" | tail -80
+echo "--- log do shell"; /usr/local/bin/cx-log-shell; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E "WARN|ERROR|Error" | tail -80
 [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
 SH
 cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
