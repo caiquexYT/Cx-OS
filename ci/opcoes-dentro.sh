@@ -20,6 +20,10 @@ d.update((k, json.loads(v)) for k, v in (a.split("=", 1) for a in sys.argv[1:]))
   hyprctl dispatch "hl.dsp.exec_cmd('qs -p $cx -n -d')"; sleep 10 ;;
 reabrir) # reabre a interface; com argumento, VARIAVEL=valor para ela
   shift; qs -p $cx kill; sleep 2; hyprctl dispatch "hl.dsp.exec_cmd('env $* qs -p $cx -n -d')"; sleep 8 ;;
+direita) hyprctl clients -j | python3 -I -c 'import json,sys
+[print("direita=%d" % (w["at"][0] + w["size"][0])) for w in json.load(sys.stdin) if w["title"] == "Ajustes"]' ;;
+escutar) : >/tmp/avisos.txt; setsid -f stdbuf -oL dbus-monitor --session "interface=org.freedesktop.Notifications,member=Notify" >>/tmp/avisos.txt 2>&1 ;;
+ouvidos) echo "avisou=$(grep -c 'para instalar' /tmp/avisos.txt)" ;;
 ler)
   for o in decoration:rounding decoration:shadow:enabled decoration:blur:enabled decoration:active_opacity \
     general:border_size general:col.active_border animations:enabled plugin:hyprbars:bar_height \

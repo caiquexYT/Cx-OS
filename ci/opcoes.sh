@@ -208,3 +208,25 @@ o "restaurar janelas letras"
 
 l=$(rodar 's /usr/local/bin/cx-log-shell'); echo "$l"
 tem "interface: nenhum erro de QML/JS" "$l" 'LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0'
+
+# --- Aviso de atualização (escolha do dono): desligado de fábrica não procura sozinho; ligado, procura, avisa e
+# continua ligado depois de reiniciar o computador.
+tem "aviso de atualização: desligado de fábrica, o computador não procura sozinho" "$(rodar 'ls -d /tmp/checkup-db-* 2>/dev/null || echo nunca-procurou')" 'nunca-procurou'
+# um pacote fingindo ser velho, para haver o que avisar
+rodar "s sh -c 'cd /var/lib/pacman/local && d=\$(echo tzdata-*) && sed -i \"/%VERSION%/{n;s/.*/0-1/}\" \$d/desc && mv \$d tzdata-0-1'"
+o "mudar avisoSegundos=30"; o escutar
+o "ipc ajustes abrir atualizacoes"; sleep 5; foto 49-atualizacoes
+p=$(achar 49-atualizacoes '^Avisar'); x=$(o direita | grep -o 'direita=[0-9]*' | cut -d= -f2)
+if [ -n "$p" ] && [ -n "$x" ]; then usar clicar $((x - 70)) $((${p#* } + 9)); else falhou "aviso de atualização: não achei a chave nos Ajustes"; fi
+foto 49-atualizacoes-ligada
+tem "aviso de atualização: o clique liga e grava a escolha" "$(rodar 'cat ~/.config/cxos/ajustes.json')" '"avisarAtualizacoes": *true'
+esperar_aviso() { local s; for _ in $(seq 30); do sleep 6; s=$(o ouvidos); grep -q 'avisou=[1-9]' <<<"$s" && break; done; echo "$s"; }
+tem "aviso de atualização: ligado, procura sozinho e avisa" "$(esperar_aviso)" 'avisou=[1-9]'
+foto 49-aviso
+rodar 's systemctl reboot'
+sleep 75; digitar "$SENHA"; tecla ret 40
+rodar 'for i in $(seq 90); do pgrep -f "[c]x\.qml" >/dev/null && break; sleep 2; done; true'
+tem "aviso de atualização: depois de reiniciar, continua ligado" "$(rodar 'cat ~/.config/cxos/ajustes.json')" '"avisarAtualizacoes": *true'
+# um dia depois: a hora da última procura volta no tempo e a interface abre de novo
+o escutar; o "gravar ultimaProcura=0"
+tem "aviso de atualização: passado um dia, procura e avisa de novo" "$(esperar_aviso)" 'avisou=[1-9]'

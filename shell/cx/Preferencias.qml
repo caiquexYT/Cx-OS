@@ -50,6 +50,9 @@ Singleton {
     // Economia automática: bateria abaixo do nível escolhido (20% de fábrica) liga o perfil de economia; com
     // pouca bateria ou pouca memória livre, sem vidro e com movimento mais curto.
     property alias economiaNivel: dados.economiaNivel // em %, 0 = nunca
+    // Aviso de atualização: opcional e desligado de fábrica (procurar sozinho mostra o endereço IP aos servidores).
+    property alias avisarAtualizacoes: dados.avisarAtualizacoes
+    property alias ultimaProcura: dados.ultimaProcura // ms desde 1970
     property bool poucaMemoria: false
     readonly property bool economiaBateria: economiaNivel > 0 && UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < economiaNivel / 100
     readonly property bool economia: poucaMemoria || economiaBateria
@@ -621,6 +624,8 @@ Singleton {
             property bool luzNoturna: false
             property int temperaturaNoturna: 4000
             property int suspenderMin: 0
+            property bool avisarAtualizacoes: false
+            property real ultimaProcura: 0
             property int economiaNivel: 20
             property string perfilAntes: ""
             property bool naoPerturbe: false

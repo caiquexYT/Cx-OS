@@ -76,6 +76,13 @@ Pagina {
         }
     }
 
+    Liga {
+        nome: qsTr("Avisar quando houver atualização")
+        detalhe: qsTr("Procura uma vez por dia e avisa. Não instala nada sozinho.")
+        ligado: Preferencias.avisarAtualizacoes
+        onMudou: valor => Preferencias.avisarAtualizacoes = valor
+    }
+
     FileView {
         path: pagina.relatorio
         printErrors: false

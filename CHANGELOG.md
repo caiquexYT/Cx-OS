@@ -4,6 +4,7 @@
 
 **Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel. No instalador, a criptografia do disco passa a vir marcada.
 
+- Ajustes > Atualizações: opção "Avisar quando houver atualização" (desligada de fábrica). Ligada, procura uma vez por dia e só avisa.
 - O instalador mostra uma chave de recuperação do disco criptografado e espera você confirmar que anotou.
 
 - Novo no painel de modelos (Super+C): sons do sistema (vêm desligados; dois conjuntos, um por momento), estilo dos ícones, widgets de calendário, "tocando agora" e porta-retrato, mensagem na tela de bloqueio.

@@ -536,3 +536,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) o agendador do kernel (EEVDF) como está, com as atualizações e a limpeza de pacotes da interface em prioridade baixa; (b) um serviço que segue a janela em uso e troca o peso dos grupos de processos.
 - **Custo:** (a) um ajudante de 2 linhas e a regra do polkit; (b) abrir cada programa num grupo próprio do systemd e um serviço sempre ligado (T-08).
 - **Escolha:** (a), medindo antes: `ci/latencia.py` mede da tecla ao quadro desenhado com um programa gastando cada núcleo. (b) só se a medição, na VM ou num PC, passar de 50 ms.
+
+## D68. Aviso de atualização (escolha do dono, 29/12: "Aviso opcional")
+- **Opções:** (a) opção desligada de fábrica que procura uma vez por dia e avisa; (b) só quando a pessoa clica; (c) aviso diário ligado de fábrica.
+- **Custo:** (a) um temporizador na interface; (b) a pessoa pode não saber de correções de segurança; (c) o computador acessa os servidores sozinho, contra o T-05.
+- **Escolha:** (a). Ligado, roda o mesmo `checkupdates` do botão (sem senha, sem instalar). Programas do Flatpak não entram, como no botão.

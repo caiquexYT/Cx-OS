@@ -53,6 +53,37 @@ Singleton {
         }
     }
 
+    // Aviso opcional: ligado, procura uma vez por dia (checkupdates, sem senha) e só avisa; nunca instala.
+    Timer {
+        interval: 60000 // a rede já subiu depois da entrada; em seguida, olha a cada hora se passou um dia
+        repeat: true
+        running: Preferencias.avisarAtualizacoes
+        onRunningChanged: if (!running) interval = 60000
+        onTriggered: {
+            interval = 3600000;
+            if (Date.now() - Preferencias.ultimaProcura >= 86400000)
+                diaria.running = true;
+        }
+    }
+
+    Process {
+        id: diaria
+
+        command: ["checkupdates", "--nocolor"]
+        stdout: StdioCollector {
+            id: achadas
+        }
+        onExited: codigo => {
+            if (codigo !== 0 && codigo !== 2)
+                return; // sem internet: tenta de novo em uma hora
+            Preferencias.ultimaProcura = Date.now();
+            if (codigo !== 0)
+                return;
+            const n = achadas.text.trim().split("\n").length;
+            Quickshell.execDetached(["notify-send", "-a", "Cx OS", qsTr("Atualizações"), (n === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(n)) + " " + qsTr("Abra Ajustes > Atualizações.")]);
+        }
+    }
+
     // O registro ao vivo, para a página.
     Process {
         id: espiar
