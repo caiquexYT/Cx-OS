@@ -165,7 +165,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | D-33 licenças | P1 | FECHADO EM VM | [LICENCAS.md](../LICENCAS.md) e [a lista de cada pacote](LICENCAS-PACOTES.txt) |
 | D-34 suporte e versões | P1 | FECHADO EM VM | [SUPORTE.md](SUPORTE.md), publicado no ramo cx-os |
 | D-35 pacote de registros | P2 | FECHADO EM VM | o relatório com os erros abre para ler antes de mandar; nada é enviado (27/12) |
-| D-36 lista de custos do projeto | P1 | ABERTO | não publicada |
+| D-36 lista de custos do projeto | P1 | ABERTO | [CUSTOS.md](CUSTOS.md) escrita; falta você dizer de onde vem o dinheiro dos itens "a definir" |
 
 ## Mudar
 | ID | P | Situação | Evidência e nota |
