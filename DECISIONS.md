@@ -579,3 +579,7 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 ## D76. Atualizar por pasta ou rede local (N-17): parado
 - **Contradição:** sem assinatura nos pacotes do próprio Cx OS, aceitar uma pasta da rede deixaria quem escreve nela virar administrador; aceitar só os pacotes assinados do Arch deixa a atualização pela metade (o Cx OS exige a versão exata do Hyprland).
 - **Alternativa proposta:** primeiro assinar os pacotes do Cx OS (a chave é sua; o projeto não guarda chaves). Com isso, a pasta vira um repositório local completo, com conferência de assinatura.
+
+## D77. NPU (N-02, lista de 29/12; verificado em 29/12)
+- **Verificação:** o Arch oficial tem o driver de usuário da NPU da Intel (`intel-npu-driver`, repositório extra); para a da AMD (XDNA) só há o driver do kernel, e a parte de usuário não está nos repositórios oficiais. Nenhum programa do Cx OS usa NPU, e recursos de IA ficam fora da 1.0 (seção 9).
+- **Escolha:** FORA DO ESCOPO da 1.0; nada instalado.

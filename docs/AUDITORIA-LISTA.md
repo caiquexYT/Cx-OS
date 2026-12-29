@@ -21,7 +21,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | ID | P | Situação | Evidência e nota |
 |---|---|---|---|
 | N-01 programa em uso continua rápido | P0 | ABERTO (em teste) | atualização e limpeza de pacotes em prioridade baixa; a VM mede da tecla ao quadro com todos os núcleos ocupados (meta 50 ms, D67) |
-| N-02 GPU e NPU | P1 | PENDENTE DE HARDWARE | Mesa e o driver NVIDIA guiado; aceleração de vídeo só se confere com placa; NPU ainda não verificada |
+| N-02 GPU e NPU | P1 | PENDENTE DE HARDWARE | o vídeo acelerado de Intel e AMD vai instalado (intel-media-driver, Mesa) e só se confere com placa; NPU: FORA DO ESCOPO da 1.0 (D77) |
 | N-03 perfis de energia | P1 | PENDENTE DE HARDWARE | perfis em Ajustes > Energia, padrão balanceado; o consumo só se mede em PC |
 | N-04 pausar programas minimizados | P0 | ABERTO (em teste) | Ajustes > Desempenho, desligado de fábrica (D69); o que se preserva e o que não, em [GUIA.md](GUIA.md); teste de 30 minutos na ISO (modo gelo) |
 | N-05 memória comprimida (zram) | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
