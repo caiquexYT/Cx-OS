@@ -76,7 +76,9 @@ confere "1.1 telas: a tela de entrada guarda a escolha" "grep -x 'mensagem=$m' /
 rodar '(sleep 3; s systemctl restart greetd) >/dev/null 2>&1 & true' # o serial acrescenta "; echo" depois: sem o "true", erro de sintaxe
 sleep 30; rodar 'until pgrep -f "[e]ntrada.qml" >/dev/null; do sleep 2; done'; sleep 10; foto 41-tela-de-entrada-personalizada
 # Olhar para a tela, e não só para o arquivo: a primeira versão gravava certo e a tela não lia.
-if tesseract "$R/41-tela-de-entrada-personalizada.png" stdout 2>/dev/null | grep -q escola; then echo "PASSOU 1.1 telas: a mensagem aparece na tela de entrada"
+# letra clara e pequena: sem separar do fundo, o OCR não lê nada
+convert "$R/41-tela-de-entrada-personalizada.png" -colorspace Gray -resize 200% -level 50%,100% -negate /tmp/entrada-ocr.png
+if tesseract /tmp/entrada-ocr.png stdout 2>/dev/null | grep -q escola; then echo "PASSOU 1.1 telas: a mensagem aparece na tela de entrada"
 else instalou=nao; echo "FALHOU 1.1 telas: a mensagem não apareceu na tela de entrada"; fi
 digitar "$SENHA"; tecla ret 30; foto 42-depois-de-entrar
 confere "1.1 telas: depois da tela de entrada nova, a área de trabalho abre" 'pgrep -f "[c]x.qml"'
