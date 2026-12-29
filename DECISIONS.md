@@ -526,3 +526,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) a própria interface troca o perfil pelo `powerprofilesctl` ao cruzar o nível; (b) um serviço do sistema à parte.
 - **Custo:** (a) umas 30 linhas, só enquanto a interface roda (ela roda sempre na sessão); (b) um serviço a mais no repouso (T-08).
 - **Escolha:** (a). Nível em Ajustes > Energia (10 a 40% ou Nunca; 20% de fábrica). Liga o perfil de economia, tira o vidro e encurta o movimento; na tomada volta o perfil de antes, que fica gravado. Quem escolher Desempenho com a bateria baixa continua nele. Pouca memória livre segue tirando só o vidro e o movimento.
+
+## D66. Criptografia por padrão e chave de recuperação (N-12, lista de 29/12)
+- **Opções para a chave:** (a) passo do instalador que acrescenta uma segunda senha ao disco e a mostra numa janela da própria sessão; (b) `systemd-cryptenroll --recovery-key`; (c) mostrar no primeiro login do sistema instalado.
+- **Custo:** (a) um módulo Python de umas 60 linhas e uma janela; a chave passa por um arquivo que só quem instala lê, apagado em seguida; (b) só funciona em LUKS2, e o instalador usa LUKS1 porque o GRUB não abre o LUKS2 dele; (c) a lista pede a confirmação antes de concluir.
+- **Escolha:** (a). `preCheckEncryption` deixa a criptografia marcada; a chave tem 24 caracteres sem os ambíguos (cerca de 119 bits) e vale em GRUB com teclado dos EUA. No particionamento manual nada vem marcado (é por partição).

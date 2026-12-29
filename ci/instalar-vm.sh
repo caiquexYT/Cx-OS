@@ -56,6 +56,23 @@ digitar() { local i; for ((i = 0; i < ${#1}; i++)); do tecla "${1:i:1}" 0.3; don
 usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 2; }
 foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
 desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
+# onde está uma palavra na tela (centro), lendo a captura como está e em negativo (letra clara em fundo escuro)
+achar() { # captura, padrão
+  local f
+  for f in "-colorspace Gray" "-colorspace Gray -negate"; do
+    # shellcheck disable=SC2086
+    convert "$R/$1.png" $f /tmp/achar.png
+    tesseract /tmp/achar.png - tsv 2>/dev/null | awk -F'\t' -v p="$2" '$12 ~ p {print int($7 + $9 / 2), int($8 + $10 / 2); exit}' | grep . && return 0
+  done
+  return 0
+}
+clicar_em() { # captura, padrão, nome do que se procura
+  local p
+  foto "$1"; p=$(achar "$1" "$2")
+  if [ -z "$p" ]; then instalou=nao; echo "ERRO não achei na tela: $3"; return 0; fi
+  # shellcheck disable=SC2086
+  usar clicar $p; sleep 2
+}
 
 # O instalador recusa senha de dicionário (libpwquality); só minúsculas e números, que o sendkey entende.
 SENHA=kx7qv2mn9p
@@ -122,10 +139,16 @@ elif [[ $MODO == lado* ]]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
   usar clicar 208 156; sleep 8;      foto 06-lado
   usar clicar 1074 852; sleep 8;     foto 06-lado-particao
+  clicar_em 06-cripto 'riptograf' "a caixa de criptografia"; foto 06-desmarcado
 else
   usar clicar 208 156; sleep 3;      foto 06-apagar
-  if [ "$MODO" = cifrado ]; then # "Criptografar sistema" e a frase, duas vezes
-    usar clicar 208 820; sleep 2; tecla tab 1; digitar "$FRASE"; tecla tab 1; digitar "$FRASE"; sleep 2; foto 06b-cifrado
+  # N-12: a criptografia vem marcada. Só o modo "cifrado" a mantém; os outros desmarcam, como quem não quer.
+  if [ "$MODO" = cifrado ]; then # a frase, duas vezes
+    # desmarcar e marcar de novo deixa o foco na caixa: o Tab seguinte vai para a senha
+    clicar_em 06-cripto 'riptograf' "a caixa de criptografia"; clicar_em 06-cripto-de-novo 'riptograf' "a caixa de criptografia"
+    tecla tab 1; digitar "$FRASE"; tecla tab 1; digitar "$FRASE"; sleep 2; foto 06b-cifrado
+  else
+    clicar_em 06-cripto 'riptograf' "a caixa de criptografia"; foto 06-desmarcado
   fi
 fi
 proximo 8;                          foto 07-usuarios
@@ -137,7 +160,19 @@ legenda "Para apagar, é preciso digitar o nome do disco"
 proximo 4;                          foto 10-confirmar
 digitar vda; tecla ret 20;          foto 11-instalando
 fator 12; legenda "Instalando (acelerado)"
-sleep 420;                          foto 12-fim
+CHAVE=
+if [ "$MODO" = cifrado ]; then
+  # No fim o instalador mostra a chave de recuperação e espera o "Anotei".
+  for _ in $(seq 60); do sleep 12; foto 12-chave; [ -z "$(achar 12-chave 'Anotei')" ] || break; done
+  CHAVE=$(convert "$R/12-chave.png" -colorspace Gray -resize 200% /tmp/chave.png && { tesseract /tmp/chave.png - -c tessedit_char_whitelist=abcdefghjkmnpqrstuvwxyz23456789- 2>/dev/null
+    convert /tmp/chave.png -negate /tmp/chave2.png; tesseract /tmp/chave2.png - -c tessedit_char_whitelist=abcdefghjkmnpqrstuvwxyz23456789- 2>/dev/null; } | grep -oE '([a-z2-9]{4}-){5}[a-z2-9]{4}' | head -1 || true)
+  [ -n "$CHAVE" ] && echo "PASSOU N-12: a chave de recuperação aparece antes de terminar" || { instalou=nao; echo "ERRO N-12: a chave de recuperação não apareceu"; }
+  clicar_em 12-anotei 'Anotei' "a caixa Anotei"; clicar_em 12-continuar '^Continuar$' "o botão Continuar"
+  sleep 40
+else
+  sleep 420
+fi
+foto 12-fim
 desligar
 DISCO2=
 # Sem isto o job passa mesmo quando a instalação para no meio do assistente.
@@ -148,6 +183,17 @@ if [ "$MODO" = manual ]; then
   if [ "$tipos" = "vfat ext4 " ]; then echo "OK   instalação manual: EFI e raiz em ext4"; else echo "ERRO partições da instalação manual: $tipos"; instalou=nao; fi
 fi
 if grep -aq "Installation failed" "$R/instalacao.log"; then instalou=nao; echo "ERRO o instalador parou com erro"; fi
+# N-12: desmarcada, nada fica criptografado; no modo cifrado, a chave anotada abre o disco como a senha.
+if [ "${instalou:-sim}" = sim ] && [ "$MODO" != manual ]; then
+  sudo modprobe nbd max_part=8; sudo qemu-nbd -f "$FORMATO" -c /dev/nbd0 "$DISCO"; sleep 2
+  r=$(sudo blkid -t TYPE=crypto_LUKS -o device /dev/nbd0p* | head -1 || true)
+  if [ "$MODO" != cifrado ]; then
+    if [ -z "$r" ]; then echo "PASSOU N-12: desmarcada, a instalação fica sem criptografia"; else instalou=nao; echo "ERRO N-12: instalou criptografado mesmo desmarcado"; fi
+  elif [ -n "$r" ] && printf %s "$CHAVE" | sudo cryptsetup open --test-passphrase --key-file=- "$r"; then
+    echo "PASSOU N-12: a chave de recuperação abre o disco"
+  else instalou=nao; echo "ERRO N-12: a chave de recuperação não abre o disco (lida: ${CHAVE:-nada})"; fi
+  sudo qemu-nbd -d /dev/nbd0 >/dev/null; sleep 2
+fi
 if [[ $MODO == lado* ]]; then bash "$AQUI/windows-falso.sh" conferir "$DISCO" || instalou=nao; fi
 
 # A raiz do Cx OS instalado montada em /mnt (btrfs com subvolume @, ou ext4 na instalação manual).

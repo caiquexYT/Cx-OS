@@ -17,6 +17,7 @@ Scope {
     required property var ajustes
     required property var boasVindas
     required property var compatibilidade
+    required property var recuperacao
     required property var programaWindows
     required property var rapidas
     required property var central
@@ -244,6 +245,14 @@ Scope {
         }
 
         target: "windows"
+    }
+
+    IpcHandler {
+        function mostrar(arquivo: string): void {
+            root.recuperacao.mostrar(arquivo);
+        }
+
+        target: "recuperacao"
     }
 
     GlobalShortcut {

@@ -121,6 +121,16 @@ LazyLoader {
                     }
                 }
 
+                // N-12: a criptografia vem marcada no instalador; aqui se explica o que desmarcar muda.
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    wrapMode: Text.Wrap
+                    text: qsTr("No instalador, a criptografia do disco vem marcada: sem a senha, ninguém lê seus arquivos, mesmo tirando o disco do computador. Se desmarcar, ele liga sem pedir a senha do disco.")
+                    color: Tema.textoFraco
+                    font: Tema.fonte
+                }
+
                 Item {
                     Layout.fillHeight: true
                 }

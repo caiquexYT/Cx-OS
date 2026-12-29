@@ -13,6 +13,8 @@ Sem terminal: tudo se faz pelas telas. Para experimentar pelo pendrive antes de 
 ## Instalar
 No pendrive dá para usar o Cx OS sem instalar. O botão **Instalar**, na faixa do topo, mostra primeiro o que vai funcionar neste computador. O instalador pergunta idioma, teclado, disco (apagar tudo, ao lado do Windows ou manual), nome e senha, e só mexe no disco depois que você digita o nome dele.
 
+**Disco criptografado.** A opção vem marcada: sem a senha do disco, ninguém lê seus arquivos. No fim da instalação aparece uma **chave de recuperação** (seis grupos de letras e números). Anote num papel e guarde fora do computador: se você esquecer a senha, digite a chave, com os hífens, quando o computador pedir a senha do disco. Ela não é enviada nem guardada em lugar nenhum; sem a senha e sem a chave, os arquivos não voltam. No particionamento manual a criptografia se marca em cada partição. Quem desmarcar liga sem senha do disco.
+
 ## Primeiros passos
 - **Menu Cx** (botão do símbolo ou tecla do Windows): abre apps e acha arquivos, ajustes e contas.
 - **Modelos visuais** (Super+C): clique num modelo para usar. O "+" cria o seu; os três pontos dele editam, clonam, renomeiam, exportam e excluem. No editor você muda cores, fundo, widgets, tela de bloqueio, barra, janelas e letras, vendo na hora.
