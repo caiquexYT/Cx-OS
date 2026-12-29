@@ -158,7 +158,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | D-26 ICP-Brasil | P1 | FECHADO EM VM | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): certificado A1 de teste entra num site que o exige e assina PDF (contêiner Arch, 27/12); A3 fora da 1.0; certificado real é no seu PC |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
 | D-28 Orca | P1 | FECHADO EM VM | relatório em [ACESSIBILIDADE.md](ACESSIBILIDADE.md): o Orca emite fala e recebe nomes da interface, GTK e Qt; o conteúdo falado não foi conferido (27/12) |
-| D-29 ampliar, alto contraste, menos movimento e transparência | P1 | ABERTO | há ampliador, alto contraste e menos movimento e transparência; falta provar que os programas recebem pelo portal |
+| D-29 ampliar, alto contraste, menos movimento e transparência | P1 | ABERTO (em teste) | alto contraste e menos movimento chegam aos programas pelo portal; transparência vem desligada (material sólido); não há chave de portal para transparência |
 | D-30 OCR para leitor de tela | P2 | FECHADO EM VM | com o leitor ligado, Super+Alt+O lê por imagem um app Electron e um PDF digitalizado; desligado por padrão (27/12) |
 | D-31 pesquisa de hardware | P1 | FORA DO ESCOPO | o relatório fica só no computador, por decisão sua (27/12) |
 | D-32 privacidade e LGPD | P1 | ABERTO | [PRIVACY.md](../PRIVACY.md) feito; revisão de advogado é sua |

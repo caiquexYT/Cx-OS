@@ -43,6 +43,9 @@ ler)
   done
   for k in color-scheme accent-color icon-theme font-name text-scaling-factor cursor-size; do echo "$k = $(gs interface $k)"; done
   echo "high-contrast = $(gs a11y.interface high-contrast)"
+  portal() { gdbus call --session -d org.freedesktop.portal.Desktop -o /org/freedesktop/portal/desktop -m org.freedesktop.portal.Settings.ReadOne "$@" 2>&1; }
+  echo "portal-contraste = $(portal org.freedesktop.appearance contrast)"
+  echo "portal-animacoes = $(portal org.gnome.desktop.interface enable-animations)"
   echo "reservado = $(hyprctl monitors -j | python3 -c 'import json,sys; print(*json.load(sys.stdin)[0]["reserved"])')"
   p=$(pgrep -f '[c]x\.qml' | head -1)
   echo "XCURSOR_SIZE = $(tr '\0' '\n' <"/proc/$p/environ" | sed -n 's/^XCURSOR_SIZE=//p')"

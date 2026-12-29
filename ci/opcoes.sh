@@ -54,6 +54,8 @@ conferir_sistema() { # quando
   tem "$1: fonte nos apps" "$s" '^font-name = Noto Serif 11'
   tem "$1: texto maior" "$s" '^text-scaling-factor = 1\.25'
   tem "$1: alto contraste" "$s" '^high-contrast = true'
+  tem "$1: os programas recebem o alto contraste pelo portal" "$s" '^portal-contraste = .*uint32 1'
+  tem "$1: os programas recebem menos movimento pelo portal" "$s" '^portal-animacoes = \(<false>,\)'
   tem "$1: ponteiro grande" "$s" '^cursor-size = 48'
   tem "$1: barra em cima e alta" "$s" '^reservado = 0 [5-9][0-9] 0 0'
 }

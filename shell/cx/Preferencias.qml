@@ -430,6 +430,8 @@ Singleton {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", `${cursorTamanho}`]);
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.a11y.interface", "high-contrast", `${altoContraste}`]);
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "font-name", `${fonte} 11`]);
+        // Menos movimento também nos programas, que leem isto pelo portal (D-29).
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "enable-animations", `${movimentoAtivo === "normal"}`]);
         Quickshell.execDetached(["hyprctl", "setcursor", "Adwaita", `${cursorTamanho}`]);
     }
 
@@ -482,7 +484,10 @@ Singleton {
 
     property bool pronto: false
     onEscuroChanged: if (pronto) aplicarTema()
-    onMovimentoAtivoChanged: if (pronto) aplicarHyprland()
+    onMovimentoAtivoChanged: if (pronto) {
+        aplicarHyprland();
+        aplicarAcessibilidade();
+    }
     onMaterialAtivoChanged: if (pronto) aplicarHyprland()
     onCantosChanged: if (pronto) aplicarHyprland()
     onSombrasChanged: if (pronto) aplicarHyprland()

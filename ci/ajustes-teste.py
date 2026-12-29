@@ -56,7 +56,7 @@ QtObject {
             ["fonte", "Noto Serif", ["font-name Noto Serif 11", 'cx_fonte = "Noto Serif"'], ["font-name Inter 11", 'cx_fonte = "Inter"']],
             ["temaIcones", "Adwaita", ["icon-theme Adwaita", 'cx_icones = "Adwaita"'], ["icon-theme Papirus", 'cx_icones = "Papirus"']],
             ["material", "vidro", ["cx_opaco = false"], ["cx_opaco = true"]],
-            ["movimento", "nenhum", ['cx_movimento = "nenhum"'], ['cx_movimento = "normal"']],
+            ["movimento", "nenhum", ['cx_movimento = "nenhum"', "enable-animations false"], ['cx_movimento = "normal"', "enable-animations true"]],
             ["cantos", "quadrado", ['cx_cantos = "quadrado"'], ['cx_cantos = "padrao"']],
             ["sombras", true, ["cx_sombras = true"], ["cx_sombras = false"]],
             ["opacidadeJanelas", 0.8, ["cx_opacidade = 0.8"], ["cx_opacidade = 1"]],
