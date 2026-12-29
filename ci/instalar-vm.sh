@@ -401,7 +401,8 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     's pacman -S --noconfirm linux cups' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }
   esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 22-area-depois-de-atualizar
   # shellcheck disable=SC2016 # o $(id -u) roda dentro da VM
-  if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' \
+  # N-15: depois de atualizar, a partida é uma partida comum (nada é aplicado durante ela).
+  if serial 'uname -r' 'findmnt -no FSTYPE / | grep -x btrfs' 'systemd-analyze' \
     'XDG_RUNTIME_DIR=/run/user/$(id -u) hyprctl -i 0 plugin list | grep -i hyprbars'; then
     echo "ATUALIZADO: ligou com a barra de título"; else instalou=nao; echo "ERRO depois de atualizar"; fi
   # A-14: a impressão continua ligada depois de atualizar o CUPS e reiniciar.

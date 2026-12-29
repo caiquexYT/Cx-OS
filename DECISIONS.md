@@ -552,3 +552,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) `/usr` montado somente leitura por cima de si mesmo, aberto só pelo pacman; (b) raiz inteira somente leitura com `overlayfs` (mudanças somem ao reiniciar); (c) imagem imutável própria.
 - **Custo:** (a) um serviço e um porteiro do pacman; um `sudo /usr/bin/pacman` direto falha; (b) quebra atualização e configurações; (c) deixar de usar os pacotes oficiais.
 - **Escolha:** (a). Protege de escrita acidental e de programas sem administrador; quem é administrador pode reabrir (`cxos.usr=rw` no kernel ou remontando). Não é proteção contra invasor com senha.
+
+## D71. Atualização em segundo plano e volta (N-15, lista de 29/12; premissa verificada)
+- **Verificação:** o Arch não tem partições A/B; o caminho realista é cópia (snapshot) antes e volta pela cópia.
+- **Como fica:** a atualização roda com a pessoa usando o computador (fechar os Ajustes não corta), em prioridade baixa; o `snap-pac` copia o sistema antes; reiniciar é uma partida comum, sem instalar nada nela; a volta é pelo menu de inicialização (A-22, testada na ISO).
+- **Diferença para o A/B:** os arquivos mudam no sistema em uso, e não num segundo sistema. Um programa aberto durante a atualização pode precisar ser reaberto, e um corte de energia no meio exige voltar pela cópia.
