@@ -557,3 +557,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Verificação:** o Arch não tem partições A/B; o caminho realista é cópia (snapshot) antes e volta pela cópia.
 - **Como fica:** a atualização roda com a pessoa usando o computador (fechar os Ajustes não corta), em prioridade baixa; o `snap-pac` copia o sistema antes; reiniciar é uma partida comum, sem instalar nada nela; a volta é pelo menu de inicialização (A-22, testada na ISO).
 - **Diferença para o A/B:** os arquivos mudam no sistema em uso, e não num segundo sistema. Um programa aberto durante a atualização pode precisar ser reaberto, e um corte de energia no meio exige voltar pela cópia.
+
+## D72. Integridade dos arquivos e do disco (N-14, lista de 29/12)
+- **Opções:** (a) botão em Ajustes > Armazenamento: `pacman -Qkk` em `/usr` e `btrfs scrub`; (b) conferência automática periódica; (c) dm-verity (imagem imutável).
+- **Custo:** (a) pede a senha e demora alguns minutos; (b) trabalho de disco sem ninguém pedir (M-02); (c) deixa de usar os pacotes oficiais.
+- **Escolha:** (a). Com o `/usr` somente leitura (D70), mudança nele fora de uma instalação é defeito de disco ou ato de administrador.

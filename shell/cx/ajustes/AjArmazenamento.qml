@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.cx
 
 Pagina {
@@ -95,6 +96,37 @@ Pagina {
                 pergunta: qsTr("Apagar para sempre o que está na Lixeira?")
                 onConfirmado: limpar.rodar(["gio", "trash", "--empty"])
             }
+        }
+    }
+
+    // N-14: conferir pede a senha, porque lê arquivos de todos.
+    Process {
+        id: conferir
+
+        property string relato
+        property bool problema: false
+
+        command: ["pkexec", "/usr/lib/cxos/verificar"]
+        stdout: StdioCollector {
+            id: achados
+        }
+        onExited: codigo => {
+            problema = codigo === 1;
+            relato = codigo === 0 ? qsTr("Os arquivos do sistema estão como foram instalados e o disco não tem erros.") : codigo === 126 || codigo === 127 ? qsTr("Cancelado.") : codigo !== 1 ? qsTr("Não deu para conferir.") : qsTr("Há problemas. Atualize o sistema ou volte para uma cópia:") + "\n" + achados.text.trim().split("\n").slice(0, 6).join("\n");
+            if (problema)
+                Quickshell.execDetached(["notify-send", "-a", "Cx OS", "-u", "critical", qsTr("Arquivos do sistema com problema"), qsTr("Veja em Ajustes > Armazenamento.")]);
+        }
+    }
+
+    Linha {
+        nome: qsTr("Arquivos do sistema")
+        detalhe: conferir.running ? qsTr("Conferindo… pode demorar alguns minutos.") : conferir.relato || qsTr("Compara o que está instalado com o que veio nos pacotes e examina o disco.")
+        alerta: conferir.problema
+
+        Acao {
+            text: qsTr("Conferir")
+            enabled: !conferir.running
+            onClicked: conferir.running = true
         }
     }
 

@@ -363,6 +363,11 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   legenda "Teste da volta: uma atualização que quebra o sistema (há uma cópia de antes)"; fator 4
   if serial 'findmnt -no OPTIONS /usr | grep -qw ro' '! s touch /usr/cx-escrita' '! s sh -c "echo x >>/usr/bin/ls"'; then
     echo "PASSOU N-11: escrever em /usr é recusado, até para o administrador"; else instalou=nao; echo "ERRO N-11: /usr aceitou escrita"; fi
+  # N-14: um arquivo do sistema corrompido sem mudar tamanho nem data é achado; o sistema inteiro, antes, não.
+  l=/usr/share/licenses/cxos-desktop/LICENSE
+  if serial 's /usr/lib/cxos/verificar' 's mount -o remount,bind,rw /usr' "s sh -c 'cp -p $l /root/licenca && printf X | dd of=$l bs=1 conv=notrunc status=none && touch -r /root/licenca $l'" \
+    's /usr/lib/cxos/verificar >/tmp/v; test $? = 1 && cat /tmp/v && grep -q cxos-desktop /tmp/v' "s cp -p /root/licenca $l" 's mount -o remount,bind,ro /usr'; then
+    echo "PASSOU N-14: arquivo corrompido é achado e o sistema inteiro não acusa nada"; else instalou=nao; echo "ERRO N-14"; fi
   serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's mount -o ro /dev/vdb /mnt' \
     's pacman -U --noconfirm /mnt/cx-quebra-*.pkg.tar.zst' 's stat -c %s /boot/initramfs-linux.img' \
     'snapper -c root list' 'sleep 40; s grep -c "@snapshots" /boot/grub/grub-btrfs.cfg' \

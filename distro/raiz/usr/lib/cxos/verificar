@@ -1,0 +1,12 @@
+#!/bin/sh
+# N-14: compara os arquivos de /usr com o que veio em cada pacote e examina o disco (btrfs scrub). Só lê.
+# Uma linha por problema; código 1 quando achou.
+export LC_ALL=C
+achados=$(
+  /usr/bin/pacman -Qkk 2>&1 |
+    sed -n 's/^warning: \([^:]*\): \(\/usr\/.*\) ([^()]*\(checksum mismatch\|Size mismatch\|No such file or directory\))$/arquivo \2 (pacote \1)/p' | sort -u
+  if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
+    btrfs scrub start -B / 2>&1 | grep -q 'no errors found' || echo "disco: o exame encontrou erros"
+  fi
+)
+[ -z "$achados" ] || { printf '%s\n' "$achados"; exit 1; }
