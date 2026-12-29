@@ -23,7 +23,15 @@ ShellRoot {
     FileView {
         path: "/var/lib/cxos/entrada"
         printErrors: false
-        onLoaded: root.escolhas = Object.fromEntries(text().split("\n").filter(l => l.includes("=")).map(l => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]))
+        onLoaded: { // o JavaScript do Qt não tem Object.fromEntries
+            const e = {};
+            for (const l of text().split("\n")) {
+                const i = l.indexOf("=");
+                if (i > 0)
+                    e[l.slice(0, i)] = l.slice(i + 1);
+            }
+            root.escolhas = e;
+        }
     }
 
     function entrar() {

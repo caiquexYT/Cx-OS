@@ -707,6 +707,10 @@ case $n in
   echo "POS: $(tesseract /tmp/tela2.png - -l por tsv 2>/dev/null | awk -F'\t' '$12=="Usar"{printf "%d %d", ($7+$9/2)/2, ($8+$10/2)/2; exit}')" ;;
 14) sleep 3; echo "ENTRADA: $(tr '\n' ' ' </var/lib/cxos/entrada)foto=$(stat -c %s /var/lib/cxos/entrada-fundo 2>/dev/null || echo 0)" ;;
 15) q somConjunto '"nenhum"'; q papel '""'; q bloqueioMensagem '""'; painel modelos abrir; sleep 2; echo "FIM11: ok" ;;
+16) f=~/.local/share/recently-used.xbel; mkdir -p "${f%/*}"; a=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  printf '<?xml version="1.0" encoding="UTF-8"?>\n<xbel version="1.0">\n<bookmark href="file:///home/cx/Relatorio%%20da%%20escola.txt" added="%s" modified="%s" visited="%s">\n</bookmark>\n</xbel>\n' "$a" "$a" "$a" >"$f"; echo "XBEL: pronto" ;;
+17) grim -t png /tmp/tela.png; ffmpeg -loglevel error -y -i /tmp/tela.png -vf scale=iw*2:-2 /tmp/tela2.png
+  echo "RECENTES: $(tesseract /tmp/tela2.png - -l por 2>/dev/null | grep -c 'da escola')" ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-v11"

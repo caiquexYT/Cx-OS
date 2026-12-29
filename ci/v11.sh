@@ -38,3 +38,8 @@ passo1; esperar_linha ENTRADA: 30
 confere "1.1 telas: o botão manda as escolhas para a tela de entrada, com a senha" "$(linha ENTRADA)" 'fundo=foto .*mensagem=Achou este computador\? Ligue para a escola\. foto=[1-9]'
 foto 211-tela-de-entrada-gravada; tecla esc 2; tecla esc 2
 passo1; esperar_linha FIM11: 30; tecla esc 2
+# Da 1.0: os recentes do menu nunca apareciam (matchAll não existe no JavaScript do Qt).
+passo1; esperar_linha XBEL: 30; tecla meta_l 5; foto 212-menu-recentes
+passo1; esperar_linha RECENTES: 30
+confere "menu Iniciar: o arquivo aberto há pouco aparece em Recentes" "$(linha RECENTES)" 'RECENTES: [1-9]'
+tecla esc 2

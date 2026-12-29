@@ -117,7 +117,9 @@ LazyLoader {
         // Os recentes que os apps GTK gravam (padrão freedesktop).
         function lerRecentes(xbel) {
             const itens = [];
-            for (const m of xbel.matchAll(/<bookmark href="file:\/\/([^"]+)"[^>]*?modified="([^"]+)"[\s\S]*?<\/bookmark>/g)) {
+            const re = /<bookmark href="file:\/\/([^"]+)"[^>]*?modified="([^"]+)"[\s\S]*?<\/bookmark>/g;
+            let m; // o JavaScript do Qt não tem matchAll
+            while ((m = re.exec(xbel)) !== null) {
                 const tipo = m[0].match(/mime-type type="([^"]+)"/)?.[1] ?? "text/plain";
                 let caminho = m[1].replace(/&amp;/g, "&").replace(/&apos;/g, "'");
                 try {
