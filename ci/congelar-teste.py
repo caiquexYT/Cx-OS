@@ -19,6 +19,7 @@ fora, a_vista = c.minimizados([janela(10, c.GUARDADAS, "Foo"), janela(20, c.GUAR
 assert fora == {10: "foo"} and a_vista == {20, 30}, (fora, a_vista)  # quem tem uma janela à vista não pausa
 filhos = {10: [11, 30], 11: [12], 30: [31]}
 assert sorted(c.arvore(10, a_vista, filhos)) == [10, 11, 12]  # o que ele abriu e está à vista fica de fora
+assert c.arvore(10, a_vista | {11}, filhos) == [10]  # o que tem janela própria, mesmo minimizada, cuida de si
 feitos = []
 m = c.Congelador()
 m.devolver = lambda raiz, motivo: feitos.append(raiz) or m.pausados.pop(raiz)

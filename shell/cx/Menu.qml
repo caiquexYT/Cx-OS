@@ -545,7 +545,10 @@ LazyLoader {
                 Botao {
                     simbolo: "logout"
                     rotulo: qsTr("Sair")
-                    onClicado: Hyprland.dispatch("hl.dsp.exit()")
+                    onClicado: {
+                        Janelas.acordar(); // programa pausado (N-04) não se fecha
+                        Hyprland.dispatch("hl.dsp.exit()");
+                    }
                 }
 
                 Botao {
@@ -553,19 +556,28 @@ LazyLoader {
                     simbolo: "desktop_windows"
                     rotulo: qsTr("Windows")
                     Accessible.name: qsTr("Reiniciar no Windows")
-                    onClicado: Preferencias.reiniciarNoWindows()
+                    onClicado: {
+                        Janelas.acordar();
+                        Preferencias.reiniciarNoWindows();
+                    }
                 }
 
                 Botao {
                     simbolo: "restart_alt"
                     rotulo: qsTr("Reiniciar")
-                    onClicado: Quickshell.execDetached(["systemctl", "reboot"])
+                    onClicado: {
+                        Janelas.acordar();
+                        Quickshell.execDetached(["systemctl", "reboot"]);
+                    }
                 }
 
                 Botao {
                     simbolo: "power_settings_new"
                     rotulo: qsTr("Desligar")
-                    onClicado: Quickshell.execDetached(["systemctl", "poweroff"])
+                    onClicado: {
+                        Janelas.acordar();
+                        Quickshell.execDetached(["systemctl", "poweroff"]);
+                    }
                 }
             }
         }

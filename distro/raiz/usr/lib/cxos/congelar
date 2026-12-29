@@ -58,12 +58,12 @@ def filhos_de():
     return pais
 
 
-def arvore(raiz, a_vista, filhos):
-    """O programa e tudo o que ele abriu, menos o que tem janela própria à vista (e o que saiu dela)."""
+def arvore(raiz, com_janela, filhos):
+    """O programa e o que ele abriu; o que tem janela própria cuida de si (e o que saiu dele também)."""
     pids, fila = [], [raiz]
     while fila:
         p = fila.pop()
-        if p != raiz and p in a_vista:
+        if p != raiz and p in com_janela:
             continue
         pids.append(p)
         fila += filhos.get(p, [])
@@ -180,7 +180,7 @@ class Congelador:
         for raiz, classe in fora.items():
             if raiz in self.pausados or classe in TERMINAIS:
                 continue
-            pids = arvore(raiz, a_vista, filhos)
+            pids = arvore(raiz, a_vista | set(fora), filhos)
             usado = gasto(pids)
             quando, antes = self.desde.get(raiz, (agora, usado))
             if usado - antes > OCUPADO or som & set(pids) or self.dono_copia in pids:
