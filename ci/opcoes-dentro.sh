@@ -12,6 +12,12 @@ restaurar) shift; for p in "$@"; do ipc aparencia restaurar "$p"; sleep 1; done 
 ipc) shift; ipc "$@" ;;
 avisar) notify-send -a Teste "um aviso" ;;
 avisos) echo "avisos=$(hyprctl layers | grep -c cxos-avisos)" ;;
+gravar) # escolhas sem comando próprio: com a interface fechada, grava no arquivo dela e reabre
+  shift; qs -p $cx kill; sleep 2
+  python3 -I -c 'import json,os,sys
+p = os.path.expanduser("~/.config/cxos/ajustes.json"); d = json.load(open(p))
+d.update((k, json.loads(v)) for k, v in (a.split("=", 1) for a in sys.argv[1:])); json.dump(d, open(p, "w"))' "$@"
+  hyprctl dispatch "hl.dsp.exec_cmd('qs -p $cx -n -d')"; sleep 10 ;;
 reabrir) # reabre a interface; com argumento, VARIAVEL=valor para ela
   shift; qs -p $cx kill; sleep 2; hyprctl dispatch "hl.dsp.exec_cmd('env $* qs -p $cx -n -d')"; sleep 8 ;;
 ler)

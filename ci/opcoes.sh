@@ -150,6 +150,41 @@ o "mudar animarFundo=false"; sleep 3; foto 47-parado-a; sleep 4; foto 47-parado-
 igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600
 o "mudar animarFundo=true"; o reabrir
 
+# --- Escolhas dos Ajustes sem comando: captura, gravação, luz noturna e Não perturbe.
+o "gravar capFormato='\"jpg\"' capPasta='\"/home/cx/cxfotos\"' capCopiar=false capAtraso=0" \
+  "gravFps=60 gravAltura=720 gravFormato='\"mkv\"' gravSistema=false gravMic=false gravPasta='\"/home/cx/cxvideos\"'" \
+  "luzNoturna=true temperaturaNoturna=3500 naoPerturbe=true"
+tem "luz noturna: ligada na temperatura escolhida depois de reabrir" "$(rodar 'pgrep -a hyprsunset')" 'hyprsunset --temperature 3500'
+o avisar; sleep 2; tem "Não perturbe: o aviso não aparece" "$(o avisos)" 'avisos=0'
+rodar 'wl-copy --clear; true'
+tecla meta_l-print 6
+tem "captura: formato e pasta escolhidos" "$(rodar 'ls ~/cxfotos; echo; wl-paste --list-types 2>&1')" '\.jpg$'
+tem "captura: sem copiar, quando desligado" "$(rodar 'wl-paste --list-types 2>&1')" '^image/' nao
+o "ipc captura rapida"; sleep 7; o "ipc captura rapida"; sleep 6
+s=$(rodar 'f=$(ls -t ~/cxvideos/* | head -1); echo "$f"; ffprobe -v error -show_entries stream=codec_type,codec_name,height,r_frame_rate -of compact "$f"')
+echo "$s"
+tem "gravação: MKV na pasta escolhida" "$s" '/cxvideos/.*\.mkv'
+tem "gravação: 720p a 60 quadros" "$(grep -a video <<<"$s")" 'height=720.*r_frame_rate=60/1'
+tem "gravação: sem som, com o som desligado" "$s" 'codec_type=audio' nao
+o "gravar capSalvar=false capCopiar=true capAtraso=3"
+rodar 'wl-copy --clear; true'; antes=$(rodar 'ls ~/cxfotos | wc -l' | grep -x '[0-9][0-9]*')
+tecla meta_l-e 8; tecla alt-print 6; tecla alt-f4 3
+tem "captura: sem salvar, quando desligado" "$(rodar 'ls ~/cxfotos | wc -l')" "^$antes\$"
+tem "captura: e a imagem vai para a área de transferência" "$(rodar 'wl-paste --list-types 2>&1')" '^image/png'
+o "ipc captura abrir foto"; a=$(rodar 'hyprctl layers | grep -c cxos-selecao'); sleep 5; b=$(rodar 'hyprctl layers | grep -c cxos-selecao')
+tem "captura: o atraso de 3 segundos segura a tela de escolha" "$a" '^0$'
+tem "captura: e depois ela abre" "$b" '^[1-9]'
+tecla esc 3
+# Sozinho, sem ninguém mexer: bloquear em 1 minuto e apagar a tela em 2.
+o "gravar bloquearMin=1 telaMin=2 capSalvar=true capAtraso=0 naoPerturbe=false luzNoturna=false"
+tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$(rodar 'grep timeout ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"')" 'timeout=60;timeout=120;'
+sleep 75
+tem "energia: bloqueia sozinho no tempo escolhido" "$(o 'ipc lock travado')" '^true'
+sleep 70
+tem "energia: apaga a tela no tempo escolhido" "$(rodar 'hyprctl monitors -j | grep dpmsStatus')" 'false'
+tecla shift 3; digitar "$SENHA"; tecla ret 8
+o "gravar bloquearMin=10 telaMin=15"
+
 # --- Pelos botões do Super+C (o comando reaplica tudo e esconderia um botão que não aplica).
 acha() { # captura, padrão: centro vertical da primeira palavra do painel, abaixo das abas
   recorte "$1" 660x1080+1260+0 /tmp/p.png
