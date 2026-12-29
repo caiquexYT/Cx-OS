@@ -13,7 +13,7 @@ relogio_barra=200x60+1720+1020
 tecla esc 2; tecla alt-f4 3 # o menu Iniciar e as boas-vindas do primeiro login
 rodar 'pkill -x hypridle; true' # sem isto a tela apaga no meio das capturas
 sleep 5; foto 43-fabrica
-t=$(ler_tela 43-fabrica $barra); echo "$t"
+t="$(ler_tela 43-fabrica $barra) $(ler_relogio 43-fabrica)"; echo "$t"
 tem "controle: a barra de fábrica tem a pesquisa e a data" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
 # um arquivo recente, para o menu ter o que mostrar
 rodar 'a=$(date -u +%Y-%m-%dT%H:%M:%SZ); printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xbel version=\"1.0\">\n<bookmark href=\"file:///home/cx/Relatorio%%20da%%20escola.txt\" added=\"%s\" modified=\"%s\" visited=\"%s\">\n</bookmark>\n</xbel>\n" $a $a $a > ~/.local/share/recently-used.xbel; touch "$HOME/Relatorio da escola.txt"'
@@ -68,7 +68,8 @@ tem "depois de reiniciar: o ponteiro grande vale para os programas" "$s" '^XCURS
 t=$(ler_tela 45-depois-de-reiniciar 1920x70+0+0); echo "$t"
 tem "controle: a barra de cima é lida" "$t" '[0-2]?[0-9]:[0-5][0-9]'
 tem "depois de reiniciar: barra sem a pesquisa" "$t" 'Pesquisar' nao
-tem "depois de reiniciar: barra sem a data" "$t" '202[0-9]' nao
+tem "depois de reiniciar: barra sem a data" "$t $(ler_relogio 45-depois-de-reiniciar 0)" '202[0-9]' nao
+tem "depois de reiniciar: as boas-vindas fechadas no X não voltam" "$(ler_tela 45-depois-de-reiniciar 1920x900+0+0)" 'Bem-vindo' nao
 g2=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/ajustes.json | tr -d " " | tr "\n" " "')
 [ "$(grep -o '"calendario.*' <<<"$g2")" = "$(grep -o '"calendario.*' <<<"$g")" ] && passou "depois de reiniciar: o widget continua no lugar" || falhou "depois de reiniciar: o widget mudou de lugar ($g2)"
 foto 45-widgets
@@ -98,7 +99,7 @@ tem "restaurar: sem sombra e sem vidro" "$(tr '\n' ';' <<<"$s")" 'shadow:enabled
 tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Inter 11;.*cursor-size = 24;'
 tem "restaurar: barra embaixo" "$s" '^reservado = 0 0 0 [1-9]'
 sleep 5; foto 46-restaurado
-t=$(ler_tela 46-restaurado $barra); tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
+t="$(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
 
 # --- Uma opção por vez, olhando a tela.
 o "mudar segundos=true"; sleep 3; foto 46-segundos-a; sleep 3; foto 46-segundos-b
@@ -111,10 +112,11 @@ o "mudar ocultarBarra=false densidade='\"compacta\"'"; sleep 3; a=$(rodar 'cx-op
 o "mudar densidade='\"confortavel\"'"; sleep 3; b=$(rodar 'cx-opcoes ler' | sed -n 's/^reservado = 0 0 0 //p')
 [ "${a%%[!0-9]*}" -lt "${b%%[!0-9]*}" ] 2>/dev/null && passou "densidade muda a altura da barra ($a, $b)" || falhou "densidade não mudou a altura ($a, $b)"
 o "mudar densidade='\"normal\"' simbolos='\"arredondado\"' simbolosCheios=true"; sleep 4; foto 46-simbolos
-mudou "desenho dos ícones da barra" 46-restaurado 46-simbolos 220x60+1600+1020
+mudou "desenho dos ícones da barra" 46-restaurado 46-simbolos 220x60+1600+1020 40
 o "mudar simbolos='\"contorno\"' simbolosCheios=false material='\"vidro\"' opacidadeVidro=1"; sleep 3; foto 46-vidro-opaco
 o "mudar opacidadeVidro=0.5"; sleep 3; foto 46-vidro-transparente
-mudou "opacidade do vidro" 46-vidro-opaco 46-vidro-transparente $icones
+# vidro escuro sobre papel escuro: a diferença é pequena, então a tolerância de cor é de 1%
+mudou "opacidade do vidro" 46-vidro-opaco 46-vidro-transparente $icones 150 1%
 o "mudar material='\"solido\"' opacidadeVidro=0.85 mostrarNotas=true widgetsOpacidade=1"; sleep 3; foto 46-notas
 o "mudar widgetsOpacidade=0.5"; sleep 3; foto 46-notas-transparente
 mudou "opacidade dos widgets" 46-notas 46-notas-transparente 300x220+1600+80

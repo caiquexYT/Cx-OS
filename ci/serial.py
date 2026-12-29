@@ -50,7 +50,8 @@ for comando in comandos:
         continue
     mandar(f"{comando}; echo CXFIM-$?")
     saida, achou = esperar(rb"CXFIM-(\d+)\r?\n", 600)
-    print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]|\r", "", saida.decode(errors="replace")).rstrip())
+    # sem as sequências de terminal (cores e o contexto OSC 3008 do systemd), que grudavam na primeira linha
+    print(re.sub(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?]*[a-zA-Z]|\r", "", saida.decode(errors="replace")).rstrip())
     print(f"=> {achou.group(1).decode()}", flush=True)
     falhas += achou.group(1) != b"0"
 sys.exit(1 if falhas else 0)

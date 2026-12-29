@@ -339,10 +339,13 @@ recorte() { convert "$R/$1.png" -crop "$2" +repage "$3"; }
 # pontos diferentes entre duas capturas numa região (LxA+X+Y)
 pontos() {
   recorte "$1" "$3" /tmp/a.png; recorte "$2" "$3" /tmp/b.png
-  compare -metric AE -fuzz 8% /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
+  compare -metric AE -fuzz "${4:-8%}" /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
 }
-mudou() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -gt 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
+# nome, captura, captura, região[, mínimo de pontos, tolerância de cor]
+mudou() { local n; n=$(pontos "$2" "$3" "$4" "${6:-}"); if [ "$n" -gt "${5:-150}" ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
 igual() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
+# o relógio da barra (hora e data pequenas) só é lido bem ampliado; o segundo argumento é a altura na tela
+ler_relogio() { recorte "$1" "200x60+1720+${2:-1020}" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 500% /tmp/ocr.png; tesseract --psm 6 /tmp/ocr.png - 2>/dev/null || true; }
 ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 200% /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; }
 if [ "$MODO" = extras ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/extras.sh"; fi
 if [ "$MODO" = opcoes ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/opcoes.sh"; fi
