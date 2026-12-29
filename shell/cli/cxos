@@ -88,7 +88,7 @@ case "${1:-}" in
     case " cxos-desktop nautilus gnome-software hyprland quickshell systemd " in
       *" $pacote "*) echo "cxos: $pacote faz parte do sistema" >&2; exit 1 ;;
     esac
-    exec pkexec pacman -Rs --noconfirm "$pacote" ;;
+    exec pkexec /usr/lib/cxos/pacman -Rs --noconfirm "$pacote" ;;
   gastando) gastando ;;
   medir)
     case "${2:-}" in

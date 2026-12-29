@@ -361,6 +361,8 @@ parar_no_menu() { local i; for i in $(seq 25); do monitor "sendkey down"; sleep 
 esperar_entrada() { sleep 30; serial 'until pgrep -f "[e]ntrada.qml" >/dev/null; do sleep 2; done' || true; sleep 10; }
 if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   legenda "Teste da volta: uma atualização que quebra o sistema (há uma cópia de antes)"; fator 4
+  if serial 'findmnt -no OPTIONS /usr | grep -qw ro' '! s touch /usr/cx-escrita' '! s sh -c "echo x >>/usr/bin/ls"'; then
+    echo "PASSOU N-11: escrever em /usr é recusado, até para o administrador"; else instalou=nao; echo "ERRO N-11: /usr aceitou escrita"; fi
   serial 'findmnt -no FSTYPE,SOURCE /' 'snapper -c root list' 's mount -o ro /dev/vdb /mnt' \
     's pacman -U --noconfirm /mnt/cx-quebra-*.pkg.tar.zst' 's stat -c %s /boot/initramfs-linux.img' \
     'snapper -c root list' 'sleep 40; s grep -c "@snapshots" /boot/grub/grub-btrfs.cfg' \
@@ -392,7 +394,10 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
     's grep -E "^(warning|suggestion)" /var/log/lynis-report.dat | cut -c1-200' || true
   # Atualizar como o botão dos Ajustes (o Cx OS vem do repositório publicado, o resto da base), regravar o
   # kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava e a barra de título carregar.
+  # O pacote publicado pode ser mais antigo e não ter o porteiro do /usr: aí o teste abre o /usr à mão.
   serial 'pacman -Q cxos-desktop' 's pacman -Syu --noconfirm' 'pacman -Q cxos-desktop | grep "\.r[0-9]"' \
+    'findmnt -no OPTIONS /usr | grep -qw ro && echo "PASSOU N-11: atualizou e /usr voltou a somente leitura"' \
+    'test -x /usr/local/bin/pacman || s mount -o remount,bind,rw /usr' \
     's pacman -S --noconfirm linux cups' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }
   esperar_entrada; digitar "$SENHA"; tecla ret 30; foto 22-area-depois-de-atualizar
   # shellcheck disable=SC2016 # o $(id -u) roda dentro da VM

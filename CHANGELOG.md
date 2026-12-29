@@ -2,7 +2,7 @@
 
 ## 0.1.0 (em desenvolvimento)
 
-**Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel. No instalador, a criptografia do disco passa a vir marcada.
+**Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel. No instalador, a criptografia do disco passa a vir marcada. A pasta do sistema (/usr) passa a ficar somente leitura; instalar e atualizar pelo Cx OS ou por "sudo pacman" continua igual.
 
 - Ajustes > Desempenho: "Pausar programas minimizados" (desligado de fábrica). Voltam como estavam; enquanto pausados, não recebem mensagens.
 - Ajustes > Atualizações: opção "Avisar quando houver atualização" (desligada de fábrica). Ligada, procura uma vez por dia e só avisa.

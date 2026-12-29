@@ -15,7 +15,7 @@ case ${1:?estado|instalar} in
   estado) estado ;;
   instalar)
     [ "$(estado)" = disponivel ] || { echo "Esta placa não usa este driver." >&2; exit 2; }
-    pacman -Syu --noconfirm --needed nvidia-open nvidia-utils # -Syu: nunca uma atualização pela metade
+    /usr/lib/cxos/pacman -Syu --noconfirm --needed nvidia-open nvidia-utils # -Syu: nunca uma atualização pela metade
     systemctl enable nvidia-suspend.service nvidia-resume.service nvidia-hibernate.service || true
     echo "Driver instalado. Reinicie o computador." ;;
   *) echo "uso: $0 estado|instalar" >&2; exit 1 ;;

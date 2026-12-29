@@ -546,3 +546,9 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) `cgroup.freeze` por um escopo do systemd do usuário, com o kernel levando a memória ao zram (`memory.reclaim`); (b) SIGSTOP na árvore de processos; (c) só zram, sem pausar.
 - **Custo:** (a) um serviço em Python ligado só com a opção; (b) perde filhos criados no meio e aparece como "parado" para o programa pai; (c) não atende o item.
 - **Escolha:** (a), **desligado de fábrica**: pausado, o programa não recebe mensagens nem avisos, e isso surpreende quem não pediu. Acorda ao voltar a janela, ao fechar pela barra e com qualquer chamada D-Bus que abra ou controle o programa (senão "abrir de novo" travaria nos programas de instância única, como Firefox e Arquivos). Não pausa terminal, som, leitura e gravação em andamento nem o dono da área de transferência.
+
+## D70. Sistema base somente leitura (N-11, lista de 29/12; premissa verificada)
+- **Verificação:** não há imagem imutável com o pacman e os pacotes oficiais (o A/B do SteamOS pede imagens próprias). Aplicar só ao `/usr`: `/etc` e `/var` precisam de escrita, e os programas do Flatpak ficam em `/var`.
+- **Opções:** (a) `/usr` montado somente leitura por cima de si mesmo, aberto só pelo pacman; (b) raiz inteira somente leitura com `overlayfs` (mudanças somem ao reiniciar); (c) imagem imutável própria.
+- **Custo:** (a) um serviço e um porteiro do pacman; um `sudo /usr/bin/pacman` direto falha; (b) quebra atualização e configurações; (c) deixar de usar os pacotes oficiais.
+- **Escolha:** (a). Protege de escrita acidental e de programas sem administrador; quem é administrador pode reabrir (`cxos.usr=rw` no kernel ou remontando). Não é proteção contra invasor com senha.
