@@ -68,13 +68,16 @@ digitar() { local i; for ((i = 0; i < ${#1}; i++)); do tecla "${1:i:1}" 0.3; don
 usar() { python3 -I "$AQUI/entrada.py" "$Q" "$@"; sleep 2; }
 foto() { monitor "screendump $R/$1.png -f png"; sleep 1; }
 desligar() { kill "$(cat "$M.pid")" 2>/dev/null || true; sleep 3; }
-# onde está uma palavra na tela (centro), lendo a captura como está e em negativo (letra clara em fundo escuro)
+# onde está uma palavra na tela (centro), lendo a captura como está e em negativo (letra clara em fundo escuro),
+# e depois ampliada (letra pequena)
 achar() { # captura, padrão
-  local f
-  for f in "-colorspace Gray" "-colorspace Gray -negate"; do
-    # shellcheck disable=SC2086
-    convert "$R/$1.png" $f /tmp/achar.png
-    tesseract /tmp/achar.png - tsv 2>/dev/null | awk -F'\t' -v p="$2" '$12 ~ p {print int($7 + $9 / 2), int($8 + $10 / 2); exit}' | grep . && return 0
+  local f z
+  for z in 1 2; do
+    for f in "-colorspace Gray" "-colorspace Gray -negate"; do
+      # shellcheck disable=SC2086
+      convert "$R/$1.png" $f -resize "${z}00%" /tmp/achar.png
+      tesseract /tmp/achar.png - tsv 2>/dev/null | awk -F'\t' -v p="$2" -v z=$z '$12 ~ p {print int(($7 + $9 / 2) / z), int(($8 + $10 / 2) / z); exit}' | grep . && return 0
+    done
   done
   return 0
 }
@@ -151,16 +154,16 @@ elif [[ $MODO == lado* ]]; then
   # Com um Windows no disco, "Instalar lado a lado" é a primeira opção; depois, a barra "Atual".
   usar clicar 208 156; sleep 8;      foto 06-lado
   usar clicar 1074 852; sleep 8;     foto 06-lado-particao
-  clicar_em 06-cripto 'riptograf' "a caixa de criptografia"; foto 06-desmarcado
+  clicar_em 06-cripto 'riptogra|^sistema$' "a caixa de criptografia"; foto 06-desmarcado
 else
   usar clicar 208 156; sleep 3;      foto 06-apagar
   # N-12: a criptografia vem marcada. Só o modo "cifrado" a mantém; os outros desmarcam, como quem não quer.
   if [ "$MODO" = cifrado ]; then # a frase, duas vezes
     # desmarcar e marcar de novo deixa o foco na caixa: o Tab seguinte vai para a senha
-    clicar_em 06-cripto 'riptograf' "a caixa de criptografia"; clicar_em 06-cripto-de-novo 'riptograf' "a caixa de criptografia"
+    clicar_em 06-cripto 'riptogra|^sistema$' "a caixa de criptografia"; clicar_em 06-cripto-de-novo 'riptogra|^sistema$' "a caixa de criptografia"
     tecla tab 1; digitar "$FRASE"; tecla tab 1; digitar "$FRASE"; sleep 2; foto 06b-cifrado
   else
-    clicar_em 06-cripto 'riptograf' "a caixa de criptografia"; foto 06-desmarcado
+    clicar_em 06-cripto 'riptogra|^sistema$' "a caixa de criptografia"; foto 06-desmarcado
   fi
 fi
 proximo 8;                          foto 07-usuarios
