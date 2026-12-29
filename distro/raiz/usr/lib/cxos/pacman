@@ -1,7 +1,7 @@
 #!/bin/sh
 # Todo pacman passa por aqui (/usr/local/bin/pacman e os botões da interface): abre o /usr somente leitura
 # só durante a instalação (N-11) e roda em prioridade baixa, para o programa em uso não engasgar (N-01).
-pacman() { nice -n 10 ionice -c 2 -n 7 /usr/bin/pacman "$@"; }
+pacman() { nice -n 10 ionice -t -c 2 -n 7 /usr/bin/pacman "$@"; }
 if [ "$(id -u)" = 0 ] && [ -z "${FAKEROOTKEY:-}" ] && findmnt -no OPTIONS /usr 2>/dev/null | grep -qw ro; then
   fechar() { # com outra instalação em andamento, quem fecha é ela
     [ -e /var/lib/pacman/db.lck ] || mount -o remount,bind,ro /usr || echo "cxos: /usr fica gravável até reiniciar" >&2
