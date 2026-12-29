@@ -785,6 +785,12 @@ exec >/dev/ttyS0 2>&1
 ffmpeg -loglevel error -y -f lavfi -i color=white:s=900x90 -vf "drawtext=fontfile=$(fc-match -f '%{file}' Inter):text='Ação e informação no Cx OS em 2026':fontcolor=black:fontsize=30:x=20:y=28" -frames:v 1 /tmp/ocr.png
 echo "OCR: $(cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
 echo "OCR-POR: $(CXOS_IDIOMA=por cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
+qrencode -s 8 -o /tmp/qr.png 'Cx OS leu o codigo 4721'; echo "QR: $(cxos-captura texto /tmp/qr.png)"
+for a in org.gnome.SoundRecorder org.gnome.Calendar org.gnome.clocks; do [ -f /usr/share/applications/$a.desktop ] && n=$((${n:-0} + 1)); done
+echo "ESSENCIAIS: $n"
+for p in firefox nautilus foot gnome-text-editor loupe papers gnome-calculator gnome-sound-recorder gnome-calendar gnome-clocks mpv zbar; do
+  echo "LICENCA-D17: $p $(LC_ALL=C pacman -Qi $p | sed -n 's/^Licenses *: *//p')"
+done
 echo "DICIONARIO: $(ls /usr/share/hunspell/pt_BR.dic 2>/dev/null) IDIOMAS: $(tesseract --list-langs 2>&1 | tr '\n' ' ')"
 SH
 cat > "$R/usr/local/bin/cx-rede" <<'SH'

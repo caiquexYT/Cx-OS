@@ -9,6 +9,10 @@ foot
 loupe
 papers
 gnome-calculator
+# D-17: gravador de voz, calendário e relógio (alarmes).
+gnome-sound-recorder
+gnome-calendar
+gnome-clocks
 mpv
 # Sem isto o que toca no mpv não aparece em "Tocando agora" nem responde às teclas de mídia.
 mpv-mpris
