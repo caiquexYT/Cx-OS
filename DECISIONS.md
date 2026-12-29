@@ -575,3 +575,7 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) a interface anota de 5 em 5 minutos o tempo de processador de cada programa; (b) um serviço com contadores do kernel (cgroups por programa); (c) medir energia por programa (não há medida confiável por processo).
 - **Custo:** (a) um comando curto a cada 5 minutos; programas que abrem e fecham entre duas anotações não entram; (b) cada programa precisaria de um grupo próprio; (c) número inventado.
 - **Escolha:** (a). Mostra "tempo de processador", não "bateria", porque é o que se mede.
+
+## D76. Atualizar por pasta ou rede local (N-17): parado
+- **Contradição:** sem assinatura nos pacotes do próprio Cx OS, aceitar uma pasta da rede deixaria quem escreve nela virar administrador; aceitar só os pacotes assinados do Arch deixa a atualização pela metade (o Cx OS exige a versão exata do Hyprland).
+- **Alternativa proposta:** primeiro assinar os pacotes do Cx OS (a chave é sua; o projeto não guarda chaves). Com isso, a pasta vira um repositório local completo, com conferência de assinatura.

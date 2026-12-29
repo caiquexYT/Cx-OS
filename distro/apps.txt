@@ -13,6 +13,8 @@ gnome-calculator
 gnome-sound-recorder
 gnome-calendar
 gnome-clocks
+# D-18: galeria local, por data e com busca pelo nome.
+shotwell
 mpv
 # Sem isto o que toca no mpv não aparece em "Tocando agora" nem responde às teclas de mídia.
 mpv-mpris

@@ -6,7 +6,7 @@
 
 - Atualizações: mostra quais corrigem falhas de segurança e registra as aplicadas em /var/log/cxos-seguranca.log.
 - Ajustes > Armazenamento: "Arquivos do sistema > Conferir" acha arquivo corrompido ou erro de disco.
-- Super+Shift+T também lê código QR. Novos programas: gravador de voz, calendário e relógio.
+- Super+Shift+T também lê código QR. Novos programas: gravador de voz, calendário, relógio e galeria de fotos (Shotwell).
 - Correção: as boas-vindas fechadas no X voltavam a cada vez que você entrava.
 - Correção: "menos movimento" agora vale também para os programas, não só para a interface.
 - Ajustes > Desempenho: os programas que mais usaram o processador nos últimos 7 dias (fica só no computador).

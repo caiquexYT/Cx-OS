@@ -36,7 +36,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | N-14 integridade de arquivos e pacotes | P1 | ABERTO (em teste) | Ajustes > Armazenamento > Conferir (D72) |
 | N-15 atualização em segundo plano | P0 | ABERTO (em teste) | com o computador em uso, cópia antes e volta testada; diferença para A/B em D71 |
 | N-16 correções de segurança separadas | P1 | ABERTO (em teste) | marcadas, avisadas e registradas; aplicadas junto com as outras, porque o Arch não instala só parte (D73) |
-| N-17 atualizar por pasta ou rede local | P1 | ABERTO | não feito |
+| N-17 atualizar por pasta ou rede local | P1 | ABERTO | parado: precisa antes da assinatura dos pacotes do Cx OS, com chave sua (D76) |
 
 ## Arrumar
 | ID | P | Situação | Evidência e nota |
@@ -147,7 +147,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | D-15 posição das janelas | P1 | FECHADO EM VM | ver A-06 |
 | D-16 janelas e monitor | P1 | FECHADO EM VM | ver A-03 |
 | D-17 programas essenciais | P1 | ABERTO (em teste) | gravador de voz, calendário, relógio e leitor de QR (Super+Shift+T) entraram; a lista com licenças sai da rodada |
-| D-18 galeria de fotos | P1 | ABERTO | o visualizador abre fotos; falta organizar por data e buscar por nome |
+| D-18 galeria de fotos | P1 | ABERTO (em teste) | Shotwell (local, por data, busca pelo nome); reconhecimento de rosto não vem ligado |
 | D-19 OneDrive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
 | D-20 Google Drive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
 | D-21 programas do Windows | P1 | FECHADO EM VM | Notepad++, 7-Zip e WinMerge abrem pelo botão da janela do Cx OS no sistema instalado; documentados em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) (27/12) |

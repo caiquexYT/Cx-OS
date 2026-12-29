@@ -627,7 +627,11 @@ for w in json.load(sys.stdin):
     echo "LATENCIA: nucleos=$(nproc) $(python3 -I $l)"
     # N-09: o que gastou processador aparece no consumo dos últimos dias
     /usr/lib/cxos/consumo; sleep 6; /usr/lib/cxos/consumo; echo "CONSUMO: $(/usr/lib/cxos/consumo mostrar | tr '\n' ' ')"
-    pkill -x sha256sum; rm -f /tmp/cx-p0 ;;
+    pkill -x sha256sum
+    # D-18: a galeria abre sem internet (tela capturada)
+    mkdir -p ~/Imagens; cp /etc/xdg/quickshell/cxos/assets/dunas.webp /etc/xdg/quickshell/cxos/assets/orbita.webp ~/Imagens/
+    setsid -f shotwell >/tmp/shotwell.log 2>&1; sleep 15; echo "GALERIA: janelas=$(hyprctl clients | grep -ci 'class: .*shotwell')"
+    rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
@@ -790,7 +794,7 @@ echo "OCR-POR: $(CXOS_IDIOMA=por cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
 qrencode -s 8 -o /tmp/qr.png 'Cx OS leu o codigo 4721'; echo "QR: $(cxos-captura texto /tmp/qr.png)"
 for a in org.gnome.SoundRecorder org.gnome.Calendar org.gnome.clocks; do [ -f /usr/share/applications/$a.desktop ] && n=$((${n:-0} + 1)); done
 echo "ESSENCIAIS: $n"
-for p in firefox nautilus foot gnome-text-editor loupe papers gnome-calculator gnome-sound-recorder gnome-calendar gnome-clocks mpv zbar; do
+for p in firefox nautilus foot gnome-text-editor loupe papers gnome-calculator gnome-sound-recorder gnome-calendar gnome-clocks shotwell mpv zbar; do
   echo "LICENCA-D17: $p $(LC_ALL=C pacman -Qi $p | sed -n 's/^Licenses *: *//p')"
 done
 echo "DICIONARIO: $(ls /usr/share/hunspell/pt_BR.dic 2>/dev/null) IDIOMAS: $(tesseract --list-langs 2>&1 | tr '\n' ' ')"
