@@ -5,6 +5,18 @@
 # Com "bios", a máquina não tem UEFI (computador antigo); "lado-bios" junta os dois.
 # Com "manual", as partições são criadas à mão no instalador (EFI e raiz em ext4).
 set -euo pipefail
+# As telas e o registro do instalador vão para o log mesmo quando o teste para no meio.
+telas() {
+  local png
+  for png in "${R:-/nada}"/[0-4]*.png; do
+    [ -e "$png" ] || continue
+    convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
+    echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
+  done
+  echo "--- registro do instalador (fim)"
+  grep -aE "ERROR|WARNING|Job|failed|Failed" "${R:-/nada}/instalacao.log" 2>/dev/null | tail -80 || true
+}
+trap telas EXIT
 D=$(realpath "${1:?pasta com a ISO}"); MODO=${2:-vazio}
 R="$D/resultado"; AQUI=$(dirname "$(realpath "$0")")
 ISO=$(ls "$D"/*.iso)
@@ -69,7 +81,7 @@ achar() { # captura, padrão
 clicar_em() { # captura, padrão, nome do que se procura
   local p
   foto "$1"; p=$(achar "$1" "$2")
-  if [ -z "$p" ]; then instalou=nao; echo "ERRO não achei na tela: $3"; return 0; fi
+  if [ -z "$p" ]; then instalou=nao; echo "ERRO não achei na tela: $3 (a tela diz: $(tesseract "$R/$1.png" - 2>/dev/null | tr '\n' ' ' | head -c 600))"; return 0; fi
   # shellcheck disable=SC2086
   usar clicar $p; sleep 2
 }
@@ -492,12 +504,6 @@ if [ -n "${GRAVAR:-}" ]; then legenda "✗ NÃO passou: a instalação"; sleep 6
 desligar
 [ "$MODO" = vazio ] && python3 -I "$AQUI/rede.py" "$R"/instalacao.pcap "$R"/instalado.pcap
 
-for png in "$R"/[0-4]*.png; do
-  convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
-  echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
-done
-echo "--- registro do instalador (fim)"
-grep -aE "ERROR|WARNING|Job|failed|Failed" "$R/instalacao.log" | tail -80 || true
 if [[ $MODO == lado* ]]; then # por que a opção lado a lado apareceu ou não
   grep -aiE "resiz|insufficient|available|sectorsUsed|osprober|os-prober|ntfs|mounted|replace action" "$R/instalacao.log" | head -150 || true
 fi
