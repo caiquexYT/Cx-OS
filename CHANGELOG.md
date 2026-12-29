@@ -7,6 +7,8 @@
 - Novo no painel de modelos (Super+C): sons do sistema (vêm desligados; dois conjuntos, um por momento), estilo dos ícones, widgets de calendário, "tocando agora" e porta-retrato, mensagem na tela de bloqueio.
 - A tela de entrada (quando o computador liga) pode usar o fundo, a hora, a data e a mensagem do bloqueio; pede a senha de administrador.
 - Correção: os arquivos abertos há pouco não apareciam em "Recentes", no menu Iniciar.
+- Correção: no Super+C, a altura da barra de título aplicava a escolha anterior.
+- Correção: o tamanho do ponteiro mudado no Super+C (ou restaurado em Acessibilidade) não era gravado para o próximo início.
 - "Este computador" diz o nível de suporte (1 a 4) e avisa antes de instalar num computador não suportado.
 - A medição gravada em Ajustes > Desempenho traz o tempo para ligar.
 - Tudo se usa só com o teclado: barra, menu, avisos, configurações rápidas e histórico de copiar, com o item escolhido sempre marcado.

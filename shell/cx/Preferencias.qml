@@ -480,14 +480,14 @@ Singleton {
     onSombrasChanged: if (pronto) aplicarHyprland()
     onFonteChanged: if (pronto) { aplicarAcessibilidade(); aplicarHyprland(); }
     onTextoEscalaChanged: if (pronto) aplicarAcessibilidade()
-    onCursorTamanhoChanged: if (pronto) aplicarAcessibilidade()
+    onCursorTamanhoChanged: if (pronto) { aplicarAcessibilidade(); aplicarHyprland(); }
     onAltoContrasteChanged: if (pronto) aplicarAcessibilidade()
     onDestaqueChanged: if (pronto) aplicarTema()
     onTemaIconesChanged: if (pronto) aplicarTema()
     onOpacidadeJanelasChanged: if (pronto) aplicarHyprland()
     onBordaChanged: if (pronto) aplicarHyprland()
     onBordaDestaqueChanged: if (pronto) aplicarHyprland()
-    onTituloAlturaChanged: if (pronto) aplicarHyprland()
+    onTituloPixelsChanged: if (pronto) aplicarHyprland() // não onTituloAlturaChanged: os pixels ainda seriam os de antes
     onBotoesEsquerdaChanged: if (pronto) aplicarHyprland()
     onTituloCentroChanged: if (pronto) aplicarHyprland()
     property bool manterAcordado: false // "Não suspender" das configurações rápidas; vale até sair
