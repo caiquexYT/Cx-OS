@@ -531,3 +531,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções para a chave:** (a) passo do instalador que acrescenta uma segunda senha ao disco e a mostra numa janela da própria sessão; (b) `systemd-cryptenroll --recovery-key`; (c) mostrar no primeiro login do sistema instalado.
 - **Custo:** (a) um módulo Python de umas 60 linhas e uma janela; a chave passa por um arquivo que só quem instala lê, apagado em seguida; (b) só funciona em LUKS2, e o instalador usa LUKS1 porque o GRUB não abre o LUKS2 dele; (c) a lista pede a confirmação antes de concluir.
 - **Escolha:** (a). `preCheckEncryption` deixa a criptografia marcada; a chave tem 24 caracteres sem os ambíguos (cerca de 119 bits) e vale em GRUB com teclado dos EUA. No particionamento manual nada vem marcado (é por partição).
+
+## D67. Programa em uso com o computador ocupado (N-01, lista de 29/12)
+- **Opções:** (a) o agendador do kernel (EEVDF) como está, com as atualizações e a limpeza de pacotes da interface em prioridade baixa; (b) um serviço que segue a janela em uso e troca o peso dos grupos de processos.
+- **Custo:** (a) um ajudante de 2 linhas e a regra do polkit; (b) abrir cada programa num grupo próprio do systemd e um serviço sempre ligado (T-08).
+- **Escolha:** (a), medindo antes: `ci/latencia.py` mede da tecla ao quadro desenhado com um programa gastando cada núcleo. (b) só se a medição, na VM ou num PC, passar de 50 ms.

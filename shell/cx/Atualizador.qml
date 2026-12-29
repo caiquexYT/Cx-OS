@@ -36,7 +36,7 @@ Singleton {
     }
 
     function sistema() {
-        instalar(["pkexec", "pacman", "-Syu", "--noconfirm", "--noprogressbar"], "sistema");
+        instalar(["pkexec", "/usr/lib/cxos/pacman", "-Syu", "--noconfirm", "--noprogressbar"], "sistema");
     }
 
     Process {

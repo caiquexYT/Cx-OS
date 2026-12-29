@@ -1,0 +1,3 @@
+#!/bin/sh
+# Atualizar e limpar pacotes pela interface: em prioridade baixa (N-01), para o programa em uso não engasgar.
+exec nice -n 10 ionice -c 2 -n 7 /usr/bin/pacman "$@"

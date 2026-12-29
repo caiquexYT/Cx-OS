@@ -105,7 +105,7 @@ Pagina {
 
         Acao {
             text: qsTr("Limpar")
-            onClicked: limpar.rodar(["pkexec", "pacman", "-Sc", "--noconfirm"])
+            onClicked: limpar.rodar(["pkexec", "/usr/lib/cxos/pacman", "-Sc", "--noconfirm"])
         }
     }
 }

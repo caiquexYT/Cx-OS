@@ -12,6 +12,7 @@ install -m755 /repo/ci/log-shell.sh "$R/usr/local/bin/cx-log-shell"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
 install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
+install -Dm644 /repo/ci/latencia.py "$R/usr/local/share/cx-teste/latencia.py"
 # M-18 e T-01: bateria de mentira (um UPower falso) e rede ligada e desligada pelo teste.
 cat >"$R/usr/local/bin/cx-bateria-falsa" <<'SH'
 #!/bin/sh
@@ -609,7 +610,13 @@ case $n in
 XML
     sudo /usr/bin/nmcli connection delete CasaCx; sudo /usr/bin/nmcli device disconnect wlan0; sudo /usr/lib/cxos/importar-wifi /tmp/wifi-win
     sudo /usr/bin/nmcli -w 40 connection up id CasaCx
-    echo "WIFIWIN: $(nmcli -t -f DEVICE,STATE,CONNECTION device | grep '^wlan0:') arquivo=$(sudo /usr/bin/nmcli -t -f FILENAME connection show | grep -c '/cxos-windows-')"; rm -f /tmp/cx-p0 ;;
+    echo "WIFIWIN: $(nmcli -t -f DEVICE,STATE,CONNECTION device | grep '^wlan0:') arquivo=$(sudo /usr/bin/nmcli -t -f FILENAME connection show | grep -c '/cxos-windows-')" ;;
+  55) # N-01: a resposta do programa em uso, parado e com um programa gastando cada núcleo inteiro atrás
+    fechar_tudo; l=/usr/local/share/cx-teste/latencia.py
+    echo "LATENCIA-SEM: $(python3 -I $l)"
+    for _ in $(seq "$(nproc)"); do sha256sum /dev/zero >/dev/null 2>&1 & done
+    echo "LATENCIA: nucleos=$(nproc) $(python3 -I $l)"
+    pkill -x sha256sum; rm -f /tmp/cx-p0 ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-p0" "$R/usr/local/bin/cx-ativa"
