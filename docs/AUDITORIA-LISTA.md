@@ -27,7 +27,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | N-05 memória comprimida (zram) | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
 | N-06 monitor de memória com ação | P1 | ABERTO | Ajustes > Desempenho mostra quem usa mais memória; falta a ação (pausar ou fechar, com confirmação) |
 | N-07 economia automática na bateria | P0 | ABERTO (em teste) | nível escolhido em Ajustes > Energia (20% de fábrica), bateria simulada (D65) |
-| N-08 limite de carga de 80% | P1 | PENDENTE DE HARDWARE | ajuste escrito O aprendizado da rotina não foi feito. |
+| N-08 limite de carga de 80% | P1 | PENDENTE DE HARDWARE | ajuste escrito. O aprendizado da rotina não foi feito. |
 | N-09 consumo por programa em 7 dias | P1 | ABERTO | só o gasto de agora, na página Desempenho |
 | N-10 hibernar com bateria baixa | P1 | PENDENTE DE HARDWARE | chave em Ajustes > Energia, desligada de fábrica; na VM hiberna, desliga e volta com a mesma sessão (27/12, D59); drenagem de bateria é no notebook |
 | N-11 sistema base somente leitura | P0 | ABERTO (em teste) | premissa verificada: aplicado ao /usr (D70) |
@@ -152,9 +152,9 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | D-20 Google Drive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
 | D-21 programas do Windows | P1 | FECHADO EM VM | Notepad++, 7-Zip e WinMerge abrem pelo botão da janela do Cx OS no sistema instalado; documentados em [COMPATIBILIDADE.md](COMPATIBILIDADE.md) (27/12) |
 | D-22 jogos | P1 | FECHADO EM VM | [JOGOS.md](JOGOS.md), com data e fonte, publicado no ramo cx-os |
-| D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE |  |
+| D-23 matriz de comunicação | P1 | PENDENTE DE HARDWARE | só no PC |
 | D-24 Office e Adobe | P1 | FECHADO EM VM | [COMPATIBILIDADE.md](COMPATIBILIDADE.md): o que pode mudar em .docx, .xlsx e .pptx (ajuda do LibreOffice; não comparado lado a lado com o Office); fontes substitutas de Arial, Times, Calibri e Cambria conferidas (27/12) |
-| D-25 HDR | P2 | PENDENTE DE HARDWARE |  |
+| D-25 HDR | P2 | PENDENTE DE HARDWARE | só no PC |
 | D-26 ICP-Brasil | P1 | FECHADO EM VM | [CERTIFICADO-DIGITAL.md](CERTIFICADO-DIGITAL.md): certificado A1 de teste entra num site que o exige e assina PDF (contêiner Arch, 27/12); A3 fora da 1.0; certificado real é no seu PC |
 | D-27 banco e PIX | P1 | PENDENTE DE HARDWARE | contas suas |
 | D-28 Orca | P1 | FECHADO EM VM | relatório em [ACESSIBILIDADE.md](ACESSIBILIDADE.md): o Orca emite fala e recebe nomes da interface, GTK e Qt; o conteúdo falado não foi conferido (27/12) |
