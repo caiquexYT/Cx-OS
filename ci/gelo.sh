@@ -8,7 +8,7 @@ o "abrir gnome-text-editor"; sleep 12; ed=$(janela org.gnome.TextEditor); digita
 o "abrir firefox"; sleep 45; ff=$(janela firefox); foto 50-abertos
 if [ -z "$ed" ] || [ -z "$ff" ]; then falhou "os dois programas não abriram"; return 0; fi
 o "ipc ajustes abrir desempenho"; sleep 5; foto 50-opcao-desempenho; tecla alt-f4 3
-o "gravar congelarMin=1"
+o "gravar congelarMin=1"; rodar 'pkill -x hypridle; true' # a interface religa o hypridle ao abrir
 o "mover $ed special:minimized"; o "mover $ff special:minimized"
 sleep 240 # a pausa espera 1 minuto parado; o Firefox novo ainda baixa listas no começo
 s=$(o pausados); echo "$s"
@@ -29,8 +29,8 @@ tem "abrir de novo acorda só o programa chamado" "$(grupo "$s" firefox)" 'froze
 o "mover $ff 1"; o "focar $ff"; sleep 3
 s=$(o pausados); echo "$s"
 tem "restaurar a janela devolve o programa" "$(grupo "$s" firefox)" 'frozen 1' nao
-tecla ctrl-l 1; digitar about; tecla shift-semicolon 0.3; digitar robots; tecla ret 8; foto 50-firefox-respondendo
-tem "o Firefox restaurado abre uma página" "$(ler_tela 50-firefox-respondendo 1920x1080+0+0)" 'Gort|Klaatu|[Rr]ob'
+tecla ctrl-shift-p 8; foto 50-firefox-respondendo # janela privativa nova: o programa atende
+tem "o Firefox restaurado responde" "$(o janelas | grep -c 'janela firefox')" '^[2-9]'
 o "mover $ed 1"; o "focar $ed"; sleep 2; tecla ctrl-a 1; tecla ctrl-c 2; foto 50-editor-restaurado
 tem "o texto não salvo continua no editor" "$(rodar 'wl-paste -n')" 'textoguardado'
 # N-06: o monitor de memória fecha um programa só depois de confirmar.

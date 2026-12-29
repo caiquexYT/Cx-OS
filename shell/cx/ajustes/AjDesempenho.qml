@@ -116,7 +116,7 @@ Pagina {
 
             // N-06: fechar pede confirmação e é como o X da janela (o programa pergunta se há algo a salvar).
             Confirmar {
-                visible: enderecos.length > 0
+                visible: enderecos.length > 0 && modelData[0] !== "quickshell" // a própria interface não se fecha por aqui
                 rotulo: qsTr("Fechar")
                 pergunta: qsTr("Fechar o programa? Ele pergunta antes se houver algo não salvo.")
                 onConfirmado: {

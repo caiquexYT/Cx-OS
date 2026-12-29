@@ -626,7 +626,10 @@ for w in json.load(sys.stdin):
     for _ in $(seq "$(nproc)"); do sha256sum /dev/zero >/dev/null 2>&1 & done
     echo "LATENCIA: nucleos=$(nproc) $(python3 -I $l)"
     # N-09: o que gastou processador aparece no consumo dos últimos dias
-    /usr/lib/cxos/consumo; sleep 6; /usr/lib/cxos/consumo; echo "CONSUMO: $(/usr/lib/cxos/consumo mostrar | tr '\n' ' ')"
+    /usr/lib/cxos/consumo; sleep 6; /usr/lib/cxos/consumo
+    echo "CONSUMO: $(python3 -I -c 'import json,os
+d = json.load(open(os.path.expanduser("~/.local/state/cxos/consumo.json")))["dias"]
+print(round(sum(v.get("sha256sum", 0) for v in d.values())))') $(/usr/lib/cxos/consumo mostrar | wc -l)"
     pkill -x sha256sum
     # D-18: a galeria abre sem internet (tela capturada)
     mkdir -p ~/Imagens; cp /etc/xdg/quickshell/cxos/assets/dunas.webp /etc/xdg/quickshell/cxos/assets/orbita.webp ~/Imagens/

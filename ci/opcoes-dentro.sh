@@ -15,7 +15,7 @@ avisos) echo "avisos=$(hyprctl layers | grep -c cxos-avisos)" ;;
 gravar) # escolhas sem comando próprio: com a interface fechada, grava no arquivo dela e reabre
   shift; qs -p $cx kill; sleep 2
   python3 -I -c 'import json,os,sys
-p = os.path.expanduser("~/.config/cxos/ajustes.json"); d = json.load(open(p))
+p = os.path.expanduser("~/.config/cxos/ajustes.json"); d = json.load(open(p)) if os.path.exists(p) else {}
 d.update((k, json.loads(v)) for k, v in (a.split("=", 1) for a in sys.argv[1:])); json.dump(d, open(p, "w"))' "$@"
   hyprctl dispatch "hl.dsp.exec_cmd('qs -p $cx -n -d')"; sleep 10 ;;
 reabrir) # reabre a interface; com argumento, VARIAVEL=valor para ela
@@ -32,7 +32,7 @@ focar) hyprctl dispatch "hl.dsp.focus({ window = \"address:$2\" })" ;;
 pausados) # cada grupo pausado: se o kernel confirma, quanta memória ficou e de quais programas
   for u in $(systemctl --user list-units --plain --no-legend 'cxos-pausado-*' | awk '{print $1}'); do
     g=/sys/fs/cgroup$(systemctl --user show -p ControlGroup --value "$u")
-    echo "grupo $u $(grep frozen "$g/cgroup.events") mem=$(cat "$g/memory.current") $(for p in $(head -3 "$g/cgroup.procs"); do cat "/proc/$p/comm"; done | tr '\n' ' ')"
+    echo "grupo $u $(grep frozen "$g/cgroup.events") mem=$(cat "$g/memory.current") $(for p in $(cat "$g/cgroup.procs"); do cat "/proc/$p/comm"; done | sort -u | tr '\n' ' ')"
   done
   echo "zram=$(awk '/zram/ {print $3, $4}' /proc/swaps)" ;;
 ler)
