@@ -41,6 +41,7 @@ jobs:
           python3 -m venv /tmp/qt && /tmp/qt/bin/pip install -q PySide6-Essentials==6.12.1
           /tmp/qt/bin/python -I ci/ajustes-teste.py
           python3 -I ci/congelar-teste.py
+          python3 -I ci/consumo-teste.py
       - name: Certificado A1 de teste no Firefox e em PDF (D-26)
         run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
   desktop:

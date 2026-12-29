@@ -153,3 +153,4 @@ passo0; esperar_linha LATENCIA: 150
 confere "S-04: um app Electron minimiza, volta para a mesma área e continua aberto" "$(linha MINELECTRON)" 'antes=([0-9]+) guardado=special:minimized depois=\1 vivo=[1-9]'
 grep -a '^LATENCIA-SEM:' "$S" | tail -1 || true
 confere "N-01: com todos os núcleos ocupados, o programa em uso responde em até 50 ms (95% das teclas)" "$(grep -a '^LATENCIA:' "$S" | tail -1 | tr -d '\r')" 'amostras=60 .* p95=([0-9]|[1-4][0-9]|50) '
+confere "N-09: o programa que gastou processador aparece no consumo dos últimos 7 dias" "$(linha CONSUMO)" 'CONSUMO: [0-9]+ sha256sum'

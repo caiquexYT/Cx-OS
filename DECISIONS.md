@@ -570,3 +570,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 
 ## D74. Monitor de memória com ação (N-06, lista de 29/12)
 - **Escolha:** em Ajustes > Desempenho, os programas que mais usam memória e têm janela ganham "Fechar", que pede confirmação e fecha como o X da janela (o programa pergunta se há algo a salvar). Nada é encerrado à força. "Pausar" é a opção do alto da página (N-04) e o aviso de pouca memória já existe (N-07).
+
+## D75. Consumo por programa em 7 dias (N-09, lista de 29/12)
+- **Opções:** (a) a interface anota de 5 em 5 minutos o tempo de processador de cada programa; (b) um serviço com contadores do kernel (cgroups por programa); (c) medir energia por programa (não há medida confiável por processo).
+- **Custo:** (a) um comando curto a cada 5 minutos; programas que abrem e fecham entre duas anotações não entram; (b) cada programa precisaria de um grupo próprio; (c) número inventado.
+- **Escolha:** (a). Mostra "tempo de processador", não "bateria", porque é o que se mede.

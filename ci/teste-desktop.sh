@@ -625,6 +625,8 @@ for w in json.load(sys.stdin):
     echo "LATENCIA-SEM: $(python3 -I $l)"
     for _ in $(seq "$(nproc)"); do sha256sum /dev/zero >/dev/null 2>&1 & done
     echo "LATENCIA: nucleos=$(nproc) $(python3 -I $l)"
+    # N-09: o que gastou processador aparece no consumo dos últimos dias
+    /usr/lib/cxos/consumo; sleep 6; /usr/lib/cxos/consumo; echo "CONSUMO: $(/usr/lib/cxos/consumo mostrar | tr '\n' ' ')"
     pkill -x sha256sum; rm -f /tmp/cx-p0 ;;
 esac
 SH

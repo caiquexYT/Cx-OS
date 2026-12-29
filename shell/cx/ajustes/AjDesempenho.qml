@@ -24,6 +24,17 @@ Pagina {
         return porques[nome] ?? (nome.toLowerCase().endsWith(".exe") ? porques.wineserver : qsTr("Se não for um programa que você abriu e continuar assim, reinicie o computador."));
     }
 
+    function tempo(segundos) {
+        const min = Math.round(segundos / 60);
+        return min < 1 ? qsTr("menos de 1 minuto") : min < 60 ? qsTr("%1 min").arg(min) : qsTr("%1 h %2 min").arg(Math.floor(min / 60)).arg(min % 60);
+    }
+
+    Comando {
+        id: semana
+
+        command: ["/usr/lib/cxos/consumo", "mostrar"]
+    }
+
     Comando {
         id: abertas
 
@@ -114,6 +125,20 @@ Pagina {
                         Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${e}" })`);
                 }
             }
+        }
+    }
+
+    Repeater {
+        model: semana.texto ? semana.texto.split("\n") : []
+
+        Linha {
+            required property string modelData
+            required property int index
+            readonly property int corte: modelData.indexOf(" ")
+            readonly property string programa: modelData.slice(corte + 1)
+
+            nome: pagina.nomes[programa] ?? programa
+            detalhe: (index === 0 ? qsTr("Quem mais usou o processador nos últimos 7 dias. ") : "") + qsTr("%1 de processador. %2").arg(pagina.tempo(Number(modelData.slice(0, corte)))).arg(pagina.porques[programa] ?? "")
         }
     }
 

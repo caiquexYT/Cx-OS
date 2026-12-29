@@ -25,17 +25,17 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | N-03 perfis de energia | P1 | PENDENTE DE HARDWARE | perfis em Ajustes > Energia, padrão balanceado; o consumo só se mede em PC |
 | N-04 pausar programas minimizados | P0 | ABERTO (em teste) | Ajustes > Desempenho, desligado de fábrica (D69); o que se preserva e o que não, em [GUIA.md](GUIA.md); teste de 30 minutos na ISO (modo gelo) |
 | N-05 memória comprimida (zram) | P1 | FECHADO EM VM | zram ativo com 10 abas, sem pressão de memória |
-| N-06 monitor de memória com ação | P1 | ABERTO | Ajustes > Desempenho mostra quem usa mais memória; falta a ação (pausar ou fechar, com confirmação) |
+| N-06 monitor de memória com ação | P1 | ABERTO (em teste) | "Fechar" com confirmação nos programas que mais usam memória (D74) |
 | N-07 economia automática na bateria | P0 | ABERTO (em teste) | nível escolhido em Ajustes > Energia (20% de fábrica), bateria simulada (D65) |
 | N-08 limite de carga de 80% | P1 | PENDENTE DE HARDWARE | ajuste escrito. O aprendizado da rotina não foi feito. |
-| N-09 consumo por programa em 7 dias | P1 | ABERTO | só o gasto de agora, na página Desempenho |
+| N-09 consumo por programa em 7 dias | P1 | ABERTO (em teste) | Ajustes > Desempenho: os cinco que mais usaram o processador, só no computador (D75) |
 | N-10 hibernar com bateria baixa | P1 | PENDENTE DE HARDWARE | chave em Ajustes > Energia, desligada de fábrica; na VM hiberna, desliga e volta com a mesma sessão (27/12, D59); drenagem de bateria é no notebook |
 | N-11 sistema base somente leitura | P0 | ABERTO (em teste) | premissa verificada: aplicado ao /usr (D70) |
 | N-12 criptografia por padrão com chave de recuperação | P0 | ABERTO (em teste) | vem marcada; a chave é mostrada e confirmada antes de concluir (D66) |
 | N-13 cópia antes de cada atualização | P1 | FECHADO EM VM | `snap-pac` e volta pelo menu (A-22) |
-| N-14 integridade de arquivos e pacotes | P1 | ABERTO | o relatório de disco avisa; falta conferir os arquivos dos pacotes |
+| N-14 integridade de arquivos e pacotes | P1 | ABERTO (em teste) | Ajustes > Armazenamento > Conferir (D72) |
 | N-15 atualização em segundo plano | P0 | ABERTO (em teste) | com o computador em uso, cópia antes e volta testada; diferença para A/B em D71 |
-| N-16 correções de segurança separadas | P1 | ABERTO | o Arch não marca quais atualizações são de segurança: falta a fonte (security.archlinux.org) e o registro |
+| N-16 correções de segurança separadas | P1 | ABERTO (em teste) | marcadas, avisadas e registradas; aplicadas junto com as outras, porque o Arch não instala só parte (D73) |
 | N-17 atualizar por pasta ou rede local | P1 | ABERTO | não feito |
 
 ## Arrumar
@@ -146,7 +146,7 @@ Os números "D" desta lista mudaram em relação à de 28/12 (entraram D-17, D-1
 | D-14 regras contra roubo de foco | P1 | FECHADO EM VM | ver A-01 |
 | D-15 posição das janelas | P1 | FECHADO EM VM | ver A-06 |
 | D-16 janelas e monitor | P1 | FECHADO EM VM | ver A-03 |
-| D-17 programas essenciais | P1 | ABERTO | há navegador, arquivos, terminal, editor, imagens, PDF, calculadora, captura e notas; faltam gravador de voz, calendário, relógio e leitor de QR, e a lista com licença de cada um |
+| D-17 programas essenciais | P1 | ABERTO (em teste) | gravador de voz, calendário, relógio e leitor de QR (Super+Shift+T) entraram; a lista com licenças sai da rodada |
 | D-18 galeria de fotos | P1 | ABERTO | o visualizador abre fotos; falta organizar por data e buscar por nome |
 | D-19 OneDrive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |
 | D-20 Google Drive | P1 | FORA DO ESCOPO | só pelo site, por decisão sua (27/12) |

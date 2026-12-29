@@ -559,6 +559,15 @@ Singleton {
         onTriggered: meminfo.reload()
     }
 
+    // N-09: de 5 em 5 minutos anota quanto processador cada programa usou (fica só no computador).
+    Timer {
+        interval: 300000
+        repeat: true
+        triggeredOnStart: true
+        running: root.pronto && !root.aoVivo
+        onTriggered: Quickshell.execDetached(["/usr/lib/cxos/consumo"])
+    }
+
     Process {
         command: ["/usr/lib/cxos/congelar"]
         running: root.pronto && root.congelarMin > 0
