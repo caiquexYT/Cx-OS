@@ -574,8 +574,8 @@ case $n in
     fechar_tudo; hyprctl dispatch 'hl.dsp.focus({ workspace = "emptyn" })' >/dev/null
     for g in fundo relogio janelas widgets; do painel aparencia restaurar $g; done; reabrir "env CXOS_ANIMAR=1"; a=$(onda)
     sudo /usr/local/bin/cx-bateria-falsa >/dev/null; reabrir "env CXOS_ANIMAR=1"; echo "ONDAS: forcadas=$a bateria=$(onda)" ;;
-  37) sudo /usr/local/bin/cx-bateria-falsa baixa >/dev/null; sleep 5; echo "ESTADO: bateria" ;; # M-18
-  38) sudo /usr/local/bin/cx-bateria-real; reabrir ""; echo "ONDAS2: semplaca=$(onda)" ;; # a placa da VM não anima
+  37) powerprofilesctl set balanced; sudo /usr/local/bin/cx-bateria-falsa baixa >/dev/null; sleep 5; echo "ECONOMIA: baixa=$(powerprofilesctl get)"; echo "ESTADO: bateria" ;; # M-18 e N-07
+  38) sudo /usr/local/bin/cx-bateria-real; reabrir ""; echo "ECONOMIA2: depois=$(powerprofilesctl get)"; echo "ONDAS2: semplaca=$(onda)" ;; # a placa da VM não anima
   39) sudo /usr/bin/nmcli networking off; sleep 4; echo "ESTADO: rede=$(nmcli networking)" ;;
   40) sudo /usr/bin/nmcli networking on; wpctl set-mute @DEFAULT_AUDIO_SINK@ 1; sleep 3; echo "ESTADO: som=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | tr -s ' ')" ;;
   41) wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; sudo /usr/bin/nmcli radio all off; painel ajustes abrir rede; sleep 5; echo "ESTADO: aviao=$(nmcli radio all | tail -1 | tr -s ' ')" ;;

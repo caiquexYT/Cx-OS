@@ -47,9 +47,12 @@ Singleton {
     property alias cantos: dados.cantos // "quadrado", "padrao" ou "arredondado"
     property alias sombras: dados.sombras
     property alias barraTopo: dados.barraTopo
-    // Economia automática: bateria abaixo de 20% ou pouca memória livre desligam o vidro e encurtam o movimento.
+    // Economia automática: bateria abaixo do nível escolhido (20% de fábrica) liga o perfil de economia; com
+    // pouca bateria ou pouca memória livre, sem vidro e com movimento mais curto.
+    property alias economiaNivel: dados.economiaNivel // em %, 0 = nunca
     property bool poucaMemoria: false
-    readonly property bool economia: poucaMemoria || (UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < 0.2)
+    readonly property bool economiaBateria: economiaNivel > 0 && UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < economiaNivel / 100
+    readonly property bool economia: poucaMemoria || economiaBateria
     readonly property string materialAtivo: economia && material === "vidro" ? "solido" : material
     readonly property string movimentoAtivo: economia && movimento === "normal" ? "reduzido" : movimento
     readonly property bool reduzirMovimento: movimentoAtivo !== "normal"
@@ -505,9 +508,24 @@ Singleton {
         bateriaAvisada = nivelBateria;
     }
 
+    // O perfil de antes fica gravado: volta a ele na tomada, mesmo se a interface reiniciar no meio.
+    function ajustarPerfil() {
+        if (economiaBateria) {
+            if (!dados.perfilAntes)
+                dados.perfilAntes = PowerProfiles.profile === PowerProfile.Performance ? "performance" : PowerProfiles.profile === PowerProfile.PowerSaver ? "power-saver" : "balanced";
+            Quickshell.execDetached(["powerprofilesctl", "set", "power-saver"]);
+        } else if (dados.perfilAntes) {
+            // quem escolheu Desempenho com a bateria baixa continua nele
+            if (PowerProfiles.profile !== PowerProfile.Performance)
+                Quickshell.execDetached(["powerprofilesctl", "set", dados.perfilAntes]);
+            dados.perfilAntes = "";
+        }
+    }
+    onEconomiaBateriaChanged: if (pronto) ajustarPerfil()
+
     onEconomiaChanged: {
         if (economia && pronto)
-            Quickshell.execDetached(["notify-send", qsTr("Economia ligada"), qsTr("Pouca bateria ou memória: vidro e animações reduzidos até melhorar.")]);
+            Quickshell.execDetached(["notify-send", qsTr("Economia ligada"), qsTr("Pouca bateria ou memória: economia até melhorar, sem vidro e com menos animação.")]);
     }
 
     SystemClock {
@@ -550,6 +568,7 @@ Singleton {
             root.pronto = true;
             root.aplicarTema();
             root.aplicarEnergia();
+            root.ajustarPerfil();
             if (root.luzNoturna)
                 root.aplicarLuz();
         }
@@ -602,6 +621,8 @@ Singleton {
             property bool luzNoturna: false
             property int temperaturaNoturna: 4000
             property int suspenderMin: 0
+            property int economiaNivel: 20
+            property string perfilAntes: ""
             property bool naoPerturbe: false
             property var blocos: ["wifi", "bluetooth", "foco", "economia", "luz"]
             property bool historicoCopia: false

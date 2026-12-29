@@ -76,6 +76,15 @@ Pagina {
         }
     }
 
+    Opcao {
+        nome: qsTr("Economia automática na bateria")
+        detalhe: qsTr("Abaixo desse nível, liga o modo de economia; volta sozinho na tomada.")
+        valores: [10, 20, 30, 40, 0]
+        nomes: valores.map(v => v ? qsTr("Abaixo de %1%").arg(v) : qsTr("Nunca"))
+        valor: Preferencias.economiaNivel
+        onEscolhido: v => Preferencias.economiaNivel = v
+    }
+
     Linha {
         nome: qsTr("Bloquear a tela depois de")
 

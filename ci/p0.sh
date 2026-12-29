@@ -98,7 +98,9 @@ confere "M-12: os Ajustes trocam de seção só com o teclado" "$(linha TECLADO3
 passo0; esperar_linha ONDAS: 60; foto 180-ondas-na-bateria
 confere "T-01: as ondas se mexem com placa e param na bateria" "$(linha ONDAS)" 'forcadas=mexe bateria=parado'
 passo0; esperar_linha 'ESTADO: bateria' 30; foto 181-bateria-baixa
+confere "N-07: bateria abaixo do nível liga o modo de economia" "$(grep -ao 'ECONOMIA: baixa=[a-z-]*' "$S")" 'baixa=power-saver'
 passo0; esperar_linha ONDAS2: 40
+confere "N-07: de volta à energia, o modo de antes, mesmo com a interface reiniciada" "$(grep -ao 'ECONOMIA2: depois=[a-z-]*' "$S")" 'depois=balanced'
 confere "T-01: sem placa de vídeo as ondas ficam paradas" "$(grep -ao 'ONDAS2: semplaca=[a-z]*' "$S")" 'semplaca=parado'
 passo0; esperar_linha 'ESTADO: rede' 30; foto 182-sem-rede
 confere "M-18: sem rede" "$(grep -ao 'ESTADO: rede=[a-z]*' "$S")" 'rede=disabled'

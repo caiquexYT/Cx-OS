@@ -9,6 +9,7 @@
 - Correção: os arquivos abertos há pouco não apareciam em "Recentes", no menu Iniciar.
 - Correção: no Super+C, a altura da barra de título aplicava a escolha anterior.
 - Correção: o tamanho do ponteiro mudado no Super+C (ou restaurado em Acessibilidade) não era gravado para o próximo início.
+- A economia automática na bateria tem o nível escolhido em Ajustes > Energia e passa a usar o perfil de economia do computador.
 - "Este computador" diz o nível de suporte (1 a 4) e avisa antes de instalar num computador não suportado.
 - A medição gravada em Ajustes > Desempenho traz o tempo para ligar.
 - Tudo se usa só com o teclado: barra, menu, avisos, configurações rápidas e histórico de copiar, com o item escolhido sempre marcado.

@@ -28,12 +28,17 @@ falsos = {
         "Process": "QtObject { property bool running; property var command; property var stdout; signal exited(int codigo) }",
         "JsonAdapter": "QtObject {}",
     },
-    "Quickshell/Services/UPower": {"singleton UPower": "QtObject { property bool onBattery: false; property var displayDevice: null }"},
+    "Quickshell/Services/UPower": {
+        "singleton UPower": "QtObject { property bool onBattery: false; property var displayDevice: null }",
+        "singleton PowerProfiles": "QtObject { property int profile: 1 }",
+        "PowerProfile": "QtObject { enum Modo { PowerSaver, Balanced, Performance } }",
+    },
 }
 
 CASOS = r"""
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
 import qs.cx
 
 QtObject {
@@ -77,6 +82,25 @@ QtObject {
                 }
             }
         }
+        // N-07: abaixo do nível escolhido, modo de economia; de volta à tomada, o de antes
+        const bateria = (pct, naBateria) => {
+            Quickshell.feito = [];
+            UPower.displayDevice = { percentage: pct };
+            UPower.onBattery = naBateria;
+            return Quickshell.feito.join("\n");
+        };
+        if (bateria(0.5, true).indexOf("powerprofilesctl") >= 0)
+            falhas.push("economia: mudou o perfil com 50%");
+        if (bateria(0.15, true).indexOf("powerprofilesctl set power-saver") < 0)
+            falhas.push("economia: não ligou com 15%");
+        if (bateria(0.15, false).indexOf("powerprofilesctl set balanced") < 0)
+            falhas.push("economia: não voltou o perfil na tomada");
+        Preferencias.economiaNivel = 10;
+        if (bateria(0.15, true).indexOf("powerprofilesctl") >= 0)
+            falhas.push("economia: ligou com 15% escolhendo 10%");
+        Preferencias.economiaNivel = 0;
+        if (bateria(0.05, true).indexOf("powerprofilesctl") >= 0)
+            falhas.push("economia: ligou escolhendo Nunca");
         resultado = falhas.length ? falhas.join("\n") : "OK " + casos.length;
     }
 }
@@ -112,4 +136,4 @@ with tempfile.TemporaryDirectory() as d:
     r = o.property("resultado")
     if not r.startswith("OK "):
         sys.exit("FALHOU ajustes com efeito fora da interface:\n" + (r or "o teste parou no meio (erro de QML acima)"))
-    print(f"PASSOU {r[3:]} ajustes aplicam o efeito só com a mudança da propriedade, na ida e na volta")
+    print(f"PASSOU {r[3:]} ajustes aplicam o efeito só com a mudança da propriedade, na ida e na volta, e a economia na bateria no nível certo")

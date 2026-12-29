@@ -521,3 +521,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Ícones:** símbolos do Cx OS nos três desenhos da mesma fonte; ícones dos programas Papirus ou os de cada programa (Adwaita). Trocar este último reabre a barra, porque o Qt lê o tema ao abrir.
 - **Widgets:** vêm desligados. "Tocando agora" usa o padrão de mídia do sistema (MPRIS); `mpv-mpris` entrou para o reprodutor padrão aparecer. O porta-retrato só lê a pasta Imagens.
 - **Tela de entrada:** (a) a tela ler a configuração de quem usa; (b) uma cópia em `/var/lib/cxos`, gravada por um ajudante com `pkexec` que só aceita valores conhecidos. **Escolha:** (b): a tela de entrada roda antes de qualquer pessoa entrar e não deve ler a pasta de ninguém.
+
+## D65. Economia automática na bateria (N-07, lista de 29/12)
+- **Opções:** (a) a própria interface troca o perfil pelo `powerprofilesctl` ao cruzar o nível; (b) um serviço do sistema à parte.
+- **Custo:** (a) umas 30 linhas, só enquanto a interface roda (ela roda sempre na sessão); (b) um serviço a mais no repouso (T-08).
+- **Escolha:** (a). Nível em Ajustes > Energia (10 a 40% ou Nunca; 20% de fábrica). Liga o perfil de economia, tira o vidro e encurta o movimento; na tomada volta o perfil de antes, que fica gravado. Quem escolher Desempenho com a bateria baixa continua nele. Pouca memória livre segue tirando só o vidro e o movimento.
