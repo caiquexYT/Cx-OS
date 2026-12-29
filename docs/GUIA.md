@@ -31,6 +31,15 @@ Ajustes > Atualizações: **Procurar** e **Atualizar agora**. Antes de cada inst
 
 Seus arquivos não mudam quando o sistema volta.
 
+## Pausar programas minimizados
+
+Em Ajustes > Desempenho, "Pausar programas minimizados" (desligado de fábrica). Depois do tempo escolhido, o programa minimizado e parado deixa de usar o processador e a memória dele pode ir para a área comprimida (zram). Ele volta na hora ao ser restaurado, fechado ou aberto de novo.
+
+- **Fica como estava:** janelas, texto digitado e não salvo, abas, posição de rolagem.
+- **Pode se perder:** conexões de internet abertas (um site pode pedir para recarregar), chamadas e mensagens que chegariam enquanto pausado, alarmes e lembretes do próprio programa.
+- **Não é pausado:** terminais, quem está tocando ou gravando som, quem está baixando ou copiando arquivos e o programa de onde veio o que você copiou por último.
+- Programa de conversa, e-mail ou agenda minimizado não avisa nada enquanto pausado. Se precisar dos avisos, deixe em "Nunca".
+
 ## Impressoras
 Impressoras de rede e USB modernas (IPP Everywhere) aparecem sozinhas. Ajustes > Impressoras abre o gerenciador para as outras. NÃO TESTADO com impressora de verdade.
 

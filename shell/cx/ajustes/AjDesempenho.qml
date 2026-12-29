@@ -46,6 +46,15 @@ Pagina {
         }
     }
 
+    Opcao {
+        nome: qsTr("Pausar programas minimizados")
+        detalhe: qsTr("Poupa memória e bateria. Voltam como estavam; enquanto pausados, não recebem mensagens.")
+        valores: [5, 15, 30, 0]
+        nomes: valores.map(v => v ? qsTr("Depois de %1 minutos").arg(v) : qsTr("Nunca"))
+        valor: Preferencias.congelarMin
+        onEscolhido: v => Preferencias.congelarMin = v
+    }
+
     Linha {
         nome: qsTr("Processador")
         detalhe: pagina.pronto ? qsTr("%1% em uso").arg(Math.round(pagina.agora[1])) : qsTr("Medindo…")

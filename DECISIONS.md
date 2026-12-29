@@ -541,3 +541,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) opção desligada de fábrica que procura uma vez por dia e avisa; (b) só quando a pessoa clica; (c) aviso diário ligado de fábrica.
 - **Custo:** (a) um temporizador na interface; (b) a pessoa pode não saber de correções de segurança; (c) o computador acessa os servidores sozinho, contra o T-05.
 - **Escolha:** (a). Ligado, roda o mesmo `checkupdates` do botão (sem senha, sem instalar). Programas do Flatpak não entram, como no botão.
+
+## D69. Programas minimizados pausados (N-04, lista de 29/12)
+- **Opções:** (a) `cgroup.freeze` por um escopo do systemd do usuário, com o kernel levando a memória ao zram (`memory.reclaim`); (b) SIGSTOP na árvore de processos; (c) só zram, sem pausar.
+- **Custo:** (a) um serviço em Python ligado só com a opção; (b) perde filhos criados no meio e aparece como "parado" para o programa pai; (c) não atende o item.
+- **Escolha:** (a), **desligado de fábrica**: pausado, o programa não recebe mensagens nem avisos, e isso surpreende quem não pediu. Acorda ao voltar a janela, ao fechar pela barra e com qualquer chamada D-Bus que abra ou controle o programa (senão "abrir de novo" travaria nos programas de instância única, como Firefox e Arquivos). Não pausa terminal, som, leitura e gravação em andamento nem o dono da área de transferência.

@@ -40,6 +40,7 @@ jobs:
           sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 >/dev/null
           python3 -m venv /tmp/qt && /tmp/qt/bin/pip install -q PySide6-Essentials==6.12.1
           /tmp/qt/bin/python -I ci/ajustes-teste.py
+          python3 -I ci/congelar-teste.py
       - name: Certificado A1 de teste no Firefox e em PDF (D-26)
         run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
   desktop:
@@ -75,7 +76,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras, opcoes] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows, cada opção dos painéis
+        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras, opcoes, gelo] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows, cada opção dos painéis, programas pausados por 30 minutos
     steps:
       - uses: actions/checkout@v4
         with:

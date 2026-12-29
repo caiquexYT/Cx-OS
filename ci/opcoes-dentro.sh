@@ -24,6 +24,17 @@ direita) hyprctl clients -j | python3 -I -c 'import json,sys
 [print("direita=%d" % (w["at"][0] + w["size"][0])) for w in json.load(sys.stdin) if w["title"] == "Ajustes"]' ;;
 escutar) : >/tmp/avisos.txt; setsid -f stdbuf -oL dbus-monitor --session "interface=org.freedesktop.Notifications,member=Notify" >>/tmp/avisos.txt 2>&1 ;;
 ouvidos) echo "avisou=$(grep -c 'para instalar' /tmp/avisos.txt)" ;;
+abrir) shift; hyprctl dispatch "hl.dsp.exec_cmd('$*')" ;;
+janelas) hyprctl clients -j | python3 -I -c 'import json,sys
+for w in json.load(sys.stdin): print("janela", w["class"], w["address"], w["workspace"]["name"])' ;;
+mover) hyprctl dispatch "hl.dsp.window.move({ window = \"address:$2\", workspace = \"$3\", follow = false })" ;;
+focar) hyprctl dispatch "hl.dsp.focus({ window = \"address:$2\" })" ;;
+pausados) # cada grupo pausado: se o kernel confirma, quanta memória ficou e de quais programas
+  for u in $(systemctl --user list-units --plain --no-legend 'cxos-pausado-*' | awk '{print $1}'); do
+    g=/sys/fs/cgroup$(systemctl --user show -p ControlGroup --value "$u")
+    echo "grupo $u $(grep frozen "$g/cgroup.events") mem=$(cat "$g/memory.current") $(for p in $(head -3 "$g/cgroup.procs"); do cat "/proc/$p/comm"; done | tr '\n' ' ')"
+  done
+  echo "zram=$(awk '/zram/ {print $3, $4}' /proc/swaps)" ;;
 ler)
   for o in decoration:rounding decoration:shadow:enabled decoration:blur:enabled decoration:active_opacity \
     general:border_size general:col.active_border animations:enabled plugin:hyprbars:bar_height \

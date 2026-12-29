@@ -157,6 +157,7 @@ PopupWindow {
                 simbolo: "close"
                 texto: (menu.grupo?.janelas.length ?? 0) > 1 ? qsTr("Fechar todas as janelas") : qsTr("Fechar janela")
                 onClicado: {
+                    Janelas.acordar();
                     menu.grupo.janelas.forEach(t => t.wayland?.close());
                     menu.visible = false;
                 }

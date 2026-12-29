@@ -229,8 +229,8 @@ com_serial() {
     printf '%s\n' '#!/bin/sh' 'echo "$*" >/tmp/cxos-instalar.chamado' | sudo tee /mnt/usr/local/bin/cxos-instalar >/dev/null
     sudo chmod 755 /mnt/usr/local/bin/cxos-compatibilidade /mnt/usr/local/bin/cxos-instalar
   fi
-  if [ "$MODO" = extras ] || [ "$MODO" = opcoes ]; then sudo install -m755 "$AQUI/log-shell.sh" /mnt/usr/local/bin/cx-log-shell; fi
-  [ "$MODO" != opcoes ] || sudo install -m755 "$AQUI/opcoes-dentro.sh" /mnt/usr/local/bin/cx-opcoes
+  if [ "$MODO" = extras ] || [ "$MODO" = opcoes ] || [ "$MODO" = gelo ]; then sudo install -m755 "$AQUI/log-shell.sh" /mnt/usr/local/bin/cx-log-shell; fi
+  if [ "$MODO" = opcoes ] || [ "$MODO" = gelo ]; then sudo install -m755 "$AQUI/opcoes-dentro.sh" /mnt/usr/local/bin/cx-opcoes; fi
   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
   sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
 }
@@ -324,8 +324,29 @@ if [ "$MODO" = cifrado ]; then
     echo "PASSOU instalação criptografada: pediu a frase, ligou e entrou"
   else instalou=nao; echo "ERRO na instalação criptografada"; fi
 fi
+# Modos que conversam com o sistema instalado pela porta serial.
+entrar() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
+rodar() { entrar "$@" || true; }
+o() { rodar "cx-opcoes $*"; }
+passou() { echo "PASSOU $MODO: $1"; }
+falhou() { instalou=nao; echo "FALHOU $MODO: $1"; }
+# nome, texto, padrão (grep -E); com "nao" no fim, o padrão não pode aparecer
+tem() {
+  if grep -qE -- "$3" <<<"$2"; then [ "${4:-}" != nao ] && passou "$1" || falhou "$1"
+  else [ "${4:-}" = nao ] && passou "$1" || falhou "$1"; fi
+}
+recorte() { convert "$R/$1.png" -crop "$2" +repage "$3"; }
+# pontos diferentes entre duas capturas numa região (LxA+X+Y)
+pontos() {
+  recorte "$1" "$3" /tmp/a.png; recorte "$2" "$3" /tmp/b.png
+  compare -metric AE -fuzz 8% /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
+}
+mudou() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -gt 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
+igual() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
+ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 200% /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; }
 if [ "$MODO" = extras ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/extras.sh"; fi
 if [ "$MODO" = opcoes ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/opcoes.sh"; fi
+if [ "$MODO" = gelo ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/gelo.sh"; fi
 # M-01: linha de base do tempo para ligar, no sistema instalado.
 [ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \
   's sleep 30' 'systemd-analyze' 'systemd-analyze blame --no-pager | head -20' 'systemd-analyze critical-chain --no-pager' \

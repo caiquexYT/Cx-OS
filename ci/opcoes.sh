@@ -1,25 +1,6 @@
 # Modo "opcoes" da ISO, no sistema instalado (incluído por instalar-vm.sh): cada opção dos painéis faz
 # efeito, continua fazendo depois de reiniciar o computador de verdade, e volta ao de fábrica.
 # Os valores de cada botão dos painéis que precisam do clique de verdade são clicados pela tela.
-entrar() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
-rodar() { entrar "$@" || true; }
-o() { rodar "cx-opcoes $*"; }
-passou() { echo "PASSOU opções: $1"; }
-falhou() { instalou=nao; echo "FALHOU opções: $1"; }
-# nome, texto, padrão (grep -E); com "nao" no fim, o padrão não pode aparecer
-tem() {
-  if grep -qE -- "$3" <<<"$2"; then [ "${4:-}" != nao ] && passou "$1" || falhou "$1"
-  else [ "${4:-}" = nao ] && passou "$1" || falhou "$1"; fi
-}
-recorte() { convert "$R/$1.png" -crop "$2" +repage "$3"; }
-# pontos diferentes entre duas capturas numa região (LxA+X+Y)
-pontos() {
-  recorte "$1" "$3" /tmp/a.png; recorte "$2" "$3" /tmp/b.png
-  compare -metric AE -fuzz 8% /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
-}
-mudou() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -gt 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
-igual() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
-ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 200% /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; }
 # tela de bloqueio: letra clara ou escura conforme o tema, então lê das duas formas
 ler_bloqueio() {
   ler_tela "$1" 1920x1080+0+0

@@ -79,6 +79,12 @@ Singleton {
         Hyprland.dispatch(`hl.dsp.window.alter_zorder({ mode = "top", window = ${alvo(t)} })`);
     }
 
+    // Programa pausado (N-04) não atende o pedido de fechar: devolve todos antes.
+    function acordar() {
+        if (Preferencias.congelarMin > 0)
+            Quickshell.execDetached(["pkill", "-USR1", "-f", "/usr/lib/cxos/congelar"]);
+    }
+
     function minimizar(t) {
         Hyprland.dispatch(`hl.dsp.window.move({ window = ${alvo(t)}, workspace = "${guardadas}", follow = false })`);
     }

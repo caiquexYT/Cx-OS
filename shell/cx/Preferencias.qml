@@ -53,6 +53,8 @@ Singleton {
     // Aviso de atualização: opcional e desligado de fábrica (procurar sozinho mostra o endereço IP aos servidores).
     property alias avisarAtualizacoes: dados.avisarAtualizacoes
     property alias ultimaProcura: dados.ultimaProcura // ms desde 1970
+    // N-04: minutos minimizado até pausar (0 = nunca). Quem pausa e devolve é /usr/lib/cxos/congelar.
+    property alias congelarMin: dados.congelarMin
     property bool poucaMemoria: false
     readonly property bool economiaBateria: economiaNivel > 0 && UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < economiaNivel / 100
     readonly property bool economia: poucaMemoria || economiaBateria
@@ -558,6 +560,11 @@ Singleton {
     }
 
     Process {
+        command: ["/usr/lib/cxos/congelar"]
+        running: root.pronto && root.congelarMin > 0
+    }
+
+    Process {
         running: true
         command: ["/usr/lib/cxos/windows"]
         onExited: codigo => root.temWindows = codigo === 0
@@ -626,6 +633,7 @@ Singleton {
             property int suspenderMin: 0
             property bool avisarAtualizacoes: false
             property real ultimaProcura: 0
+            property int congelarMin: 0
             property int economiaNivel: 20
             property string perfilAntes: ""
             property bool naoPerturbe: false
