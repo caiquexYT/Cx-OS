@@ -159,6 +159,8 @@ confere "suspender e voltar: o desktop continua" "$(grep '^ACORDOU:' "$S" | tail
 digitar teste123; tecla ret 5; foto 132-depois-de-destravar
 tecla meta_l-ctrl-alt-f 2
 esperar '^CX-FIM' 120 || falhou=1
+# antes de reiniciar e no fim: nenhum erro de QML/JS no registro da interface
+confere "interface: nenhum erro de QML/JS durante os testes" "$(grep -a '^LOG-SHELL:' "$S" | tr -d '\r' | tr '\n' ';')" '^(LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0;){2,}$'
 kill "$(cat "$M.pid")" || true
 # O som saiu mesmo pela placa de som da máquina virtual? (o tom do a.mp3; o vídeo do mpv roda mudo)
 sleep 2

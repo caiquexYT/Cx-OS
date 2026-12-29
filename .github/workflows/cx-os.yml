@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows
+        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras, opcoes] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows, cada opção dos painéis
     steps:
       - uses: actions/checkout@v4
         with:

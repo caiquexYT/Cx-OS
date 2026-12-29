@@ -183,6 +183,8 @@ com_serial() {
     printf '%s\n' '#!/bin/sh' 'echo "$*" >/tmp/cxos-instalar.chamado' | sudo tee /mnt/usr/local/bin/cxos-instalar >/dev/null
     sudo chmod 755 /mnt/usr/local/bin/cxos-compatibilidade /mnt/usr/local/bin/cxos-instalar
   fi
+  if [ "$MODO" = extras ] || [ "$MODO" = opcoes ]; then sudo install -m755 "$AQUI/log-shell.sh" /mnt/usr/local/bin/cx-log-shell; fi
+  [ "$MODO" != opcoes ] || sudo install -m755 "$AQUI/opcoes-dentro.sh" /mnt/usr/local/bin/cx-opcoes
   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
   sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
 }
@@ -277,6 +279,7 @@ if [ "$MODO" = cifrado ]; then
   else instalou=nao; echo "ERRO na instalação criptografada"; fi
 fi
 if [ "$MODO" = extras ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/extras.sh"; fi
+if [ "$MODO" = opcoes ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/opcoes.sh"; fi
 # M-01: linha de base do tempo para ligar, no sistema instalado.
 [ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \
   's sleep 30' 'systemd-analyze' 'systemd-analyze blame --no-pager | head -20' 'systemd-analyze critical-chain --no-pager' \
