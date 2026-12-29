@@ -1,0 +1,9 @@
+#!/bin/sh
+# Atualizações disponíveis (checkupdates, sem senha); as que corrigem falhas de segurança (arch-audit,
+# pela lista pública security.archlinux.org) aparecem também como "SEGURANCA pacote" (N-16).
+u=$(checkupdates --nocolor) || exit $?
+printf '%s\n' "$u"
+for p in $(timeout 30 arch-audit -uq 2>/dev/null | sed 's/[ >].*//' | sort -u); do
+  printf '%s\n' "$u" | grep -q "^$p " && echo "SEGURANCA $p"
+done
+exit 0

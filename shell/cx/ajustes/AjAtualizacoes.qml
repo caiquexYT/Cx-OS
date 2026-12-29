@@ -26,13 +26,15 @@ Pagina {
     Process {
         id: procurar
 
-        command: ["checkupdates", "--nocolor"]
+        command: ["/usr/lib/cxos/procurar"]
         stdout: StdioCollector {
             id: saida
         }
         onExited: codigo => {
-            pagina.lista = codigo === 0 ? saida.text.trim().split("\n") : [];
-            pagina.mensagem = codigo === 0 ? (pagina.lista.length === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(pagina.lista.length)) : codigo === 2 ? qsTr("O sistema está em dia.") : qsTr("Não foi possível procurar. Verifique a internet.");
+            const linhas = codigo === 0 ? saida.text.trim().split("\n") : [];
+            const seguranca = linhas.filter(l => l.startsWith("SEGURANCA "));
+            pagina.lista = linhas.filter(l => !l.startsWith("SEGURANCA "));
+            pagina.mensagem = codigo === 0 ? Atualizador.resumo(pagina.lista.length, seguranca.length) : codigo === 2 ? qsTr("O sistema está em dia.") : qsTr("Não foi possível procurar. Verifique a internet.");
         }
     }
 

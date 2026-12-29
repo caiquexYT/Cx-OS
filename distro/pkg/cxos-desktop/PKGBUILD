@@ -16,6 +16,7 @@ depends=(
   grim wf-recorder ffmpeg libpulse qt6-multimedia # captura, gravação e pré-visualização
   tesseract tesseract-data-por tesseract-data-eng zbar # texto e código QR das imagens (Super+Shift+T), no próprio computador
   btrfs-progs snapper snap-pac grub-btrfs inotify-tools # cópias do sistema antes de cada mudança
+  arch-audit # N-16: quais atualizações corrigem falhas de segurança
   cups-filters avahi nss-mdns ipp-usb # impressoras de rede e USB sem driver (IPP Everywhere)
   orca espeak-ng # leitor de tela
   fprintd # entrada por digital (D-09)

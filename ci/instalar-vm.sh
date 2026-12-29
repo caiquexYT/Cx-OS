@@ -400,7 +400,12 @@ if [ "$MODO" = vazio ] && [ "${instalou:-sim}" = sim ]; then
   # Atualizar como o botão dos Ajustes (o Cx OS vem do repositório publicado, o resto da base), regravar o
   # kernel e ligar de novo: o GRUB precisa ler o arquivo que a atualização grava e a barra de título carregar.
   # O pacote publicado pode ser mais antigo e não ter o porteiro do /usr: aí o teste abre o /usr à mão.
+  # N-16: um openssl "velho" no banco de pacotes: a correção é marcada como de segurança e registrada.
+  # shellcheck disable=SC2016 # o $(...) roda dentro da VM
+  serial "s sh -c 'cd /var/lib/pacman/local && d=\$(echo openssl-[0-9]*) && sed -i \"/%VERSION%/{n;s/.*/1.0-1/}\" \$d/desc && mv \$d openssl-1.0-1'" \
+    '/usr/lib/cxos/procurar | grep -x "SEGURANCA openssl"' || { instalou=nao; echo "ERRO N-16: não marcou a correção de segurança"; }
   serial 'pacman -Q cxos-desktop' 's pacman -Syu --noconfirm' 'pacman -Q cxos-desktop | grep "\.r[0-9]"' \
+    'grep " openssl " /var/log/cxos-seguranca.log && echo "PASSOU N-16: correção de segurança marcada, aplicada e registrada"' \
     'findmnt -no OPTIONS /usr | grep -qw ro && echo "PASSOU N-11: atualizou e /usr voltou a somente leitura"' \
     'test -x /usr/local/bin/pacman || s mount -o remount,bind,rw /usr' \
     's pacman -S --noconfirm linux cups' 's systemctl reboot' || { instalou=nao; echo "ERRO a atualização falhou"; }

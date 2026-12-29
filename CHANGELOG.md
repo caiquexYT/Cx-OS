@@ -4,6 +4,7 @@
 
 **Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel. No instalador, a criptografia do disco passa a vir marcada. A pasta do sistema (/usr) passa a ficar somente leitura; instalar e atualizar pelo Cx OS ou por "sudo pacman" continua igual.
 
+- Atualizações: mostra quais corrigem falhas de segurança e registra as aplicadas em /var/log/cxos-seguranca.log.
 - Ajustes > Armazenamento: "Arquivos do sistema > Conferir" acha arquivo corrompido ou erro de disco.
 - Super+Shift+T também lê código QR. Novos programas: gravador de voz, calendário e relógio.
 - Ajustes > Desempenho: "Pausar programas minimizados" (desligado de fábrica). Voltam como estavam; enquanto pausados, não recebem mensagens.

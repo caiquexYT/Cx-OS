@@ -10,4 +10,16 @@ if [ "$(id -u)" = 0 ] && [ -z "${FAKEROOTKEY:-}" ] && findmnt -no OPTIONS /usr 2
   trap fechar EXIT
   trap 'exit 130' INT TERM
 fi
+# N-16: numa atualização, registra quais pacotes com falha de segurança foram corrigidos.
+seguranca() { timeout 30 arch-audit -uq 2>/dev/null | sed 's/[ >].*//' | sort -u; }
+antes=
+case ${1:-} in -S*u*) [ "$(id -u)" != 0 ] || [ -n "${FAKEROOTKEY:-}" ] || antes=$(seguranca) ;; esac
 pacman "$@"
+r=$?
+if [ $r = 0 ] && [ -n "$antes" ]; then
+  depois=$(seguranca)
+  for p in $antes; do
+    printf '%s\n' "$depois" | grep -qx "$p" || echo "$(date '+%F %T') $p $(/usr/bin/pacman -Q "$p" | cut -d' ' -f2)"
+  done >>/var/log/cxos-seguranca.log
+fi
+exit $r

@@ -16,6 +16,11 @@ Singleton {
     property bool terminou: false // deu certo
     readonly property string arquivo: `${Quickshell.env("HOME")}/.local/state/cxos/atualizacao.log`
 
+    function resumo(n, seguranca) {
+        const total = n === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(n);
+        return seguranca === 0 ? total : total + " " + (seguranca === 1 ? qsTr("1 corrige falha de segurança.") : qsTr("%1 corrigem falhas de segurança.").arg(seguranca));
+    }
+
     function limpar() {
         if (emAndamento)
             return;
@@ -69,7 +74,7 @@ Singleton {
     Process {
         id: diaria
 
-        command: ["checkupdates", "--nocolor"]
+        command: ["/usr/lib/cxos/procurar"]
         stdout: StdioCollector {
             id: achadas
         }
@@ -79,8 +84,9 @@ Singleton {
             Preferencias.ultimaProcura = Date.now();
             if (codigo !== 0)
                 return;
-            const n = achadas.text.trim().split("\n").length;
-            Quickshell.execDetached(["notify-send", "-a", "Cx OS", qsTr("Atualizações"), (n === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(n)) + " " + qsTr("Abra Ajustes > Atualizações.")]);
+            const linhas = achadas.text.trim().split("\n");
+            const seguranca = linhas.filter(l => l.startsWith("SEGURANCA ")).length;
+            Quickshell.execDetached(["notify-send", "-a", "Cx OS", "-u", seguranca ? "critical" : "normal", qsTr("Atualizações"), raiz.resumo(linhas.length - seguranca, seguranca) + " " + qsTr("Abra Ajustes > Atualizações.")]);
         }
     }
 

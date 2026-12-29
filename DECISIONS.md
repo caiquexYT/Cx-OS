@@ -562,3 +562,8 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) botão em Ajustes > Armazenamento: `pacman -Qkk` em `/usr` e `btrfs scrub`; (b) conferência automática periódica; (c) dm-verity (imagem imutável).
 - **Custo:** (a) pede a senha e demora alguns minutos; (b) trabalho de disco sem ninguém pedir (M-02); (c) deixa de usar os pacotes oficiais.
 - **Escolha:** (a). Com o `/usr` somente leitura (D70), mudança nele fora de uma instalação é defeito de disco ou ato de administrador.
+
+## D73. Correções de segurança (N-16, lista de 29/12)
+- **Premissa que não bate:** o Arch não permite instalar só algumas atualizações (instalação parcial não é suportada), então "aplicar só as de segurança" não é seguro.
+- **Opções:** (a) marcar e avisar quais atualizações corrigem falhas (`arch-audit`, lista pública do Arch), aplicar com o resto e registrar; (b) instalar só elas (quebra o sistema).
+- **Escolha:** (a). O registro fica em `/var/log/cxos-seguranca.log`.
