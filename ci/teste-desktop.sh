@@ -612,6 +612,15 @@ XML
     sudo /usr/bin/nmcli -w 40 connection up id CasaCx
     echo "WIFIWIN: $(nmcli -t -f DEVICE,STATE,CONNECTION device | grep '^wlan0:') arquivo=$(sudo /usr/bin/nmcli -t -f FILENAME connection show | grep -c '/cxos-windows-')" ;;
   55) # N-01: a resposta do programa em uso, parado e com um programa gastando cada núcleo inteiro atrás
+    # S-04: um app Electron minimiza para a área especial, volta e continua vivo
+    fechar_tudo; setsid -f electron /usr/local/share/cx-teste/electron >/dev/null 2>&1; sleep 12
+    onde() { hyprctl clients -j | python3 -c 'import json,sys
+for w in json.load(sys.stdin):
+    if w["class"] == "cx-teste-electron": print(w["address"], w["workspace"]["name"]); break'; }
+    read -r j a < <(onde)
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$j\", workspace = \"special:minimized\", follow = false })" >/dev/null; sleep 3; read -r _ b < <(onde)
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$j\", workspace = \"$a\", follow = false })" >/dev/null; hyprctl dispatch "hl.dsp.focus({ window = \"address:$j\" })" >/dev/null; sleep 3; read -r _ c < <(onde)
+    echo "MINELECTRON: antes=$a guardado=$b depois=$c vivo=$(pgrep -fc cx-teste/electron)"
     fechar_tudo; l=/usr/local/share/cx-teste/latencia.py
     echo "LATENCIA-SEM: $(python3 -I $l)"
     for _ in $(seq "$(nproc)"); do sha256sum /dev/zero >/dev/null 2>&1 & done
