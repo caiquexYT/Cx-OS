@@ -567,3 +567,6 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Premissa que não bate:** o Arch não permite instalar só algumas atualizações (instalação parcial não é suportada), então "aplicar só as de segurança" não é seguro.
 - **Opções:** (a) marcar e avisar quais atualizações corrigem falhas (`arch-audit`, lista pública do Arch), aplicar com o resto e registrar; (b) instalar só elas (quebra o sistema).
 - **Escolha:** (a). O registro fica em `/var/log/cxos-seguranca.log`.
+
+## D74. Monitor de memória com ação (N-06, lista de 29/12)
+- **Escolha:** em Ajustes > Desempenho, os programas que mais usam memória e têm janela ganham "Fechar", que pede confirmação e fecha como o X da janela (o programa pergunta se há algo a salvar). Nada é encerrado à força. "Pausar" é a opção do alto da página (N-04) e o aviso de pouca memória já existe (N-07).

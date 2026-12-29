@@ -33,5 +33,15 @@ tecla ctrl-l 1; digitar about; tecla shift-semicolon 0.3; digitar robots; tecla 
 tem "o Firefox restaurado abre uma página" "$(ler_tela 50-firefox-respondendo 1920x1080+0+0)" 'Gort|Klaatu|[Rr]ob'
 o "mover $ed 1"; o "focar $ed"; sleep 2; tecla ctrl-a 1; tecla ctrl-c 2; foto 50-editor-restaurado
 tem "o texto não salvo continua no editor" "$(rodar 'wl-paste -n')" 'textoguardado'
+# N-06: o monitor de memória fecha um programa só depois de confirmar.
+o "ipc ajustes abrir desempenho"; sleep 12; foto 50-memoria
+antes=$(o janelas | grep -c 'janela firefox' || true)
+p=$(achar 50-memoria '^Fechar'); if [ -n "$p" ]; then usar clicar $p; sleep 2; else falhou "não achei o botão Fechar"; fi
+foto 50-memoria-pergunta
+tem "fechar pede confirmação antes" "$(o janelas | grep -c 'janela firefox' || true)" "^$antes\$"
+p=$(achar 50-memoria-pergunta '^Sim$'); if [ -n "$p" ]; then usar clicar $p; sleep 8; else falhou "não achei o Sim da confirmação"; fi
+foto 50-memoria-fechado
+w=$(o janelas); echo "$w"
+tem "confirmado, o programa fecha" "$(grep -cE 'janela (firefox|org.gnome.TextEditor)' <<<"$w")" "^[0-2]\$"
 l=$(rodar 's /usr/local/bin/cx-log-shell'); echo "$l"
 tem "interface: nenhum erro de QML/JS" "$l" 'LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0'

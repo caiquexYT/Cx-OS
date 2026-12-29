@@ -7,6 +7,7 @@
 - Atualizações: mostra quais corrigem falhas de segurança e registra as aplicadas em /var/log/cxos-seguranca.log.
 - Ajustes > Armazenamento: "Arquivos do sistema > Conferir" acha arquivo corrompido ou erro de disco.
 - Super+Shift+T também lê código QR. Novos programas: gravador de voz, calendário e relógio.
+- Ajustes > Desempenho: botão "Fechar" (com confirmação) nos programas que mais usam memória.
 - Ajustes > Desempenho: "Pausar programas minimizados" (desligado de fábrica). Voltam como estavam; enquanto pausados, não recebem mensagens.
 - Ajustes > Atualizações: opção "Avisar quando houver atualização" (desligada de fábrica). Ligada, procura uma vez por dia e só avisa.
 - O instalador mostra uma chave de recuperação do disco criptografado e espera você confirmar que anotou.

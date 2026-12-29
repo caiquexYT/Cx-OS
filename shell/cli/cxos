@@ -90,6 +90,11 @@ case "${1:-}" in
     esac
     exec pkexec /usr/lib/cxos/pacman -Rs --noconfirm "$pacote" ;;
   gastando) gastando ;;
+  janelas) # "endereço programa" de cada janela aberta, pelo nome do executável (Ajustes > Desempenho)
+    hyprctl -j clients | python3 -I -c 'import json,os,sys
+for w in json.load(sys.stdin):
+    try: print(w["address"], os.path.basename(os.readlink("/proc/%d/exe" % w["pid"])).removesuffix(" (deleted)"))
+    except OSError: pass' ;;
   medir)
     case "${2:-}" in
       "") medir ;;

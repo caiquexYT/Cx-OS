@@ -1,6 +1,7 @@
 // O que o computador está gastando agora, e um relatório para quando ele parecer lento ou quente.
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs.cx
 
 Pagina {
@@ -24,6 +25,12 @@ Pagina {
     }
 
     Comando {
+        id: abertas
+
+        command: ["cxos", "janelas"]
+    }
+
+    Comando {
         id: gasto
 
         command: ["cxos", "gastando"]
@@ -43,6 +50,7 @@ Pagina {
         onTriggered: {
             leitura.repetir();
             gasto.repetir();
+            abertas.repetir();
         }
     }
 
@@ -90,8 +98,22 @@ Pagina {
             required property var modelData
             required property int index
 
+            readonly property var enderecos: abertas.texto.split("\n").map(l => l.split(" ")).filter(l => l[1] === modelData[0]).map(l => l[0])
+
             nome: pagina.nomes[modelData[0]] ?? modelData[0]
             detalhe: (index === 0 ? qsTr("Quem mais usa memória: ") : "") + qsTr("%1 MB").arg(modelData[1])
+
+            // N-06: fechar pede confirmação e é como o X da janela (o programa pergunta se há algo a salvar).
+            Confirmar {
+                visible: enderecos.length > 0
+                rotulo: qsTr("Fechar")
+                pergunta: qsTr("Fechar o programa? Ele pergunta antes se houver algo não salvo.")
+                onConfirmado: {
+                    Janelas.acordar();
+                    for (const e of enderecos)
+                        Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${e}" })`);
+                }
+            }
         }
     }
 
