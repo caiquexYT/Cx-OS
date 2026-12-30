@@ -944,14 +944,14 @@ Singleton {
     onSombrasChanged: if (aoVivoNaTela) aplicarHyprland()
     onFonteChanged: if (aoVivoNaTela) { aplicarAcessibilidade(); aplicarHyprland(); }
     onTextoEscalaChanged: if (aoVivoNaTela) aplicarAcessibilidade()
-    onCursorTamanhoChanged: if (aoVivoNaTela) aplicarAcessibilidade()
+    onCursorTamanhoChanged: if (aoVivoNaTela) { aplicarAcessibilidade(); aplicarHyprland(); }
     onAltoContrasteChanged: if (aoVivoNaTela) aplicarAcessibilidade()
     onDestaqueChanged: if (aoVivoNaTela) aplicarTema()
     onTemaIconesChanged: if (aoVivoNaTela) aplicarTema()
     onOpacidadeJanelasChanged: if (aoVivoNaTela) aplicarHyprland()
     onBordaChanged: if (aoVivoNaTela) aplicarHyprland()
     onBordaDestaqueChanged: if (aoVivoNaTela) aplicarHyprland()
-    onTituloAlturaChanged: if (aoVivoNaTela) aplicarHyprland()
+    onTituloPixelsChanged: if (aoVivoNaTela) aplicarHyprland() // não onTituloAlturaChanged: os pixels ainda seriam os de antes
     onBotoesEsquerdaChanged: if (aoVivoNaTela) aplicarHyprland()
     onTituloCentroChanged: if (aoVivoNaTela) aplicarHyprland()
     property bool manterAcordado: false // "Não suspender" das configurações rápidas; vale até sair
