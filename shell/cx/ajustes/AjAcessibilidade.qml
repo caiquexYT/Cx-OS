@@ -58,7 +58,7 @@ Pagina {
 
     Linha {
         nome: qsTr("Lupa")
-        detalhe: qsTr("Super com = aumenta, Super com - diminui e Super com 0 volta ao normal.")
+        detalhe: qsTr("Super com = aumenta, Super com - diminui e Super com Esc volta ao normal.")
     }
 
     Linha {

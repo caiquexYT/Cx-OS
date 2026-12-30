@@ -11,6 +11,7 @@
 - Correção: o tamanho do ponteiro mudado no Super+C (ou restaurado em Acessibilidade) não era gravado para o próximo início.
 - Correção: as boas-vindas fechadas no X voltavam a cada entrada.
 - Correção: no instalador, a caixa marcada agora mostra o sinal (parecia desmarcada).
+- Correção: Ajustes > Acessibilidade agora diz o atalho certo para desfazer a lupa (Super+Esc).
 - "Este computador" diz o nível de suporte (1 a 4) e avisa antes de instalar num computador não suportado.
 - A medição gravada em Ajustes > Desempenho traz o tempo para ligar.
 - Tudo se usa só com o teclado: barra, menu, avisos, configurações rápidas e histórico de copiar, com o item escolhido sempre marcado.
