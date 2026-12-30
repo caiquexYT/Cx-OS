@@ -42,6 +42,26 @@ Data: 24/12/2026; lista de todos os pacotes da ISO em [docs/LICENCAS-PACOTES.txt
 
 Não conferidos nesta fase: gnome-system-monitor, gnome-characters, kernel, fish, libnotify, libxml2, cliphist, pacotes puxados como dependência indireta. Antes de cada release, gerar a lista completa a partir dos pacotes da ISO.
 
+## Aplicativos essenciais (D-17)
+
+Licença que o próprio pacote declara (`pacman -Qi`), lida no sistema instalado na máquina virtual em 29/12/2026.
+
+| Uso | Programa | Licença |
+|---|---|---|
+| Internet | firefox | MPL-2.0 |
+| Arquivos | nautilus | GPL-3.0-or-later |
+| Terminal | foot | MIT |
+| Notas e texto | gnome-text-editor | GPL-3.0-or-later |
+| Imagens | loupe | GPL-3.0-or-later |
+| PDF | papers | GPL-2.0-or-later |
+| Calculadora | gnome-calculator | GPL-3.0-or-later |
+| Gravador de voz | gnome-sound-recorder | GPL-2.0-or-later |
+| Calendário | gnome-calendar | GPL-3.0-or-later |
+| Relógio e alarmes | gnome-clocks | GPL-2.0-or-later |
+| Fotos | shotwell | LGPL-2.1-or-later |
+| Música e vídeo | mpv | GPL-2.0-or-later e LGPL-2.1-or-later |
+| Leitor de código QR | zbar | LGPL-2.1-or-later |
+
 ## Marca Arch Linux
 
 A política (terms.archlinux.org/docs/trademark-policy) permite dizer "baseado em Arch Linux" quando as mudanças são grandes, proíbe usar as marcas para nomear o produto e exige permissão para uso comercial.
