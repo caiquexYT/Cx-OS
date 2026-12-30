@@ -154,7 +154,8 @@ toque 1712 230; tecla o 1; tecla i 1; sleep 2
 gravado "notas: o que se digita fica guardado" '"notas":"oi"'; foto 106b-widgets
 tecla meta_l-c 4
 toque 832 447;       gravado "modelos: Claro aplica" '"tema":"claro"'
-gravado "modelos: Claro volta a barra para baixo" '"barraTopo":true' nao; foto 107-claro
+# Só o que vem antes de "modelos": o modelo salvo pela pessoa guarda a barra em cima.
+gravado "modelos: Claro volta a barra para baixo" '"mudancas":.*"barraTopo".*"modelos":' nao; foto 107-claro
 toque 1088 447;      gravado "modelos: o meu volta como estava" '"barraTopo":true'; foto 107b-modelos-com-o-meu
 tecla esc 2
 tecla meta_l-e 8;    foto 108-janela-do-modelo; tecla alt-f4 3
