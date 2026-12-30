@@ -13,7 +13,8 @@ fechar() { pkill -9 -f "qs -p $interface" 2>/dev/null; sleep 1; }
 
 abrir() { # 0 se avisou que está pronta
   [ ! -e "$pronto" ] || mv -f "$pronto" "$pronto.antes"
-  qs -p "$interface" -n -d
+  # Em segundo plano: o "-d" só devolve depois de carregar, e um arquivo que trava nunca carrega.
+  qs -p "$interface" -n -d &
   i=0
   while [ "$i" -lt "$espera" ]; do
     [ ! -e "$pronto" ] || return 0
