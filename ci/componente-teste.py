@@ -62,6 +62,9 @@ with zipfile.ZipFile(tmp / "fuga.cxcomponente", "w") as z:
     z.writestr("../../fora", "x")
 assert "não aceito" in componente("conferir", tmp / "fuga.cxcomponente", certo=False)["erro"]
 assert not (tmp / "fora").exists()
+with zipfile.ZipFile(tmp / "linha.cxcomponente", "w") as z:
+    z.writestr("a\nb", "x")
+assert "não aceito" in componente("conferir", tmp / "linha.cxcomponente", certo=False)["erro"]
 
 # Assinado: mostra a chave; alterado depois de assinar é recusado; chave diferente avisa.
 gpg = {**os.environ, "GNUPGHOME": str(tmp / "gpg")}

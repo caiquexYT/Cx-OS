@@ -119,7 +119,8 @@ def abrir(arquivo, destino):
             exigir(len(itens) <= LIMITE_ARQUIVOS and sum(i.file_size for i in itens) <= LIMITE_BYTES, "pacote grande demais")
             for i in itens:
                 partes = i.filename.split("/")
-                exigir(all(p not in ("", ".", "..") for p in partes) and "\\" not in i.filename and "\0" not in i.filename,
+                # Sem caracteres de controle: uma quebra de linha no nome falsificaria a lista assinada.
+                exigir(all(p not in ("", ".", "..") for p in partes) and "\\" not in i.filename and i.filename.isprintable(),
                        f"nome de arquivo não aceito: {i.filename}")
                 exigir((i.external_attr >> 16) & 0o170000 in (0, 0o100000), f"só arquivos comuns: {i.filename}")
                 alvo = destino.joinpath(*partes)
