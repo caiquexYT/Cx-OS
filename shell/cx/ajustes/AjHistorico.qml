@@ -23,7 +23,9 @@ Pagina {
             return v ? qsTr("ligado") : qsTr("desligado");
         if (typeof v === "object")
             return qsTr("personalizado");
-        const t = `${v}`;
+        // Os nomes internos sem acento viram palavras.
+        const palavras = { auto: qsTr("automático"), solido: qsTr("sólido"), padrao: qsTr("padrão"), tracado: qsTr("traçado"), confortavel: qsTr("confortável"), arredondado: qsTr("arredondados"), quadrado: qsTr("quadrados"), mono: qsTr("de máquina") };
+        const t = palavras[v] ?? `${v}`;
         return t === "" ? qsTr("vazio") : t.length > 60 ? `${t.slice(0, 60)}…` : t;
     }
 
