@@ -13,6 +13,8 @@ QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; borde
 QRadioButton::indicator { border-radius: 8px; }
 QCheckBox::indicator { border-radius: 2px; }
 QRadioButton::indicator:checked, QCheckBox::indicator:checked { background-color: #e8e8ea; border-color: #e8e8ea; }
+/* quadrado cheio sem o sinal parecia desmarcado */
+QCheckBox::indicator:checked { image: url(/etc/calamares/branding/cxos/marcado.svg); }
 QRadioButton::indicator:disabled { border-color: #2a2b31; }
 QProgressBar { background-color: #16171b; border: none; border-radius: 8px; text-align: center; }
 QProgressBar::chunk { background-color: #e8e8ea; border-radius: 8px; }
