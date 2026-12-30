@@ -393,7 +393,7 @@ PanelWindow {
         property Item alvo
 
         interval: 300
-        onTriggered: miniaturas.mostrar(alvo.modelData, alvo)
+        onTriggered: if (alvo) miniaturas.mostrar(alvo.modelData, alvo) // o ícone pode sumir antes (programa fechado)
     }
 
     Timer {
