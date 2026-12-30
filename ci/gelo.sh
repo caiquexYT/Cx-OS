@@ -6,12 +6,12 @@ janela() { o janelas | awk -v c="$1" '$1 == "janela" && $2 == c {print $3; exit}
 grupo() { grep -a "^grupo .*$2" <<<"$1" | head -1; }
 rss() { grupo "$1" "$2" | grep -o 'rss=[0-9]*' | cut -d= -f2; }
 menu() { tecla meta_l 2; digitar "$1"; sleep 2; tecla ret 2; } # pelo menu, como a pessoa abre
+o "ipc ajustes abrir desempenho"; sleep 5; foto 50-opcao-desempenho; tecla alt-f4 3 # a opção como vem: "Nunca"
 o "gravar congelarMin=1"; rodar 'pkill -x hypridle; true' # a interface religa o hypridle ao abrir
 menu editor; sleep 12; ed=$(janela org.gnome.TextEditor); digitar textoguardado; sleep 2
 menu firefox; sleep 45; ff=$(janela firefox); foto 50-abertos
 antes=$(o pausados); echo "$antes"
 if [ -z "$ed" ] || [ -z "$ff" ]; then falhou "os dois programas não abriram"; return 0; fi
-o "ipc ajustes abrir desempenho"; sleep 5; foto 50-opcao-desempenho; tecla alt-f4 3
 o "mover $ed special:minimized"; o "mover $ff special:minimized"
 sleep 240 # a pausa espera 1 minuto parado; o Firefox novo ainda baixa listas no começo
 s=$(o pausados); echo "$s"
