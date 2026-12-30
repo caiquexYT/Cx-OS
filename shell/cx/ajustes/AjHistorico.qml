@@ -13,7 +13,7 @@ Pagina {
     readonly property var nomesPartes: ({
             cores: qsTr("Cores"), fundo: qsTr("Fundo"), relogio: qsTr("Dia e hora"), widgets: qsTr("Widgets"), bloqueio: qsTr("Tela de bloqueio"),
             sons: qsTr("Sons"), icones: qsTr("Ícones"), barra: qsTr("Barra e menu"), janelas: qsTr("Janelas"), letras: qsTr("Letras"),
-            apps: qsTr("Apps fixados e ao ligar"), avisos: qsTr("Avisos"), energia: qsTr("Energia"), tela: qsTr("Tela"),
+            apps: qsTr("Apps fixados e ao ligar"), componentes: qsTr("Componentes ligados"), avisos: qsTr("Avisos"), energia: qsTr("Energia"), tela: qsTr("Tela"),
             tecladoMouse: qsTr("Teclado e mouse"), atalhos: qsTr("Atalhos"), captura: qsTr("Captura e gravação"), acessibilidade: qsTr("Acessibilidade")
         })
     readonly property var partes: Object.keys(nomesPartes).filter(p => (Preferencias.partes[p] ?? []).some(c => diferentes.includes(c)))

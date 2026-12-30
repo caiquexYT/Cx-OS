@@ -226,6 +226,19 @@ PanelWindow {
         Keys.onRightPressed: barra.andar(direita, true)
         Keys.onReleased: evento => barra.soltar(evento)
 
+        // Componentes de outras pessoas que foram ligados em Ajustes > Componentes.
+        Repeater {
+            model: Preferencias.componentes
+
+            ComponenteBarra {
+                required property string modelData
+
+                anchors.verticalCenter: parent.verticalCenter
+                ident: modelData
+                barra: barra
+            }
+        }
+
         // M-18: o programa que está abrindo.
         Text {
             anchors.verticalCenter: parent.verticalCenter

@@ -73,6 +73,7 @@ var campos = {
     fixados: ["Apps fixados na barra", { lista: APP }],
     inicio: ["Apps que abrem ao ligar", { lista: APP }],
     blocos: ["Ordem das configurações rápidas", { lista: um(BLOCOS) }],
+    componentes: ["Componentes ligados", { lista: re(/^[a-z0-9][a-z0-9-]{1,40}$/, "o código de um componente") }],
     mostrarNotas: ["Widget de notas", null],
     mostrarUso: ["Widget de uso do computador", null],
     mostrarCalendario: ["Widget de calendário", null],

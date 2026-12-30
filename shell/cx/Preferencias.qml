@@ -72,6 +72,7 @@ Singleton {
     property alias suspenderMin: dados.suspenderMin
     property alias naoPerturbe: dados.naoPerturbe
     property alias blocos: dados.blocos // ordem das configurações rápidas
+    property alias componentes: dados.componentes // componentes de outras pessoas ligados (camada 3)
     property alias historicoCopia: dados.historicoCopia
     property alias avisoSegundos: dados.avisoSegundos
     property alias mostrarNotas: dados.mostrarNotas
@@ -213,6 +214,7 @@ Singleton {
             janelas: ["cantos", "sombras", "material", "opacidadeVidro", "opacidadeJanelas", "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "movimento", "densidade"],
             letras: ["fonte", "textoEscala", "cursorTamanho"],
             apps: ["fixados", "blocos", "inicio"],
+            componentes: ["componentes"],
             avisos: ["naoPerturbe"],
             energia: ["bloquearMin", "telaMin", "suspenderMin"],
             tela: ["telas", "luzNoturna", "temperaturaNoturna"],
@@ -1034,6 +1036,7 @@ Singleton {
             property int suspenderMin: 0
             property bool naoPerturbe: false
             property var blocos: ["wifi", "bluetooth", "foco", "economia", "luz"]
+            property var componentes: []
             property bool historicoCopia: false
             property int avisoSegundos: 5
             property bool mostrarNotas: false
