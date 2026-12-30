@@ -710,6 +710,11 @@ Singleton {
         Quickshell.execDetached([programa, "desfazer", "--avisar"]);
     }
 
+    function voltar(id) {
+        salvar();
+        Quickshell.execDetached([programa, "voltar", id]);
+    }
+
     function restaurarTudo() {
         salvar();
         Quickshell.execDetached([programa, "zerar"]);

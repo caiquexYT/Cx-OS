@@ -29,6 +29,14 @@ ShellRoot {
 
     Component.onCompleted: Som.entrada()
 
+    // Avisa o /usr/lib/cxos/iniciar que a interface abriu com os ajustes aplicados. Sem este aviso
+    // (ela travou ou fechou) ele tenta de novo e, na terceira vez, usa o modo seguro.
+    Timer {
+        interval: 1500
+        running: Preferencias.pronto
+        onTriggered: Quickshell.execDetached(["sh", "-c", "touch \"${XDG_RUNTIME_DIR:-/tmp}/cxos-pronto\""])
+    }
+
     // Fechada, a Loja continua na memória; quando a janela dela some, pede para encerrar.
     readonly property bool lojaAberta: Hyprland.toplevels.values.some(t => t.wayland?.appId === "org.gnome.Software")
     onLojaAbertaChanged: {
@@ -77,6 +85,7 @@ ShellRoot {
     Alternador { id: trocador }
     Ajustes { id: janelaAjustes }
     Autorizacao {}
+    ModoSeguro {}
     BoasVindas { id: primeiraVez }
     Compatibilidade { id: esteComputador }
     ProgramaWindows { id: programaDoWindows }

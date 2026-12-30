@@ -6,7 +6,7 @@ import qs.cx
 Pagina {
     id: pagina
 
-    readonly property var mods: ["SUPER", "SUPER + SHIFT", "SUPER + ALT", "CTRL + ALT", "ALT", ""]
+    readonly property var mods: ["SUPER", "SUPER + SHIFT", "SUPER + ALT", "SUPER + CTRL", "CTRL + ALT", "ALT", ""]
     readonly property var teclas: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").concat(["Print", "Tab", "Return", "Space", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"])
     property var ocupados: [] // atalhos em vigor no Hyprland, para achar conflitos com os fixos
     readonly property var bits: ({ SHIFT: 1, CTRL: 4, ALT: 8, SUPER: 64 })
@@ -34,7 +34,8 @@ Pagina {
         { id: "gravacaoRapida", nome: qsTr("Começar ou encerrar a gravação") },
         { id: "microfoneGravacao", nome: qsTr("Microfone da gravação") },
         { id: "ultimosMomentos", nome: qsTr("Salvar os últimos momentos") },
-        { id: "textoImagem", nome: qsTr("Copiar texto da tela") }
+        { id: "textoImagem", nome: qsTr("Copiar texto da tela") },
+        { id: "desfazer", nome: qsTr("Desfazer a última mudança nos ajustes") }
     ]
 
     function escolher(id, combinacao) {
