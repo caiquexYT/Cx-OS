@@ -8,7 +8,7 @@ set -euo pipefail
 # As telas e o registro do instalador vão para o log mesmo quando o teste para no meio.
 telas() {
   local png
-  for png in "${R:-/nada}"/[0-4]*.png; do
+  for png in "${R:-/nada}"/[0-5]*.png; do
     [ -e "$png" ] || continue
     convert "$png" -resize 960x540 -quality 60 "${png%.png}.jpg"
     echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
