@@ -1,0 +1,239 @@
+#!/usr/bin/python3 -I
+"""Histórico, desfazer, restaurar, migração e modo seguro da personalização do Cx OS.
+
+Funciona sem a interface (o desfazer precisa valer com ela travada). Nada é apagado: o que sai
+do lugar vai para o histórico. A validação é da interface (shell/cx/Regras.js).
+
+  config gravar ARQUIVO MOTIVO   grava (conteúdo na entrada padrão) e registra o que havia antes
+  config aceitar ARQUIVO MOTIVO  o arquivo do disco foi aceito pela interface: registra
+  config desfazer [--avisar]     volta a última mudança
+  config voltar ID               volta a como estava antes da mudança ID
+  config zerar                   tudo de fábrica (modelos salvos e notas ficam)
+  config listar                  histórico em JSON
+  config migrar                  formato 1 (ajustes.json inteiro) para o 2 (só o que mudou)
+  config seguro guardar|boa|padrao|voltar|tentar
+"""
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+
+CASA = pathlib.Path(os.environ["HOME"])
+CONF = pathlib.Path(os.environ.get("XDG_CONFIG_HOME") or CASA / ".config") / "cxos"
+ESTADO = pathlib.Path(os.environ.get("XDG_STATE_HOME") or CASA / ".local/state") / "cxos"
+USUARIO = CONF / "usuario"
+ACEITO = ESTADO / "aceito"  # última versão válida de cada arquivo: é o que entra no histórico
+HISTORICO = ESTADO / "historico"
+ARQUIVOS = ("ajustes.json", "tema.json", "hypr.lua")
+PADROES_1 = pathlib.Path(__file__).resolve().parent / "padroes-1.json"
+VAZIO = b'{\n  "formato": 2,\n  "mudancas": {}\n}\n'
+
+
+def ler(caminho):
+    try:
+        return caminho.read_bytes()
+    except FileNotFoundError:
+        return None
+
+
+def escrever(caminho, dados):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_name(f".{caminho.name}.{os.getpid()}")
+    temporario.write_bytes(dados)
+    os.replace(temporario, caminho)
+
+
+def agora():
+    return time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 10**9:09d}"
+
+
+def registrar(novos, motivo):
+    """novos: {arquivo: bytes ou None (não existe)}. Uma entrada de histórico com o que havia antes."""
+    mudam = [a for a, v in novos.items() if ler(ACEITO / a) != v]
+    if not mudam:
+        return
+    entrada = HISTORICO / agora()
+    entrada.mkdir(parents=True)
+    existia = {}
+    for a in mudam:
+        antigo = ler(ACEITO / a)
+        existia[a] = antigo is not None
+        if antigo is not None:
+            (entrada / a).write_bytes(antigo)
+    escrever(entrada / "meta.json", json.dumps({"motivo": motivo, "existia": existia}, ensure_ascii=False).encode())
+    for a in mudam:
+        if novos[a] is None:
+            os.replace(ACEITO / a, entrada / f"saiu-{a}")
+        else:
+            escrever(ACEITO / a, novos[a])
+
+
+def aplicar(novos, motivo):
+    """Registra e põe nos arquivos da pessoa. O que estava no disco sem ter sido aceito é guardado."""
+    for a, v in novos.items():
+        atual = ler(USUARIO / a)
+        if atual is not None and atual != ler(ACEITO / a) and atual != v:
+            escrever(ESTADO / "recusados" / f"{agora()}-{a}", atual)
+    registrar(novos, motivo)
+    for a, v in novos.items():
+        if v is not None:
+            escrever(USUARIO / a, v)
+        elif (USUARIO / a).exists():
+            (ESTADO / "recusados").mkdir(parents=True, exist_ok=True)
+            os.replace(USUARIO / a, ESTADO / "recusados" / f"{agora()}-{a}")
+
+
+def entradas():
+    return sorted((p for p in HISTORICO.glob("*") if (p / "meta.json").exists()), reverse=True)
+
+
+def antes_de(entrada):
+    meta = json.loads((entrada / "meta.json").read_bytes())
+    return {a: (entrada / a).read_bytes() if havia else None for a, havia in meta["existia"].items()}, meta["motivo"]
+
+
+def desfazer():
+    lista = entradas()
+    if not lista:
+        return None
+    novos, motivo = antes_de(lista[0])
+    for a, v in novos.items():
+        depois = ler(ACEITO / a)
+        if depois is not None:
+            (lista[0] / f"depois-{a}").write_bytes(depois)
+        if v is None:
+            for pasta in (ACEITO, USUARIO):
+                if (pasta / a).exists():
+                    os.replace(pasta / a, lista[0] / f"saiu-{pasta.name}-{a}")
+        else:
+            escrever(ACEITO / a, v)
+            escrever(USUARIO / a, v)
+    destino = ESTADO / "historico-desfeito"
+    destino.mkdir(parents=True, exist_ok=True)
+    os.replace(lista[0], destino / lista[0].name)
+    return motivo
+
+
+def listar():
+    saida = []
+    for e in entradas()[:200]:
+        meta = json.loads((e / "meta.json").read_bytes())
+        d = e.name
+        saida.append({"id": d, "data": f"{d[6:8]}/{d[4:6]}/{d[:4]} {d[9:11]}:{d[11:13]}:{d[13:15]}",
+                      "motivo": meta["motivo"], "arquivos": sorted(meta["existia"])})
+    return saida
+
+
+def canonico(objeto):
+    return (json.dumps(objeto, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def igual(a, b):
+    # True == 1 no Python: o tipo também conta (2 e 2.0 são o mesmo número).
+    numeros = (int, float)
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    return a == b and (type(a) is type(b) or (isinstance(a, numeros) and isinstance(b, numeros)))
+
+
+def migrar():
+    atual = ler(USUARIO / "ajustes.json")
+    if atual is not None:
+        if ler(ACEITO / "ajustes.json") is None:
+            escrever(ACEITO / "ajustes.json", atual)
+        return
+    if ler(ACEITO / "ajustes.json") is not None:  # apagado à mão depois de migrado: é o padrão
+        aplicar({"ajustes.json": VAZIO}, "O ajustes.json foi apagado")
+        return
+    mudancas = {}
+    antigo = ler(CONF / "ajustes.json")  # fica onde está: é a cópia de antes
+    if antigo is not None:
+        try:
+            velho = json.loads(antigo)
+            padroes = json.loads(PADROES_1.read_bytes())
+            mudancas = {c: v for c, v in velho.items()
+                        if c in padroes and c not in ("modelos", "notas") and not igual(v, padroes[c])}
+            if velho.get("modelos"):
+                escrever(USUARIO / "modelos.json", canonico(velho["modelos"]))
+            if velho.get("notas"):
+                escrever(USUARIO / "notas.txt", str(velho["notas"]).encode())
+        except (ValueError, AttributeError) as erro:
+            escrever(ESTADO / "migracao-falhou.txt", f"Não li {CONF / 'ajustes.json'}: {erro}\n".encode())
+    novo = canonico({"formato": 2, "mudancas": mudancas})
+    escrever(USUARIO / "ajustes.json", novo)
+    escrever(ACEITO / "ajustes.json", novo)
+
+
+def copiar(origem, destino):
+    destino.mkdir(parents=True, exist_ok=True)
+    for a in ARQUIVOS:
+        if (origem / a).exists():
+            shutil.copy2(origem / a, destino / a)
+
+
+def seguro(acao):
+    bandeira = ESTADO / "seguro"
+    boa = ESTADO / "ultima-boa"
+    if acao == "guardar":  # entrando no modo seguro: os arquivos da pessoa ficam à parte para olhar
+        destino = ESTADO / "modo-seguro" / agora()
+        copiar(USUARIO, destino)
+        escrever(bandeira, str(destino).encode())
+        return str(destino)
+    if acao == "boa":  # o que estava valendo quando a interface abriu bem (cópia da cópia aceita)
+        for a in ARQUIVOS:
+            if (ACEITO / a).exists():
+                escrever(boa / a, (ACEITO / a).read_bytes())
+            elif (boa / a).exists():  # nada é apagado: a cópia velha sai para o lado
+                os.replace(boa / a, boa / f"antiga-{a}")
+        return
+    if acao == "padrao":
+        aplicar({"ajustes.json": VAZIO, "tema.json": None, "hypr.lua": None}, "Modo seguro: ficar no padrão")
+    elif acao == "voltar":
+        aplicar({a: ler(boa / a) or (VAZIO if a == "ajustes.json" else None) for a in ARQUIVOS},
+                "Modo seguro: voltar à última que funcionou")
+    elif acao != "tentar":
+        sys.exit("uso: config seguro guardar|boa|padrao|voltar|tentar")
+    if bandeira.exists():
+        (ESTADO / "modo-seguro").mkdir(parents=True, exist_ok=True)
+        os.replace(bandeira, ESTADO / "modo-seguro" / f"saiu-{agora()}")
+
+
+def principal(args):
+    match args:
+        case ["gravar", arquivo, motivo] if arquivo in ARQUIVOS:
+            aplicar({arquivo: sys.stdin.buffer.read()}, motivo)
+        case ["gravar-varios", motivo]: # {arquivo: texto ou null}: uma entrada só no histórico
+            novos = json.loads(sys.stdin.buffer.read())
+            if not novos or set(novos) - set(ARQUIVOS):
+                sys.exit("arquivo desconhecido")
+            aplicar({a: None if t is None else t.encode() for a, t in novos.items()}, motivo)
+        case ["aceitar", arquivo, motivo] if arquivo in ARQUIVOS:
+            registrar({arquivo: ler(USUARIO / arquivo)}, motivo)
+        case ["desfazer", *resto]:
+            motivo = desfazer()
+            texto = f"Desfeito: {motivo}" if motivo else "Não há nada para desfazer."
+            print(texto)
+            if "--avisar" in resto:
+                subprocess.run(["notify-send", "-a", "Cx OS", "Cx OS", texto], check=False)
+        case ["voltar", ident] if (HISTORICO / ident / "meta.json").exists():
+            novos, motivo = antes_de(HISTORICO / ident)
+            aplicar(novos, f"Voltar a antes de: {motivo}")
+        case ["zerar"]:
+            aplicar({"ajustes.json": VAZIO, "tema.json": None, "hypr.lua": None}, "Restaurar tudo")
+        case ["listar"]:
+            print(json.dumps(listar(), ensure_ascii=False))
+        case ["migrar"]:
+            migrar()
+        case ["seguro", acao]:
+            resultado = seguro(acao)
+            if resultado:
+                print(resultado)
+        case _:
+            sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    principal(sys.argv[1:])

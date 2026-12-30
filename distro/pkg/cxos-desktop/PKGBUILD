@@ -24,6 +24,7 @@ depends=(
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
   fwupd # firmware de dock, SSD e sensores (Ajustes > Atualizações)
   python python-gobject python-xlib # ícones de bandeja de programas do Windows (cxos-bandeja-x11)
+  bubblewrap gnupg # caixa isolada e assinatura dos componentes de outras pessoas
 )
 makedepends=(git qt6-shadertools)
 options=('!debug') # o pacote de depuração não vai para as atualizações

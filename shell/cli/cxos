@@ -4,7 +4,6 @@ set -euo pipefail
 VERSAO=0.1.0
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/cxos"
 PADRAO=/etc/xdg/quickshell/cxos/assets/wallpaper.webp
-INTERFACE=/etc/xdg/quickshell/cxos/cx.qml
 
 papel() { # arquivo
   [ -f "$1" ] || { echo "cxos: arquivo não encontrado: $1" >&2; return 1; }
@@ -66,6 +65,23 @@ case "${1:-}" in
   shell)
     shift
     if [ $# -eq 0 ]; then exec qs -c cxos -n -d; else exec qs -c cxos ipc call "$@"; fi ;;
+  api) # API pública 1.0 para scripts (docs/API.md)
+    ipc=${CXOS_IPC:-/usr/lib/cxos/ipc}
+    case "${2:-}" in
+      versao) echo 1.0 ;;
+      listar) exec "$ipc" api listar ;;
+      ler)
+        valor=$("$ipc" api ler "${3:?cxos api ler CHAVE}")
+        [ -n "$valor" ] || { echo "cxos: não conheço esse ajuste: $3" >&2; exit 1; }
+        printf '%s\n' "$valor" ;;
+      mudar | restaurar)
+        # O espaço na frente: sem ele o "qs ipc" parte uma lista "[...]" em vários argumentos.
+        if [ "$2" = mudar ]; then motivo=$("$ipc" api mudar "${3:?cxos api mudar CHAVE VALOR}" " ${4?cxos api mudar CHAVE VALOR}")
+        else motivo=$("$ipc" api restaurar "${3:?cxos api restaurar CHAVE}"); fi
+        [ -z "$motivo" ] || { echo "cxos: $motivo" >&2; exit 1; } ;;
+      desfazer) exec /usr/lib/cxos/config desfazer ;;
+      *) echo "cxos: uso: cxos api versao | listar | ler CHAVE | mudar CHAVE VALOR | restaurar CHAVE | desfazer" >&2; exit 2 ;;
+    esac ;;
   wallpaper)
     case "${2:-}" in
       -f) papel "${3:?cxos wallpaper -f ARQUIVO}" ;;
@@ -75,7 +91,7 @@ case "${1:-}" in
         papel "${sorteado:-$PADRAO}" ;;
       *) echo "cxos: uso: cxos wallpaper -f ARQUIVO | -r" >&2; exit 2 ;;
     esac ;;
-  ajustes) exec qs -p "$INTERFACE" ipc call ajustes abrir "${2:-sistema}" ;;
+  ajustes) exec /usr/lib/cxos/ipc ajustes abrir "${2:-sistema}" ;;
   desinstalar) # ID do app (nome do arquivo .desktop)
     id="${2:?cxos desinstalar APP}"
     if flatpak info "$id" >/dev/null 2>&1; then exec flatpak uninstall -y "$id"; fi

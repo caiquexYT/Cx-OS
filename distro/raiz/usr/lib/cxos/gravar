@@ -206,7 +206,7 @@ avisar() { # arquivo: aviso com miniatura, "Reproduzir" e "Abrir pasta"
   ffmpeg -loglevel error -nostdin -y -i "$1" -frames:v 1 -vf scale=320:-2 "$mini" 2>/dev/null
   acao=$(timeout 600 notify-send -a "Cx OS" -h "string:image-path:$mini" -A ver=Reproduzir -A pasta="Abrir pasta" "Gravação concluída" "$(basename "$1")")
   case $acao in
-    ver) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura previa "$1" ;;
+    ver) /usr/lib/cxos/ipc captura previa "$1" ;;
     pasta) gio open "$(dirname "$1")" ;;
   esac
 }

@@ -1,0 +1,24 @@
+#!/usr/bin/python3 -I
+"""Roda um componente em Python dentro da caixa e anota o que ele tenta abrir fora da permissão.
+
+Quem bloqueia é o Linux (o arquivo não existe na caixa); isto só deixa o pedido registrado."""
+import os
+import runpy
+import sys
+
+programa = sys.argv[1]
+livres = ("/usr", "/componente", "/tmp", "/proc", "/dev", "/etc/localtime", "/etc/ld.so.cache",
+          *[p for p in os.environ.get("CXOS_PASTAS", "").split(":") if p])
+
+
+def vigiar(evento, dados):
+    if evento == "open" and isinstance(dados[0], str):
+        caminho = os.path.abspath(dados[0])
+        if not any(caminho == p or caminho.startswith(p + "/") for p in livres):
+            os.write(2, f"NEGADO abrir {caminho}\n".encode())
+
+
+sys.addaudithook(vigiar)
+sys.path.insert(0, "/componente")
+sys.argv = [programa]
+runpy.run_path(programa, run_name="__main__")

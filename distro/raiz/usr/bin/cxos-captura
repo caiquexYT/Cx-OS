@@ -52,7 +52,7 @@ avisar() { # arquivo, texto
   command -v notify-send >/dev/null || return 0
   acao=$(timeout 600 notify-send -a "Cx OS" -h "string:image-path:$1" -A editar=Editar -A copiar=Copiar -A pasta="Abrir pasta" "Captura de tela" "$2")
   case $acao in
-    editar) qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura editar "$1" ;;
+    editar) /usr/lib/cxos/ipc captura editar "$1" ;;
     copiar) wl-copy --type "$(case $1 in *.jpg) echo image/jpeg ;; *) echo image/png ;; esac)" <"$1" ;;
     pasta) gio open "$(dirname "$1")" ;;
   esac

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Manda um comando à interface que está aberta (a do sistema ou a do modo desenvolvedor).
+# Uso: ipc ALVO FUNÇÃO [ARGUMENTOS]
+usando=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/cxos/interface" 2>/dev/null)
+exec qs -p "${usando:-/etc/xdg/quickshell/cxos/cx.qml}" ipc call "$@"

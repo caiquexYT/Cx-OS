@@ -24,8 +24,10 @@ toque 1506 564; gravado "letras de máquina" '"relogioEstilo":"mono"'; foto 90-m
 toque 1267 564; gravado "letras traçadas" '"relogioEstilo":"tracado"'
 toque 1570 605; gravado "tamanho maior" '"relogioTamanho":1\.[678]'; foto 91-grande
 toque 1397 605; gravado "tamanho menor" '"relogioTamanho":0\.[67]'; foto 92-pequeno
-toque 1397 656; gravado "quase transparente" '"relogioOpacidade":0\.[234]'; foto 93-transparente
-toque 1570 656; gravado "opaco" '"relogioOpacidade":1[,}]'
+# 1.5: com o relógio pequeno, quase transparente não se lê: é recusado e nada é gravado.
+toque 1397 656; gravado "quase transparente é recusado" '"relogioOpacidade"' nao; foto 93-transparente-recusado
+toque 1570 656; gravado "opaco" '"relogioOpacidade":0' nao
+toque 1570 605 # de volta a um relógio grande, em que as cores da lista se leem
 toque 1547 709; gravado "sem sombra" '"relogioSombra":false'; foto 94-sem-sombra
 toque 1547 709; gravado "com sombra" '"relogioSombra":true'
 toque 1401 785; gravado "cor branca" '"corTexto":"#ffffff"'
@@ -45,7 +47,7 @@ toque 1547 907; gravado "destravar" '"relogioTravado":false'
 toque 60 700
 usar arrastar 960 420 500 220
 usar direito 500 220; sleep 1
-toque 978 792; gravado "voltar ao padrão" '"relogioX":0\.5,"relogioY":0\.37'
+toque 978 792; gravado "voltar ao padrão" '"relogioX"' nao # sem escolha no arquivo
 toque 60 700
 # O que foi escolhido continua depois de reabrir a interface e de reiniciar o computador.
 usar direito 960 420; sleep 1
@@ -152,7 +154,8 @@ toque 1712 230; tecla o 1; tecla i 1; sleep 2
 gravado "notas: o que se digita fica guardado" '"notas":"oi"'; foto 106b-widgets
 tecla meta_l-c 4
 toque 832 447;       gravado "modelos: Claro aplica" '"tema":"claro"'
-gravado "modelos: Claro volta a barra para baixo" '"barraTopo":false'; foto 107-claro
+# Só o que vem antes de "modelos": o modelo salvo pela pessoa guarda a barra em cima.
+gravado "modelos: Claro volta a barra para baixo" '"mudancas":.*"barraTopo".*"modelos":' nao; foto 107-claro
 toque 1088 447;      gravado "modelos: o meu volta como estava" '"barraTopo":true'; foto 107b-modelos-com-o-meu
 tecla esc 2
 tecla meta_l-e 8;    foto 108-janela-do-modelo; tecla alt-f4 3

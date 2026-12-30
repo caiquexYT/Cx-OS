@@ -1,0 +1,421 @@
+#!/usr/bin/python3 -I
+"""Componentes de outras pessoas (camada 3, API 1.0): conferir, instalar, remover e rodar isolado.
+
+Um componente é um programa sem tela. Ele recebe uma linha JSON por evento ({"evento": "tick"} ou
+{"evento": "clique", "id": "..."}) e responde {"vista": [...]}; quem desenha é o Cx OS.
+
+uso: componente listar
+     componente conferir ARQUIVO.cxcomponente
+     componente instalar ARQUIVO.cxcomponente [--sem-assinatura]
+     componente remover ID
+     componente empacotar PASTA ARQUIVO.cxcomponente [CHAVE_GPG]
+     componente rodar ID
+"""
+import hashlib
+import json
+import os
+import re
+import select
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+from pathlib import Path
+
+API = (1, 0)
+CASA = Path.home()
+PASTA = Path(os.environ.get("XDG_DATA_HOME") or CASA / ".local/share") / "cxos/componentes"
+ESTADO = Path(os.environ.get("XDG_STATE_HOME") or CASA / ".local/state") / "cxos/componentes"
+LIMITE_ARQUIVOS, LIMITE_BYTES, LIMITE_LINHA = 100, 5 * 1024 * 1024, 8192
+# Limites de desempenho: memória e teto de processador são do Linux; os outros dois pausam o componente.
+MEMORIA, TETO_CPU, MEDIA_CPU, JANELA, DESPERTARES, SEGUIDOS = "100M", "10%", 0.02, 60, 10, 30
+ASSINATURA = ("assinatura.asc", "autor.asc")
+
+
+class Recusado(Exception):
+    pass
+
+
+def exigir(certo, motivo):
+    if not certo:
+        raise Recusado(motivo)
+
+
+def texto(v, maximo):
+    return isinstance(v, str) and 0 < len(v) <= maximo and "\n" not in v
+
+
+def pasta_permitida(relativa):
+    """Só pastas visíveis dentro da casa. Arquivos ocultos guardam o que roda ao entrar: ficam de fora."""
+    partes = relativa.split("/") if isinstance(relativa, str) else []
+    return bool(partes) and all(p and not p.startswith(".") and "\0" not in p for p in partes)
+
+
+def ficha(dados):
+    """Confere a ficha (componente.json) e devolve ela."""
+    exigir(isinstance(dados, dict), "a ficha precisa ser um objeto")
+    exigir(re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", str(dados.get("id", ""))), "id: letras minúsculas, números e hífen")
+    for campo, maximo in (("nome", 60), ("autor", 80), ("licenca", 40)):
+        exigir(texto(dados.get(campo), maximo), f"falta {campo} (até {maximo} letras)")
+    exigir(re.fullmatch(r"\d{1,4}(\.\d{1,4}){0,2}", str(dados.get("versao", ""))), "versao: números, como 1.0")
+    api = re.fullmatch(r"(\d+)\.(\d+)", str(dados.get("api", "")))
+    exigir(api and int(api[1]) == API[0] and int(api[2]) <= API[1],
+           f"pede a API {dados.get('api')}; este Cx OS oferece a {API[0]}.{API[1]}")
+    exigir(dados.get("onde") == "barra", 'onde: por enquanto só "barra"')
+    intervalo = dados.get("intervalo_s", 60)
+    exigir(type(intervalo) is int and 1 <= intervalo <= 86400, "intervalo_s: de 1 a 86400 segundos")
+    exigir(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,60}", str(dados.get("programa", ""))), "falta programa")
+    permissoes = dados.get("permissoes", [])
+    exigir(isinstance(permissoes, list) and len(permissoes) <= 10, "permissoes: uma lista")
+    for p in permissoes:
+        if p in ("rede", "notificacoes"):
+            continue
+        exigir(isinstance(p, dict) and set(p) == {"pasta", "modo"} and p["modo"] in ("ler", "escrever") and pasta_permitida(p["pasta"]),
+               f"permissão não aceita: {json.dumps(p, ensure_ascii=False)}")
+    return dados
+
+
+def permissoes_em_palavras(permissoes):
+    frases = []
+    for p in permissoes:
+        if p == "rede":
+            frases.append("Usar a internet (qualquer site)")
+        elif p == "notificacoes":
+            frases.append("Mostrar notificações")
+        else:
+            frases.append(("Ler e mudar" if p["modo"] == "escrever" else "Ler") + f" os arquivos de {p['pasta']}")
+    return frases or ["Nenhuma: não vê arquivos, internet nem a tela"]
+
+
+def resumo(pasta):
+    """A lista que é assinada: o nome e o conteúdo de cada arquivo do componente."""
+    nomes = sorted(str(a.relative_to(pasta)) for a in pasta.rglob("*") if a.is_file() and a.name not in ASSINATURA)
+    return "".join(f"{hashlib.sha256((pasta / n).read_bytes()).hexdigest()}  {n}\n" for n in nomes).encode()
+
+
+def assinatura(pasta):
+    """("sem" | "assinado" | "invalida", código da chave do autor)."""
+    sig, chave = pasta / "assinatura.asc", pasta / "autor.asc"
+    if not sig.exists() and not chave.exists():
+        return "sem", ""
+    with tempfile.TemporaryDirectory() as casa:
+        gpg = ["gpg", "--homedir", casa, "--batch", "--no-autostart", "--status-fd", "1"]
+        (Path(casa) / "lista").write_bytes(resumo(pasta))
+        importou = subprocess.run([*gpg, "--import", str(chave)], capture_output=True, text=True)
+        conferiu = subprocess.run([*gpg, "--verify", str(sig), f"{casa}/lista"], capture_output=True, text=True)
+    valida = re.search(r"^\[GNUPG:\] VALIDSIG (?:\S+ ){9}([0-9A-F]{40,64})$", conferiu.stdout, re.M)
+    if importou.returncode or conferiu.returncode or not valida:
+        return "invalida", ""
+    return "assinado", valida[1]
+
+
+def abrir(arquivo, destino):
+    """Descompacta conferindo nomes, tamanhos e quantidade: nada sai da pasta de destino."""
+    try:
+        with zipfile.ZipFile(arquivo) as z:
+            itens = [i for i in z.infolist() if not i.is_dir()]
+            exigir(len(itens) <= LIMITE_ARQUIVOS and sum(i.file_size for i in itens) <= LIMITE_BYTES, "pacote grande demais")
+            for i in itens:
+                partes = i.filename.split("/")
+                # Sem caracteres de controle: uma quebra de linha no nome falsificaria a lista assinada.
+                exigir(all(p not in ("", ".", "..") for p in partes) and "\\" not in i.filename and i.filename.isprintable(),
+                       f"nome de arquivo não aceito: {i.filename}")
+                exigir((i.external_attr >> 16) & 0o170000 in (0, 0o100000), f"só arquivos comuns: {i.filename}")
+                alvo = destino.joinpath(*partes)
+                alvo.parent.mkdir(parents=True, exist_ok=True)
+                alvo.write_bytes(z.read(i))
+    except (zipfile.BadZipFile, OSError, RuntimeError) as erro:
+        raise Recusado(f"não é um pacote de componente: {erro}")
+
+
+def descrever(pasta):
+    try:
+        dados = ficha(json.loads((pasta / "componente.json").read_bytes()))
+    except (OSError, ValueError) as erro:
+        raise Recusado(f"componente.json: {erro}")
+    exigir((pasta / dados["programa"]).is_file(), f"falta o arquivo {dados['programa']}")
+    estado, chave = assinatura(pasta)
+    exigir(estado != "invalida", "a assinatura não confere: o pacote foi alterado ou está errado")
+    info = {c: dados[c] for c in ("id", "nome", "versao", "autor", "licenca")}
+    info.update(permissoes=permissoes_em_palavras(dados.get("permissoes", [])), assinatura=estado, chave=chave, chave_mudou=False)
+    antiga = PASTA / dados["id"]
+    if antiga.is_dir() and antiga.resolve() != pasta.resolve():
+        anterior = assinatura(antiga)[1]
+        info["chave_mudou"] = bool(anterior) and anterior != chave
+        info["instalado"] = True
+    return info
+
+
+def conferir(arquivo):
+    with tempfile.TemporaryDirectory() as tmp:
+        abrir(arquivo, Path(tmp))
+        return descrever(Path(tmp))
+
+
+def arquivar(pasta):
+    """Nada é apagado: a versão que sai vai para o lado."""
+    if pasta.exists():
+        destino = ESTADO / "antigos"
+        destino.mkdir(parents=True, exist_ok=True)
+        shutil.move(pasta, destino / f"{pasta.name}-{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() % 10**9}")
+
+
+def instalar(arquivo, sem_assinatura=False):
+    PASTA.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=PASTA.parent) as tmp: # recusado, a cópia de trabalho some sozinha
+        nova = Path(tmp) / "novo"
+        abrir(arquivo, nova)
+        info = descrever(nova)
+        exigir(info["assinatura"] == "assinado" or sem_assinatura, "sem assinatura: confirme antes de instalar")
+        arquivar(PASTA / info["id"])
+        nova.rename(PASTA / info["id"])
+    return info
+
+
+def listar():
+    saida = []
+    for pasta in sorted(PASTA.glob("[a-z0-9]*")):
+        try:
+            saida.append(descrever(pasta))
+        except Recusado as erro:
+            saida.append({"id": pasta.name, "nome": pasta.name, "erro": str(erro)})
+    return saida
+
+
+def empacotar(pasta, destino, chave=None):
+    """Para quem cria: junta a pasta num .cxcomponente, assinado com a chave GPG da própria pessoa."""
+    pasta = Path(pasta)
+    ficha(json.loads((pasta / "componente.json").read_bytes()))
+    arquivos = [a for a in sorted(pasta.rglob("*")) if a.is_file() and a.name not in ASSINATURA]
+    with zipfile.ZipFile(destino, "w") as z, tempfile.TemporaryDirectory() as tmp:
+        for a in arquivos:
+            z.write(a, str(a.relative_to(pasta)))
+        if chave:
+            lista, sig = Path(tmp) / "lista", Path(tmp) / "assinatura.asc"
+            lista.write_bytes(resumo(pasta))
+            subprocess.run(["gpg", "--batch", "--local-user", chave, "--armor", "--output", str(sig), "--detach-sign", str(lista)], check=True)
+            z.write(sig, "assinatura.asc")
+            z.writestr("autor.asc", subprocess.run(["gpg", "--armor", "--export", chave], check=True, capture_output=True).stdout)
+
+
+# ---- Rodar isolado ----
+
+def caixa(pasta, dados):
+    """Argumentos do bubblewrap: o sistema só para leitura, a própria pasta e o que foi permitido."""
+    permissoes = dados.get("permissoes", [])
+    args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--setenv", "PATH", "/usr/bin",
+            "--setenv", "HOME", str(CASA), "--setenv", "LANG", "pt_BR.UTF-8", "--ro-bind", "/usr", "/usr"]
+    for raiz in ("/bin", "/sbin", "/lib", "/lib64"):
+        if os.path.islink(raiz):
+            args += ["--symlink", os.readlink(raiz), raiz]
+        elif os.path.isdir(raiz):
+            args += ["--ro-bind", raiz, raiz]
+    args += ["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
+             "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--ro-bind", str(pasta), "/componente", "--chdir", "/componente"]
+    if "rede" in permissoes:
+        args += ["--share-net"]
+        for etc in ("/etc/resolv.conf", "/etc/hosts", "/etc/ssl", "/etc/ca-certificates"):
+            args += ["--ro-bind-try", etc, etc]
+    visiveis = []
+    for p in permissoes:
+        if isinstance(p, dict):
+            real = (CASA / p["pasta"]).resolve()
+            # Um atalho dentro da casa não pode levar para fora nem para uma pasta oculta.
+            exigir(real.is_relative_to(CASA.resolve()) and pasta_permitida(str(real.relative_to(CASA.resolve()))) and real.is_dir(),
+                   f"a pasta {p['pasta']} não existe ou não pode ser usada")
+            args += ["--bind" if p["modo"] == "escrever" else "--ro-bind", str(real), str(CASA / p["pasta"])]
+            visiveis.append(str(CASA / p["pasta"]))
+    args += ["--setenv", "CXOS_PASTAS", ":".join(visiveis)]
+    programa = f"/componente/{dados['programa']}"
+    if programa.endswith(".py"): # o Python anota o que tentou abrir fora da permissão
+        return args + [os.path.realpath("/usr/bin/python3"), "-I", "/usr/lib/cxos/componente-py", programa]
+    return args + [programa]
+
+
+PECAS = {
+    "texto": lambda p: {"valor": str(p["valor"])[:80]},
+    "simbolo": lambda p: {"nome": p["nome"]} if re.fullmatch(r"[a-z0-9_]{1,40}", p["nome"]) else None,
+    "barra": lambda p: {"valor": min(1.0, max(0.0, float(p["valor"])))},
+    "botao": lambda p: {"id": p["id"], "texto": str(p["texto"])[:30]} if re.fullmatch(r"[a-z0-9_-]{1,30}", p["id"]) else None,
+    "lista": lambda p: {"itens": [str(i)[:80] for i in p["itens"][:20]]},
+}
+
+
+def vista(lista):
+    """Só as peças previstas, com tamanhos limitados. O que não se entende é descartado."""
+    saida = []
+    for p in lista[:8] if isinstance(lista, list) else []:
+        try:
+            limpa = PECAS[p["tipo"]](p)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if limpa is not None:
+            saida.append({"tipo": p["tipo"], **limpa})
+    return saida
+
+
+def falar(objeto):
+    print(json.dumps(objeto, ensure_ascii=False), flush=True)
+
+
+class Medidor:
+    """Lê do grupo do Linux (cgroup) o processador usado e quantas vezes o componente acordou."""
+
+    def __init__(self, pid, unidade):
+        self.grupo = None
+        for _ in range(100):
+            caminho = Path(f"/proc/{pid}/cgroup").read_text().strip().split("::")[-1]
+            if unidade in caminho:
+                self.grupo = Path("/sys/fs/cgroup" + caminho)
+                break
+            time.sleep(0.05)
+        self.historia, self.antes, self.seguidos = [], None, 0
+
+    def motivo(self):
+        """"" enquanto está dentro dos limites."""
+        try:
+            cpu = int(re.search(r"usage_usec (\d+)", (self.grupo / "cpu.stat").read_text())[1]) / 1e6
+            vezes = {}
+            for tid in (self.grupo / "cgroup.threads").read_text().split():
+                try:
+                    vezes[tid] = int(re.search(r"^voluntary_ctxt_switches:\s+(\d+)", Path(f"/proc/{tid}/status").read_text(), re.M)[1])
+                except (OSError, TypeError):
+                    pass
+        except (OSError, TypeError):
+            return ""
+        agora = time.monotonic()
+        self.historia = [(t, c) for t, c in self.historia if agora - t <= JANELA] + [(agora, cpu)]
+        if cpu - self.historia[0][1] > MEDIA_CPU * JANELA:
+            return f"usou processador demais (média acima de {MEDIA_CPU:.0%} por {JANELA} s)"
+        if self.antes:
+            t, anteriores = self.antes
+            ritmo = sum(v - anteriores[tid] for tid, v in vezes.items() if tid in anteriores) / (agora - t)
+            self.seguidos = self.seguidos + 1 if ritmo > DESPERTARES else 0
+        self.antes = (agora, vezes)
+        if self.seguidos >= SEGUIDOS:
+            return f"acordou o computador mais de {DESPERTARES} vezes por segundo durante {SEGUIDOS} s"
+        return ""
+
+
+def registro(ident):
+    ESTADO.mkdir(parents=True, exist_ok=True)
+    caminho = ESTADO / f"{ident}.log"
+    if caminho.exists() and caminho.stat().st_size > 256 * 1024:
+        os.replace(caminho, ESTADO / f"{ident}.log.antes")
+    return caminho.open("a", buffering=1)
+
+
+def rodar(ident):
+    pasta = PASTA / ident
+    info = descrever(pasta) # confere de novo a ficha e a assinatura a cada vez
+    dados = json.loads((pasta / "componente.json").read_bytes())
+    log = registro(ident)
+    unidade = f"cxos-componente-{ident}-{os.getpid()}"
+    comando = caixa(pasta, dados)
+    sessao = os.environ.get("XDG_RUNTIME_DIR") # sem ela o systemd-run não alcança o systemd da pessoa
+    limitado = bool(shutil.which("systemd-run")) and bool(sessao) and Path(sessao, "systemd").is_dir()
+    if limitado:
+        comando = ["systemd-run", "--user", "--scope", "--quiet", "--collect", f"--unit={unidade}", "-p", f"MemoryMax={MEMORIA}",
+                   "-p", "MemorySwapMax=0", "-p", f"CPUQuota={TETO_CPU}", "-p", "TasksMax=32", "--", *comando]
+    else:
+        exigir(os.environ.get("CXOS_SEM_LIMITES") == "1", "não consegui limitar o componente: não vou rodar")
+    filho = subprocess.Popen(comando, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    medidor = Medidor(filho.pid, unidade)
+    if limitado and medidor.grupo is None and filho.poll() is None:
+        filho.kill()
+        raise Recusado("não consegui medir o componente: não vou rodar")
+
+    def mandar(evento):
+        try:
+            filho.stdin.write((json.dumps(evento) + "\n").encode())
+            filho.stdin.flush()
+        except OSError:
+            pass
+
+    entradas = {filho.stdout.fileno(): b"", filho.stderr.fileno(): b"", sys.stdin.fileno(): b""}
+    proximo = medir = enviar = time.monotonic()
+    pendente, avisou, avisos = None, 0.0, "notificacoes" in dados.get("permissoes", [])
+    try:
+        while True:
+            agora = time.monotonic()
+            if agora >= proximo:
+                mandar({"evento": "tick"})
+                proximo = agora + dados.get("intervalo_s", 60)
+            if pendente is not None and agora >= enviar:
+                falar({"vista": pendente})
+                pendente, enviar = None, agora + 1 # no máximo uma atualização por segundo; vale a última
+            if agora >= medir:
+                motivo = medidor.motivo()
+                if motivo:
+                    log.write(f"{time.ctime()} PAUSADO {motivo}\n")
+                    return falar({"pausado": motivo, "nome": info["nome"]})
+                medir = agora + 1
+            prontos = select.select(list(entradas), [], [], max(0.05, min(proximo, medir, enviar if pendente is not None else medir) - agora))[0]
+            for fd in prontos:
+                pedaco = os.read(fd, 4096)
+                if not pedaco:
+                    if fd == sys.stdin.fileno():
+                        return # a interface fechou
+                    del entradas[fd]
+                    if fd == filho.stdout.fileno():
+                        filho.wait(timeout=2)
+                        # O motivo da parada costuma estar no fim do erro: não perder.
+                        if filho.stderr.fileno() in entradas and select.select([filho.stderr], [], [], 1)[0]:
+                            log.write(os.read(filho.stderr.fileno(), LIMITE_LINHA).decode(errors="replace"))
+                        # 137: o Linux matou o programa, o que aqui é o limite de memória.
+                        motivo = f"passou do limite de {MEMORIA}B de memória" if filho.returncode in (137, -9) else f"o componente parou (código {filho.returncode}); veja o registro"
+                        return falar({"erro": motivo, "nome": info["nome"]})
+                    continue
+                *linhas, resto = (entradas[fd] + pedaco).split(b"\n")
+                entradas[fd] = resto[-LIMITE_LINHA:]
+                for linha in linhas:
+                    if fd == filho.stderr.fileno():
+                        log.write(linha[:LIMITE_LINHA].decode(errors="replace") + "\n")
+                        continue
+                    try:
+                        m = json.loads(linha[:LIMITE_LINHA])
+                        assert isinstance(m, dict)
+                    except (ValueError, AssertionError):
+                        continue
+                    if fd == sys.stdin.fileno():
+                        if m.get("evento") == "clique":
+                            mandar({"evento": "clique", "id": str(m.get("id", ""))[:30]})
+                        continue
+                    if "vista" in m:
+                        pendente = vista(m["vista"])
+                    if "notificar" in m:
+                        if not avisos:
+                            log.write(f"{time.ctime()} NEGADO notificar sem permissão\n")
+                        elif agora - avisou >= 10:
+                            avisou = agora
+                            subprocess.run(["notify-send", "-a", info["nome"], "--", info["nome"], str(m["notificar"])[:200]], check=False)
+    finally:
+        filho.kill()
+
+
+def principal(args):
+    try:
+        match args:
+            case ["listar"]:
+                print(json.dumps(listar(), ensure_ascii=False))
+            case ["conferir", arquivo]:
+                print(json.dumps(conferir(arquivo), ensure_ascii=False))
+            case ["instalar", arquivo, *resto] if resto in ([], ["--sem-assinatura"]):
+                print(json.dumps(instalar(arquivo, bool(resto)), ensure_ascii=False))
+            case ["remover", ident] if re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", ident):
+                arquivar(PASTA / ident)
+            case ["empacotar", pasta, destino, *chave] if len(chave) <= 1:
+                empacotar(pasta, destino, *chave)
+            case ["rodar", ident] if re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", ident):
+                rodar(ident)
+            case _:
+                sys.exit(__doc__)
+    except Recusado as erro:
+        falar({"erro": str(erro)})
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    principal(sys.argv[1:])

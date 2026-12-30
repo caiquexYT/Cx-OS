@@ -7,6 +7,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
 import qs.cx
+import "Regras.js" as Regras
 
 Scope {
     id: root
@@ -122,12 +123,26 @@ Scope {
             } catch (e) {
                 return;
             }
-            if (!Preferencias.valorValido(chave, v))
-                return;
-            Preferencias.anterior = Preferencias.atuais([chave]);
-            Preferencias[chave] = v;
-            Preferencias.aplicarTema();
-            Preferencias.aplicarAcessibilidade();
+            Preferencias.definir(chave, v);
+        }
+
+        // O valor em uso, para conferir de fora (testes e diagnóstico).
+        function valor(chave: string): string {
+            return Preferencias.chaves.includes(chave) ? JSON.stringify(Preferencias[chave]) : "";
+        }
+
+        // O tema.json de um pacote já lido e, se houver, a imagem já guardada. Devolve o erro ou "".
+        function tema(dados: string, papel: string): string {
+            let t;
+            try {
+                t = Preferencias.analisarTema(JSON.parse(dados));
+            } catch (e) {
+                return "não é um JSON";
+            }
+            if (t.erro)
+                return t.erro;
+            Preferencias.aplicarTemaDeArquivo(Object.assign(t.aparencia, papel.trim() ? { papel: papel.trim() } : {}), t.arquivo, t.ficha.nome);
+            return "";
         }
 
         function restaurar(parte: string): void {
@@ -139,6 +154,51 @@ Scope {
         }
 
         target: "aparencia"
+    }
+
+    // API pública 1.0 para scripts ("cxos api", docs/API.md). O resto do "qs ipc" é interno.
+    IpcHandler {
+        function publica(chave: string): bool {
+            return Preferencias.chaves.includes(chave) && !Regras.DADOS.includes(chave);
+        }
+
+        function ler(chave: string): string {
+            return publica(chave) ? JSON.stringify(Preferencias[chave]) : "";
+        }
+
+        function listar(): string {
+            const r = {};
+            for (const c of Preferencias.chaves.filter(c => publica(c)))
+                r[c] = { nome: Preferencias.nomeDe(c), valor: Preferencias[c] };
+            return JSON.stringify(r);
+        }
+
+        // Devolve "" ou o motivo da recusa. Mesma conferência da tela, com o contraste.
+        function mudar(chave: string, valor: string): string {
+            let v;
+            try {
+                v = JSON.parse(valor);
+            } catch (e) {
+                v = valor.trim();
+            }
+            if (!publica(chave))
+                return "não conheço esse ajuste: " + chave;
+            const mudanca = {};
+            mudanca[chave] = v;
+            const motivo = Preferencias.conferir(mudanca);
+            if (!motivo)
+                Preferencias.definir(chave, v);
+            return motivo;
+        }
+
+        function restaurar(chave: string): string {
+            if (!publica(chave))
+                return "não conheço esse ajuste: " + chave;
+            Preferencias.restaurarItem(chave);
+            return "";
+        }
+
+        target: "api"
     }
 
     GlobalShortcut {

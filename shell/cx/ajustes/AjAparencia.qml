@@ -49,7 +49,6 @@ Pagina {
 
         Acao {
             flat: true
-            enabled: Preferencias.anterior !== null
             text: qsTr("Desfazer")
             onClicked: Preferencias.desfazer()
         }
@@ -140,18 +139,11 @@ Pagina {
         onMudou: v => pagina.mudar("sombras", v)
     }
 
-    Secao {
-        text: qsTr("Arquivo de tema")
-    }
+    TemaArquivo {}
 
     Linha {
-        nome: qsTr("Levar este tema para outro computador")
+        nome: qsTr("Tema salvo na versão 1.1 (tema-cx.json em Documentos)")
         detalhe: pagina.mensagem
-
-        Acao {
-            text: qsTr("Exportar")
-            onClicked: exportar.running = true
-        }
 
         Acao {
             text: qsTr("Importar")
@@ -168,14 +160,7 @@ Pagina {
         }
     }
 
-    property string mensagem: qsTr("Salva ou lê o arquivo tema-cx.json em Documentos.")
-
-    Process {
-        id: exportar
-
-        command: ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/tema-cx.json\"", JSON.stringify(Preferencias.aparenciaAtual(), null, 2)]
-        onExited: codigo => pagina.mensagem = codigo === 0 ? qsTr("Salvo em Documentos/tema-cx.json.") : qsTr("Não deu para salvar em Documentos.")
-    }
+    property string mensagem: ""
 
     Process {
         id: importar
@@ -183,11 +168,21 @@ Pagina {
         command: ["sh", "-c", "head -c 20000 \"$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\")/tema-cx.json\""]
         stdout: StdioCollector {
             onStreamFinished: {
+                let tema = {};
                 try {
-                    Preferencias.aplicarAparencia(JSON.parse(text));
-                    pagina.mensagem = qsTr("Tema aplicado. Dá para voltar com Desfazer.");
-                } catch (e) {
+                    const lido = Preferencias.paraExportar(JSON.parse(text));
+                    for (const c of Object.keys(Preferencias.aparenciaPadrao))
+                        if (c in lido)
+                            tema[c] = lido[c];
+                } catch (e) {}
+                const erro = Preferencias.conferir(tema);
+                if (!Object.keys(tema).length)
                     pagina.mensagem = qsTr("Não achei um tema válido em Documentos/tema-cx.json.");
+                else if (erro)
+                    pagina.mensagem = qsTr("Não apliquei nada. %1").arg(erro);
+                else {
+                    Preferencias.aplicarAparencia(tema);
+                    pagina.mensagem = qsTr("Tema aplicado. Dá para voltar com Desfazer.");
                 }
             }
         }

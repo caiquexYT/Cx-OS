@@ -35,6 +35,10 @@ jobs:
         run: sh ci/nivel-teste.sh
       - name: Tela de entrada só aceita valores conhecidos (1.1)
         run: sh ci/entrada-teste.sh
+      - name: Regras dos ajustes e histórico da personalização
+        run: |
+          node ci/regras-teste.mjs
+          python3 -I ci/config-teste.py
       - name: Certificado A1 de teste no Firefox e em PDF (D-26)
         run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
   desktop:

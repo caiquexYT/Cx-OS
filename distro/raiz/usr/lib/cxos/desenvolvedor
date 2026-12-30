@@ -1,0 +1,16 @@
+#!/bin/sh
+# Modo desenvolvedor: a interface passa a ser a sua cópia em ~/.config/cxos/interface, que você pode
+# mudar em qualquer parte. Sem proteção; se ela não abrir 3 vezes, o modo seguro usa a do sistema.
+# Uso: desenvolvedor ligar|desligar   (vale a partir da próxima entrada)
+set -eu
+copia=${XDG_CONFIG_HOME:-$HOME/.config}/cxos/interface
+estado=${XDG_STATE_HOME:-$HOME/.local/state}/cxos
+mkdir -p "$estado"
+case ${1:-} in
+  ligar)
+    # Uma cópia que já existe tem o seu trabalho: não é trocada.
+    [ -e "$copia/cx.qml" ] || { mkdir -p "$copia" && cp -a "${CXOS_SISTEMA:-/etc/xdg/quickshell/cxos}/." "$copia/"; }
+    touch "$estado/desenvolvedor" ;;
+  desligar) [ ! -e "$estado/desenvolvedor" ] || mv -f "$estado/desenvolvedor" "$estado/desenvolvedor.desligado" ;;
+  *) echo "uso: desenvolvedor ligar|desligar" >&2; exit 2 ;;
+esac

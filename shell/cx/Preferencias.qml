@@ -1,11 +1,15 @@
 pragma Singleton
 
-// Escolhas da pessoa, em ~/.config/cxos/ajustes.json. Daqui saem os arquivos que o Hyprland
+// Escolhas da pessoa, em ~/.config/cxos/usuario/: ajustes.json guarda só o que difere do padrão,
+// tema.json troca cores e cantos, hypr.lua traz regras próprias. Cada mudança passa por Regras.js e
+// entra no histórico (/usr/lib/cxos/config). Daqui saem os arquivos que o Hyprland
 // (~/.config/hypr/cxos-usuario.lua) e o hypridle (~/.config/hypr/hypridle.conf) leem.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import qs.cx
+import "Regras.js" as Regras
 
 Singleton {
     id: root
@@ -68,6 +72,7 @@ Singleton {
     property alias suspenderMin: dados.suspenderMin
     property alias naoPerturbe: dados.naoPerturbe
     property alias blocos: dados.blocos // ordem das configurações rápidas
+    property alias componentes: dados.componentes // componentes de outras pessoas ligados (camada 3)
     property alias historicoCopia: dados.historicoCopia
     property alias avisoSegundos: dados.avisoSegundos
     property alias mostrarNotas: dados.mostrarNotas
@@ -150,6 +155,7 @@ Singleton {
             arquivos: "SUPER + E",
             bloquear: "SUPER + L",
             area: "SUPER + D",
+            desfazer: "SUPER + CTRL + Z",
             visaoGeral: "SUPER + Tab",
             ajustes: "SUPER + I",
             captura: "SUPER + SHIFT + S",
@@ -177,8 +183,6 @@ Singleton {
             "leve": { material: "solido", movimento: "nenhum", densidade: "compacta", cantos: "quadrado", sombras: false },
             "acessivel": { material: "solido", movimento: "nenhum", altoContraste: true, textoEscala: 1.25 }
         })
-    property var anterior: null // estado antes da última mudança, para desfazer
-
     // Modelos visuais (Super+C): tudo o que muda o visual. Estes são os valores de fábrica.
     readonly property var fabrica: ({ tema: "escuro", destaque: "#2b2d31", altoContraste: false, papel: "", animarFundo: true, corFundo: "",
             mostrarDiaHora: true, relogioDia: true, relogioData: true, relogioHora: true, relogioSegundos: false, relogio12h: false,
@@ -193,30 +197,8 @@ Singleton {
             simbolos: "contorno", simbolosCheios: false, temaIcones: "Papirus",
             mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, fotosMinutos: 5, widgetsOpacidade: 1,
             calendarioX: 0.84, calendarioY: 0.45, musicaX: 0.015, musicaY: 0.36, fotosX: 0.015, fotosY: 0.58 })
-    // Listas de valores, faixas de números ou o formato de textos; o resto só confere o tipo.
-    readonly property var regras: ({ tema: ["auto", "claro", "escuro"], material: ["solido", "tingido", "vidro"], movimento: ["normal", "reduzido", "nenhum"],
-            densidade: ["compacta", "normal", "confortavel"], cantos: ["quadrado", "padrao", "arredondado"], barraAltura: ["pequena", "normal", "grande"],
-            iconeTamanho: ["pequeno", "normal", "grande"], tituloAltura: ["pequena", "normal", "grande"], fonte: fontes, relogioEstilo: ["tracado", "fina", "forte", "mono"],
-            destaque: /^#[0-9a-f]{6}$/i, corFundo: /^(#[0-9a-f]{6})?$/i, corTexto: /^(#[0-9a-f]{6})?$/i, papel: /^(\/[^\n]*)?$/,
-            textoEscala: { de: 1, ate: 2 }, relogioTamanho: { de: 0.6, ate: 1.8 }, relogioOpacidade: { de: 0.25, ate: 1 }, relogioX: { de: 0, ate: 1 }, relogioY: { de: 0, ate: 1 },
-            opacidadeVidro: { de: 0.5, ate: 1 }, opacidadeJanelas: { de: 0.7, ate: 1 }, cursorTamanho: { de: 24, ate: 64 }, borda: { de: 0, ate: 3 }, avisoSegundos: { de: 2, ate: 30 },
-            notasX: { de: 0, ate: 1 }, notasY: { de: 0, ate: 1 }, usoX: { de: 0, ate: 1 }, usoY: { de: 0, ate: 1 },
-            bloqueioFundo: ["area", "ondas", "cor"], bloqueioRelogio: ["normal", "grande"], bloqueioMensagem: /^[^\n]{0,80}$/,
-            somConjunto: ["nenhum", "suave", "nitido"], simbolos: ["contorno", "arredondado", "reto"], temaIcones: ["Papirus", "Adwaita"],
-            fotosMinutos: [1, 5, 30], widgetsOpacidade: { de: 0.5, ate: 1 }, calendarioX: { de: 0, ate: 1 }, calendarioY: { de: 0, ate: 1 },
-            musicaX: { de: 0, ate: 1 }, musicaY: { de: 0, ate: 1 }, fotosX: { de: 0, ate: 1 }, fotosY: { de: 0, ate: 1 } })
-
     function valorValido(chave, v) {
-        if (!(chave in fabrica) || typeof v !== typeof fabrica[chave])
-            return false;
-        const r = regras[chave];
-        if (!r)
-            return true;
-        if (Array.isArray(r))
-            return r.includes(v);
-        if (r instanceof RegExp)
-            return r.test(v);
-        return v >= r.de && v <= r.ate;
+        return chave in fabrica && typeof v === typeof fabrica[chave] && Regras.validar(chave, v) === "";
     }
 
     // Cada parte do editor de modelos (e dos Ajustes) volta sozinha ao valor de fábrica.
@@ -230,26 +212,18 @@ Singleton {
             icones: ["simbolos", "simbolosCheios", "temaIcones"],
             barra: ["barraTopo", "barraCentro", "barraAltura", "iconeTamanho", "mostrarPesquisa", "mostrarData", "segundos", "ocultarBarra", "mostrarRecentes", "avisoSegundos"],
             janelas: ["cantos", "sombras", "material", "opacidadeVidro", "opacidadeJanelas", "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "movimento", "densidade"],
-            letras: ["fonte", "textoEscala", "cursorTamanho"]
+            letras: ["fonte", "textoEscala", "cursorTamanho"],
+            apps: ["fixados", "blocos", "inicio"],
+            componentes: ["componentes"],
+            avisos: ["naoPerturbe"],
+            energia: ["bloquearMin", "telaMin", "suspenderMin"],
+            tela: ["telas", "luzNoturna", "temperaturaNoturna"],
+            tecladoMouse: ["teclado", "entrada"],
+            atalhos: ["atalhos"],
+            captura: ["capModo", "capFormato", "capSalvar", "capCopiar", "capPasta", "capAtraso", "textoIdioma", "historicoCopia",
+                "gravFps", "gravQualidade", "gravAltura", "gravCodec", "gravFormato", "gravSistema", "gravMic", "gravPasta", "fundoLigado", "fundoSegundos"],
+            acessibilidade: ["altoContraste", "textoEscala", "cursorTamanho", "movimento", "avisoSegundos"]
         })
-
-    function atuais(chaves) {
-        const v = {};
-        for (const c of chaves)
-            v[c] = root[c];
-        return v;
-    }
-
-    function restaurarParte(nome) {
-        const chaves = partes[nome];
-        if (!chaves)
-            return;
-        anterior = atuais(chaves);
-        for (const c of chaves)
-            root[c] = fabrica[c];
-        aplicarTema();
-        aplicarAcessibilidade();
-    }
 
     function aparenciaAtual() {
         const atual = {};
@@ -259,7 +233,6 @@ Singleton {
     }
 
     function aplicarAparencia(valores) {
-        anterior = aparenciaAtual();
         for (const c of Object.keys(aparenciaPadrao)) {
             if (c in valores && valorValido(c, valores[c]))
                 root[c] = valores[c];
@@ -268,18 +241,13 @@ Singleton {
         aplicarAcessibilidade();
     }
 
-    // Volta o que a última mudança (aparência ou parte) tinha antes; apertar de novo refaz.
-    function desfazer() {
-        const v = anterior;
-        if (!v)
-            return;
-        anterior = atuais(Object.keys(v));
-        for (const c in v) {
-            if (valorValido(c, v[c]))
-                root[c] = v[c];
-        }
-        aplicarTema();
-        aplicarAcessibilidade();
+    // Um ajuste pelo nome (comando "aparencia mudar"): o que não passa na regra é ignorado.
+    function definir(chave, valor) {
+        if (Regras.DADOS.includes(chave) || Regras.validar(chave, valor) !== "")
+            return false;
+        root[chave] = valor;
+        aplicarTudo();
+        return true;
     }
 
     // Escuro e Claro não mexem no que é acessibilidade: letra grande continua grande.
@@ -319,7 +287,7 @@ Singleton {
         const m = modelo(id);
         if (!m)
             return;
-        anterior = aparenciaAtual();
+        porModelo = true;
         // O que a pessoa mudou em cima do Escuro ou do Claro não se perde na troca.
         const base = modelosProntos.find(p => p.id === modeloAtual);
         if (base && id !== modeloAtual && Object.keys(base.valores).some(c => root[c] !== base.valores[c])) {
@@ -338,15 +306,10 @@ Singleton {
         aplicando = false;
         aplicarTema();
         aplicarAcessibilidade();
+        salvar();
     }
 
-    // Um modelo seu em uso guarda cada mudança na hora; os prontos (Escuro e Claro) nunca mudam.
-    readonly property string retrato: JSON.stringify(valoresAtuais())
-    onRetratoChanged: {
-        if (pronto && !aplicando && meuModelo(modeloAtual))
-            modelos = modelos.map(m => m.id === modeloAtual ? { id: m.id, nome: m.nome, valores: valoresAtuais() } : m);
-    }
-
+    // Um modelo seu em uso guarda cada mudança (em salvar, depois de conferida); Escuro e Claro nunca mudam.
     function guardarModelo(nome, valores) {
         const id = "m" + Date.now() + Math.floor(Math.random() * 1000);
         modelos = modelos.concat([{ id: id, nome: nome, valores: valores }]);
@@ -376,16 +339,37 @@ Singleton {
             aplicarModelo("escuro");
     }
 
+    // O que é da pessoa não vai num arquivo exportado: a foto leva o nome de usuário no caminho e a
+    // mensagem do bloqueio costuma ter telefone ou endereço. Ao importar, as suas continuam.
+    readonly property var pessoais: ["papel", "bloqueioMensagem"]
+    function paraExportar(valores) {
+        const v = Object.assign({}, valores);
+        for (const c of pessoais)
+            delete v[c];
+        return v;
+    }
+
     // Arquivo de modelo (só dados): devolve o id ou "" se não for um modelo válido.
     function importarModelo(texto) {
+        ultimoErro = "";
         try {
             const d = JSON.parse(texto);
             if (d.cxos !== "modelo" || typeof d.nome !== "string" || typeof d.valores !== "object")
                 return "";
             const nome = d.nome.trim().slice(0, 40) || qsTr("Importado");
+            const errado = Object.keys(fabrica).find(c => !pessoais.includes(c) && c in d.valores && !valorValido(c, d.valores[c]));
+            if (errado) {
+                ultimoErro = Regras.validar(errado, d.valores[errado]) || qsTr("%1: tipo errado").arg(nomeDe(errado));
+                return "";
+            }
             const valores = {};
             for (const c of Object.keys(fabrica))
-                valores[c] = c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : acessibilidade.includes(c) ? root[c] : fabrica[c];
+                valores[c] = !pessoais.includes(c) && c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : pessoais.includes(c) || acessibilidade.includes(c) ? root[c] : fabrica[c];
+            const problema = novosProblemas(Object.assign(tudo(), valores), aceito)[0];
+            if (problema) {
+                ultimoErro = problema.texto;
+                return "";
+            }
             const igual = modelos.find(m => m.nome === nome && JSON.stringify(m.valores) === JSON.stringify(valores));
             return igual ? igual.id : guardarModelo(nome, valores);
         } catch (e) {
@@ -396,6 +380,7 @@ Singleton {
     function mudar(chave, objeto) {
         root[chave] = Object.assign({}, root[chave], objeto);
     }
+
 
     function mudarEntrada(objeto) {
         mudar("entrada", objeto);
@@ -436,8 +421,12 @@ Singleton {
         return JSON.stringify(objeto);
     }
 
+    function rgb(cor) {
+        return `rgb(${cor.slice(1)})`;
+    }
+
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, `cx_icones = ${lua(temaIcones)}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, `cx_icones = ${lua(temaIcones)}`, `cx_cores = ${lua({ barra: rgb(cores.cartao), texto: rgb(cores.texto), botao: rgb(cores.fundoAlto), borda: rgb(cores.linha) })}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -449,7 +438,7 @@ Singleton {
         aplicarHyprland();
         // Os ícones da própria interface só mudam quando ela abre de novo.
         if (temaIcones !== (Quickshell.env("QS_ICON_THEME") || "Papirus"))
-            Quickshell.execDetached(["sh", "-c", 'i=/etc/xdg/quickshell/cxos/cx.qml; sleep 0.5; qs -p "$i" kill; sleep 0.5; QS_ICON_THEME="$0" exec qs -p "$i" -n -d', temaIcones]);
+            Quickshell.execDetached(["sh", "-c", 'sleep 0.5; qs -p "$1" kill; sleep 0.5; QS_ICON_THEME="$0" exec qs -p "$1" -n -d', temaIcones, Quickshell.shellPath("cx.qml")]);
     }
 
     function aplicarEnergia() {
@@ -459,8 +448,481 @@ Singleton {
     }
 
     Component.onCompleted: {
+        padroes = tudo(); // antes de ler qualquer arquivo
+        aceito = padroes;
         preparar.running = true;
         desfocar();
+    }
+
+    // ---- Arquivos da pessoa, histórico e validação ----
+
+    readonly property string pastaPessoa: `${config}/cxos/usuario`
+    readonly property string estadoCx: `${Quickshell.env("HOME")}/.local/state/cxos`
+    readonly property string programa: "/usr/lib/cxos/config"
+    // Modo seguro: não lê nem grava os arquivos da pessoa.
+    readonly property bool seguro: Quickshell.env("CXOS_SEGURO") === "1"
+    readonly property var chaves: Object.keys(Regras.campos).filter(c => !Regras.DADOS.includes(c))
+    property var padroes: ({})
+    property var mudancas: ({}) // o que está no ajustes.json
+    property var excecoes: ({}) // contraste baixo aceito de propósito: { chave: valor }
+    property var aceito: ({}) // todos os valores do último estado válido
+    property var temaUsuario: ({})
+    property string noDisco: ""
+    property var noDiscoTema: null
+    property bool carregando: false
+    property bool porModelo: false
+    property string ultimoErro: ""
+    readonly property var cores: Object.assign({}, escuro ? Tokens.escuro : Tokens.claro, (temaUsuario.cores ?? {})[escuro ? "escuro" : "claro"] ?? {})
+
+    function tudo() {
+        const v = {};
+        for (const c of chaves)
+            v[c] = root[c];
+        return v;
+    }
+
+    function nomeDe(chave) {
+        return Regras.nomeDe(chave);
+    }
+
+    function avisar(titulo, texto) {
+        Quickshell.execDetached(["notify-send", "-a", "Cx OS", titulo, texto]);
+    }
+
+    function novosProblemas(depois, antes) {
+        const velhos = Regras.problemasDeContraste(antes).map(p => p.chave);
+        return Regras.problemasDeContraste(depois).filter(p => !velhos.includes(p.chave) && excecoes[p.chave] !== depois[p.chave]);
+    }
+
+    // Motivo para recusar um conjunto de valores, ou "".
+    function conferir(valores) {
+        const erros = Object.keys(valores).filter(c => chaves.includes(c)).map(c => Regras.validar(c, valores[c])).filter(m => m);
+        return erros.concat(novosProblemas(Object.assign(tudo(), valores), aceito).map(p => p.texto)).join("; ");
+    }
+
+    // Qualquer mudança na tela: espera o controle parar, confere e grava só o que mudou.
+    readonly property string estadoAtual: JSON.stringify(tudo())
+    onEstadoAtualChanged: if (pronto && !carregando && !seguro) salvarDepois.restart()
+
+    Timer {
+        id: salvarDepois
+
+        interval: 400
+        onTriggered: root.salvar()
+    }
+
+    function salvar() {
+        salvarDepois.stop();
+        const agora = tudo();
+        const mudou = chaves.filter(c => JSON.stringify(agora[c]) !== JSON.stringify(aceito[c]));
+        const modelo = porModelo;
+        porModelo = false;
+        if (!mudou.length)
+            return;
+        const problemas = novosProblemas(agora, aceito);
+        const erros = mudou.map(c => Regras.validar(c, agora[c])).filter(m => m);
+        if (erros.length || problemas.length) {
+            recusar(mudou, agora, erros.concat(problemas.map(p => p.texto)), erros.length ? [] : problemas);
+            return;
+        }
+        const novas = Object.assign({}, mudancas);
+        for (const c of mudou)
+            novas[c] = agora[c];
+        if (modelo) { // um modelo grava só o que difere do padrão
+            for (const c of Object.keys(fabrica))
+                if (JSON.stringify(agora[c]) === JSON.stringify(padroes[c]))
+                    delete novas[c];
+        }
+        mudancas = novas;
+        aceito = agora;
+        if (!modelo && meuModelo(modeloAtual))
+            modelos = modelos.map(m => m.id === modeloAtual ? { id: m.id, nome: m.nome, valores: valoresAtuais() } : m);
+        const nomes = mudou.slice(0, 3).map(c => Regras.nomeDe(c)).join(", ");
+        gravar(qsTr("Mudou: %1").arg(mudou.length > 3 ? nomes + "…" : nomes));
+    }
+
+    function porValores(valores) {
+        carregando = true;
+        for (const c in valores)
+            root[c] = valores[c];
+        carregando = false;
+    }
+
+    // Volta o que estava; se foi só contraste, oferece aplicar mesmo assim.
+    function recusar(mudou, tentado, mensagens, problemas) {
+        const antes = {};
+        for (const c of mudou)
+            antes[c] = aceito[c];
+        porValores(antes);
+        aplicarTudo();
+        if (!problemas.length) {
+            avisar(qsTr("Não apliquei a mudança"), mensagens.join("\n"));
+            return;
+        }
+        forcar.tentado = {};
+        for (const c of mudou)
+            forcar.tentado[c] = tentado[c];
+        forcar.excecoes = {};
+        for (const p of problemas)
+            forcar.excecoes[p.chave] = tentado[p.chave];
+        forcar.running = false;
+        forcar.command = ["notify-send", "-a", "Cx OS", "-t", "30000", "-A", qsTr("sim=Aplicar mesmo assim"), qsTr("Não apliquei: ficaria difícil de ler"), mensagens.join("\n")];
+        forcar.running = true;
+    }
+
+    Process {
+        id: forcar
+
+        property var tentado: ({})
+        property var excecoes: ({})
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() !== "sim")
+                    return;
+                root.excecoes = Object.assign({}, root.excecoes, forcar.excecoes);
+                root.porValores(forcar.tentado);
+                root.aplicarTudo();
+                root.salvar();
+            }
+        }
+    }
+
+    function gravar(motivo) {
+        if (seguro)
+            return;
+        const texto = Regras.escrever(mudancas, excecoes);
+        if (texto === noDisco)
+            return;
+        fila = { texto: texto, motivo: motivo };
+        escrever();
+    }
+
+    property var fila: null
+    function escrever() {
+        if (escritor.running || !fila)
+            return;
+        noDisco = fila.texto;
+        escritor.command = [programa, "gravar", "ajustes.json", fila.motivo];
+        escritor.entrada = fila.texto;
+        fila = null;
+        escritor.stdinEnabled = true;
+        escritor.running = true;
+    }
+
+    Process {
+        id: escritor
+
+        property string entrada
+
+        onStarted: {
+            write(entrada);
+            stdinEnabled = false;
+        }
+        onExited: codigo => {
+            if (codigo !== 0)
+                root.avisar(qsTr("Não consegui gravar"), qsTr("A mudança vale até sair. Confira o espaço no disco."));
+            root.escrever();
+            if (!running)
+                arquivo.reload();
+        }
+    }
+
+    function registrar(nome, motivo) {
+        Quickshell.execDetached([programa, "aceitar", nome, motivo]);
+    }
+
+    // Um conteúdo de ajustes.json: do começo da sessão, editado à mão ou vindo do histórico.
+    function carregar(texto, jaAceito) {
+        const r = Regras.ler(texto);
+        if (r.erros.length) {
+            avisar(qsTr("Não apliquei o ajustes.json"), r.erros.join("\n"));
+            return false;
+        }
+        const novo = {};
+        for (const c of chaves)
+            novo[c] = c in r.mudancas ? r.mudancas[c] : padroes[c];
+        excecoes = r.excecoes;
+        if (!jaAceito) {
+            const problemas = novosProblemas(novo, aceito);
+            if (problemas.length) {
+                avisar(qsTr("Não apliquei o ajustes.json"), problemas.map(p => p.texto).join("\n"));
+                return false;
+            }
+        }
+        salvarDepois.stop();
+        porValores(novo);
+        mudancas = r.mudancas;
+        aceito = tudo();
+        if (r.avisos.length)
+            avisar(qsTr("Há linhas que não conheço no ajustes.json"), r.avisos.join("\n"));
+        return true;
+    }
+
+    function lido(texto) {
+        if (seguro || texto === noDisco || escritor.running)
+            return;
+        noDisco = texto;
+        if (!texto)
+            return;
+        copiaAceita.reload();
+        const jaAceito = copiaAceita.text() === texto;
+        if (carregar(texto, jaAceito)) {
+            if (!jaAceito)
+                registrar("ajustes.json", qsTr("Editado no arquivo"));
+            aplicarTudo();
+        }
+    }
+
+    function aplicarTudo() {
+        aplicarTema();
+        aplicarAcessibilidade();
+        aplicarEnergia();
+        aplicarLuz();
+    }
+
+    // Restaurar o padrão: tira a escolha do arquivo (e o padrão novo de uma atualização passa a valer).
+    function restaurar(lista, motivo) {
+        salvar();
+        const novas = Object.assign({}, mudancas);
+        const volta = {};
+        for (const c of lista) {
+            delete novas[c];
+            volta[c] = padroes[c];
+        }
+        porValores(volta);
+        mudancas = novas;
+        aceito = tudo();
+        gravar(motivo);
+        aplicarTudo();
+    }
+
+    function restaurarParte(nome) {
+        if (partes[nome])
+            restaurar(partes[nome], qsTr("Restaurar: %1").arg(partes[nome].map(c => Regras.nomeDe(c)).slice(0, 2).join(", ") + (partes[nome].length > 2 ? "…" : "")));
+    }
+
+    function restaurarItem(chave) {
+        restaurar([chave], qsTr("Restaurar: %1").arg(Regras.nomeDe(chave)));
+    }
+
+    // Estes dois mudam os arquivos; a interface vê a mudança e aplica.
+    function desfazer() {
+        salvar();
+        Quickshell.execDetached([programa, "desfazer", "--avisar"]);
+    }
+
+    function voltar(id) {
+        salvar();
+        Quickshell.execDetached([programa, "voltar", id]);
+    }
+
+    // O que um tema.json de pacote traz; "erro" diz por que não pode ser aplicado.
+    function analisarTema(dados) {
+        const t = Regras.lerPacoteDeTema(dados, { claro: Tokens.claro, escuro: Tokens.escuro });
+        return Object.assign(t, { erro: t.erros.join("; ") || conferir(t.aparencia) });
+    }
+
+    // Um tema troca os ajustes e o tema.json de uma vez, numa entrada só do histórico. Os arquivos
+    // são gravados pela ferramenta; a interface vê a mudança e aplica.
+    function aplicarTemaDeArquivo(valores, arquivoTema, nome) {
+        salvar();
+        const texto = Regras.escrever(Object.assign({}, mudancas, valores), excecoes);
+        gravadorDeTema.entrada = JSON.stringify({ "ajustes.json": texto, "tema.json": arquivoTema });
+        gravadorDeTema.command = [programa, "gravar-varios", qsTr("Tema aplicado: %1").arg(nome)];
+        gravadorDeTema.stdinEnabled = true;
+        gravadorDeTema.running = true;
+    }
+
+    Process {
+        id: gravadorDeTema
+
+        property string entrada
+
+        onStarted: {
+            write(entrada);
+            stdinEnabled = false;
+        }
+    }
+
+    function restaurarTudo() {
+        salvar();
+        Quickshell.execDetached([programa, "zerar"]);
+    }
+
+    FileView {
+        id: arquivo
+
+        path: `${root.pastaPessoa}/ajustes.json`
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: if (root.pronto) root.lido(text())
+    }
+
+    FileView {
+        id: copiaAceita
+
+        path: `${root.estadoCx}/aceito/ajustes.json`
+        blockLoading: true
+        blockAllReads: true
+        printErrors: false
+    }
+
+    // Começo da sessão: o arquivo da pessoa; se não valer, a última cópia aceita.
+    function comecar() {
+        if (seguro)
+            return;
+        const texto = arquivo.text();
+        const anteriorAceito = copiaAceita.text();
+        if (anteriorAceito) {
+            const r = Regras.ler(anteriorAceito);
+            if (!r.erros.length) {
+                carregando = true;
+                for (const c of chaves)
+                    root[c] = c in r.mudancas ? r.mudancas[c] : padroes[c];
+                carregando = false;
+                mudancas = r.mudancas;
+                excecoes = r.excecoes;
+                aceito = tudo();
+            }
+        }
+        noDisco = texto;
+        if (texto && texto !== anteriorAceito && carregar(texto, false))
+            registrar("ajustes.json", qsTr("Editado no arquivo"));
+        const m = arquivoModelos.text();
+        if (m) {
+            try {
+                carregando = true;
+                modelos = JSON.parse(m).filter(x => x && typeof x.id === "string" && typeof x.nome === "string" && typeof x.valores === "object");
+            } catch (e) {
+                avisar(qsTr("Não li os modelos salvos"), e.message);
+            }
+            carregando = false;
+        }
+        carregando = true;
+        notas = arquivoNotas.text();
+        carregando = false;
+        const t = copiaTema.text();
+        if (t) {
+            const r = Regras.lerTema(t, { claro: Tokens.claro, escuro: Tokens.escuro });
+            temaUsuario = r.tema;
+        }
+    }
+
+    FileView {
+        id: copiaTema
+
+        path: `${root.estadoCx}/aceito/tema.json`
+        blockLoading: true
+        printErrors: false
+    }
+
+    // Modelos e notas são dados da pessoa: ficam à parte e nenhum "restaurar" os toca.
+    onModelosChanged: if (pronto && !carregando && !seguro) arquivoModelos.setText(JSON.stringify(modelos, null, 2) + "\n")
+    onNotasChanged: if (pronto && !carregando && !seguro) arquivoNotas.setText(notas)
+
+    FileView {
+        id: arquivoModelos
+
+        path: `${root.pastaPessoa}/modelos.json`
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
+    FileView {
+        id: arquivoNotas
+
+        path: `${root.pastaPessoa}/notas.txt`
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
+    // tema.json (camada 2): tudo ou nada; o que não passa fica como estava.
+    function lerTema(texto) {
+        if (seguro || texto === noDiscoTema)
+            return;
+        noDiscoTema = texto;
+        if (texto) {
+            const r = Regras.lerTema(texto, { claro: Tokens.claro, escuro: Tokens.escuro });
+            if (r.erros.length) {
+                avisar(qsTr("Não apliquei o tema.json"), r.erros.join("\n"));
+                return;
+            }
+            temaUsuario = r.tema;
+        } else {
+            temaUsuario = {};
+        }
+        registrar("tema.json", qsTr("Editado: tema.json"));
+        if (pronto)
+            aplicarTema();
+    }
+
+    FileView {
+        id: arquivoTema
+
+        path: `${root.pastaPessoa}/tema.json`
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: if (root.pronto) root.lerTema(text())
+        onLoadFailed: if (root.pronto && root.noDiscoTema) root.lerTema("")
+    }
+
+    // hypr.lua (camada 2): só a versão que o próprio Hyprland aceita é carregada (a cópia aceita).
+    property var noDiscoHypr: null
+    function lerHypr(texto) {
+        if (seguro || texto === noDiscoHypr)
+            return;
+        noDiscoHypr = texto;
+        copiaHypr.reload();
+        if (texto === copiaHypr.text())
+            return;
+        if (!texto) {
+            Quickshell.execDetached(["sh", "-c", `${programa} aceitar hypr.lua "Apagado: hypr.lua" && hyprctl reload`]);
+            return;
+        }
+        conferirHypr.running = false;
+        conferirHypr.running = true;
+    }
+
+    Process {
+        id: conferirHypr
+
+        command: ["Hyprland", "--verify-config", "--config", `${root.pastaPessoa}/hypr.lua`]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.includes("config ok"))
+                    Quickshell.execDetached(["sh", "-c", `${root.programa} aceitar hypr.lua "Editado: hypr.lua" && hyprctl reload`]);
+                else
+                    root.avisar(qsTr("Não apliquei o hypr.lua"), text.slice(text.indexOf("Config parsing result:") + 22).trim().slice(0, 400));
+            }
+        }
+    }
+
+    FileView {
+        id: copiaHypr
+
+        path: `${root.estadoCx}/aceito/hypr.lua`
+        blockLoading: true
+        blockAllReads: true
+        printErrors: false
+    }
+
+    FileView {
+        id: arquivoHypr
+
+        path: `${root.pastaPessoa}/hypr.lua`
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: if (root.pronto) root.lerHypr(text())
+        onLoadFailed: if (root.pronto && root.noDiscoHypr) root.lerHypr("")
     }
 
     // Tela de bloqueio: a foto escolhida é desfocada uma vez, aqui, e não em tempo real.
@@ -473,23 +935,25 @@ Singleton {
     }
 
     property bool pronto: false
-    onEscuroChanged: if (pronto) aplicarTema()
-    onMovimentoAtivoChanged: if (pronto) aplicarHyprland()
-    onMaterialAtivoChanged: if (pronto) aplicarHyprland()
-    onCantosChanged: if (pronto) aplicarHyprland()
-    onSombrasChanged: if (pronto) aplicarHyprland()
-    onFonteChanged: if (pronto) { aplicarAcessibilidade(); aplicarHyprland(); }
-    onTextoEscalaChanged: if (pronto) aplicarAcessibilidade()
-    onCursorTamanhoChanged: if (pronto) aplicarAcessibilidade()
-    onAltoContrasteChanged: if (pronto) aplicarAcessibilidade()
-    onDestaqueChanged: if (pronto) aplicarTema()
-    onTemaIconesChanged: if (pronto) aplicarTema()
-    onOpacidadeJanelasChanged: if (pronto) aplicarHyprland()
-    onBordaChanged: if (pronto) aplicarHyprland()
-    onBordaDestaqueChanged: if (pronto) aplicarHyprland()
-    onTituloAlturaChanged: if (pronto) aplicarHyprland()
-    onBotoesEsquerdaChanged: if (pronto) aplicarHyprland()
-    onTituloCentroChanged: if (pronto) aplicarHyprland()
+    // Carregando um arquivo, tudo é aplicado uma vez no fim (aplicarTudo).
+    readonly property bool aoVivoNaTela: pronto && !carregando
+    onEscuroChanged: if (aoVivoNaTela) aplicarTema()
+    onMovimentoAtivoChanged: if (aoVivoNaTela) aplicarHyprland()
+    onMaterialAtivoChanged: if (aoVivoNaTela) aplicarHyprland()
+    onCantosChanged: if (aoVivoNaTela) aplicarHyprland()
+    onSombrasChanged: if (aoVivoNaTela) aplicarHyprland()
+    onFonteChanged: if (aoVivoNaTela) { aplicarAcessibilidade(); aplicarHyprland(); }
+    onTextoEscalaChanged: if (aoVivoNaTela) aplicarAcessibilidade()
+    onCursorTamanhoChanged: if (aoVivoNaTela) aplicarAcessibilidade()
+    onAltoContrasteChanged: if (aoVivoNaTela) aplicarAcessibilidade()
+    onDestaqueChanged: if (aoVivoNaTela) aplicarTema()
+    onTemaIconesChanged: if (aoVivoNaTela) aplicarTema()
+    onOpacidadeJanelasChanged: if (aoVivoNaTela) aplicarHyprland()
+    onBordaChanged: if (aoVivoNaTela) aplicarHyprland()
+    onBordaDestaqueChanged: if (aoVivoNaTela) aplicarHyprland()
+    onTituloAlturaChanged: if (aoVivoNaTela) aplicarHyprland()
+    onBotoesEsquerdaChanged: if (aoVivoNaTela) aplicarHyprland()
+    onTituloCentroChanged: if (aoVivoNaTela) aplicarHyprland()
     property bool manterAcordado: false // "Não suspender" das configurações rápidas; vale até sair
 
     // Bateria baixa: um aviso calmo em 15% e outro em 7%, uma vez por descarga.
@@ -545,9 +1009,13 @@ Singleton {
     Process {
         id: preparar
 
-        command: ["mkdir", "-p", `${root.config}/cxos`, `${root.config}/hypr`, `${root.config}/gtk-3.0`]
+        command: ["mkdir", "-p", root.pastaPessoa, `${root.config}/hypr`, `${root.config}/gtk-3.0`]
         onExited: {
+            root.comecar();
+            root.lerTema(arquivoTema.text());
             root.pronto = true;
+            root.lerHypr(arquivoHypr.text());
+            root.aplicarAcessibilidade();
             root.aplicarTema();
             root.aplicarEnergia();
             if (root.luzNoturna)
@@ -555,16 +1023,8 @@ Singleton {
         }
     }
 
-    FileView {
-        path: `${root.config}/cxos/ajustes.json`
-        blockLoading: true
-        // Gravar na hora e uma vez por leva: gravando em segundo plano, o Quickshell relê a versão anterior
-        // no meio de uma sequência de mudanças e desfaz parte delas (visto na VM no "Voltar ao padrão").
-        blockWrites: true
-        printErrors: false
-        onAdapterUpdated: Qt.callLater(writeAdapter)
-
-        JsonAdapter {
+    // Os valores de fábrica são os declarados aqui (ci/regras-teste.mjs lê até o FIM).
+    QtObject {
             id: dados
 
             property string tema: "escuro"
@@ -604,6 +1064,7 @@ Singleton {
             property int suspenderMin: 0
             property bool naoPerturbe: false
             property var blocos: ["wifi", "bluetooth", "foco", "economia", "luz"]
+            property var componentes: []
             property bool historicoCopia: false
             property int avisoSegundos: 5
             property bool mostrarNotas: false
@@ -677,8 +1138,7 @@ Singleton {
             property bool fundoLigado: false
             property int fundoSegundos: 60
             property string textoIdioma: "por+eng"
-        }
-    }
+    } // FIM dos padrões
 
     FileView {
         id: usuario
