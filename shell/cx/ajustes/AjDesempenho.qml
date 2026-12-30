@@ -14,6 +14,17 @@ Pagina {
     property bool gravando: false
     readonly property var porques: ({ quickshell: qsTr("Interface do Cx OS: abrir menus e painéis gasta por um instante."), Hyprland: qsTr("Desenha as janelas: sobe ao mexer nelas ou com vídeo."), firefox: qsTr("Navegador: vídeo e páginas pesadas gastam mais."), "Isolated Web Co": qsTr("Uma aba do navegador: feche a que estiver pesando."), "Web Content": qsTr("Uma aba do navegador: feche a que estiver pesando."), "soffice.bin": qsTr("LibreOffice trabalhando num documento."), pacman: qsTr("Instalando ou atualizando. Para sozinho."), flatpak: qsTr("Instalando ou atualizando um app. Para sozinho."), "gnome-software": qsTr("A loja de apps procurando atualizações."), wineserver: qsTr("Um programa do Windows aberto.") })
 
+    // programa -> MiB, dos que mais usam memória
+    readonly property var maiores: {
+        const m = {};
+        if (pronto && agora[9])
+            for (const p of agora[9].split(";")) {
+                const [nome, mib] = p.split(":");
+                m[nome] = mib;
+            }
+        return m;
+    }
+
     function gb(mib) {
         return qsTr("%1 GB").arg((mib / 1024).toFixed(1));
     }
@@ -103,20 +114,23 @@ Pagina {
     }
 
     Repeater {
-        model: pagina.pronto && pagina.agora[9] ? pagina.agora[9].split(";").map(p => p.split(":")) : []
+        // ScriptModel: a linha do mesmo programa não é recriada a cada medição; a pergunta do "Fechar" sumia em até 3 s.
+        model: ScriptModel {
+            values: Object.keys(pagina.maiores)
+        }
 
         Linha {
-            required property var modelData
+            required property string modelData
             required property int index
 
-            readonly property var enderecos: abertas.texto.split("\n").map(l => l.split(" ")).filter(l => l[1] === modelData[0]).map(l => l[0])
+            readonly property var enderecos: abertas.texto.split("\n").map(l => l.split(" ")).filter(l => l[1] === modelData).map(l => l[0])
 
-            nome: pagina.nomes[modelData[0]] ?? modelData[0]
-            detalhe: (index === 0 ? qsTr("Quem mais usa memória: ") : "") + qsTr("%1 MB").arg(modelData[1])
+            nome: pagina.nomes[modelData] ?? modelData
+            detalhe: (index === 0 ? qsTr("Quem mais usa memória: ") : "") + qsTr("%1 MB").arg(pagina.maiores[modelData])
 
             // N-06: fechar pede confirmação e é como o X da janela (o programa pergunta se há algo a salvar).
             Confirmar {
-                visible: enderecos.length > 0 && modelData[0] !== "quickshell" // a própria interface não se fecha por aqui
+                visible: enderecos.length > 0 && modelData !== "quickshell" // a própria interface não se fecha por aqui
                 rotulo: qsTr("Fechar")
                 pergunta: qsTr("Fechar o programa? Ele pergunta antes se houver algo não salvo.")
                 onConfirmado: {
