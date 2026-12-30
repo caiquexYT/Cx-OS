@@ -97,12 +97,12 @@ case ${1:-} in
   guardar) guardar "${2:?arquivo}" ;;
   texto)
     a=$(novo)
-    # Letra pequena de tela é lida melhor ampliada e em tons de cinza.
-    filtro="format=gray,scale=iw*3:ih*3:flags=lanczos"
-    [ -z "${3:-}" ] || filtro="crop=$5:$6:$3:$4,$filtro"
-    ffmpeg -loglevel error -nostdin -y -i "${2:?arquivo}" -vf "$filtro" -frames:v 1 "$a" || falha "imagem inválida"
-    # Um código QR na área vira o texto dele (D-17).
+    corte=${3:+crop=$5:$6:$3:$4,}
+    ffmpeg -loglevel error -nostdin -y -i "${2:?arquivo}" -vf "${corte}format=gray" -frames:v 1 "$a" || falha "imagem inválida"
+    # Um código QR na área vira o texto dele (D-17). No tamanho original: ampliado, o zbar não lê.
     if qr=$(zbarimg -q --raw "$a" 2>/dev/null); then rm -f "$a"; printf '%s\n' "$qr"; exit 0; fi
+    # Letra pequena de tela é lida melhor ampliada e em tons de cinza.
+    ffmpeg -loglevel error -nostdin -y -i "$2" -vf "${corte}format=gray,scale=iw*3:ih*3:flags=lanczos" -frames:v 1 "$a" || falha "imagem inválida"
     tesseract "$a" stdout -l "${CXOS_IDIOMA:-por+eng}" 2>/dev/null; r=$?
     rm -f "$a"; exit $r
     ;;
