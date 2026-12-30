@@ -163,7 +163,7 @@ tem "captura: e depois ela abre" "$b" '^[1-9]'
 tecla esc 3
 # Sozinho, sem ninguém mexer: bloquear em 1 minuto e apagar a tela em 2.
 o "gravar bloquearMin=1 telaMin=2 capSalvar=true capAtraso=0 naoPerturbe=false luzNoturna=false"
-c=$(rodar 'grep timeout ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"'); echo "$c"
+c=$(rodar 'grep -w "^ *timeout" ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"'); echo "$c" # sem as linhas "on-timeout"
 tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$c" 'timeout=60;timeout=120;'
 sleep 75
 tem "energia: bloqueia sozinho no tempo escolhido" "$(o 'ipc lock travado')" '^true'
