@@ -474,9 +474,39 @@ def tema_desfazer():
     confere("1.5: tema com texto da cor do fundo é recusado com mensagem", "contraste" in erro and not (usuario / "tema.json").exists(), erro)
 
 
+def dev_ligar():
+    """Modo desenvolvedor: a cópia da pessoa vale; se ela travar, o modo seguro volta à do sistema."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(3)
+    copia = casa / ".config/cxos/interface"
+    sh("/usr/lib/cxos/desenvolvedor", "ligar", check=True)
+    atalhos = copia / "cx/Atalhos.qml"
+    texto = atalhos.read_text()
+    alvo = 'target: "aparencia"'
+    atalhos.write_text(texto.replace(alvo, 'function minha(): string { return "minha-mudanca"; }\n\n        ' + alvo))
+    fechar()
+    abrir()
+    confere("código: no modo desenvolvedor abre a cópia da pessoa", (estado / "interface").read_text().strip() == str(copia / "cx.qml"), (estado / "interface").read_text())
+    confere("código: a mudança feita na cópia vale", sh("/usr/lib/cxos/ipc", "aparencia", "minha") == "minha-mudanca", sh("/usr/lib/cxos/ipc", "aparencia", "minha"))
+    principal = copia / "cx.qml"
+    principal.write_text(principal.read_text().replace("ShellRoot {", "ShellRoot {\n    readonly property bool travada: { while (true) {} }\n", 1))
+    fechar()
+    if pronto_marca.exists():
+        pronto_marca.rename(roda / "cxos-pronto.antes")
+    na_sessao("/usr/lib/cxos/iniciar")
+    confere("código: cópia que trava leva ao modo seguro", ate(lambda: (estado / "seguro").exists() and pronto_marca.exists(), 420))
+    time.sleep(3)
+    confere("código: o modo seguro usa a interface do sistema", (estado / "interface").read_text().strip() == CX, (estado / "interface").read_text())
+    confere("código: a cópia da pessoa continua lá", "travada" in principal.read_text())
+    sh("/usr/lib/cxos/desenvolvedor", "desligar", check=True)
+    sh(CONFIG, "seguro", "tentar", check=True)
+    reiniciar()
+    confere("código: desligado, volta a do sistema", (estado / "interface").read_text().strip() == CX and not (estado / "seguro").exists(), (estado / "interface").read_text())
+
+
 ETAPAS = {f.__name__.replace("_", "-"): f for f in (inicio, separacao, reversao_mudar, reversao_voltar, tecla_antes, tecla_depois,
                                                      seguro_preparar, seguro_esperar, seguro_depois, contraste, recusas,
-                                                     comp_exemplo, comp_limites, comp_tela, tema_arquivo, tema_desfazer)}
+                                                     comp_exemplo, comp_limites, comp_tela, tema_arquivo, tema_desfazer, dev_ligar)}
 
 if __name__ == "__main__":
     etapa = sys.argv[1]

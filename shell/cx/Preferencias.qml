@@ -438,7 +438,7 @@ Singleton {
         aplicarHyprland();
         // Os ícones da própria interface só mudam quando ela abre de novo.
         if (temaIcones !== (Quickshell.env("QS_ICON_THEME") || "Papirus"))
-            Quickshell.execDetached(["sh", "-c", 'i=/etc/xdg/quickshell/cxos/cx.qml; sleep 0.5; qs -p "$i" kill; sleep 0.5; QS_ICON_THEME="$0" exec qs -p "$i" -n -d', temaIcones]);
+            Quickshell.execDetached(["sh", "-c", 'sleep 0.5; qs -p "$1" kill; sleep 0.5; QS_ICON_THEME="$0" exec qs -p "$1" -n -d', temaIcones, Quickshell.shellPath("cx.qml")]);
     }
 
     function aplicarEnergia() {

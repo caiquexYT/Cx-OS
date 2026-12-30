@@ -196,7 +196,7 @@ end
 -- Atalhos do Windows 11 (lista oficial da Microsoft); o que não tem equivalente está em
 -- Ajustes > Atalhos e em docs/ATALHOS.md.
 local function interface(comando)
-  return hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call " .. comando)
+  return hl.dsp.exec_cmd("/usr/lib/cxos/ipc " .. comando)
 end
 local guardadas = "special:minimized"
 local function janelas_daqui()

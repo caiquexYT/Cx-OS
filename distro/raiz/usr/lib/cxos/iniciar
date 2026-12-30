@@ -4,10 +4,18 @@
 # Uso: iniciar [--depois padrao|voltar|tentar]   (a escolha feita na janela do modo seguro)
 estado=${XDG_STATE_HOME:-$HOME/.local/state}/cxos
 pronto=${XDG_RUNTIME_DIR:-/tmp}/cxos-pronto
-interface=${CXOS_INTERFACE:-/etc/xdg/quickshell/cxos/cx.qml}
+sistema=${CXOS_INTERFACE:-/etc/xdg/quickshell/cxos/cx.qml}
 config=${CXOS_CONFIG:-/usr/lib/cxos/config}
 espera=${CXOS_ESPERA:-45}
 mkdir -p "$estado"
+
+# Modo desenvolvedor: a cópia da pessoa; no modo seguro, sempre a do sistema.
+escolher() {
+  interface=$sistema
+  meu=${XDG_CONFIG_HOME:-$HOME/.config}/cxos/interface/cx.qml
+  [ -n "${CXOS_SEGURO:-}" ] || [ ! -e "$estado/desenvolvedor" ] || [ ! -e "$meu" ] || interface=$meu
+  echo "$interface" >"$estado/interface"
+}
 
 fechar() { pkill -9 -f "qs -p $interface" 2>/dev/null; sleep 1; }
 
@@ -26,6 +34,7 @@ abrir() { # 0 se avisou que está pronta
 }
 
 if [ "${1:-}" = --depois ]; then
+  interface=$(cat "$estado/interface" 2>/dev/null || echo "$sistema")
   fechar
   "$config" seguro "$2"
   echo 0 >"$estado/tentativas"
@@ -43,6 +52,7 @@ while :; do
     export CXOS_SEGURO=1
     hyprctl reload >/dev/null 2>&1 # sem o hypr.lua da pessoa
   fi
+  escolher
   echo $((falhas + 1)) >"$estado/tentativas"
   if abrir; then
     echo 0 >"$estado/tentativas"
