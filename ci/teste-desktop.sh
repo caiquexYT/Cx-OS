@@ -599,7 +599,8 @@ case $n in
     echo "ESTADO: travado=$(pgrep -af hyprland-dialog | grep -c 'não está respondendo')" ;;
   47) pkill -CONT -f gnome-calculator; pkill -f hyprland-dialog; fechar_tudo; echo "ESTADO: livre" ;;
   48) sleep 10; echo "ABRIU: $(ativa)"; fechar_tudo ;; # M-18: o que a barra disse que estava abrindo
-  49) sleep 6; echo "TECLADO-MENU: $(ativa)"; fechar_tudo ;; # M-12
+  49) # M-12: a primeira abertura do programa pode demorar; dizer quanto
+    for s in $(seq 30); do sleep 1; [ -n "$(ativa)" ] && break; done; echo "TECLADO-MENU: $(ativa) apos=${s}s"; fechar_tudo ;;
   50) sleep 6; echo "TECLADO-BARRA: $(ativa)"; fechar_tudo ;; # M-12: menu de um app da barra
   51) wl-copy primeiro; sleep 1; wl-copy segundo; sleep 2; echo "COPIA: pronto" ;;
   52) echo "COPIA2: $(wl-paste -n)"; pkill -x wl-paste; cliphist wipe ;;

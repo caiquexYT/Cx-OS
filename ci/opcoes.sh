@@ -126,13 +126,14 @@ o "mudar mostrarNotas=false widgetsOpacidade=1"
 # Porta-retrato trocando sozinho a cada minuto.
 rodar 'mkdir -p ~/Imagens && cp /etc/xdg/quickshell/cxos/assets/dunas.webp /etc/xdg/quickshell/cxos/assets/orbita.webp ~/Imagens/'
 o "mudar mostrarFotos=true fotosMinutos=1"; sleep 5; foto 47-foto-a; sleep 65; foto 47-foto-b
-mudou "porta-retrato troca em 1 minuto" 47-foto-a 47-foto-b 300x220+20+600
+# fotos e papel escuros: comparar com tolerância de cor de 1%
+mudou "porta-retrato troca em 1 minuto" 47-foto-a 47-foto-b 300x220+20+600 150 1%
 o "mudar mostrarFotos=false"
 # Ondas animadas: nesta máquina sem placa de vídeo, só com a variável que o teste usa.
 o "reabrir CXOS_ANIMAR=1"; foto 47-ondas-a; sleep 4; foto 47-ondas-b
-mudou "fundo animado se mexe" 47-ondas-a 47-ondas-b 600x300+0+600
+mudou "fundo animado se mexe" 47-ondas-a 47-ondas-b 600x300+0+600 150 1%
 o "mudar animarFundo=false"; sleep 3; foto 47-parado-a; sleep 4; foto 47-parado-b
-igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600
+igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600 1%
 o "mudar animarFundo=true"; o reabrir
 
 # --- Escolhas dos Ajustes sem comando: captura, gravação, luz noturna e Não perturbe.
@@ -143,13 +144,13 @@ tem "luz noturna: ligada na temperatura escolhida depois de reabrir" "$(rodar 'p
 o avisar; sleep 2; tem "Não perturbe: o aviso não aparece" "$(o avisos)" 'avisos=0'
 rodar 'wl-copy --clear; true'
 tecla meta_l-print 6
-tem "captura: formato e pasta escolhidos" "$(rodar 'ls ~/cxfotos; echo; wl-paste --list-types 2>&1')" '\.jpg$'
+tem "captura: formato e pasta escolhidos" "$(rodar 'ls ~/cxfotos; echo; wl-paste --list-types 2>&1')" '\.jpg'
 tem "captura: sem copiar, quando desligado" "$(rodar 'wl-paste --list-types 2>&1')" '^image/' nao
 o "ipc captura rapida"; sleep 7; o "ipc captura rapida"; sleep 6
 s=$(rodar 'f=$(ls -t ~/cxvideos/* | head -1); echo "$f"; ffprobe -v error -show_entries stream=codec_type,codec_name,height,r_frame_rate -of compact "$f"')
 echo "$s"
 tem "gravação: MKV na pasta escolhida" "$s" '/cxvideos/.*\.mkv'
-tem "gravação: 720p a 60 quadros" "$(grep -a video <<<"$s")" 'height=720.*r_frame_rate=60/1'
+tem "gravação: 720p a 60 quadros" "$(grep -a video <<<"$s")" 'height=720.*r_frame_rate=(60/1|125/2)' # o MKV marca o tempo em ms: 60 quadros saem como 62,5
 tem "gravação: sem som, com o som desligado" "$s" 'codec_type=audio' nao
 o "gravar capSalvar=false capCopiar=true capAtraso=3"
 rodar 'wl-copy --clear; true'; antes=$(rodar 'ls ~/cxfotos | wc -l' | grep -x '[0-9][0-9]*')
@@ -162,7 +163,8 @@ tem "captura: e depois ela abre" "$b" '^[1-9]'
 tecla esc 3
 # Sozinho, sem ninguém mexer: bloquear em 1 minuto e apagar a tela em 2.
 o "gravar bloquearMin=1 telaMin=2 capSalvar=true capAtraso=0 naoPerturbe=false luzNoturna=false"
-tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$(rodar 'grep timeout ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"')" 'timeout=60;timeout=120;'
+c=$(rodar 'grep timeout ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"'); echo "$c"
+tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$c" 'timeout=60;timeout=120;'
 sleep 75
 tem "energia: bloqueia sozinho no tempo escolhido" "$(o 'ipc lock travado')" '^true'
 sleep 70

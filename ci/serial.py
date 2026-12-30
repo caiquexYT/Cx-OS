@@ -39,7 +39,10 @@ if b"login" in achou.group(0):
     esperar(rb"(assword|enha): ")  # em pt-BR o login pergunta "Senha:"
     mandar(senha)
     esperar(rb"\$ ")
-mandar(f"stty -echo; export SYSTEMD_PAGER=cat; s() {{ echo {senha} | sudo -S -p '' \"$@\"; }}; echo CX''PRONTO")
+# a porta serial não é a sessão gráfica: sem isto wl-paste, hyprctl e gsettings falham, e um "não aparece" passaria à toa
+mandar(f"stty -echo; export SYSTEMD_PAGER=cat XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1; "
+       f"export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr 2>/dev/null | head -1); "
+       f"s() {{ echo {senha} | sudo -S -p '' \"$@\"; }}; echo CX''PRONTO")
 esperar(rb"CXPRONTO\r?\n")
 falhas = 0
 for comando in comandos:
