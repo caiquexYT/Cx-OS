@@ -67,6 +67,7 @@ Scope {
                         Layout.fillWidth: true
                         highlighted: true
                         focus: true
+                        Component.onCompleted: forceActiveFocus() // Espaço já escolhe esta
                         text: qsTr("Voltar à última que funcionou")
                         onClicked: modo.escolher("voltar")
                     }

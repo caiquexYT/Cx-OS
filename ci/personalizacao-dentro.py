@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Dentro da VM de teste (imagem do ci/leve.sh): os aceites das camadas 1 e 2 da personalização.
+Uso: cx-pers ETAPA. Cada conferência imprime PASSOU ou FALHOU. Ajuda de root: cx-pers-root."""
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CX = "/etc/xdg/quickshell/cxos/cx.qml"
+CONFIG = "/usr/lib/cxos/config"
+casa = Path.home()
+usuario = casa / ".config/cxos/usuario"
+ajustes = usuario / "ajustes.json"
+estado = casa / ".local/state/cxos"
+roda = Path(f"/run/user/{os.getuid()}")
+pronto_marca = roda / "cxos-pronto"
+
+os.environ.update(XDG_RUNTIME_DIR=str(roda), WAYLAND_DISPLAY="wayland-1", DBUS_SESSION_BUS_ADDRESS=f"unix:path={roda}/bus")
+
+
+def sessao():
+    """A entrada automática pode ainda estar subindo quando o teste chega pela porta serial."""
+    for _ in range(300):
+        instancias = sorted((roda / "hypr").glob("*"), key=lambda p: p.stat().st_mtime)
+        if instancias:
+            os.environ["HYPRLAND_INSTANCE_SIGNATURE"] = instancias[-1].name
+            return
+        time.sleep(1)
+    sys.exit("o Hyprland não subiu")
+
+
+def sh(*cmd, check=False):
+    return subprocess.run(cmd, capture_output=True, text=True, check=check).stdout.strip()
+
+
+def raiz(acao):
+    sh("sudo", "-n", "/usr/local/bin/cx-pers-root", acao, check=True)
+
+
+def confere(nome, certo, detalhe=""):
+    print(f"PASSOU {nome}" if certo else f"FALHOU {nome} :: {detalhe}", flush=True)
+
+
+def ipc(*args):
+    return sh("qs", "-p", CX, "ipc", "call", *args)
+
+
+def valor(chave):
+    try:
+        return json.loads(ipc("aparencia", "valor", chave))
+    except ValueError:
+        return None
+
+
+def mudar(chave, v):
+    ipc("aparencia", "mudar", chave, json.dumps(v))
+
+
+def ler():
+    return json.loads(ajustes.read_text())["mudancas"]
+
+
+def ate(condicao, segundos):
+    fim = time.time() + segundos
+    while time.time() < fim:
+        try:
+            if condicao():
+                return True
+        except (OSError, ValueError, KeyError):
+            pass
+        time.sleep(0.5)
+    return False
+
+
+def na_sessao(comando):
+    sh("hyprctl", "dispatch", f'hl.dsp.exec_cmd("{comando}")')
+
+
+def fechar():
+    for nome in ("qs", "quickshell"):
+        sh("pkill", "-9", "-x", nome)
+    time.sleep(1)
+
+
+def abrir():
+    if pronto_marca.exists():
+        pronto_marca.rename(roda / "cxos-pronto.antes")
+    na_sessao("/usr/lib/cxos/iniciar")
+    certo = ate(pronto_marca.exists, 120)
+    time.sleep(3)
+    return certo
+
+
+def reiniciar():
+    fechar()
+    return abrir()
+
+
+def padrao(chave):
+    return json.loads(Path("/usr/lib/cxos/padroes-1.json").read_bytes())[chave]
+
+
+def avisos_comecar():
+    saida = open("/tmp/avisos.txt", "w")
+    return subprocess.Popen(["stdbuf", "-oL", "dbus-monitor", "--session", "interface='org.freedesktop.Notifications',member='Notify'"], stdout=saida)
+
+
+def avisos():
+    return Path("/tmp/avisos.txt").read_text()
+
+
+def inicio():
+    confere("início: a interface abre e avisa que está pronta", ate(pronto_marca.exists, 180))
+    confere("início: contador de falhas zerado", ate(lambda: (estado / "tentativas").read_text().strip() == "0", 30))
+    confere("início: cópia da última que funcionou", ate((estado / "ultima-boa/ajustes.json").exists, 30))
+    confere("início: arquivo da pessoa no formato novo", ajustes.exists() and json.loads(ajustes.read_text())["formato"] == 2)
+    erros = sh("hyprctl", "configerrors")
+    confere("início: Hyprland sem erro de configuração", erros in ("", "no errors"), erros)
+
+
+def separacao():
+    """1.2: uma atualização que troca o padrão mantém a escolha da pessoa e aplica o novo no resto."""
+    mudar("destaque", "#3a6ea8")
+    confere("1.2: a escolha fica no arquivo da pessoa", ate(lambda: ler().get("destaque") == "#3a6ea8", 10), ajustes.read_text())
+    confere("1.2: o que não foi mudado fica fora do arquivo", "barraCentro" not in ler(), ajustes.read_text())
+    antes = ajustes.read_bytes()
+    raiz("padrao-novo")  # o "pacote atualizado" troca dois padrões
+    confere("1.2: reabriu com o padrão novo instalado", reiniciar())
+    confere("1.2: a escolha da pessoa continua (destaque)", valor("destaque") == "#3a6ea8", valor("destaque"))
+    confere("1.2: o padrão novo vale no que ela não mudou (barra à esquerda)", valor("barraCentro") is False, valor("barraCentro"))
+    confere("1.2: a atualização não reescreveu o arquivo dela", ajustes.read_bytes() == antes)
+    ipc("aparencia", "restaurar", "cores")
+    confere("1.2: restaurar o item passa a seguir o padrão novo", ate(lambda: valor("destaque") == "#27793f", 10), valor("destaque"))
+    raiz("padrao-velho")
+    reiniciar()
+
+    # Do formato da 1.1 (todos os valores num arquivo) para o 2 (só o que mudou).
+    fechar()
+    for origem in (usuario, estado / "aceito"):
+        shutil.move(origem, f"/tmp/antes-da-migracao-{origem.name}")
+    velho = json.loads(Path("/usr/lib/cxos/padroes-1.json").read_bytes())
+    velho.update(destaque="#a8531f", notas="nota da 1.1", modelos=[])
+    texto = json.dumps(velho)
+    (casa / ".config/cxos/ajustes.json").write_text(texto)
+    sh("cxos-migrar", check=True)
+    confere("1.2: migração guarda só o que difere", ler() == {"destaque": "#a8531f"}, ajustes.read_text())
+    confere("1.2: migração não mexe no arquivo antigo", (casa / ".config/cxos/ajustes.json").read_text() == texto)
+    confere("1.2: migração leva as notas", (usuario / "notas.txt").read_text() == "nota da 1.1")
+    abrir()
+    confere("1.2: o ajuste migrado vale na tela", valor("destaque") == "#a8531f", valor("destaque"))
+
+
+OPCOES = {
+    **{c: [True, False] for c in ("relogioSegundos", "relogioDia", "relogioData", "barraCentro", "mostrarData", "segundos", "ocultarBarra",
+                                  "mostrarRecentes", "mostrarPesquisa", "mostrarNotas", "mostrarUso", "sombras", "bordaDestaque",
+                                  "botoesEsquerda", "tituloCentro", "barraTopo", "relogio12h")},
+    "cantos": ["quadrado", "padrao", "arredondado"], "densidade": ["compacta", "normal", "confortavel"],
+    "movimento": ["normal", "reduzido", "nenhum"], "material": ["solido", "tingido", "vidro"],
+    "relogioEstilo": ["tracado", "fina", "forte", "mono"], "tema": ["auto", "claro", "escuro"],
+    "barraAltura": ["pequena", "normal", "grande"], "tituloAltura": ["pequena", "normal", "grande"],
+    "destaque": ["#2b2d31", "#3a6ea8", "#7455b5", "#b8405a", "#a8531f", "#27793f"], "borda": [0, 1, 2, 3], "avisoSegundos": [3, 5, 8, 12],
+}
+
+
+def foto_de_valores():
+    return {c: valor(c) for c in OPCOES}
+
+
+def reversao_mudar():
+    """1.3, primeira metade: parte do padrão e faz 100 mudanças, uma a uma."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(3)
+    atual = foto_de_valores()
+    Path("/tmp/inicial.json").write_text(json.dumps(atual))
+    shutil.copy(ajustes, "/tmp/inicial-ajustes.json")
+    confere("1.3: partida sem nenhuma escolha", ler() == {}, ajustes.read_text())
+    antes = len(json.loads(sh(CONFIG, "listar")))
+    sorte = random.Random(2026)
+    for _ in range(100):
+        chave = sorte.choice(list(OPCOES))
+        atual[chave] = sorte.choice([v for v in OPCOES[chave] if v != atual[chave]])
+        mudar(chave, atual[chave])
+        time.sleep(0.7)
+    time.sleep(2)
+    agora = foto_de_valores()
+    confere("1.3: as 100 mudanças foram aplicadas", agora == atual, {c: (agora[c], atual[c]) for c in atual if agora[c] != atual[c]})
+    novas = len(json.loads(sh(CONFIG, "listar"))) - antes
+    confere(f"1.3: histórico guardou as mudanças ({novas} entradas)", novas >= 90, novas)
+    ipc("ajustes", "abrir", "historico")
+    time.sleep(3)
+
+
+def reversao_voltar():
+    """1.3, segunda metade: "Restaurar tudo" (o mesmo comando do botão) e a comparação byte a byte."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(4)
+    inicial = Path("/tmp/inicial-ajustes.json").read_bytes()
+    confere("1.3: restaurar tudo volta o arquivo byte a byte", ajustes.read_bytes() == inicial, ajustes.read_text())
+    confere("1.3: nenhum tema.json ou hypr.lua sobrou", not (usuario / "tema.json").exists() and not (usuario / "hypr.lua").exists())
+    esperado = json.loads(Path("/tmp/inicial.json").read_text())
+    agora = foto_de_valores()
+    confere("1.3: a tela volta aos valores iniciais", agora == esperado, {c: (agora[c], esperado[c]) for c in agora if agora[c] != esperado[c]})
+    # Desfazer em vários passos.
+    for chave, v in (("cantos", "quadrado"), ("barraTopo", True), ("destaque", "#7455b5")):
+        mudar(chave, v)
+        time.sleep(1)
+    for _ in range(3):
+        sh(CONFIG, "desfazer", check=True)
+        time.sleep(1)
+    time.sleep(2)
+    confere("1.3: desfazer três vezes volta três passos", ler() == {} and valor("cantos") == "padrao" and valor("barraTopo") is False, ajustes.read_text())
+
+
+def tecla_antes():
+    mudar("barraTopo", True)
+    confere("1.3: antes do atalho a barra está em cima", ate(lambda: ler().get("barraTopo") is True, 10))
+    time.sleep(1)
+
+
+def tecla_depois():
+    confere("1.3: Super+Ctrl+Z desfaz a última mudança", ate(lambda: valor("barraTopo") is False and "barraTopo" not in ler(), 10), ajustes.read_text())
+
+
+def seguro_preparar():
+    """1.4: uma configuração que trava a interface de propósito."""
+    mudar("destaque", "#3a6ea8")
+    ate(lambda: ler().get("destaque") == "#3a6ea8", 10)
+    confere("1.4: estado bom antes (guardado como última que funcionou)", reiniciar() and ate(
+        lambda: json.loads((estado / "ultima-boa/ajustes.json").read_text())["mudancas"].get("destaque") == "#3a6ea8", 30))
+    raiz("travar")
+    fechar()
+    ajustes.write_text('{"formato":2,"mudancas":{"destaque":"#a8531f","bloqueioMensagem":"TRAVAR"}}\n')
+    if pronto_marca.exists():
+        pronto_marca.rename(roda / "cxos-pronto.antes")
+    na_sessao("/usr/lib/cxos/iniciar")
+
+
+def seguro_esperar():
+    comeco = time.time()
+    entrou = ate(lambda: (estado / "seguro").exists() and pronto_marca.exists(), 420)
+    confere(f"1.4: três falhas ligam o modo seguro ({int(time.time() - comeco)} s)", entrou,
+            f"tentativas={sh('cat', str(estado / 'tentativas'))}")
+    time.sleep(4)
+    confere("1.4: o arquivo da pessoa continua igual", "TRAVAR" in ajustes.read_text(), ajustes.read_text())
+    copia = Path((estado / "seguro").read_text()) if (estado / "seguro").exists() else Path("/nao")
+    confere("1.4: há uma cópia à parte", (copia / "ajustes.json").exists() and "TRAVAR" in (copia / "ajustes.json").read_text(), copia)
+    confere("1.4: abriu com o padrão", valor("destaque") == "#2b2d31" and valor("bloqueioMensagem") == "", (valor("destaque"), valor("bloqueioMensagem")))
+    confere("1.4: a janela do modo seguro aparece", "Modo seguro" in sh("hyprctl", "clients"), sh("hyprctl", "clients")[:400])
+
+
+def seguro_depois():
+    confere("1.4: 'Voltar à última que funcionou' sai do modo seguro", ate(lambda: not (estado / "seguro").exists() and pronto_marca.exists() and valor("destaque") == "#3a6ea8", 120), valor("destaque"))
+    confere("1.4: o arquivo voltou sem a linha que travava", "TRAVAR" not in ajustes.read_text(), ajustes.read_text())
+    guardados = [p for p in (estado / "modo-seguro").rglob("ajustes.json") if "TRAVAR" in p.read_text()]
+    confere("1.4: a configuração que travava continua guardada", bool(guardados), list((estado / "modo-seguro").iterdir()))
+    raiz("destravar")
+    reiniciar()
+
+
+def contraste():
+    """1.5: contraste baixo é recusado com mensagem clara e nada muda."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(3)
+    monitor = avisos_comecar()
+    time.sleep(1)
+    mudar("corTexto", "#101010")
+    time.sleep(3)
+    monitor.terminate()
+    confere("1.5: cor do relógio ilegível não é aplicada", valor("corTexto") == "" and "corTexto" not in ler(), (valor("corTexto"), ajustes.read_text()))
+    texto = avisos()
+    confere("1.5: o aviso diz o campo e o motivo", "Cor do relógio" in texto and "contraste" in texto, texto[-600:])
+
+
+def recusas():
+    """1.5: tipo e faixa, tema.json e hypr.lua errados; e os certos valem."""
+    monitor = avisos_comecar()
+    time.sleep(1)
+    ajustes.write_text('{"formato":2,"mudancas":{"barraTopo":true,"relogioTamanho":99}}\n')
+    time.sleep(3)
+    confere("1.5: fora da faixa não aplica nada (nem o item certo)", valor("relogioTamanho") != 99 and valor("barraTopo") is False, (valor("relogioTamanho"), valor("barraTopo")))
+    confere("1.5: o aviso nomeia o campo", "Relógio: tamanho" in avisos(), avisos()[-600:])
+    hypr = casa / ".config/hypr/cxos-usuario.lua"
+    antes = hypr.read_text()
+    (usuario / "tema.json").write_text('{"cores":{"escuro":{"texto":"#222222"}}}\n')
+    time.sleep(3)
+    confere("1.5: tema.json ilegível é recusado", "#222222" not in hypr.read_text() and "rgb(222222)" not in hypr.read_text() and "Texto sobre" in avisos(), avisos()[-600:])
+    (usuario / "tema.json").write_text('{"cores":{"escuro":{"cartao":"#101a2e"}}}\n')
+    confere("camada 2: tema.json válido troca a cor", ate(lambda: "rgb(101a2e)" in hypr.read_text(), 10), antes[-300:])
+    (usuario / "hypr.lua").write_text("hl.config({ general = { border_size = \n")
+    time.sleep(5)
+    confere("camada 2: hypr.lua com erro é recusado", "hypr.lua" in avisos(), avisos()[-600:])
+    (usuario / "hypr.lua").write_text("hl.config({ general = { border_size = 3 } })\n")
+    confere("camada 2: hypr.lua válido vale por cima do padrão", ate(lambda: "int: 3" in sh("hyprctl", "getoption", "general:border_size"), 15), sh("hyprctl", "getoption", "general:border_size"))
+    monitor.terminate()
+    ipc("ajustes", "abrir", "historico")
+    time.sleep(3)
+
+
+ETAPAS = {f.__name__.replace("_", "-"): f for f in (inicio, separacao, reversao_mudar, reversao_voltar, tecla_antes, tecla_depois,
+                                                     seguro_preparar, seguro_esperar, seguro_depois, contraste, recusas)}
+
+if __name__ == "__main__":
+    etapa = sys.argv[1]
+    sessao()
+    try:
+        ETAPAS[etapa]()
+    except Exception as erro:  # sem isto uma falha do teste passaria calada
+        confere(f"{etapa}: o teste terminou", False, repr(erro))

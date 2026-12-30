@@ -125,6 +125,11 @@ Scope {
             Preferencias.definir(chave, v);
         }
 
+        // O valor em uso, para conferir de fora (testes e diagnóstico).
+        function valor(chave: string): string {
+            return Preferencias.chaves.includes(chave) ? JSON.stringify(Preferencias[chave]) : "";
+        }
+
         function restaurar(parte: string): void {
             Preferencias.restaurarParte(parte);
         }

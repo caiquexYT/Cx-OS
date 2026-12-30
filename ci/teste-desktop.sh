@@ -11,6 +11,29 @@ install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
 install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
+# Personalização (ci/personalizacao.sh): as etapas dos aceites e a parte que precisa de root.
+install -m755 /repo/ci/personalizacao-dentro.py "$R/usr/local/bin/cx-pers"
+cat > "$R/usr/local/bin/cx-pers-root" <<'SH'
+#!/bin/sh
+# Só na imagem de teste: troca padrões instalados (como uma atualização faria) ou faz a interface travar.
+set -eu
+p=/etc/xdg/quickshell/cxos/cx/Preferencias.qml
+c=/etc/xdg/quickshell/cxos/cx.qml
+case $1 in
+  padrao-novo)
+    cp "$p" /root/Preferencias.qml.original
+    sed -i 's/property string destaque: "#2b2d31"/property string destaque: "#27793f"/; s/property bool barraCentro: true/property bool barraCentro: false/' "$p"
+    grep -q 'property string destaque: "#27793f"' "$p"
+    grep -q 'property bool barraCentro: false' "$p" ;;
+  padrao-velho) cp /root/Preferencias.qml.original "$p" ;;
+  travar)
+    cp "$c" /root/cx.qml.original
+    sed -i '/^ShellRoot {/a\    readonly property bool travaDeTeste: { if (Preferencias.bloqueioMensagem === "TRAVAR") while (true) {} return true; }' "$c"
+    grep -q travaDeTeste "$c" ;;
+  destravar) cp /root/cx.qml.original "$c" ;;
+esac
+SH
+chmod 755 "$R/usr/local/bin/cx-pers-root"
 # M-18 e T-01: bateria de mentira (um UPower falso) e rede ligada e desligada pelo teste.
 cat >"$R/usr/local/bin/cx-bateria-falsa" <<'SH'
 #!/bin/sh
@@ -34,7 +57,7 @@ printf '[Desktop Entry]\nType=Application\nName=Programa Lento\nIcon=org.gnome.C
 mkdir -p "$R/etc/dbus-1/system.d"
 echo '<busconfig><policy user="root"><allow send_destination="org.freedesktop.UPower"/></policy></busconfig>' >"$R/etc/dbus-1/system.d/cx-teste-upower.conf"
 mkdir -p "$R/etc/sudoers.d"
-echo 'cx ALL=(root) NOPASSWD: /usr/local/bin/cx-bateria-falsa, /usr/local/bin/cx-bateria-real, /usr/bin/nmcli, /usr/lib/cxos/importar-wifi' >"$R/etc/sudoers.d/cx-teste"
+echo 'cx ALL=(root) NOPASSWD: /usr/local/bin/cx-bateria-falsa, /usr/local/bin/cx-bateria-real, /usr/bin/nmcli, /usr/lib/cxos/importar-wifi, /usr/local/bin/cx-pers-root' >"$R/etc/sudoers.d/cx-teste"
 chmod 440 "$R/etc/sudoers.d/cx-teste"
 
 cat >> "$R/home/cx/.config/hypr/hyprland.lua" <<'LUA'
@@ -816,6 +839,7 @@ cat > "$R/usr/local/bin/cx-medir" <<'SH'
 exec >/dev/ttyS0 2>&1
 grep -q 'cx\.resistencia=' /proc/cmdline && exec bash /usr/local/bin/cx-resistencia
 grep -q 'cx\.repouso=' /proc/cmdline && exec bash /usr/local/bin/cx-repouso
+grep -q 'cx\.personalizacao=' /proc/cmdline && exit 0 # quem comanda é o host, pela porta serial
 ok=nao
 for _ in $(seq 180); do hyprctl layers 2>/dev/null | grep -q 'cxos-barra' && { ok=sim; break; }; sleep 1; done
 echo "shell_visivel: $ok"
@@ -857,6 +881,7 @@ cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
 [Unit]
 ConditionKernelCommandLine=!cx.resistencia
 ConditionKernelCommandLine=!cx.repouso
+ConditionKernelCommandLine=!cx.personalizacao
 [Service]
 ExecStart=/bin/sh -c 'sleep 3600; journalctl -b --no-pager | tail -300 >/dev/ttyS0; echo CX-TIMEOUT >/dev/ttyS0'
 [Install]
