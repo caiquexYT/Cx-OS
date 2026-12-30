@@ -57,7 +57,8 @@ def valor(chave):
 
 
 def mudar(chave, v):
-    ipc("aparencia", "mudar", chave, json.dumps(v))
+    # O espaço evita que o "qs ipc call" leia uma lista [..] como vários argumentos.
+    ipc("aparencia", "mudar", chave, " " + json.dumps(v))
 
 
 def ler():
@@ -408,6 +409,7 @@ def comp_limites():
     time.sleep(1)
     componentes("inquieto", "ocupado", "guloso")
     comeco = time.time()
+    confere("1.8: os três componentes começam a rodar", ate(lambda: all(rodando(i) for i in ("inquieto", "ocupado", "guloso")), 15), sh("pgrep", "-af", "cxos/componente"))
     confere("1.8: o laço ocupado é pausado", ate(lambda: "processador" in estado_de("ocupado").get("pausado", ""), 60), estado_de("ocupado"))
     confere("1.8: quem pede memória sem fim é parado", ate(lambda: bool(estado_de("guloso").get("erro")), 30), estado_de("guloso"))
     confere("1.8: o timer de 16 ms é suspenso", ate(lambda: "acordou" in estado_de("inquieto").get("pausado", ""), 90), estado_de("inquieto"))
@@ -419,7 +421,7 @@ def comp_limites():
 def comp_tela():
     """Restaurar tudo desliga os componentes; a página mostra o que cada um pede."""
     componentes("relogio-mundial")
-    ate(lambda: "Tóquio" in pecas("relogio-mundial"), 20)
+    confere("1.3: um componente ligado roda", ate(lambda: rodando("relogio-mundial") and "Tóquio" in pecas("relogio-mundial"), 20), estado_de("relogio-mundial"))
     sh(CONFIG, "zerar", check=True)
     confere("1.3: restaurar tudo desliga os componentes", ate(lambda: not rodando("relogio-mundial"), 15))
     componentes("relogio-mundial")

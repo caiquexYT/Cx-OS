@@ -45,4 +45,4 @@ echo "--- resumo"
 grep -oE '(PASSOU|FALHOU) .*' "$R/resultado.txt" | tee "$R/resumo.txt"
 if grep -q '^FALHOU' "$R/resumo.txt"; then exit 1; fi
 # Uma etapa que morre sem dizer nada também reprova.
-test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 56
+test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 58
