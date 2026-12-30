@@ -33,7 +33,7 @@ jobs:
       - name: Instalar QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
           sudo chown -R "$USER" out
       - name: Aceites das camadas 1 e 2
         run: bash ci/personalizacao.sh out/leve
