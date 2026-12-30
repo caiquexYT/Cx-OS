@@ -1,0 +1,82 @@
+#!/usr/bin/python3 -I
+"""Arquivo de tema (.cxtema): um zip com tema.json e, se houver, a imagem de fundo.
+Só dados: nada dele é executado. Quem confere os valores é a interface (shell/cx/Regras.js).
+
+uso: tema ler ARQUIVO       mostra o tema.json
+     tema fundo ARQUIVO     guarda a imagem do tema e diz onde
+     tema criar DESTINO [IMAGEM]   junta o tema.json lido da entrada com a imagem
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+PASTA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "cxos/temas"
+IMAGENS = {"fundo.png": b"\x89PNG", "fundo.jpg": b"\xff\xd8\xff", "fundo.webp": b"RIFF"}
+MAXIMO_JSON, MAXIMO_IMAGEM = 64 * 1024, 8 * 1024 * 1024
+
+
+def recusar(motivo):
+    print(json.dumps({"erro": motivo}, ensure_ascii=False))
+    sys.exit(1)
+
+
+def abrir(arquivo):
+    """(tema.json, nome da imagem ou None, bytes da imagem). Recusa qualquer outra coisa no pacote."""
+    try:
+        with zipfile.ZipFile(arquivo) as z:
+            itens = {i.filename: i for i in z.infolist()}
+            if "tema.json" not in itens or len(itens) != len(z.infolist()):
+                recusar("não é um tema: falta tema.json")
+            sobras = [n for n in itens if n != "tema.json" and n not in IMAGENS]
+            if sobras or len(itens) > 2:
+                recusar("o tema só pode ter tema.json e uma imagem de fundo")
+            imagem = next((n for n in itens if n in IMAGENS), None)
+            if itens["tema.json"].file_size > MAXIMO_JSON or (imagem and itens[imagem].file_size > MAXIMO_IMAGEM):
+                recusar("tema grande demais (imagem de até 8 MB)")
+            dados = z.read("tema.json")
+            conteudo = z.read(imagem) if imagem else None
+    except (zipfile.BadZipFile, OSError, RuntimeError):
+        recusar("não consegui abrir o arquivo de tema")
+    if imagem and not conteudo.startswith(IMAGENS[imagem]):
+        recusar("a imagem de fundo não é o que o nome diz")
+    try:
+        tema = json.loads(dados)
+    except ValueError:
+        recusar("o tema.json não é um JSON válido")
+    if not isinstance(tema, dict):
+        recusar("o tema.json precisa ser um objeto")
+    return tema, imagem, conteudo
+
+
+def principal(args):
+    match args:
+        case ["ler", arquivo]:
+            tema, imagem, _ = abrir(arquivo)
+            print(json.dumps({"tema": tema, "fundo": imagem is not None}, ensure_ascii=False))
+        case ["fundo", arquivo]:
+            _, imagem, conteudo = abrir(arquivo)
+            if imagem:
+                destino = PASTA / hashlib.sha256(conteudo).hexdigest()[:16]
+                destino.mkdir(parents=True, exist_ok=True)
+                (destino / imagem).write_bytes(conteudo)
+                print(destino / imagem)
+        case ["criar", destino, *resto] if len(resto) <= 1:
+            dados = sys.stdin.buffer.read(MAXIMO_JSON)
+            imagem = Path(resto[0]) if resto and resto[0] else None
+            sufixo = {".jpeg": ".jpg"}.get(imagem.suffix.lower(), imagem.suffix.lower()) if imagem else ""
+            Path(destino).parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(destino, "w") as z:
+                z.writestr("tema.json", dados)
+                # Só a imagem vai; o caminho dela (que tem o nome de usuário) não.
+                if f"fundo{sufixo}" in IMAGENS and imagem.is_file() and imagem.stat().st_size <= MAXIMO_IMAGEM:
+                    z.write(imagem, f"fundo{sufixo}")
+        case _:
+            sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    principal(sys.argv[1:])

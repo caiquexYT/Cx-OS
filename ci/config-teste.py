@@ -101,5 +101,13 @@ config("seguro", "padrao")
 assert ajustes.read_bytes() == inicial
 assert "TRAVAR" in (guardado / "ajustes.json").read_text()
 
+# Um tema troca dois arquivos de uma vez: um desfazer volta os dois.
+antes = ajustes.read_bytes()
+novo = '{"formato": 2, "mudancas": {"cantos": "quadrado"}}\n'
+config("gravar-varios", "Tema aplicado: teste", entrada=json.dumps({"ajustes.json": novo, "tema.json": '{"raio": {"janela": 4}}\n'}).encode())
+assert ajustes.read_text() == novo and (usuario / "tema.json").exists()
+config("desfazer")
+assert ajustes.read_bytes() == antes and not (usuario / "tema.json").exists()
+
 shutil.rmtree(casa)
 print("config ok")

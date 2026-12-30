@@ -717,6 +717,34 @@ Singleton {
         Quickshell.execDetached([programa, "voltar", id]);
     }
 
+    // O que um tema.json de pacote traz; "erro" diz por que não pode ser aplicado.
+    function analisarTema(dados) {
+        const t = Regras.lerPacoteDeTema(dados, { claro: Tokens.claro, escuro: Tokens.escuro });
+        return Object.assign(t, { erro: t.erros.join("; ") || conferir(t.aparencia) });
+    }
+
+    // Um tema troca os ajustes e o tema.json de uma vez, numa entrada só do histórico. Os arquivos
+    // são gravados pela ferramenta; a interface vê a mudança e aplica.
+    function aplicarTemaDeArquivo(valores, arquivoTema, nome) {
+        salvar();
+        const texto = Regras.escrever(Object.assign({}, mudancas, valores), excecoes);
+        gravadorDeTema.entrada = JSON.stringify({ "ajustes.json": texto, "tema.json": arquivoTema });
+        gravadorDeTema.command = [programa, "gravar-varios", qsTr("Tema aplicado: %1").arg(nome)];
+        gravadorDeTema.stdinEnabled = true;
+        gravadorDeTema.running = true;
+    }
+
+    Process {
+        id: gravadorDeTema
+
+        property string entrada
+
+        onStarted: {
+            write(entrada);
+            stdinEnabled = false;
+        }
+    }
+
     function restaurarTudo() {
         salvar();
         Quickshell.execDetached([programa, "zerar"]);

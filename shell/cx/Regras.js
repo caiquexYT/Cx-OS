@@ -443,3 +443,62 @@ function contrasteDoTema(trocas, padrao) {
     });
     return erros;
 }
+
+// ---- Arquivo de tema (.cxtema): o que ele pode trocar e nada mais ----
+
+// Só aparência. Acessibilidade, privacidade, energia, apps e textos da pessoa nunca vêm de um tema.
+var TEMA_CHAVES = ["tema", "destaque", "corFundo", "corTexto", "animarFundo", "material", "opacidadeVidro", "opacidadeJanelas", "cantos", "sombras",
+    "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "densidade", "fonte", "barraTopo", "barraCentro", "barraAltura",
+    "iconeTamanho", "mostrarPesquisa", "mostrarData", "simbolos", "simbolosCheios", "temaIcones", "mostrarDiaHora", "relogioDia", "relogioData",
+    "relogioHora", "relogioEstilo", "relogioTamanho", "relogioOpacidade", "relogioSombra"];
+var FICHA = { nome: 60, autor: 80, versao: 20, licenca: 40 };
+
+// dados: o tema.json do pacote; padrao: as cores de fábrica.
+function lerPacoteDeTema(dados, padrao) {
+    var r = { erros: [], avisos: [], ficha: {}, aparencia: {}, arquivo: null };
+    if (!objeto(dados) || dados.cxtema !== 1) {
+        r.erros.push("não é um arquivo de tema do Cx OS");
+        return r;
+    }
+    var conhecidos = ["cxtema", "nome", "autor", "versao", "licenca", "aparencia", "cores", "raio", "movimento", "densidade"];
+    Object.keys(dados).forEach(function (c) {
+        if (conhecidos.indexOf(c) < 0)
+            r.erros.push("um tema não pode ter " + c);
+    });
+    Object.keys(FICHA).forEach(function (c) {
+        var v = dados[c];
+        if (typeof v !== "string" || !v.trim() || v.length > FICHA[c] || v.indexOf("\n") >= 0)
+            r.erros.push("falta " + c + " no tema");
+        else
+            r.ficha[c] = v.trim();
+    });
+    var aparencia = dados.aparencia === undefined ? {} : dados.aparencia;
+    if (!objeto(aparencia)) {
+        r.erros.push("aparencia precisa ser um objeto { }");
+        return r;
+    }
+    Object.keys(aparencia).forEach(function (c) {
+        if (TEMA_CHAVES.indexOf(c) < 0)
+            r.erros.push("um tema não pode mudar " + nomeDe(c));
+        else if (c === "fonte" && FONTES.indexOf(aparencia[c]) < 0)
+            r.avisos.push("a fonte " + String(aparencia[c]).slice(0, 40) + " não está instalada; ficou a sua");
+        else {
+            var m = validar(c, aparencia[c]);
+            if (m)
+                r.erros.push(m);
+            else
+                r.aparencia[c] = aparencia[c];
+        }
+    });
+    var resto = {};
+    ["cores", "raio", "movimento", "densidade"].forEach(function (c) {
+        if (dados[c] !== undefined)
+            resto[c] = dados[c];
+    });
+    if (Object.keys(resto).length) {
+        var t = lerTema(JSON.stringify(resto), padrao);
+        r.erros = r.erros.concat(t.erros);
+        r.arquivo = canonico(resto);
+    }
+    return r;
+}

@@ -430,9 +430,50 @@ def comp_tela():
     time.sleep(4)
 
 
+TEMA = "/usr/lib/cxos/tema"
+
+
+def aplicar_tema(arquivo):
+    lido = json.loads(sh(TEMA, "ler", str(arquivo), check=True))
+    papel = sh(TEMA, "fundo", str(arquivo)) if lido["fundo"] else ""
+    return ipc("aparencia", "tema", json.dumps(lido["tema"]), " " + papel)
+
+
+def tema_arquivo():
+    """1.9: um tema exportado aqui vale numa conta zerada, com a imagem, e um desfazer volta tudo."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(3)
+    documentos.mkdir(exist_ok=True)
+    foto = documentos / "praia.jpg"
+    sh("ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "gradients=s=1280x800:c0=0x1d3557:c1=0x2a9d8f", "-frames:v", "1", str(foto), check=True)
+    aparencia = {"tema": "escuro", "destaque": "#27793f", "cantos": "arredondado", "barraTopo": True, "papel": str(foto)}
+    dados = {"cxtema": 1, "nome": "Verde-mar", "autor": "Ana", "versao": "1.0", "licenca": "CC0-1.0",
+             "aparencia": {k: v for k, v in aparencia.items() if k != "papel"}, "cores": {"escuro": {"cartao": "#12261f"}}, "raio": {"janela": 20}}
+    arquivo = documentos / "verde-mar.cxtema"
+    subprocess.run([TEMA, "criar", str(arquivo), str(foto)], input=json.dumps(dados), text=True, check=True)
+    foto.rename(documentos / "praia-guardada.jpg")  # a "outra máquina" não tem a foto original
+    antes = ajustes.read_bytes()
+    erro = aplicar_tema(arquivo)
+    confere("1.9: o tema aplica os ajustes", erro == "" and ate(lambda: ler().get("destaque") == "#27793f" and valor("barraTopo") is True, 15), (erro, ajustes.read_text()))
+    confere("1.9: a imagem vai junto com o tema", ate(lambda: str(casa / ".local/share/cxos/temas") in str(valor("papel")), 10), valor("papel"))
+    hypr = casa / ".config/hypr/cxos-usuario.lua"
+    confere("1.9: as cores do tema chegam às janelas", ate(lambda: "rgb(12261f)" in hypr.read_text(), 10))
+    time.sleep(4)
+    Path("/tmp/antes-do-tema.json").write_bytes(antes)
+
+
+def tema_desfazer():
+    sh(CONFIG, "desfazer", check=True)
+    antes = Path("/tmp/antes-do-tema.json").read_bytes()
+    confere("1.9: um desfazer volta o tema inteiro", ate(lambda: ajustes.read_bytes() == antes and not (usuario / "tema.json").exists() and valor("papel") == "", 15), ajustes.read_text())
+    ruim = {"cxtema": 1, "nome": "Ruim", "autor": "x", "versao": "1", "licenca": "x", "cores": {"escuro": {"texto": "#0b0c0f"}}}
+    erro = ipc("aparencia", "tema", json.dumps(ruim), " ")
+    confere("1.5: tema com texto da cor do fundo é recusado com mensagem", "contraste" in erro and not (usuario / "tema.json").exists(), erro)
+
+
 ETAPAS = {f.__name__.replace("_", "-"): f for f in (inicio, separacao, reversao_mudar, reversao_voltar, tecla_antes, tecla_depois,
                                                      seguro_preparar, seguro_esperar, seguro_depois, contraste, recusas,
-                                                     comp_exemplo, comp_limites, comp_tela)}
+                                                     comp_exemplo, comp_limites, comp_tela, tema_arquivo, tema_desfazer)}
 
 if __name__ == "__main__":
     etapa = sys.argv[1]

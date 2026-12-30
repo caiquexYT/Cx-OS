@@ -130,6 +130,20 @@ Scope {
             return Preferencias.chaves.includes(chave) ? JSON.stringify(Preferencias[chave]) : "";
         }
 
+        // O tema.json de um pacote já lido e, se houver, a imagem já guardada. Devolve o erro ou "".
+        function tema(dados: string, papel: string): string {
+            let t;
+            try {
+                t = Preferencias.analisarTema(JSON.parse(dados));
+            } catch (e) {
+                return "não é um JSON";
+            }
+            if (t.erro)
+                return t.erro;
+            Preferencias.aplicarTemaDeArquivo(Object.assign(t.aparencia, papel.trim() ? { papel: papel.trim() } : {}), t.arquivo, t.ficha.nome);
+            return "";
+        }
+
         function restaurar(parte: string): void {
             Preferencias.restaurarParte(parte);
         }

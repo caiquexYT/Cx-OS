@@ -139,18 +139,11 @@ Pagina {
         onMudou: v => pagina.mudar("sombras", v)
     }
 
-    Secao {
-        text: qsTr("Arquivo de tema")
-    }
+    TemaArquivo {}
 
     Linha {
-        nome: qsTr("Levar este tema para outro computador")
+        nome: qsTr("Tema salvo na versão 1.1 (tema-cx.json em Documentos)")
         detalhe: pagina.mensagem
-
-        Acao {
-            text: qsTr("Exportar")
-            onClicked: exportar.running = true
-        }
 
         Acao {
             text: qsTr("Importar")
@@ -167,14 +160,7 @@ Pagina {
         }
     }
 
-    property string mensagem: qsTr("Salva ou lê o arquivo tema-cx.json em Documentos.")
-
-    Process {
-        id: exportar
-
-        command: ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/tema-cx.json\"", JSON.stringify(Preferencias.paraExportar(Preferencias.aparenciaAtual()), null, 2)]
-        onExited: codigo => pagina.mensagem = codigo === 0 ? qsTr("Salvo em Documentos/tema-cx.json.") : qsTr("Não deu para salvar em Documentos.")
-    }
+    property string mensagem: ""
 
     Process {
         id: importar

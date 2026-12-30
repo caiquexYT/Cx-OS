@@ -205,6 +205,11 @@ def principal(args):
     match args:
         case ["gravar", arquivo, motivo] if arquivo in ARQUIVOS:
             aplicar({arquivo: sys.stdin.buffer.read()}, motivo)
+        case ["gravar-varios", motivo]: # {arquivo: texto ou null}: uma entrada só no histórico
+            novos = json.loads(sys.stdin.buffer.read())
+            if not novos or set(novos) - set(ARQUIVOS):
+                sys.exit("arquivo desconhecido")
+            aplicar({a: None if t is None else t.encode() for a, t in novos.items()}, motivo)
         case ["aceitar", arquivo, motivo] if arquivo in ARQUIVOS:
             registrar({arquivo: ler(USUARIO / arquivo)}, motivo)
         case ["desfazer", *resto]:

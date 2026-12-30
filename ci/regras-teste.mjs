@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const raiz = new URL("..", import.meta.url).pathname;
 const fonte = readFileSync(raiz + "shell/cx/Regras.js", "utf8").replace(".pragma library", "");
-const R = new Function(fonte + "; return { campos, DADOS, validar, ler, escrever, canonico, contraste, legivel, sobre, problemasDeContraste, lerTema };")();
+const R = new Function(fonte + "; return { campos, DADOS, validar, ler, escrever, canonico, contraste, legivel, sobre, problemasDeContraste, lerTema, lerPacoteDeTema };")();
 
 const pref = readFileSync(raiz + "shell/cx/Preferencias.qml", "utf8");
 const bloco = pref.slice(pref.indexOf("id: dados"), pref.indexOf("// FIM dos padrões"));
@@ -62,3 +62,18 @@ assert.match(R.lerTema('{"cores":{"escuro":{"texto":"#0b0c0f"}}}', tokens.cor).e
 assert.match(R.lerTema('{"raio":{"janela":900}}', tokens.cor).erros[0], /raio janela/);
 
 console.log("regras ok: " + Object.keys(padroes).length + " ajustes");
+
+// Arquivo de tema (.cxtema).
+const ficha = { cxtema: 1, nome: "Mar", autor: "Ana", versao: "1.0", licenca: "CC0" };
+let p = R.lerPacoteDeTema({ ...ficha, aparencia: { destaque: "#3a6ea8", cantos: "quadrado" }, raio: { janela: 4 } }, tokens.cor);
+assert.deepEqual(p.erros, []);
+assert.deepEqual(p.aparencia, { destaque: "#3a6ea8", cantos: "quadrado" });
+assert.ok(p.arquivo.includes('"janela": 4'));
+assert.ok(R.lerPacoteDeTema({ ...ficha, aparencia: { bloqueioMensagem: "x" } }, tokens.cor).erros[0].includes("não pode mudar"));
+assert.ok(R.lerPacoteDeTema({ ...ficha, aparencia: { textoEscala: 1.5 } }, tokens.cor).erros.length);
+assert.ok(R.lerPacoteDeTema({ ...ficha, comando: "rm" }, tokens.cor).erros.length);
+assert.ok(R.lerPacoteDeTema({ ...ficha, cores: { escuro: { texto: "#222222" } } }, tokens.cor).erros[0].includes("contraste"));
+p = R.lerPacoteDeTema({ ...ficha, aparencia: { fonte: "Comic Sans" } }, tokens.cor);
+assert.deepEqual([p.erros, p.aparencia], [[], {}]);
+assert.ok(p.avisos[0].includes("não está instalada"));
+console.log("tema em arquivo ok");
