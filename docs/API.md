@@ -1,10 +1,33 @@
-# API de componentes 1.0
+# API 1.0: componentes e scripts
 
-Três coisas são públicas: a ficha, as mensagens e o comando `/usr/lib/cxos/componente`. O resto
-(incluindo `qs ipc`) é interno e pode mudar.
+São públicos: a ficha do componente, as mensagens entre ele e o sistema, o comando
+`/usr/lib/cxos/componente` e, para scripts, `cxos api`. O resto (incluindo `qs ipc`) é interno e pode
+mudar.
 
 Uma versão menor (1.1) só acrescenta: componentes da 1.0 continuam. Uma versão maior pode quebrar, vem
 com guia, e a anterior segue funcionando por mais uma versão.
+
+## Scripts: `cxos api`
+
+| Comando | Faz |
+|---|---|
+| `cxos api versao` | mostra a versão da API (`1.0`) |
+| `cxos api listar` | todos os ajustes, com nome e valor (JSON) |
+| `cxos api ler CHAVE` | o valor em uso (JSON) |
+| `cxos api mudar CHAVE VALOR` | muda, com a mesma conferência da tela; recusado, sai com erro e diz o motivo |
+| `cxos api restaurar CHAVE` | volta ao padrão |
+| `cxos api desfazer` | desfaz a última mudança |
+
+Exemplo que roda: troca os ícones da barra entre o centro e a esquerda.
+
+```sh
+#!/bin/sh
+if [ "$(cxos api ler barraCentro)" = true ]; then
+  cxos api mudar barraCentro false
+else
+  cxos api mudar barraCentro true
+fi
+```
 
 ## Ficha (`componente.json`)
 

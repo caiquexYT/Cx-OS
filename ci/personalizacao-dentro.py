@@ -504,9 +504,34 @@ def dev_ligar():
     confere("código: desligado, volta a do sistema", (estado / "interface").read_text().strip() == CX and not (estado / "seguro").exists(), (estado / "interface").read_text())
 
 
+def api_script():
+    """1.6: um script usa só os comandos públicos "cxos api"."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(3)
+
+    def api(*args):
+        r = subprocess.run(["cxos", "api", *args], capture_output=True, text=True)
+        return r.returncode, r.stdout.strip(), r.stderr.strip()
+
+    confere("1.6: o script lê a versão e um ajuste", api("versao")[1] == "1.0" and api("ler", "destaque")[1] == '"#2b2d31"', api("ler", "destaque"))
+    r = api("mudar", "destaque", "#3a6ea8")
+    confere("1.6: o script muda um ajuste e ele é gravado", r[0] == 0 and ate(lambda: ler().get("destaque") == "#3a6ea8", 10), r)
+    r = api("mudar", "corTexto", "#101010")
+    time.sleep(2)
+    confere("1.6: o comando recusa contraste baixo e diz o motivo", r[0] == 1 and "contraste" in r[2] and "corTexto" not in ler(), r)
+    r = api("mudar", "relogioTamanho", "9")
+    confere("1.6: o comando recusa valor fora da faixa", r[0] == 1 and "relogioTamanho" not in ler(), r)
+    r = api("restaurar", "destaque")
+    confere("1.6: o script restaura o padrão", r[0] == 0 and ate(lambda: "destaque" not in ler(), 10), r)
+    exemplo = Path("/tmp/barra.sh")
+    exemplo.write_text('if [ "$(cxos api ler barraCentro)" = true ]; then cxos api mudar barraCentro false; else cxos api mudar barraCentro true; fi\n')
+    sh("sh", str(exemplo), check=True)
+    confere("1.6: o exemplo de script do guia funciona", ate(lambda: ler().get("barraCentro") is False, 10), ajustes.read_text())
+
+
 ETAPAS = {f.__name__.replace("_", "-"): f for f in (inicio, separacao, reversao_mudar, reversao_voltar, tecla_antes, tecla_depois,
                                                      seguro_preparar, seguro_esperar, seguro_depois, contraste, recusas,
-                                                     comp_exemplo, comp_limites, comp_tela, tema_arquivo, tema_desfazer, dev_ligar)}
+                                                     comp_exemplo, comp_limites, comp_tela, tema_arquivo, tema_desfazer, api_script, dev_ligar)}
 
 if __name__ == "__main__":
     etapa = sys.argv[1]

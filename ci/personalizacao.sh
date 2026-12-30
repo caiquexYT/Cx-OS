@@ -34,6 +34,7 @@ etapa comp-limites;     foto 12-componentes-pausados
 etapa comp-tela;        foto 13-pagina-componentes
 etapa tema-arquivo;     foto 14-tema-aplicado
 etapa tema-desfazer
+etapa api-script
 etapa dev-ligar
 echo "--- avisos da interface"
 serial "qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E 'WARN|ERROR' | tail -60" || true
@@ -48,4 +49,4 @@ echo "--- resumo"
 grep -oE '(PASSOU|FALHOU) .*' "$R/resultado.txt" | tee "$R/resumo.txt"
 if grep -q '^FALHOU' "$R/resumo.txt"; then exit 1; fi
 # Uma etapa que morre sem dizer nada também reprova.
-test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 69
+test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 75
