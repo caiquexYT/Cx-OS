@@ -359,6 +359,9 @@ def rodar(ident):
                     del entradas[fd]
                     if fd == filho.stdout.fileno():
                         filho.wait(timeout=2)
+                        # O motivo da parada costuma estar no fim do erro: não perder.
+                        if filho.stderr.fileno() in entradas and select.select([filho.stderr], [], [], 1)[0]:
+                            log.write(os.read(filho.stderr.fileno(), LIMITE_LINHA).decode(errors="replace"))
                         return falar({"erro": f"o componente parou (código {filho.returncode}); veja o registro", "nome": info["nome"]})
                     continue
                 *linhas, resto = (entradas[fd] + pedaco).split(b"\n")
