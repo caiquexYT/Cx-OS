@@ -85,6 +85,7 @@ clicar_em() { # captura, padrão, nome do que se procura
   local p
   foto "$1"; p=$(achar "$1" "$2")
   if [ -z "$p" ]; then instalou=nao; echo "ERRO não achei na tela: $3 (a tela diz: $(tesseract "$R/$1.png" - 2>/dev/null | tr '\n' ' ' | head -c 600))"; return 0; fi
+  echo "clique em $p: $3"
   # shellcheck disable=SC2086
   usar clicar $p; sleep 2
 }
@@ -158,12 +159,19 @@ elif [[ $MODO == lado* ]]; then
 else
   usar clicar 208 156; sleep 3;      foto 06-apagar
   # N-12: a criptografia vem marcada. Só o modo "cifrado" a mantém; os outros desmarcam, como quem não quer.
+  if [ "$MODO" = bios ]; then # uma vez o instalador fechou depois de um clique no desenho do disco: conferir
+    usar clicar 316 874; sleep 5; foto 06-desenho
+    if [ -n "$(achar 06-desenho 'Formatar|Particionamento')" ]; then echo "PASSOU $MODO: o instalador continua aberto depois de um clique no desenho do disco"
+    else instalou=nao; echo "FALHOU $MODO: o instalador fechou depois de um clique no desenho do disco"; fi
+  fi
+  if [[ $MODO == *bios ]]; then caixa_y=784; else caixa_y=820; fi # a caixa: a tela de BIOS tem uma linha a mais embaixo
   if [ "$MODO" = cifrado ]; then # a frase, duas vezes
     # desmarcar e marcar de novo deixa o foco na caixa: o Tab seguinte vai para a senha
-    clicar_em 06-cripto 'riptogra|^sistema$' "a caixa de criptografia"; clicar_em 06-cripto-de-novo 'riptogra|^sistema$' "a caixa de criptografia"
+    usar clicar 208 $caixa_y; sleep 2; usar clicar 208 $caixa_y; sleep 2
     tecla tab 1; digitar "$FRASE"; tecla tab 1; digitar "$FRASE"; sleep 2; foto 06b-cifrado
   else
-    clicar_em 06-cripto 'riptogra|^sistema$' "a caixa de criptografia"; foto 06-desmarcado
+    usar clicar 208 $caixa_y; sleep 2; foto 06-desmarcado
+    [ -z "$(achar 06-desmarcado '^Frase')" ] || { instalou=nao; echo "ERRO a caixa de criptografia continuou marcada"; }
   fi
 fi
 proximo 8;                          foto 07-usuarios
