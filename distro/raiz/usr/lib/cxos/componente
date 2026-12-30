@@ -313,7 +313,8 @@ def rodar(ident):
     log = registro(ident)
     unidade = f"cxos-componente-{ident}-{os.getpid()}"
     comando = caixa(pasta, dados)
-    limitado = bool(shutil.which("systemd-run")) and Path(f"/run/user/{os.getuid()}/systemd").is_dir()
+    sessao = os.environ.get("XDG_RUNTIME_DIR") # sem ela o systemd-run não alcança o systemd da pessoa
+    limitado = bool(shutil.which("systemd-run")) and bool(sessao) and Path(sessao, "systemd").is_dir()
     if limitado:
         comando = ["systemd-run", "--user", "--scope", "--quiet", "--collect", f"--unit={unidade}", "-p", f"MemoryMax={MEMORIA}",
                    "-p", "MemorySwapMax=0", "-p", f"CPUQuota={TETO_CPU}", "-p", "TasksMax=32", "--", *comando]
