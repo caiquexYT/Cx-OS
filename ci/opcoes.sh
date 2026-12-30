@@ -47,7 +47,7 @@ digitar "$SENHA"; tecla ret 6
 # --- Antes de reiniciar. Primeiro um widget arrastado pelo título: o lugar novo tem de continuar depois.
 o "mudar mostrarNotas=true mostrarUso=true mostrarCalendario=true mostrarFotos=true"; sleep 4; foto 44-antes-de-arrastar
 usar arrastar 1700 500 1300 700; sleep 3; foto 44-widgets
-g=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/ajustes.json | tr -d " " | tr "\n" " "'); echo "$g"
+g=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/usuario/ajustes.json | tr -d " " | tr "\n" " "'); echo "$g"
 tem "arrastar o calendário grava o lugar novo" "$g" '"calendarioX":0\.[0-7]'
 # Depois muda o resto de uma vez.
 o "mudar tema='\"claro\"' destaque='\"#7455b5\"' altoContraste=true textoEscala=1.25 cursorTamanho=48 fonte='\"Noto Serif\"'" \
@@ -92,7 +92,7 @@ tem "controle: a barra de cima é lida" "$t" '[0-2]?[0-9]:[0-5][0-9]'
 tem "depois de reiniciar: barra sem a pesquisa" "$t" 'Pesquisar' nao
 tem "depois de reiniciar: barra sem a data" "$t $(ler_relogio 45-depois-de-reiniciar 0)" '202[0-9]' nao
 tem "depois de reiniciar: as boas-vindas fechadas no X não voltam" "$(ler_tela 45-depois-de-reiniciar 1920x900+0+0)" 'Bem-vindo' nao
-g2=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/ajustes.json | tr -d " " | tr "\n" " "')
+g2=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/usuario/ajustes.json | tr -d " " | tr "\n" " "')
 [ "$(grep -o '"calendario.*' <<<"$g2")" = "$(grep -o '"calendario.*' <<<"$g")" ] && passou "depois de reiniciar: o widget continua no lugar" || falhou "depois de reiniciar: o widget mudou de lugar ($g2)"
 foto 45-widgets
 # O menu agora abre a partir da barra em cima.
