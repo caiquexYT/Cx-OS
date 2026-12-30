@@ -1,0 +1,12 @@
+{
+  "id": "relogio-mundial",
+  "nome": "Relógio mundial",
+  "versao": "1.0",
+  "autor": "Projeto Cx OS",
+  "licenca": "GPL-3.0",
+  "api": "1.0",
+  "onde": "barra",
+  "intervalo_s": 30,
+  "programa": "principal.py",
+  "permissoes": []
+}
