@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Histórico, desfazer, restaurar, migração e modo seguro da personalização do Cx OS.
 
 Funciona sem a interface (o desfazer precisa valer com ela travada). Nada é apagado: o que sai
@@ -186,8 +186,8 @@ def seguro(acao):
         for a in ARQUIVOS:
             if (ACEITO / a).exists():
                 escrever(boa / a, (ACEITO / a).read_bytes())
-            else:
-                (boa / a).unlink(missing_ok=True)
+            elif (boa / a).exists():  # nada é apagado: a cópia velha sai para o lado
+                os.replace(boa / a, boa / f"antiga-{a}")
         return
     if acao == "padrao":
         aplicar({"ajustes.json": VAZIO, "tema.json": None, "hypr.lua": None}, "Modo seguro: ficar no padrão")

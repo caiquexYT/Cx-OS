@@ -66,18 +66,12 @@ Pagina {
 
         Acao {
             text: qsTr("Desfazer")
-            enabled: Preferencias.anterior !== null
             onClicked: Preferencias.desfazer()
         }
 
         Acao {
             text: qsTr("Restaurar")
-            onClicked: {
-                Preferencias.anterior = Preferencias.atuais(Preferencias.acessibilidade);
-                for (const c of Preferencias.acessibilidade)
-                    Preferencias[c] = Preferencias.fabrica[c];
-                Preferencias.aplicarAcessibilidade();
-            }
+            onClicked: Preferencias.restaurar(Preferencias.acessibilidade, qsTr("Restaurar a acessibilidade"))
         }
     }
 }

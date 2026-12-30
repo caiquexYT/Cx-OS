@@ -102,11 +102,18 @@ done
 SH
 echo "cxos-compatibilidade >/dev/ttyS0" >>"$R/usr/local/bin/cx-portal"
 chmod 755 "$R/usr/local/bin/cx-portal"
+# Grava ajustes no formato da pessoa (só o que difere do padrão). 2º argumento: contraste aceito de propósito.
+cat > "$R/usr/local/bin/cx-ajustes" <<'SH'
+#!/bin/sh
+mkdir -p "$HOME/.config/cxos/usuario"
+printf '{"formato":2,"mudancas":%s,"excecoes":%s}\n' "$1" "${2:-{\}}" > "$HOME/.config/cxos/usuario/ajustes.json"
+SH
+chmod 755 "$R/usr/local/bin/cx-ajustes"
 # Histórico ligado e um texto copiado, para a captura do Super+V.
 cat > "$R/usr/local/bin/cx-copiar" <<'SH'
 #!/bin/sh
 pkill -x qs; sleep 1
-echo '{"historicoCopia":true}' > "$HOME/.config/cxos/ajustes.json"
+cx-ajustes '{"historicoCopia":true}'
 qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
 sleep 6
 printf 'Texto copiado no teste' | wl-copy
@@ -121,7 +128,7 @@ case $n in
   *) j='{"material":"vidro","tema":"escuro"}' ;;
 esac
 pkill -x qs; sleep 1
-echo "$j" > "$HOME/.config/cxos/ajustes.json"
+cx-ajustes "$j"
 echo "material: $j" >/dev/ttyS0
 qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
 SH
@@ -180,18 +187,19 @@ chmod 755 "$R/usr/local/bin/cx-video"
 cat > "$R/usr/local/bin/cx-cores" <<'SH'
 #!/bin/sh
 n=$(cat /tmp/cx-cor 2>/dev/null || echo 0); echo $((n + 1)) > /tmp/cx-cor
+e=
 case $n in
   0) j='{}' ;; # preto de fábrica
   1) j='{"tema":"claro","destaque":"#a8531f"}' ;;
   2) j='{"tema":"escuro","destaque":"#7455b5"}' ;;
   3) j='{"tema":"claro","corFundo":"#808080"}' ;;
-  4) j='{"tema":"claro","corFundo":"#2f8a4a","corTexto":"#ffffff"}' ;;
+  4) j='{"tema":"claro","corFundo":"#2f8a4a","corTexto":"#ffffff"}'; e='{"corTexto":"#ffffff"}' ;; # pouco contraste, de propósito
   5) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp"}' ;; # dia e hora sobre uma foto
   6) j='{"papel":"/etc/xdg/quickshell/cxos/assets/amanhecer.webp","mostrarDiaHora":false}' ;;
   *) j='{}' ;;
 esac
 pkill -x qs; sleep 1
-echo "$j" > "$HOME/.config/cxos/ajustes.json"
+cx-ajustes "$j" "$e"
 echo "cores: $j" >/dev/ttyS0
 qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d
 SH
@@ -617,12 +625,12 @@ cat > "$R/usr/local/bin/cx-restaurar" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
 q() { qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia "$@" >/dev/null; sleep 1; }
-tem() { tr -d '\n ' <"$HOME/.config/cxos/ajustes.json" | grep -qF "\"$1\":$2"; }
+tem() { tr -d '\n ' <"$HOME/.config/cxos/usuario/ajustes.json" | grep -qF "\"$1\":$2"; }
 pid=$(pgrep -x qs; pgrep -x quickshell)
 ok=0; falhas=
 while read -r parte chave novo fabrica; do
   q mudar "$chave" "$novo"; a=nao; tem "$chave" "$novo" && a=sim
-  q restaurar "$parte";     b=nao; tem "$chave" "$fabrica" && b=sim
+  q restaurar "$parte";     b=nao; tem "$chave" "" || b=sim # restaurar tira a escolha do arquivo
   q desfazer;               c=nao; tem "$chave" "$novo" && c=sim
   q restaurar "$parte"
   if [ "$a$b$c" = simsimsim ]; then ok=$((ok + 1)); else falhas="$falhas $parte:$a-$b-$c"; fi
@@ -697,7 +705,7 @@ case $n in
 10) m=$(busctl --user list | grep -o '^org.mpris.MediaPlayer2.mpv[^ ]*' | head -1)
   echo "TOCANDO: $(busctl --user get-property "$m" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus)" ;;
 11) q widgetsOpacidade 0.6; reabrir
-  j=$(tr -d '\n ' <~/.config/cxos/ajustes.json); ok=0
+  j=$(tr -d '\n ' <~/.config/cxos/usuario/ajustes.json); ok=0
   for c in '"mostrarCalendario":true' '"mostrarMusica":true' '"mostrarFotos":true' '"widgetsOpacidade":0.6' '"somConjunto":"suave"'; do case $j in *"$c"*) ok=$((ok + 1)) ;; esac; done
   echo "REABRIU: guardados=$ok" ;;
 12) pkill -x mpv; q mostrarCalendario false; q mostrarMusica false; q mostrarFotos false; q widgetsOpacidade 1
@@ -790,7 +798,11 @@ som=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>&1 | tr '\n' ' '); mic=$(wpctl get
 capturas=$(ls "$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela" 2>/dev/null | wc -l)
 echo "estado: area=$area janela=$janela clientes=$clientes camadas=$camadas som=$som mic=$mic capturas=$capturas" >/dev/ttyS0
 SH
-printf '%s\n' '#!/bin/sh' 'printf "gravado: %s\n" "$(tr -d "\n " < "$HOME/.config/cxos/ajustes.json")" >/dev/ttyS0' > "$R/usr/local/bin/cx-gravado"
+cat > "$R/usr/local/bin/cx-gravado" <<'SH'
+#!/bin/sh
+c=$HOME/.config/cxos/usuario
+printf 'gravado: %s\n' "$({ cat "$c/ajustes.json"; printf '"modelos":'; cat "$c/modelos.json"; printf '"notas":"'; cat "$c/notas.txt"; printf '"'; } 2>/dev/null | tr -d '\n ')" >/dev/ttyS0
+SH
 printf '%s\n' '#!/bin/sh' 'pkill -x qs; sleep 2' 'exec qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d' > "$R/usr/local/bin/cx-reabrir"
 chmod 755 "$R/usr/local/bin/cx-estado" "$R/usr/local/bin/cx-gravado" "$R/usr/local/bin/cx-reabrir"
 mkdir -p "$R/home/cx/.config/cxos" && touch "$R/home/cx/.config/cxos/boas-vindas"

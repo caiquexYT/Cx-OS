@@ -355,6 +355,11 @@ Singleton {
             if (d.cxos !== "modelo" || typeof d.nome !== "string" || typeof d.valores !== "object")
                 return "";
             const nome = d.nome.trim().slice(0, 40) || qsTr("Importado");
+            const errado = Object.keys(fabrica).find(c => !pessoais.includes(c) && c in d.valores && !valorValido(c, d.valores[c]));
+            if (errado) {
+                ultimoErro = Regras.validar(errado, d.valores[errado]) || qsTr("%1: tipo errado").arg(nomeDe(errado));
+                return "";
+            }
             const valores = {};
             for (const c of Object.keys(fabrica))
                 valores[c] = !pessoais.includes(c) && c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : pessoais.includes(c) || acessibilidade.includes(c) ? root[c] : fabrica[c];

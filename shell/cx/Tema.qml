@@ -5,10 +5,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.cx
+import "Regras.js" as Regras
 
 Singleton {
     readonly property bool escuro: Preferencias.escuro
-    readonly property var cores: escuro ? Tokens.escuro : Tokens.claro
+    // Os de design/tokens.json com o que o tema.json da pessoa trocar.
+    readonly property var cores: Preferencias.cores
+    readonly property var tema: Preferencias.temaUsuario
     readonly property color fundo: cores.fundo
     readonly property color lateral: cores.lateral
     readonly property color cartao: cores.cartao
@@ -24,22 +27,23 @@ Singleton {
     // "Preto e branco" (o padrão): preto no tema claro, branco no escuro.
     readonly property bool neutro: Preferencias.destaque === Tokens.destaques[0][0]
     readonly property color destaque: neutro && escuro ? Tokens.destaques[0][3] : Preferencias.destaque
-    // Sobre o destaque: letra escura nas cores claras, branca nas escuras (vale para qualquer cor escolhida).
-    readonly property color destaqueContraste: 0.299 * destaque.r + 0.587 * destaque.g + 0.114 * destaque.b > 0.6 ? "#0b0c0f" : "#ffffff"
-    // No escuro o destaque clareia, para o foco e os links continuarem legíveis.
-    readonly property color destaqueTexto: escuro ? (Tokens.destaques.find(d => d[0] === Preferencias.destaque)?.[3] ?? Qt.lighter(destaque, 1.7)) : Qt.darker(destaque, 1.2)
-    readonly property color foco: escuro ? destaqueTexto : destaque
+    // Sobre o destaque: letra branca ou escura, a que se lê melhor (vale para qualquer cor escolhida).
+    readonly property color destaqueContraste: Regras.sobre(`${destaque}`)
+    // No escuro o destaque clareia; uma cor fora da lista é ajustada até o texto se ler no cartão.
+    readonly property var pronta: Tokens.destaques.find(d => d[0] === Preferencias.destaque)
+    readonly property color destaqueTexto: !pronta ? Regras.legivel(`${destaque}`, `${cartao}`, 4.5) : escuro ? pronta[3] : Qt.darker(destaque, 1.2)
+    readonly property color foco: escuro || Regras.contraste(`${destaque}`, `${cartao}`) < 3 ? destaqueTexto : destaque
     readonly property color selecao: Qt.alpha(destaque, escuro ? 0.35 : 0.16)
     // Barra e menu: sólido (padrão), tingido pela cor do papel de parede, ou vidro (desfocado).
     readonly property color superficie: escuro ? cores.lateral : cores.fundo
     readonly property color vidro: Preferencias.materialAtivo === "vidro" ? Qt.alpha(superficie, Preferencias.opacidadeVidro) : Preferencias.materialAtivo === "tingido" ? Qt.tint(superficie, Qt.alpha(Preferencias.corPapel, 0.14)) : superficie
     readonly property real fator: Preferencias.cantos === "quadrado" ? 0.25 : Preferencias.cantos === "arredondado" ? 1.5 : 1
-    readonly property int raio: Tokens.raioControle * fator
-    readonly property int raioJanela: Tokens.raioJanela * fator
-    readonly property int raioDialogo: Tokens.raioDialogo * fator
+    readonly property int raio: (tema.raio?.controle ?? Tokens.raioControle) * fator
+    readonly property int raioJanela: (tema.raio?.janela ?? Tokens.raioJanela) * fator
+    readonly property int raioDialogo: (tema.raio?.dialogo ?? Tokens.raioDialogo) * fator
     // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
-    readonly property real densidade: Tokens.densidades[Preferencias.densidade] ?? 1
-    readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? Tokens.tempoRapido : Tokens.tempoPadrao
+    readonly property real densidade: tema.densidade?.[Preferencias.densidade] ?? Tokens.densidades[Preferencias.densidade] ?? 1
+    readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? (tema.movimento?.rapido ?? Tokens.tempoRapido) : (tema.movimento?.padrao ?? Tokens.tempoPadrao)
     // Símbolos da interface (Material Symbols): desenho e preenchimento.
     readonly property string simbolos: "Material Symbols " + (({ arredondado: "Rounded", reto: "Sharp" })[Preferencias.simbolos] ?? "Outlined")
     readonly property var eixosSimbolos: ({ FILL: Preferencias.simbolosCheios ? 1 : 0 })

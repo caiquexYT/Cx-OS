@@ -67,8 +67,14 @@ Scope {
         command: ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); for f in \"$d\"/modelo-cx-*.json; do [ -f \"$f\" ] && { head -c 20000 \"$f\"; printf '\\036'; }; done"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const ids = text.split("\u001e").map(t => t.trim()).filter(t => t).map(t => Preferencias.importarModelo(t)).filter(i => i);
-                modelos.aviso = ids.length ? qsTr("Modelos da pasta Documentos: %1.").arg(ids.length) : qsTr("Não achei arquivos modelo-cx-*.json em Documentos.");
+                const erros = [];
+                const ids = text.split("\u001e").map(t => t.trim()).filter(t => t).map(t => {
+                    const id = Preferencias.importarModelo(t);
+                    if (Preferencias.ultimoErro)
+                        erros.push(Preferencias.ultimoErro);
+                    return id;
+                }).filter(i => i);
+                modelos.aviso = erros.length ? qsTr("Não importei um modelo. %1").arg(erros[0]) : ids.length ? qsTr("Modelos da pasta Documentos: %1.").arg(ids.length) : qsTr("Não achei arquivos modelo-cx-*.json em Documentos.");
             }
         }
     }
@@ -667,7 +673,6 @@ Scope {
 
                         Acao {
                             text: qsTr("Desfazer")
-                            enabled: Preferencias.anterior !== null
                             onClicked: Preferencias.desfazer()
                         }
 

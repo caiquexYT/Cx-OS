@@ -49,7 +49,6 @@ Pagina {
 
         Acao {
             flat: true
-            enabled: Preferencias.anterior !== null
             text: qsTr("Desfazer")
             onClicked: Preferencias.desfazer()
         }
@@ -183,11 +182,21 @@ Pagina {
         command: ["sh", "-c", "head -c 20000 \"$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\")/tema-cx.json\""]
         stdout: StdioCollector {
             onStreamFinished: {
+                let tema = {};
                 try {
-                    Preferencias.aplicarAparencia(Preferencias.paraExportar(JSON.parse(text)));
-                    pagina.mensagem = qsTr("Tema aplicado. Dá para voltar com Desfazer.");
-                } catch (e) {
+                    const lido = Preferencias.paraExportar(JSON.parse(text));
+                    for (const c of Object.keys(Preferencias.aparenciaPadrao))
+                        if (c in lido)
+                            tema[c] = lido[c];
+                } catch (e) {}
+                const erro = Preferencias.conferir(tema);
+                if (!Object.keys(tema).length)
                     pagina.mensagem = qsTr("Não achei um tema válido em Documentos/tema-cx.json.");
+                else if (erro)
+                    pagina.mensagem = qsTr("Não apliquei nada. %1").arg(erro);
+                else {
+                    Preferencias.aplicarAparencia(tema);
+                    pagina.mensagem = qsTr("Tema aplicado. Dá para voltar com Desfazer.");
                 }
             }
         }

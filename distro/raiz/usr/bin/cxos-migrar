@@ -6,6 +6,10 @@ versao=$(cat "${CXOS_VERSAO:-/usr/share/cxos/versao}")
 conf=${XDG_CONFIG_HOME:-$HOME/.config}
 estado=${XDG_STATE_HOME:-$HOME/.local/state}/cxos
 antes=$(cat "$estado/versao" 2>/dev/null || true)
+# Ajustes: passam ao formato novo na primeira vez (o arquivo antigo fica onde está). Se falhar, a
+# interface abre no padrão e o resto da migração segue.
+config=${CXOS_CONFIG:-/usr/lib/cxos/config}
+[ ! -x "$config" ] || "$config" migrar || echo "cxos-migrar: não migrei os ajustes" >&2
 [ "$antes" != "$versao" ] || exit 0
 mkdir -p "$estado" "$conf/cxos"
 feito=
@@ -14,6 +18,7 @@ anotar() { feito="$feito- $1
 copia=$estado/copias/$(date +%Y%m%d-%H%M%S)
 mkdir -p "$copia"
 [ ! -d "$conf/hypr" ] || cp -a "$conf/hypr" "$copia/"
+[ ! -d "$conf/cxos" ] || cp -a "$conf/cxos" "$copia/"
 # A pasta de antes da mudança de nome: entra na nova sem passar por cima do que já existe lá.
 if [ -d "$conf/caelestia" ]; then
   cp -a --update=none "$conf/caelestia/." "$conf/cxos/"

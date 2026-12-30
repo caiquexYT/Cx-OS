@@ -122,12 +122,7 @@ Scope {
             } catch (e) {
                 return;
             }
-            if (!Preferencias.valorValido(chave, v))
-                return;
-            Preferencias.anterior = Preferencias.atuais([chave]);
-            Preferencias[chave] = v;
-            Preferencias.aplicarTema();
-            Preferencias.aplicarAcessibilidade();
+            Preferencias.definir(chave, v);
         }
 
         function restaurar(parte: string): void {

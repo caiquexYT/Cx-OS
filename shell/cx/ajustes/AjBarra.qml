@@ -72,7 +72,6 @@ Pagina {
 
         Acao {
             text: qsTr("Desfazer")
-            enabled: Preferencias.anterior !== null
             onClicked: Preferencias.desfazer()
         }
 

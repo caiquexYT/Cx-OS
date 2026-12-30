@@ -16,9 +16,10 @@ local function teclado_do_sistema()
   return texto:match('Option%s+"XkbLayout"%s+"([^"]+)"') or "br"
 end
 -- As cores dos cartões da interface (design/tokens.json), para parecer uma peça só.
-local cores = cx_claro == true -- preto por padrão
+-- A interface manda as cores já com o que o tema.json da pessoa trocar (cx_cores).
+local cores = cx_cores or (cx_claro == true -- preto por padrão
     and { barra = "rgb(ffffff)", texto = "rgb(1b1d21)", botao = "rgb(e8eaef)", borda = "rgb(dfe2e7)" }
-  or { barra = "rgb(16171b)", texto = "rgb(f2f3f5)", botao = "rgb(1f2025)", borda = "rgb(2a2b31)" }
+  or { barra = "rgb(16171b)", texto = "rgb(f2f3f5)", botao = "rgb(1f2025)", borda = "rgb(2a2b31)" })
 local barra_titulo = cx_titulo or 36
 local fonte = cx_fonte or "Inter"
 -- Borda das janelas: da cor do tema ou da cor de destaque.
@@ -226,6 +227,8 @@ local function metade(linha)
   hl.dispatch(hl.dsp.window.move({ x = m.x, y = m.y + r.top + linha * altura + barra_titulo, relative = false }))
 end
 
+-- Desfazer a última mudança nos ajustes, mesmo com a interface fechada.
+hl.bind(atalhos.desfazer or "SUPER + CTRL + Z", hl.dsp.exec_cmd("/usr/lib/cxos/config desfazer --avisar"))
 hl.bind("SUPER + SUPER_L", hl.dsp.global("cxos:launcher"), { release = true })
 hl.bind("CTRL + Escape", hl.dsp.global("cxos:pesquisar"))
 hl.bind("SUPER + S", hl.dsp.global("cxos:pesquisar"))
@@ -381,8 +384,21 @@ hl.bind("XF86AudioNext", hl.dsp.global("cxos:proxima"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.global("cxos:anterior"), { locked = true })
 
 hl.on("hyprland.start", function()
-  hl.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d")
-  hl.exec_cmd("cxos-migrar") -- uma vez por versão nova: cópia, ajustes e relatório
+  -- Migra uma vez por versão nova e abre a interface; 3 falhas seguidas = modo seguro.
+  hl.exec_cmd("/usr/lib/cxos/iniciar")
   -- Ícones de bandeja de programas do Windows: só quando há Wine ou Bottles (senão nada fica rodando).
   hl.exec_cmd("command -v wine >/dev/null || flatpak info com.usebottles.bottles >/dev/null 2>&1 && exec cxos-bandeja-x11")
 end)
+
+-- Camada 2: o hypr.lua da pessoa, por último, para valer sobre o padrão. Só a última versão que o
+-- Hyprland conferiu sem erro (~/.local/state/cxos/aceito), e nunca no modo seguro.
+do
+  local estado = os.getenv("HOME") .. "/.local/state/cxos/"
+  local marca = io.open(estado .. "seguro")
+  if marca then
+    marca:close()
+  else
+    local arquivo = loadfile(estado .. "aceito/hypr.lua")
+    if arquivo then pcall(arquivo) end
+  end
+end
