@@ -359,8 +359,11 @@ def comp_exemplo():
     confere("1.6: o exemplo aparece na barra", ate(lambda: "Tóquio" in pecas("relogio-mundial"), 20), estado_de("relogio-mundial"))
     ipc("componentes", "clicar", "relogio-mundial", "trocar")
     confere("1.6: o clique chega ao componente", ate(lambda: "Londres" in pecas("relogio-mundial"), 10), pecas("relogio-mundial"))
-    grupo = sh("sh", "-c", "cat /sys/fs/cgroup$(cut -d: -f3 /proc/$(pgrep -f 'principal.py' | tail -1)/cgroup)/memory.max")
-    confere("1.8: o Linux limita a memória do componente a 100 MB", grupo == "104857600", grupo)
+    pids = sh("pgrep", "-f", "componente-py /componente/principal.py$").split()
+    grupo = Path(f"/proc/{pids[-1]}/cgroup").read_text().strip().split("::")[-1] if pids else ""
+    limite = Path(f"/sys/fs/cgroup{grupo}/memory.max")
+    achado = limite.read_text().strip() if limite.exists() else ""
+    confere("1.8: o Linux limita a memória do componente a 100 MB", achado == "104857600", (grupo, achado))
     raiz("api-nova")
     componentes()
     ate(lambda: not rodando("relogio-mundial"), 10)
