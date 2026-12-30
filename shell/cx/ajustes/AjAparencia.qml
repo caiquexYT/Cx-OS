@@ -173,7 +173,7 @@ Pagina {
     Process {
         id: exportar
 
-        command: ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/tema-cx.json\"", JSON.stringify(Preferencias.aparenciaAtual(), null, 2)]
+        command: ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/tema-cx.json\"", JSON.stringify(Preferencias.paraExportar(Preferencias.aparenciaAtual()), null, 2)]
         onExited: codigo => pagina.mensagem = codigo === 0 ? qsTr("Salvo em Documentos/tema-cx.json.") : qsTr("Não deu para salvar em Documentos.")
     }
 
@@ -184,7 +184,7 @@ Pagina {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    Preferencias.aplicarAparencia(JSON.parse(text));
+                    Preferencias.aplicarAparencia(Preferencias.paraExportar(JSON.parse(text)));
                     pagina.mensagem = qsTr("Tema aplicado. Dá para voltar com Desfazer.");
                 } catch (e) {
                     pagina.mensagem = qsTr("Não achei um tema válido em Documentos/tema-cx.json.");

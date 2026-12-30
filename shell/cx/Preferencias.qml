@@ -376,6 +376,16 @@ Singleton {
             aplicarModelo("escuro");
     }
 
+    // O que é da pessoa não vai num arquivo exportado: a foto leva o nome de usuário no caminho e a
+    // mensagem do bloqueio costuma ter telefone ou endereço. Ao importar, as suas continuam.
+    readonly property var pessoais: ["papel", "bloqueioMensagem"]
+    function paraExportar(valores) {
+        const v = Object.assign({}, valores);
+        for (const c of pessoais)
+            delete v[c];
+        return v;
+    }
+
     // Arquivo de modelo (só dados): devolve o id ou "" se não for um modelo válido.
     function importarModelo(texto) {
         try {
@@ -385,7 +395,7 @@ Singleton {
             const nome = d.nome.trim().slice(0, 40) || qsTr("Importado");
             const valores = {};
             for (const c of Object.keys(fabrica))
-                valores[c] = c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : acessibilidade.includes(c) ? root[c] : fabrica[c];
+                valores[c] = !pessoais.includes(c) && c in d.valores && valorValido(c, d.valores[c]) ? d.valores[c] : pessoais.includes(c) || acessibilidade.includes(c) ? root[c] : fabrica[c];
             const igual = modelos.find(m => m.nome === nome && JSON.stringify(m.valores) === JSON.stringify(valores));
             return igual ? igual.id : guardarModelo(nome, valores);
         } catch (e) {

@@ -51,7 +51,7 @@ Scope {
 
     function salvarArquivo(m) {
         const nome = m.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-") || "meu";
-        exportar.command = ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/modelo-cx-$1.json\"", JSON.stringify({ cxos: "modelo", nome: m.nome, valores: m.valores }, null, 2), nome];
+        exportar.command = ["sh", "-c", "d=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo \"$HOME/Documentos\"); mkdir -p \"$d\" && printf '%s\\n' \"$0\" > \"$d/modelo-cx-$1.json\"", JSON.stringify({ cxos: "modelo", nome: m.nome, valores: Preferencias.paraExportar(m.valores) }, null, 2), nome];
         exportar.running = true;
     }
 
