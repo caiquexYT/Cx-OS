@@ -363,7 +363,9 @@ def rodar(ident):
                         # O motivo da parada costuma estar no fim do erro: não perder.
                         if filho.stderr.fileno() in entradas and select.select([filho.stderr], [], [], 1)[0]:
                             log.write(os.read(filho.stderr.fileno(), LIMITE_LINHA).decode(errors="replace"))
-                        return falar({"erro": f"o componente parou (código {filho.returncode}); veja o registro", "nome": info["nome"]})
+                        # 137: o Linux matou o programa, o que aqui é o limite de memória.
+                        motivo = f"passou do limite de {MEMORIA}B de memória" if filho.returncode in (137, -9) else f"o componente parou (código {filho.returncode}); veja o registro"
+                        return falar({"erro": motivo, "nome": info["nome"]})
                     continue
                 *linhas, resto = (entradas[fd] + pedaco).split(b"\n")
                 entradas[fd] = resto[-LIMITE_LINHA:]
