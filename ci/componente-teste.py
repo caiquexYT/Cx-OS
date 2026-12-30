@@ -106,8 +106,8 @@ if subprocess.run(["bwrap", "--unshare-all", "--ro-bind", "/", "/", "true"], cap
         primeira = json.loads(r.stdout.readline())
         r.stdin.close()
         r.wait(timeout=10)
-        assert primeira == {"vista": [{"tipo": "texto", "valor": "bloqueado"}]}, primeira
         anotado = (casa / ".local/state/cxos/componentes/curioso.log").read_text()
+        assert primeira == {"vista": [{"tipo": "texto", "valor": "bloqueado"}]}, (primeira, anotado)
         assert f"NEGADO abrir {segredo}" in anotado and "NEGADO notificar" in anotado, anotado
         print("caixa ok")
     else:
