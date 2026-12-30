@@ -39,7 +39,10 @@ if b"login" in achou.group(0):
     esperar(rb"(assword|enha): ")  # em pt-BR o login pergunta "Senha:"
     mandar(senha)
     esperar(rb"\$ ")
-mandar(f"stty -echo; export SYSTEMD_PAGER=cat; s() {{ echo {senha} | sudo -S -p '' \"$@\"; }}; echo CX''PRONTO")
+# a porta serial não é a sessão gráfica: sem isto wl-paste, hyprctl e gsettings falham, e um "não aparece" passaria à toa
+mandar(f"stty -echo; export SYSTEMD_PAGER=cat XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1; "
+       f"export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus HYPRLAND_INSTANCE_SIGNATURE=$(ls -t $XDG_RUNTIME_DIR/hypr 2>/dev/null | head -1); "
+       f"s() {{ echo {senha} | sudo -S -p '' \"$@\"; }}; echo CX''PRONTO")
 esperar(rb"CXPRONTO\r?\n")
 falhas = 0
 for comando in comandos:
@@ -50,7 +53,8 @@ for comando in comandos:
         continue
     mandar(f"{comando}; echo CXFIM-$?")
     saida, achou = esperar(rb"CXFIM-(\d+)\r?\n", 600)
-    print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]|\r", "", saida.decode(errors="replace")).rstrip())
+    # sem as sequências de terminal (cores e o contexto OSC 3008 do systemd), que grudavam na primeira linha
+    print(re.sub(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?]*[a-zA-Z]|\r", "", saida.decode(errors="replace")).rstrip())
     print(f"=> {achou.group(1).decode()}", flush=True)
     falhas += achou.group(1) != b"0"
 sys.exit(1 if falhas else 0)

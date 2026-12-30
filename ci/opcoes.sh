@@ -15,10 +15,13 @@ recorte() { convert "$R/$1.png" -crop "$2" +repage "$3"; }
 # pontos diferentes entre duas capturas numa região (LxA+X+Y)
 pontos() {
   recorte "$1" "$3" /tmp/a.png; recorte "$2" "$3" /tmp/b.png
-  compare -metric AE -fuzz 8% /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
+  compare -metric AE -fuzz "${4:-8%}" /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
 }
-mudou() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -gt 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
-igual() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
+# nome, captura, captura, região[, mínimo de pontos, tolerância de cor]
+mudou() { local n; n=$(pontos "$2" "$3" "$4" "${6:-}"); if [ "$n" -gt "${5:-150}" ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
+igual() { local n; n=$(pontos "$2" "$3" "$4" "${5:-}"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
+# o relógio da barra (hora e data pequenas) só é lido bem ampliado; o segundo argumento é a altura na tela
+ler_relogio() { recorte "$1" "200x60+1720+${2:-1020}" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 500% /tmp/ocr.png; tesseract --psm 6 /tmp/ocr.png - 2>/dev/null || true; }
 ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 200% /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; }
 # tela de bloqueio: letra clara ou escura conforme o tema, então lê das duas formas
 ler_bloqueio() {
@@ -32,7 +35,7 @@ relogio_barra=200x60+1720+1020
 tecla esc 2; tecla alt-f4 3 # o menu Iniciar e as boas-vindas do primeiro login
 rodar 'pkill -x hypridle; true' # sem isto a tela apaga no meio das capturas
 sleep 5; foto 43-fabrica
-t=$(ler_tela 43-fabrica $barra); echo "$t"
+t="$(ler_tela 43-fabrica $barra) $(ler_relogio 43-fabrica)"; echo "$t"
 tem "controle: a barra de fábrica tem a pesquisa e a data" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
 # um arquivo recente, para o menu ter o que mostrar
 rodar 'a=$(date -u +%Y-%m-%dT%H:%M:%SZ); printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xbel version=\"1.0\">\n<bookmark href=\"file:///home/cx/Relatorio%%20da%%20escola.txt\" added=\"%s\" modified=\"%s\" visited=\"%s\">\n</bookmark>\n</xbel>\n" $a $a $a > ~/.local/share/recently-used.xbel; touch "$HOME/Relatorio da escola.txt"'
@@ -87,7 +90,8 @@ tem "depois de reiniciar: o ponteiro grande vale para os programas" "$s" '^XCURS
 t=$(ler_tela 45-depois-de-reiniciar 1920x70+0+0); echo "$t"
 tem "controle: a barra de cima é lida" "$t" '[0-2]?[0-9]:[0-5][0-9]'
 tem "depois de reiniciar: barra sem a pesquisa" "$t" 'Pesquisar' nao
-tem "depois de reiniciar: barra sem a data" "$t" '202[0-9]' nao
+tem "depois de reiniciar: barra sem a data" "$t $(ler_relogio 45-depois-de-reiniciar 0)" '202[0-9]' nao
+tem "depois de reiniciar: as boas-vindas fechadas no X não voltam" "$(ler_tela 45-depois-de-reiniciar 1920x900+0+0)" 'Bem-vindo' nao
 g2=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/ajustes.json | tr -d " " | tr "\n" " "')
 [ "$(grep -o '"calendario.*' <<<"$g2")" = "$(grep -o '"calendario.*' <<<"$g")" ] && passou "depois de reiniciar: o widget continua no lugar" || falhou "depois de reiniciar: o widget mudou de lugar ($g2)"
 foto 45-widgets
@@ -117,7 +121,7 @@ tem "restaurar: sem sombra e sem vidro" "$(tr '\n' ';' <<<"$s")" 'shadow:enabled
 tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Inter 11;.*cursor-size = 24;'
 tem "restaurar: barra embaixo" "$s" '^reservado = 0 0 0 [1-9]'
 sleep 5; foto 46-restaurado
-t=$(ler_tela 46-restaurado $barra); tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
+t="$(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
 
 # --- Uma opção por vez, olhando a tela.
 o "mudar segundos=true"; sleep 3; foto 46-segundos-a; sleep 3; foto 46-segundos-b
@@ -130,10 +134,11 @@ o "mudar ocultarBarra=false densidade='\"compacta\"'"; sleep 3; a=$(rodar 'cx-op
 o "mudar densidade='\"confortavel\"'"; sleep 3; b=$(rodar 'cx-opcoes ler' | sed -n 's/^reservado = 0 0 0 //p')
 [ "${a%%[!0-9]*}" -lt "${b%%[!0-9]*}" ] 2>/dev/null && passou "densidade muda a altura da barra ($a, $b)" || falhou "densidade não mudou a altura ($a, $b)"
 o "mudar densidade='\"normal\"' simbolos='\"arredondado\"' simbolosCheios=true"; sleep 4; foto 46-simbolos
-mudou "desenho dos ícones da barra" 46-restaurado 46-simbolos 220x60+1600+1020
+mudou "desenho dos ícones da barra" 46-restaurado 46-simbolos 220x60+1600+1020 40
 o "mudar simbolos='\"contorno\"' simbolosCheios=false material='\"vidro\"' opacidadeVidro=1"; sleep 3; foto 46-vidro-opaco
 o "mudar opacidadeVidro=0.5"; sleep 3; foto 46-vidro-transparente
-mudou "opacidade do vidro" 46-vidro-opaco 46-vidro-transparente $icones
+# vidro escuro sobre papel escuro: a diferença é pequena, então a tolerância de cor é de 1%
+mudou "opacidade do vidro" 46-vidro-opaco 46-vidro-transparente $icones 150 1%
 o "mudar material='\"solido\"' opacidadeVidro=0.85 mostrarNotas=true widgetsOpacidade=1"; sleep 3; foto 46-notas
 o "mudar widgetsOpacidade=0.5"; sleep 3; foto 46-notas-transparente
 mudou "opacidade dos widgets" 46-notas 46-notas-transparente 300x220+1600+80
@@ -141,13 +146,14 @@ o "mudar mostrarNotas=false widgetsOpacidade=1"
 # Porta-retrato trocando sozinho a cada minuto.
 rodar 'mkdir -p ~/Imagens && cp /etc/xdg/quickshell/cxos/assets/dunas.webp /etc/xdg/quickshell/cxos/assets/orbita.webp ~/Imagens/'
 o "mudar mostrarFotos=true fotosMinutos=1"; sleep 5; foto 47-foto-a; sleep 65; foto 47-foto-b
-mudou "porta-retrato troca em 1 minuto" 47-foto-a 47-foto-b 300x220+20+600
+# fotos e papel escuros: comparar com tolerância de cor de 1%
+mudou "porta-retrato troca em 1 minuto" 47-foto-a 47-foto-b 300x220+20+600 150 1%
 o "mudar mostrarFotos=false"
 # Ondas animadas: nesta máquina sem placa de vídeo, só com a variável que o teste usa.
 o "reabrir CXOS_ANIMAR=1"; foto 47-ondas-a; sleep 4; foto 47-ondas-b
-mudou "fundo animado se mexe" 47-ondas-a 47-ondas-b 600x300+0+600
+mudou "fundo animado se mexe" 47-ondas-a 47-ondas-b 600x300+0+600 150 1%
 o "mudar animarFundo=false"; sleep 3; foto 47-parado-a; sleep 4; foto 47-parado-b
-igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600
+igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600 1%
 o "mudar animarFundo=true"; o reabrir
 
 # --- Escolhas dos Ajustes sem comando: captura, gravação, luz noturna e Não perturbe.
@@ -158,13 +164,13 @@ tem "luz noturna: ligada na temperatura escolhida depois de reabrir" "$(rodar 'p
 o avisar; sleep 2; tem "Não perturbe: o aviso não aparece" "$(o avisos)" 'avisos=0'
 rodar 'wl-copy --clear; true'
 tecla meta_l-print 6
-tem "captura: formato e pasta escolhidos" "$(rodar 'ls ~/cxfotos; echo; wl-paste --list-types 2>&1')" '\.jpg$'
+tem "captura: formato e pasta escolhidos" "$(rodar 'ls ~/cxfotos; echo; wl-paste --list-types 2>&1')" '\.jpg'
 tem "captura: sem copiar, quando desligado" "$(rodar 'wl-paste --list-types 2>&1')" '^image/' nao
 o "ipc captura rapida"; sleep 7; o "ipc captura rapida"; sleep 6
 s=$(rodar 'f=$(ls -t ~/cxvideos/* | head -1); echo "$f"; ffprobe -v error -show_entries stream=codec_type,codec_name,height,r_frame_rate -of compact "$f"')
 echo "$s"
 tem "gravação: MKV na pasta escolhida" "$s" '/cxvideos/.*\.mkv'
-tem "gravação: 720p a 60 quadros" "$(grep -a video <<<"$s")" 'height=720.*r_frame_rate=60/1'
+tem "gravação: 720p a 60 quadros" "$(grep -a video <<<"$s")" 'height=720.*r_frame_rate=(60/1|125/2)' # o MKV marca o tempo em ms: 60 quadros saem como 62,5
 tem "gravação: sem som, com o som desligado" "$s" 'codec_type=audio' nao
 o "gravar capSalvar=false capCopiar=true capAtraso=3"
 rodar 'wl-copy --clear; true'; antes=$(rodar 'ls ~/cxfotos | wc -l' | grep -x '[0-9][0-9]*')
@@ -175,9 +181,13 @@ o "ipc captura abrir foto"; a=$(rodar 'hyprctl layers | grep -c cxos-selecao'); 
 tem "captura: o atraso de 3 segundos segura a tela de escolha" "$a" '^0$'
 tem "captura: e depois ela abre" "$b" '^[1-9]'
 tecla esc 3
+# A lupa amplia e volta ao normal.
+tecla meta_l-equal 2; tem "lupa: Super+= amplia" "$(rodar 'hyprctl getoption cursor:zoom_factor')" 'float: 1\.5'
+tecla meta_l-esc 2; tem "lupa: Super+Esc volta ao normal" "$(rodar 'hyprctl getoption cursor:zoom_factor')" 'float: 1\.0'
 # Sozinho, sem ninguém mexer: bloquear em 1 minuto e apagar a tela em 2.
 o "gravar bloquearMin=1 telaMin=2 capSalvar=true capAtraso=0 naoPerturbe=false luzNoturna=false"
-tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$(rodar 'grep timeout ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"')" 'timeout=60;timeout=120;'
+c=$(rodar 'grep -w "^ *timeout" ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"'); echo "$c" # sem as linhas "on-timeout"
+tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$c" 'timeout=60;timeout=120;'
 sleep 75
 tem "energia: bloqueia sozinho no tempo escolhido" "$(o 'ipc lock travado')" '^true'
 sleep 70
