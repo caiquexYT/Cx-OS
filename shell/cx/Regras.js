@@ -329,12 +329,13 @@ function sobre(cor) {
     return contraste("#ffffff", cor) >= contraste("#0b0c0f", cor) ? "#ffffff" : "#0b0c0f";
 }
 
-// O céu das ondas na altura do relógio (fundo/ondas.frag): é contra ele que o relógio se lê.
+// O céu das ondas (fundo/ondas.frag) na altura de fábrica do relógio: é contra ele que o relógio se
+// lê. De cima a baixo o contraste muda menos de 0,2, e arrastar o relógio não pode ser recusado.
 function fundoDoRelogio(v, escuro) {
     var tinta = v.corFundo || v.destaque;
     var meio = misturar(escuro ? "#0c0d10" : "#808080", tinta, escuro ? 0.3 : 0.45);
     var luz = misturar(escuro ? "#25262b" : "#ffffff", tinta, escuro ? 0.4 : 0.12);
-    var t = Math.max(0, Math.min(1, v.relogioY / 0.62));
+    var t = 0.37 / 0.62;
     var ceu = 0.86 - 0.12 * t * t * (3 - 2 * t);
     return misturar(meio, luz, 2 * ceu - 1);
 }
