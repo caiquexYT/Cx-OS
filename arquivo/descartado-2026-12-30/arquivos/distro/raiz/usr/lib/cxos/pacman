@@ -1,0 +1,25 @@
+#!/bin/sh
+# Todo pacman passa por aqui (/usr/local/bin/pacman e os botões da interface): abre o /usr somente leitura
+# só durante a instalação (N-11) e roda em prioridade baixa, para o programa em uso não engasgar (N-01).
+pacman() { nice -n 10 ionice -t -c 2 -n 7 /usr/bin/pacman "$@"; }
+if [ "$(id -u)" = 0 ] && [ -z "${FAKEROOTKEY:-}" ] && findmnt -no OPTIONS /usr 2>/dev/null | grep -qw ro; then
+  fechar() { # com outra instalação em andamento, quem fecha é ela
+    [ -e /var/lib/pacman/db.lck ] || mount -o remount,bind,ro /usr || echo "cxos: /usr fica gravável até reiniciar" >&2
+  }
+  mount -o remount,bind,rw /usr
+  trap fechar EXIT
+  trap 'exit 130' INT TERM
+fi
+# N-16: numa atualização, registra quais pacotes com falha de segurança foram corrigidos.
+seguranca() { timeout 30 arch-audit -uq 2>/dev/null | sed 's/[ >].*//' | sort -u; }
+antes=
+case ${1:-} in -S*u*) [ "$(id -u)" != 0 ] || [ -n "${FAKEROOTKEY:-}" ] || antes=$(seguranca) ;; esac
+pacman "$@"
+r=$?
+if [ $r = 0 ] && [ -n "$antes" ]; then
+  depois=$(seguranca)
+  for p in $antes; do
+    printf '%s\n' "$depois" | grep -qx "$p" || echo "$(date '+%F %T') $p $(/usr/bin/pacman -Q "$p" | cut -d' ' -f2)"
+  done >>/var/log/cxos-seguranca.log
+fi
+exit $r

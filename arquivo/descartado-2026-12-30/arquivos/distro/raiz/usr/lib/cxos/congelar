@@ -1,0 +1,273 @@
+#!/usr/bin/env -S python3 -I
+"""N-04: pausa (cgroup freezer) os programas que ficaram minimizados e parados, e passa a memória deles ao zram.
+
+Quem liga é a interface, quando Ajustes > Desempenho > "Pausar programas minimizados" está escolhido; o tempo é
+lido a cada volta de ~/.config/cxos/ajustes.json (congelarMin, em minutos; 0 não pausa). O programa volta na
+hora em que a janela é restaurada, fechada, ou quando outro programa o chama pelo D-Bus (abrir de novo).
+A memória só vai ao zram se foi contada no grupo do programa: por isso a interface abre cada um no seu (systemd-run).
+Não pausa: terminais, quem toca ou grava som, quem está lendo ou gravando dados (baixando, copiando) e quem
+fez a última cópia para a área de transferência. SIGUSR1 devolve todos.
+"""
+import fcntl
+import json
+import os
+import re
+import select
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+GUARDADAS = "special:minimized"
+TERMINAIS = {"foot", "footclient", "kitty", "alacritty", "org.gnome.console", "org.gnome.terminal", "org.gnome.ptyxis",
+             "org.kde.konsole", "xterm", "com.mitchellh.ghostty", "org.wezfurlong.wezterm"}
+OCUPADO = 2_000_000  # bytes lidos e gravados entre duas olhadas acima disto: está trabalhando
+# Consultas passivas não acordam ninguém; as outras chamadas (abrir, tocar, clicar na bandeja) acordam.
+PASSIVAS = {"org.freedesktop.DBus.Properties", "org.freedesktop.DBus.Peer", "org.freedesktop.DBus.Introspectable"}
+
+
+def rodar(*comando):
+    return subprocess.run(comando, capture_output=True, text=True).stdout
+
+
+def lista(texto):
+    try:
+        v = json.loads(texto)
+    except ValueError:
+        return []
+    return v if isinstance(v, list) else []
+
+
+def minimizados(janelas):
+    """pid -> classe, para os programas com todas as janelas minimizadas; e os pids com janela à vista."""
+    a_vista = {j["pid"] for j in janelas if j.get("workspace", {}).get("name") != GUARDADAS}
+    fora = {j["pid"]: (j.get("class") or "").lower() for j in janelas if j["pid"] not in a_vista and j["pid"] > 1}
+    return fora, a_vista
+
+
+def filhos_de():
+    pais = {}
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                with open(f"/proc/{d}/stat") as f:
+                    pai = int(f.read().rpartition(")")[2].split()[1])
+            except OSError:
+                continue
+            pais.setdefault(pai, []).append(int(d))
+    return pais
+
+
+def arvore(raiz, com_janela, filhos):
+    """O programa e o que ele abriu; o que tem janela própria cuida de si (e o que saiu dele também)."""
+    pids, fila = [], [raiz]
+    while fila:
+        p = fila.pop()
+        if p != raiz and p in com_janela:
+            continue
+        pids.append(p)
+        fila += filhos.get(p, [])
+    return pids
+
+
+def grupo_de(unidade):
+    """A pasta do cgroup de uma unidade do usuário, ou None."""
+    caminho = rodar("systemctl", "--user", "show", "-p", "ControlGroup", "--value", unidade).strip()
+    return f"/sys/fs/cgroup{caminho}" if caminho else None
+
+
+def grupo_proprio(raiz, outras):
+    """(unidade, processos) do escopo em que a interface abriu o programa (systemd-run), se não há janela de outro nele."""
+    try:
+        with open(f"/proc/{raiz}/cgroup") as f:
+            unidade = f.read().strip().rsplit("/", 1)[-1]
+        if not (unidade.startswith("run-") and unidade.endswith(".scope")):
+            return None
+        with open(f"{grupo_de(unidade)}/cgroup.procs") as f:
+            dentro = [int(p) for p in f.read().split()]
+    except (OSError, ValueError):
+        return None
+    return (unidade, dentro) if raiz in dentro and not outras & set(dentro) else None
+
+
+def gasto(pids):
+    total = 0
+    for p in pids:
+        try:
+            with open(f"/proc/{p}/io") as f:
+                campos = dict(linha.split(": ") for linha in f.read().splitlines())
+            total += int(campos["rchar"]) + int(campos["wchar"])
+        except (OSError, KeyError, ValueError):
+            pass
+    return total
+
+
+def com_som():
+    pids = set()
+    for tipo in ("sink-inputs", "source-outputs"):
+        for s in lista(rodar("pactl", "-f", "json", "list", tipo)):
+            pid = s.get("properties", {}).get("application.process.id")
+            if pid and not s.get("corked"):
+                pids.add(int(pid))
+    return pids
+
+
+def nomes_no_dbus(pids):
+    nomes = set()
+    for linha in rodar("busctl", "--user", "list", "--no-legend").splitlines():
+        campos = linha.split()
+        if len(campos) > 1 and campos[1].isdigit() and int(campos[1]) in pids:
+            nomes.add(campos[0])
+    return nomes
+
+
+def minutos():
+    try:
+        with open(os.path.expanduser("~/.config/cxos/ajustes.json")) as f:
+            return float(json.load(f).get("congelarMin", 0))
+    except (OSError, ValueError, TypeError):
+        return 0
+
+
+class Congelador:
+    def __init__(self):
+        self.desde = {}  # pid -> (quando ficou parado e minimizado, gasto na última olhada)
+        self.pausados = {}  # pid -> (unidade, nomes no D-Bus)
+        self.dono_copia = 0
+        self.monitor = None
+
+    def congelar(self, raiz, pids, propria=None):
+        unidade = propria or f"cxos-pausado-{raiz}-{int(time.time())}.scope"
+        nomes = nomes_no_dbus(set(pids))
+        self.vigiar()  # antes de pausar, para não perder uma chamada
+        if not propria:  # aberto por outro caminho: juntar num escopo agora (a memória já usada fica onde está)
+            subprocess.run(["busctl", "--user", "call", "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                            "org.freedesktop.systemd1.Manager", "StartTransientUnit", "ssa(sv)a(sa(sv))", unidade, "fail",
+                            "1", "PIDs", "au", str(len(pids)), *map(str, pids), "0"], stdout=subprocess.DEVNULL)
+            for _ in range(20):
+                if rodar("systemctl", "--user", "is-active", unidade).strip() == "active":
+                    break
+                time.sleep(0.1)
+        if subprocess.run(["systemctl", "--user", "freeze", unidade]).returncode:
+            print(f"não deu para pausar {raiz}", file=sys.stderr, flush=True)
+            return
+        self.pausados[raiz] = (unidade, nomes)
+        print(f"pausado {raiz} ({len(pids)} processos) em {unidade}", flush=True)
+        grupo = grupo_de(unidade)
+        try:  # parado, não usa a memória: o kernel pode levá-la para o zram agora
+            with open(f"{grupo}/memory.current") as f:
+                usada = f.read().strip()
+            with open(f"{grupo}/memory.reclaim", "w") as f:
+                f.write(usada)
+        except OSError:
+            pass  # o kernel devolve o que conseguir e reclama do resto
+
+    def devolver(self, raiz, motivo):
+        unidade, _ = self.pausados.pop(raiz, (None, None))
+        if unidade:
+            subprocess.run(["systemctl", "--user", "thaw", unidade])
+            print(f"devolvido {raiz}: {motivo}", flush=True)
+        self.desde.pop(raiz, None)
+
+    def devolver_todos(self, motivo):
+        for raiz in list(self.pausados):
+            self.devolver(raiz, motivo)
+        self.desde.clear()
+
+    def vigiar(self):
+        if not self.monitor:
+            self.monitor = subprocess.Popen(["stdbuf", "-oL", "dbus-monitor", "--session", "type='method_call'"],
+                                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+
+    def chamada(self, linha):
+        destino = re.search(r"destination=(\S+)", linha)
+        interface = re.search(r"interface=([\w.]+)", linha)
+        if not destino or (interface and interface.group(1) in PASSIVAS):
+            return
+        for raiz, (_, nomes) in list(self.pausados.items()):
+            if destino.group(1) in nomes:
+                self.devolver(raiz, f"chamado no D-Bus ({destino.group(1)})")
+
+    def olhar(self):
+        prazo = minutos() * 60
+        fora, a_vista = minimizados(lista(rodar("hyprctl", "-j", "clients")))
+        for raiz in list(self.pausados):
+            if raiz not in fora or prazo <= 0:
+                self.devolver(raiz, "a janela voltou ou fechou")
+        self.desde = {p: v for p, v in self.desde.items() if p in fora}
+        if prazo <= 0 or not fora:
+            return
+        filhos, som, agora = filhos_de(), com_som(), time.monotonic()
+        for raiz, classe in fora.items():
+            if raiz in self.pausados or classe in TERMINAIS:
+                continue
+            outras = (a_vista | set(fora)) - {raiz}
+            propria = grupo_proprio(raiz, outras)
+            pids = propria[1] if propria else arvore(raiz, outras, filhos)
+            usado = gasto(pids)
+            quando, antes = self.desde.get(raiz, (agora, usado))
+            if usado - antes > OCUPADO or som & set(pids) or self.dono_copia in pids:
+                quando = agora
+            self.desde[raiz] = (quando, usado)
+            if agora - quando >= prazo:
+                self.congelar(raiz, pids, propria[0] if propria else None)
+
+
+def principal():
+    base = os.environ["XDG_RUNTIME_DIR"]
+    trava = open(f"{base}/cxos-congelar.lock", "w")
+    try:
+        fcntl.flock(trava, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return  # já há um rodando
+    eventos = socket.socket(socket.AF_UNIX)
+    eventos.connect(f"{base}/hypr/{os.environ['HYPRLAND_INSTANCE_SIGNATURE']}/.socket2.sock")
+    copia = subprocess.Popen(["wl-paste", "--watch", "sh", "-c", "cat >/dev/null; echo"], stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, bufsize=0)
+    c = Congelador()
+    # "run-*": os grupos abertos pela interface; descongelar o que não está pausado não faz nada
+    for sobra in rodar("systemctl", "--user", "list-units", "--plain", "--no-legend", "cxos-pausado-*", "run-*.scope").splitlines():
+        subprocess.run(["systemctl", "--user", "thaw", sobra.split()[0]])  # de uma interface que caiu
+    avisar_r, avisar_w = os.pipe()
+    os.set_blocking(avisar_w, False)
+    signal.set_wakeup_fd(avisar_w)
+    signal.signal(signal.SIGUSR1, lambda *_: None)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    primeira, fim = True, 0.0
+    try:
+        while True:
+            fontes = [eventos, copia.stdout, avisar_r] + ([c.monitor.stdout] if c.monitor else [])
+            prontos, _, _ = select.select(fontes, [], [], max(0.0, fim - time.monotonic()))
+            if avisar_r in prontos and signal.SIGUSR1 in os.read(avisar_r, 64):
+                c.devolver_todos("pedido da interface")
+            if eventos in prontos:
+                dados = eventos.recv(65536)
+                if not dados:
+                    return  # o Hyprland saiu
+                if re.search(rb"movewindow|openwindow|closewindow|activewindow", dados):
+                    fim = 0.0
+            if copia.stdout in prontos and os.read(copia.stdout.fileno(), 64):
+                ativa = lista(f"[{rodar('hyprctl', '-j', 'activewindow') or 'null'}]")
+                # a primeira saída é a cópia que já estava lá: não se sabe de quem é
+                c.dono_copia = 0 if primeira or not ativa or not ativa[0] else ativa[0].get("pid", 0)
+                primeira = False
+            if c.monitor and c.monitor.stdout in prontos:
+                for linha in c.monitor.stdout.read(65536).decode(errors="replace").splitlines():
+                    if linha.startswith("method call"):
+                        c.chamada(linha)
+            if time.monotonic() >= fim:
+                c.olhar()
+                if c.monitor and not c.pausados:
+                    c.monitor.terminate()
+                    c.monitor = None
+                fim = time.monotonic() + 5
+    finally:
+        c.devolver_todos("a pausa foi desligada")
+        copia.terminate()
+        if c.monitor:
+            c.monitor.terminate()
+
+
+if __name__ == "__main__":
+    principal()

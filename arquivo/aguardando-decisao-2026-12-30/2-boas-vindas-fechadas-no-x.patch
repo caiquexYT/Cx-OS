@@ -1,0 +1,12 @@
+diff --git a/shell/cx/BoasVindas.qml b/shell/cx/BoasVindas.qml
+index 1d75cf97..8813821f 100644
+--- a/shell/cx/BoasVindas.qml
++++ b/shell/cx/BoasVindas.qml
+@@ -91,6 +91,7 @@ Scope {
+             readonly property var passos: [teclado, idioma, rede, aparencia, atualizacoes, normal, privacidade]
+ 
+             title: qsTr("Boas-vindas")
++            onVisibleChanged: if (!visible) root.concluir() // fechada no X também: aparece uma vez só
+             implicitWidth: 760
+             implicitHeight: 600
+             color: Tema.fundo

@@ -1,0 +1,78 @@
+#!/usr/bin/env -S python3 -I
+"""N-09: quanto tempo de processador cada programa da pessoa usou nos últimos 7 dias. Tudo fica aqui no computador.
+
+  consumo          soma o que cada programa gastou desde a última vez (a interface chama a cada 5 minutos)
+  consumo mostrar  os cinco que mais gastaram: "segundos programa"
+"""
+import datetime
+import json
+import os
+import sys
+
+ARQUIVO = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "cxos/consumo.json")
+TIQUES = os.sysconf("SC_CLK_TCK")
+
+
+def processos():
+    """pid:início -> (nome, tiques) dos processos da pessoa."""
+    meus = {}
+    for d in os.listdir("/proc"):
+        if not d.isdigit():
+            continue
+        try:
+            if os.stat(f"/proc/{d}").st_uid != os.getuid():
+                continue
+            with open(f"/proc/{d}/stat") as f:
+                texto = f.read()
+            campos = texto.rpartition(")")[2].split()
+            try:
+                nome = os.path.basename(os.readlink(f"/proc/{d}/exe")).removesuffix(" (deleted)")
+            except OSError:
+                nome = texto.partition("(")[2].rpartition(")")[0]
+            meus[f"{d}:{campos[19]}"] = (nome, int(campos[11]) + int(campos[12]))
+        except OSError:
+            continue
+    return meus
+
+
+def somar(estado, atual, hoje):
+    """Junta ao dia de hoje o que cada processo gastou desde a amostra anterior; guarda só 7 dias."""
+    antes = estado.get("ultimo")
+    dias = estado.get("dias", {})
+    if antes is not None:  # sem amostra anterior não dá para saber o que é de hoje
+        dia = dias.setdefault(hoje, {})
+        for chave, (nome, tiques) in atual.items():
+            gasto = (tiques - antes.get(chave, 0)) / TIQUES
+            if gasto >= 0.01:
+                dia[nome] = round(dia.get(nome, 0) + gasto, 2)
+    corte = (datetime.date.fromisoformat(hoje) - datetime.timedelta(days=6)).isoformat()
+    return {"ultimo": {chave: tiques for chave, (_, tiques) in atual.items()},
+            "dias": {d: v for d, v in dias.items() if d >= corte}}
+
+
+def ler():
+    try:
+        with open(ARQUIVO) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def principal():
+    if sys.argv[1:] == ["mostrar"]:
+        total = {}
+        for dia in ler().get("dias", {}).values():
+            for nome, segundos in dia.items():
+                total[nome] = total.get(nome, 0) + segundos
+        for nome, segundos in sorted(total.items(), key=lambda x: -x[1])[:5]:
+            print(round(segundos), nome)
+        return
+    estado = somar(ler(), processos(), datetime.date.today().isoformat())
+    os.makedirs(os.path.dirname(ARQUIVO), exist_ok=True)
+    with open(ARQUIVO + ".novo", "w") as f:
+        json.dump(estado, f)
+    os.replace(ARQUIVO + ".novo", ARQUIVO)
+
+
+if __name__ == "__main__":
+    principal()

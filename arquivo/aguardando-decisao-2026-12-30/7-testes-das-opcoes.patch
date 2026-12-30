@@ -1,0 +1,434 @@
+From 43bfe8c844a225e7ea08acd195b41d24949739b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:40:15 +0000
+Subject: [PATCH] =?UTF-8?q?Testes:=20efeito=20de=20cada=20op=C3=A7=C3=A3o,?=
+ =?UTF-8?q?=20tamb=C3=A9m=20ap=C3=B3s=20reiniciar,=20e=20erros=20de=20QML/?=
+ =?UTF-8?q?JS=20no=20registro?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Modo "opcoes" da ISO: muda os ajustes no sistema instalado, confere o efeito, reinicia de verdade,
+confere de novo e volta ao de fábrica. A barra de título e o ponteiro são clicados no painel.
+O registro da interface (todas as instâncias) agora reprova o teste se tiver erro de QML/JS.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ .github/workflows/cx-os.yml |   2 +-
+ ci/extras.sh                |   3 +
+ ci/instalar-vm.sh           |   3 +
+ ci/leve.sh                  |   2 +
+ ci/log-shell.sh             |  10 +++
+ ci/opcoes-dentro.sh         |  29 ++++++
+ ci/opcoes.sh                | 175 ++++++++++++++++++++++++++++++++++++
+ ci/teste-desktop.sh         |   5 +-
+ 8 files changed, 226 insertions(+), 3 deletions(-)
+ create mode 100644 ci/log-shell.sh
+ create mode 100644 ci/opcoes-dentro.sh
+ create mode 100644 ci/opcoes.sh
+
+diff --git a/.github/workflows/cx-os.yml b/.github/workflows/cx-os.yml
+index b5bd49bd..4c07fbc9 100644
+--- a/.github/workflows/cx-os.yml
++++ b/.github/workflows/cx-os.yml
+@@ -75,7 +75,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows
++        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras, opcoes] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows, cada opção dos painéis
+     steps:
+       - uses: actions/checkout@v4
+         with:
+diff --git a/ci/extras.sh b/ci/extras.sh
+index e1ebbfea..1f097d97 100644
+--- a/ci/extras.sh
++++ b/ci/extras.sh
+@@ -82,3 +82,6 @@ if tesseract /tmp/entrada-ocr.png stdout 2>/dev/null | grep -q escola; then echo
+ else instalou=nao; echo "FALHOU 1.1 telas: a mensagem não apareceu na tela de entrada"; fi
+ digitar "$SENHA"; tecla ret 30; foto 42-depois-de-entrar
+ confere "1.1 telas: depois da tela de entrada nova, a área de trabalho abre" 'pgrep -f "[c]x.qml"'
++l=$(entrar 's /usr/local/bin/cx-log-shell' || true); echo "$l"
++if grep -qE 'LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0' <<<"$l"; then echo "PASSOU interface: nenhum erro de QML/JS no sistema instalado"
++else instalou=nao; echo "FALHOU interface: erros de QML/JS no registro (ou registro não lido)"; fi
+diff --git a/ci/instalar-vm.sh b/ci/instalar-vm.sh
+index 7bc6a6c0..a6f2057c 100755
+--- a/ci/instalar-vm.sh
++++ b/ci/instalar-vm.sh
+@@ -183,6 +183,8 @@ com_serial() {
+     printf '%s\n' '#!/bin/sh' 'echo "$*" >/tmp/cxos-instalar.chamado' | sudo tee /mnt/usr/local/bin/cxos-instalar >/dev/null
+     sudo chmod 755 /mnt/usr/local/bin/cxos-compatibilidade /mnt/usr/local/bin/cxos-instalar
+   fi
++  if [ "$MODO" = extras ] || [ "$MODO" = opcoes ]; then sudo install -m755 "$AQUI/log-shell.sh" /mnt/usr/local/bin/cx-log-shell; fi
++  [ "$MODO" != opcoes ] || sudo install -m755 "$AQUI/opcoes-dentro.sh" /mnt/usr/local/bin/cx-opcoes
+   sudo mkdir -p /mnt/etc/systemd/system/getty.target.wants
+   sudo ln -sf /usr/lib/systemd/system/serial-getty@.service /mnt/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service
+ }
+@@ -277,6 +279,7 @@ if [ "$MODO" = cifrado ]; then
+   else instalou=nao; echo "ERRO na instalação criptografada"; fi
+ fi
+ if [ "$MODO" = extras ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/extras.sh"; fi
++if [ "$MODO" = opcoes ] && [ "${instalou:-sim}" = sim ]; then . "$AQUI/opcoes.sh"; fi
+ # M-01: linha de base do tempo para ligar, no sistema instalado.
+ [ "$MODO" != vazio ] || [ "${instalou:-sim}" != sim ] || python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" \
+   's sleep 30' 'systemd-analyze' 'systemd-analyze blame --no-pager | head -20' 'systemd-analyze critical-chain --no-pager' \
+diff --git a/ci/leve.sh b/ci/leve.sh
+index 167628cf..0d1b1462 100644
+--- a/ci/leve.sh
++++ b/ci/leve.sh
+@@ -159,6 +159,8 @@ confere "suspender e voltar: o desktop continua" "$(grep '^ACORDOU:' "$S" | tail
+ digitar teste123; tecla ret 5; foto 132-depois-de-destravar
+ tecla meta_l-ctrl-alt-f 2
+ esperar '^CX-FIM' 120 || falhou=1
++# antes de reiniciar e no fim: nenhum erro de QML/JS no registro da interface
++confere "interface: nenhum erro de QML/JS durante os testes" "$(grep -a '^LOG-SHELL:' "$S" | tr -d '\r' | tr '\n' ';')" '^(LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0;){2,}$'
+ kill "$(cat "$M.pid")" || true
+ # O som saiu mesmo pela placa de som da máquina virtual? (o tom do a.mp3; o vídeo do mpv roda mudo)
+ sleep 2
+diff --git a/ci/log-shell.sh b/ci/log-shell.sh
+new file mode 100644
+index 00000000..e00e75b4
+--- /dev/null
++++ b/ci/log-shell.sh
+@@ -0,0 +1,10 @@
++#!/usr/bin/env bash
++# Só nos discos de teste: erros de QML/JS de todas as instâncias da interface desde que o computador
++# ligou. Como administrador, lê também o da tela de entrada. Uma linha LOG-SHELL e os erros achados.
++shopt -s nullglob
++arqs=(/run/user/*/quickshell/by-id/*/log.log)
++l=$(cat "${arqs[@]}" /dev/null)
++ruins=$(grep -E 'TypeError|ReferenceError|SyntaxError|RangeError|is not a function|is not defined|Cannot read property|Unable to assign|Cannot assign|is not a type|Failed to load' <<<"$l")
++echo "LOG-SHELL: instancias=${#arqs[@]} linhas=$(grep -c . <<<"$l") erros=$(grep -c . <<<"$ruins")"
++[ -z "$ruins" ] || sed 's/^.*\(WARN\|ERROR\)/\1/' <<<"$ruins" | sort | uniq -c | head -30
++[ ${#arqs[@]} -gt 0 ] || find /run/user/*/quickshell 2>/dev/null | head -20
+diff --git a/ci/opcoes-dentro.sh b/ci/opcoes-dentro.sh
+new file mode 100644
+index 00000000..d02685c9
+--- /dev/null
++++ b/ci/opcoes-dentro.sh
+@@ -0,0 +1,29 @@
++#!/usr/bin/env bash
++# Só no disco de teste (ci/opcoes.sh), como o usuário da sessão: muda ajustes e mostra o efeito no sistema.
++export XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-1
++export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
++HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "$XDG_RUNTIME_DIR/hypr" | head -1); export HYPRLAND_INSTANCE_SIGNATURE
++cx=/etc/xdg/quickshell/cxos/cx.qml
++ipc() { qs -p $cx ipc call "$@"; }
++gs() { gsettings get "org.gnome.desktop.$1" "$2" | tr -d "'"; }
++case $1 in
++mudar) shift; for par in "$@"; do ipc aparencia mudar "${par%%=*}" "${par#*=}"; sleep 0.4; done ;;
++restaurar) shift; for p in "$@"; do ipc aparencia restaurar "$p"; sleep 1; done ;;
++ipc) shift; ipc "$@" ;;
++avisar) notify-send -a Teste "um aviso" ;;
++avisos) echo "avisos=$(hyprctl layers | grep -c cxos-avisos)" ;;
++reabrir) # reabre a interface; com argumento, VARIAVEL=valor para ela
++  shift; qs -p $cx kill; sleep 2; hyprctl dispatch "hl.dsp.exec_cmd('env $* qs -p $cx -n -d')"; sleep 8 ;;
++ler)
++  for o in decoration:rounding decoration:shadow:enabled decoration:blur:enabled decoration:active_opacity \
++    general:border_size general:col.active_border animations:enabled plugin:hyprbars:bar_height \
++    plugin:hyprbars:bar_text_align plugin:hyprbars:bar_buttons_alignment plugin:hyprbars:bar_text_font; do
++    echo "$o = $(hyprctl getoption "$o" | head -1 | tr -s ' \t' ' ')"
++  done
++  for k in color-scheme accent-color icon-theme font-name text-scaling-factor cursor-size; do echo "$k = $(gs interface $k)"; done
++  echo "high-contrast = $(gs a11y.interface high-contrast)"
++  echo "reservado = $(hyprctl monitors -j | python3 -c 'import json,sys; print(*json.load(sys.stdin)[0]["reserved"])')"
++  p=$(pgrep -f '[c]x\.qml' | head -1)
++  echo "XCURSOR_SIZE = $(tr '\0' '\n' <"/proc/$p/environ" | sed -n 's/^XCURSOR_SIZE=//p')"
++  grep -E '^cx_(titulo|cursor) ' ~/.config/hypr/cxos-usuario.lua ;;
++esac
+diff --git a/ci/opcoes.sh b/ci/opcoes.sh
+new file mode 100644
+index 00000000..93501ba2
+--- /dev/null
++++ b/ci/opcoes.sh
+@@ -0,0 +1,175 @@
++# Modo "opcoes" da ISO, no sistema instalado (incluído por instalar-vm.sh): cada opção dos painéis faz
++# efeito, continua fazendo depois de reiniciar o computador de verdade, e volta ao de fábrica.
++# Os valores de cada botão dos painéis que precisam do clique de verdade são clicados pela tela.
++entrar() { python3 -I "$AQUI/serial.py" "$SERIAL" "$SENHA" "$@"; }
++rodar() { entrar "$@" || true; }
++o() { rodar "cx-opcoes $*"; }
++passou() { echo "PASSOU opções: $1"; }
++falhou() { instalou=nao; echo "FALHOU opções: $1"; }
++# nome, texto, padrão (grep -E); com "nao" no fim, o padrão não pode aparecer
++tem() {
++  if grep -qE -- "$3" <<<"$2"; then [ "${4:-}" != nao ] && passou "$1" || falhou "$1"
++  else [ "${4:-}" = nao ] && passou "$1" || falhou "$1"; fi
++}
++recorte() { convert "$R/$1.png" -crop "$2" +repage "$3"; }
++# pontos diferentes entre duas capturas numa região (LxA+X+Y)
++pontos() {
++  recorte "$1" "$3" /tmp/a.png; recorte "$2" "$3" /tmp/b.png
++  compare -metric AE -fuzz 8% /tmp/a.png /tmp/b.png null: 2>&1 | awk '{printf "%d", $1}' || true
++}
++mudou() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -gt 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: só $n pontos mudaram"; fi; }
++igual() { local n; n=$(pontos "$2" "$3" "$4"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
++ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 200% /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; }
++# tela de bloqueio: letra clara ou escura conforme o tema, então lê das duas formas
++ler_bloqueio() {
++  ler_tela "$1" 1920x1080+0+0
++  convert "$R/$1.png" -colorspace Gray -resize 200% -level 50%,100% -negate /tmp/ocr2.png; tesseract /tmp/ocr2.png - 2>/dev/null || true
++}
++barra=1920x60+0+1020
++icones=1700x60+0+1020 # a barra sem o relógio, que muda sozinho a cada minuto
++relogio_barra=200x60+1720+1020
++
++tecla esc 2; tecla alt-f4 3 # o menu Iniciar e as boas-vindas do primeiro login
++rodar 'pkill -x hypridle; true' # sem isto a tela apaga no meio das capturas
++sleep 5; foto 43-fabrica
++t=$(ler_tela 43-fabrica $barra); echo "$t"
++tem "controle: a barra de fábrica tem a pesquisa e a data" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
++# um arquivo recente, para o menu ter o que mostrar
++rodar 'a=$(date -u +%Y-%m-%dT%H:%M:%SZ); printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xbel version=\"1.0\">\n<bookmark href=\"file:///home/cx/Relatorio%%20da%%20escola.txt\" added=\"%s\" modified=\"%s\" visited=\"%s\">\n</bookmark>\n</xbel>\n" $a $a $a > ~/.local/share/recently-used.xbel; touch "$HOME/Relatorio da escola.txt"'
++usar clicar 673 1054; sleep 4; foto 43-menu-fabrica; tecla esc 2
++t=$(ler_tela 43-menu-fabrica 1920x1080+0+0); tem "controle: o menu de fábrica mostra os recentes" "$t" 'escola'; tem "controle: o título do menu é lido" "$t" 'Fixados'
++o "ipc lock lock"; sleep 5; foto 43-bloqueio-fabrica
++digitar "$SENHA"; tecla ret 6
++
++# --- Antes de reiniciar. Primeiro um widget arrastado pelo título: o lugar novo tem de continuar depois.
++o "mudar mostrarNotas=true mostrarUso=true mostrarCalendario=true mostrarFotos=true"; sleep 4; foto 44-antes-de-arrastar
++usar arrastar 1700 500 1300 700; sleep 3; foto 44-widgets
++g=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/ajustes.json | tr -d " " | tr "\n" " "'); echo "$g"
++tem "arrastar o calendário grava o lugar novo" "$g" '"calendarioX":0\.[0-7]'
++# Depois muda o resto de uma vez.
++o "mudar tema='\"claro\"' destaque='\"#7455b5\"' altoContraste=true textoEscala=1.25 cursorTamanho=48 fonte='\"Noto Serif\"'" \
++  "material='\"vidro\"' movimento='\"nenhum\"' cantos='\"quadrado\"' sombras=true opacidadeJanelas=0.8 borda=3 bordaDestaque=true" \
++  "tituloAltura='\"grande\"' botoesEsquerda=true tituloCentro=true barraTopo=true barraAltura='\"grande\"'" \
++  "iconeTamanho='\"grande\"' mostrarPesquisa=false mostrarData=false mostrarRecentes=false avisoSegundos=2" \
++  "bloqueioData=false bloqueioAvatar=false bloqueioRelogio='\"grande\"' bloqueioFundo='\"cor\"' corFundo='\"#800000\"'" \
++  "temaIcones='\"Adwaita\"'"
++sleep 15 # o estilo de ícones reabre a interface
++conferir_sistema() { # quando
++  local s; s=$(rodar 'cx-opcoes ler'); echo "$s"
++  tem "$1: cantos quadrados" "$s" '^decoration:rounding = int: 3'
++  tem "$1: sombras" "$s" '^decoration:shadow:enabled = (int|bool): (1|true)'
++  tem "$1: vidro (desfoque)" "$s" '^decoration:blur:enabled = (int|bool): (1|true)'
++  tem "$1: opacidade das janelas" "$s" '^decoration:active_opacity = float: 0\.80'
++  tem "$1: borda grossa" "$s" '^general:border_size = int: 3'
++  tem "$1: borda na cor de destaque" "$s" '^general:col.active_border = .*7455b5'
++  tem "$1: sem animações" "$s" '^animations:enabled = (int|bool): (0|false)'
++  tem "$1: barra de título grande" "$s" '^plugin:hyprbars:bar_height = int: 44'
++  tem "$1: título no centro" "$s" '^plugin:hyprbars:bar_text_align = str: center'
++  tem "$1: botões à esquerda" "$s" '^plugin:hyprbars:bar_buttons_alignment = str: left'
++  tem "$1: fonte das janelas" "$s" '^plugin:hyprbars:bar_text_font = str: Noto Serif'
++  tem "$1: tema claro nos apps" "$s" '^color-scheme = default'
++  tem "$1: cor de destaque nos apps" "$s" '^accent-color = purple'
++  tem "$1: ícones nos apps" "$s" '^icon-theme = Adwaita'
++  tem "$1: fonte nos apps" "$s" '^font-name = Noto Serif 11'
++  tem "$1: texto maior" "$s" '^text-scaling-factor = 1\.25'
++  tem "$1: alto contraste" "$s" '^high-contrast = true'
++  tem "$1: ponteiro grande" "$s" '^cursor-size = 48'
++  tem "$1: barra em cima e alta" "$s" '^reservado = 0 [5-9][0-9] 0 0'
++}
++conferir_sistema "na hora"
++rodar 's systemctl reboot'
++sleep 75; digitar "$SENHA"; tecla ret 40
++rodar 'for i in $(seq 90); do pgrep -f "[c]x\.qml" >/dev/null && break; sleep 2; done; pkill -x hypridle; true'
++sleep 15; foto 45-depois-de-reiniciar
++conferir_sistema "depois de reiniciar"
++s=$(rodar 'cx-opcoes ler')
++tem "depois de reiniciar: o ponteiro grande vale para os programas" "$s" '^XCURSOR_SIZE = 48'
++t=$(ler_tela 45-depois-de-reiniciar 1920x70+0+0); echo "$t"
++tem "controle: a barra de cima é lida" "$t" '[0-2]?[0-9]:[0-5][0-9]'
++tem "depois de reiniciar: barra sem a pesquisa" "$t" 'Pesquisar' nao
++tem "depois de reiniciar: barra sem a data" "$t" '202[0-9]' nao
++g2=$(rodar 'grep -o "\"calendario[XY]\": *[0-9.]*" ~/.config/cxos/ajustes.json | tr -d " " | tr "\n" " "')
++[ "$(grep -o '"calendario.*' <<<"$g2")" = "$(grep -o '"calendario.*' <<<"$g")" ] && passou "depois de reiniciar: o widget continua no lugar" || falhou "depois de reiniciar: o widget mudou de lugar ($g2)"
++foto 45-widgets
++# O menu agora abre a partir da barra em cima.
++o "ipc drawers toggle launcher"; sleep 4; foto 45-menu; tecla esc 2
++t=$(ler_tela 45-menu 1920x1080+0+0); tem "controle: o menu abriu" "$t" 'Fixados'
++tem "depois de reiniciar: menu sem os recentes" "$t" 'escola' nao
++o "ipc lock lock"; sleep 5; foto 45-bloqueio
++ano=$(date +%Y)
++tem "controle: o bloqueio de fábrica mostra a data" "$(ler_bloqueio 43-bloqueio-fabrica)" "$ano"
++t=$(ler_bloqueio 45-bloqueio); tem "controle: o bloqueio escolhido é lido (a hora)" "$t" '[0-2]?[0-9]:[0-5][0-9]'
++tem "depois de reiniciar: bloqueio sem a data" "$t" "$ano" nao
++cor=$(convert "$R/45-bloqueio.png" -crop 100x100+20+20 +repage -resize 1x1\! -format '%[fx:int(255*r)] %[fx:int(255*g)] %[fx:int(255*b)]' info:)
++awk '{exit !($1 > 2 * $2 + 20 && $1 > 2 * $3 + 20)}' <<<"$cor" && passou "depois de reiniciar: fundo do bloqueio na cor escolhida ($cor)" || falhou "o fundo do bloqueio não é a cor escolhida ($cor)"
++digitar "$SENHA"; tecla ret 8
++o avisar; sleep 1; a=$(rodar 'cx-opcoes avisos'); sleep 6; b=$(rodar 'cx-opcoes avisos')
++tem "aviso aparece" "$a" 'avisos=[1-9]'
++tem "com 2 segundos, o aviso some" "$b" 'avisos=0'
++o "mudar avisoSegundos=30"; o avisar; sleep 9; b=$(rodar 'cx-opcoes avisos')
++tem "com 30 segundos, o aviso fica" "$b" 'avisos=[1-9]'
++
++# --- Voltar ao padrão: tudo de fábrica de novo.
++o "restaurar cores fundo barra janelas letras icones bloqueio widgets"; sleep 15
++s=$(rodar 'cx-opcoes ler'); echo "$s"
++tem "restaurar: cantos, borda e barra de título de fábrica" "$(tr '\n' ';' <<<"$s")" 'rounding = int: 12;.*border_size = int: 1;.*bar_height = int: 36;'
++tem "restaurar: sem sombra e sem vidro" "$(tr '\n' ';' <<<"$s")" 'shadow:enabled = (int|bool): (0|false);.*blur:enabled = (int|bool): (0|false);'
++tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Inter 11;.*cursor-size = 24;'
++tem "restaurar: barra embaixo" "$s" '^reservado = 0 0 0 [1-9]'
++sleep 5; foto 46-restaurado
++t=$(ler_tela 46-restaurado $barra); tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
++
++# --- Uma opção por vez, olhando a tela.
++o "mudar segundos=true"; sleep 3; foto 46-segundos-a; sleep 3; foto 46-segundos-b
++mudou "segundos na barra: o relógio anda" 46-segundos-a 46-segundos-b $relogio_barra
++o "mudar segundos=false barraCentro=false"; sleep 3; foto 46-a-esquerda
++mudou "ícones à esquerda" 46-restaurado 46-a-esquerda $icones
++o "mudar barraCentro=true ocultarBarra=true"; sleep 4
++tem "ocultar a barra libera a tela" "$(rodar 'cx-opcoes ler')" '^reservado = 0 0 0 [0-9]$'
++o "mudar ocultarBarra=false densidade='\"compacta\"'"; sleep 3; a=$(rodar 'cx-opcoes ler' | sed -n 's/^reservado = 0 0 0 //p')
++o "mudar densidade='\"confortavel\"'"; sleep 3; b=$(rodar 'cx-opcoes ler' | sed -n 's/^reservado = 0 0 0 //p')
++[ "${a%%[!0-9]*}" -lt "${b%%[!0-9]*}" ] 2>/dev/null && passou "densidade muda a altura da barra ($a, $b)" || falhou "densidade não mudou a altura ($a, $b)"
++o "mudar densidade='\"normal\"' simbolos='\"arredondado\"' simbolosCheios=true"; sleep 4; foto 46-simbolos
++mudou "desenho dos ícones da barra" 46-restaurado 46-simbolos 220x60+1600+1020
++o "mudar simbolos='\"contorno\"' simbolosCheios=false material='\"vidro\"' opacidadeVidro=1"; sleep 3; foto 46-vidro-opaco
++o "mudar opacidadeVidro=0.5"; sleep 3; foto 46-vidro-transparente
++mudou "opacidade do vidro" 46-vidro-opaco 46-vidro-transparente $icones
++o "mudar material='\"solido\"' opacidadeVidro=0.85 mostrarNotas=true widgetsOpacidade=1"; sleep 3; foto 46-notas
++o "mudar widgetsOpacidade=0.5"; sleep 3; foto 46-notas-transparente
++mudou "opacidade dos widgets" 46-notas 46-notas-transparente 300x220+1600+80
++o "mudar mostrarNotas=false widgetsOpacidade=1"
++# Porta-retrato trocando sozinho a cada minuto.
++rodar 'mkdir -p ~/Imagens && cp /etc/xdg/quickshell/cxos/assets/dunas.webp /etc/xdg/quickshell/cxos/assets/orbita.webp ~/Imagens/'
++o "mudar mostrarFotos=true fotosMinutos=1"; sleep 5; foto 47-foto-a; sleep 65; foto 47-foto-b
++mudou "porta-retrato troca em 1 minuto" 47-foto-a 47-foto-b 300x220+20+600
++o "mudar mostrarFotos=false"
++# Ondas animadas: nesta máquina sem placa de vídeo, só com a variável que o teste usa.
++o "reabrir CXOS_ANIMAR=1"; foto 47-ondas-a; sleep 4; foto 47-ondas-b
++mudou "fundo animado se mexe" 47-ondas-a 47-ondas-b 600x300+0+600
++o "mudar animarFundo=false"; sleep 3; foto 47-parado-a; sleep 4; foto 47-parado-b
++igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600
++o "mudar animarFundo=true"; o reabrir
++
++# --- Pelos botões do Super+C (o comando reaplica tudo e esconderia um botão que não aplica).
++acha() { # captura, padrão: centro vertical da primeira palavra do painel, abaixo das abas
++  recorte "$1" 660x1080+1260+0 /tmp/p.png
++  tesseract /tmp/p.png - tsv 2>/dev/null | awk -F'\t' -v p="$2" '$8 > 260 && $12 ~ p {print int($8 + $10 / 2); exit}' || true
++}
++pelo_painel() { # aba, palavra da linha, nome
++  o "ipc modelos editar $1"; sleep 4; foto "48-$1"
++  local y; y=$(acha "48-$1" "$2")
++  if [ -z "$y" ]; then falhou "$3: não achei a linha no painel"; return 1; fi
++  usar clicar 1740 "$y"; sleep 1; tecla down 1; tecla ret 3; foto "48-$1-depois"
++}
++if pelo_painel janelas 't.tulo' "barra de título"; then
++  tem "pelo Super+C: a barra de título grande vale na hora" "$(rodar 'cx-opcoes ler')" '^plugin:hyprbars:bar_height = int: 44'
++fi
++tecla esc 2; tecla esc 2
++if pelo_painel letras 'ponteiro' "tamanho do ponteiro"; then
++  tem "pelo Super+C: o tamanho do ponteiro fica gravado para o próximo início" "$(rodar 'cx-opcoes ler')" '^cx_cursor = 32'
++fi
++tecla esc 2; tecla esc 2
++o "restaurar janelas letras"
++
++l=$(rodar 's /usr/local/bin/cx-log-shell'); echo "$l"
++tem "interface: nenhum erro de QML/JS" "$l" 'LOG-SHELL: instancias=[1-9][0-9]* linhas=[1-9][0-9]* erros=0'
+diff --git a/ci/teste-desktop.sh b/ci/teste-desktop.sh
+index eef13387..1fe670d7 100755
+--- a/ci/teste-desktop.sh
++++ b/ci/teste-desktop.sh
+@@ -8,6 +8,7 @@ mkdir -p "$R/etc/systemd/system/getty@tty1.service.d" "$R/usr/local/bin"
+ printf '[Service]\nExecStart=\nExecStart=-/usr/bin/agetty --autologin cx --noclear %%I $TERM\n' > "$R/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+ echo '[[ $(tty) == /dev/tty1 ]] && exec start-hyprland' > "$R/home/cx/.bash_profile"
+ install -m755 /repo/medir-linha-de-base.sh "$R/usr/local/bin/"
++install -m755 /repo/ci/log-shell.sh "$R/usr/local/bin/cx-log-shell"
+ install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
+ install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
+ install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
+@@ -65,7 +66,7 @@ end)
+ hl.bind("SUPER + CTRL + ALT + E", hl.dsp.exec_cmd("/usr/local/bin/cx-estado"))
+ hl.bind("SUPER + CTRL + ALT + A", hl.dsp.exec_cmd("/usr/local/bin/cx-gravado"))
+ hl.bind("SUPER + CTRL + ALT + S", hl.dsp.exec_cmd("/usr/local/bin/cx-reabrir"))
+-hl.bind("SUPER + CTRL + ALT + I", hl.dsp.exec_cmd("systemctl reboot"))
++hl.bind("SUPER + CTRL + ALT + I", hl.dsp.exec_cmd("sh -c '/usr/local/bin/cx-log-shell >/dev/ttyS0; systemctl reboot'"))
+ hl.bind("SUPER + CTRL + ALT + D", hl.dsp.exec_cmd("/usr/local/bin/cx-pendrive"))
+ hl.bind("SUPER + CTRL + ALT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-impressora"))
+ hl.bind("SUPER + CTRL + ALT + N", hl.dsp.exec_cmd("/usr/local/bin/cx-wifi"))
+@@ -838,7 +839,7 @@ atual=$(hyprctl activewindow 2>/dev/null | awk '/^\tclass:/{c=$2} /^\tfloating:/
+ if [ -n "$atual" ] && [ "${atual%% *}" != "${ultima%% *}" ]; then echo "janela: $atual"; ultima=$atual; fi
+ sleep 2
+ done
+-echo "--- log do shell"; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E "WARN|ERROR|Error" | tail -80
++echo "--- log do shell"; /usr/local/bin/cx-log-shell; qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E "WARN|ERROR|Error" | tail -80
+ [ "$ok" = sim ] && echo CX-FIM || echo CX-SEM-SHELL
+ SH
+ cat > "$R/etc/systemd/system/cx-limite.service" <<'CONF'
+-- 
+2.43.0
+
+From 314fabdd1e5d560d00cec7a75e262710a0a87cdd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:41:59 +0000
+Subject: [PATCH] =?UTF-8?q?Testes:=20op=C3=A7=C3=B5es=20de=20captura,=20gr?=
+ =?UTF-8?q?ava=C3=A7=C3=A3o,=20luz=20noturna,=20N=C3=A3o=20perturbe=20e=20?=
+ =?UTF-8?q?energia?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ ci/opcoes-dentro.sh |  6 ++++++
+ ci/opcoes.sh        | 35 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
+
+diff --git a/ci/opcoes-dentro.sh b/ci/opcoes-dentro.sh
+index d02685c9..f7f11f1c 100644
+--- a/ci/opcoes-dentro.sh
++++ b/ci/opcoes-dentro.sh
+@@ -12,6 +12,12 @@ restaurar) shift; for p in "$@"; do ipc aparencia restaurar "$p"; sleep 1; done
+ ipc) shift; ipc "$@" ;;
+ avisar) notify-send -a Teste "um aviso" ;;
+ avisos) echo "avisos=$(hyprctl layers | grep -c cxos-avisos)" ;;
++gravar) # escolhas sem comando próprio: com a interface fechada, grava no arquivo dela e reabre
++  shift; qs -p $cx kill; sleep 2
++  python3 -I -c 'import json,os,sys
++p = os.path.expanduser("~/.config/cxos/ajustes.json"); d = json.load(open(p))
++d.update((k, json.loads(v)) for k, v in (a.split("=", 1) for a in sys.argv[1:])); json.dump(d, open(p, "w"))' "$@"
++  hyprctl dispatch "hl.dsp.exec_cmd('qs -p $cx -n -d')"; sleep 10 ;;
+ reabrir) # reabre a interface; com argumento, VARIAVEL=valor para ela
+   shift; qs -p $cx kill; sleep 2; hyprctl dispatch "hl.dsp.exec_cmd('env $* qs -p $cx -n -d')"; sleep 8 ;;
+ ler)
+diff --git a/ci/opcoes.sh b/ci/opcoes.sh
+index 93501ba2..dba528ea 100644
+--- a/ci/opcoes.sh
++++ b/ci/opcoes.sh
+@@ -150,6 +150,41 @@ o "mudar animarFundo=false"; sleep 3; foto 47-parado-a; sleep 4; foto 47-parado-
+ igual "fundo animado desligado fica parado" 47-parado-a 47-parado-b 600x300+0+600
+ o "mudar animarFundo=true"; o reabrir
+ 
++# --- Escolhas dos Ajustes sem comando: captura, gravação, luz noturna e Não perturbe.
++o "gravar capFormato='\"jpg\"' capPasta='\"/home/cx/cxfotos\"' capCopiar=false capAtraso=0" \
++  "gravFps=60 gravAltura=720 gravFormato='\"mkv\"' gravSistema=false gravMic=false gravPasta='\"/home/cx/cxvideos\"'" \
++  "luzNoturna=true temperaturaNoturna=3500 naoPerturbe=true"
++tem "luz noturna: ligada na temperatura escolhida depois de reabrir" "$(rodar 'pgrep -a hyprsunset')" 'hyprsunset --temperature 3500'
++o avisar; sleep 2; tem "Não perturbe: o aviso não aparece" "$(o avisos)" 'avisos=0'
++rodar 'wl-copy --clear; true'
++tecla meta_l-print 6
++tem "captura: formato e pasta escolhidos" "$(rodar 'ls ~/cxfotos; echo; wl-paste --list-types 2>&1')" '\.jpg$'
++tem "captura: sem copiar, quando desligado" "$(rodar 'wl-paste --list-types 2>&1')" '^image/' nao
++o "ipc captura rapida"; sleep 7; o "ipc captura rapida"; sleep 6
++s=$(rodar 'f=$(ls -t ~/cxvideos/* | head -1); echo "$f"; ffprobe -v error -show_entries stream=codec_type,codec_name,height,r_frame_rate -of compact "$f"')
++echo "$s"
++tem "gravação: MKV na pasta escolhida" "$s" '/cxvideos/.*\.mkv'
++tem "gravação: 720p a 60 quadros" "$(grep -a video <<<"$s")" 'height=720.*r_frame_rate=60/1'
++tem "gravação: sem som, com o som desligado" "$s" 'codec_type=audio' nao
++o "gravar capSalvar=false capCopiar=true capAtraso=3"
++rodar 'wl-copy --clear; true'; antes=$(rodar 'ls ~/cxfotos | wc -l' | grep -x '[0-9][0-9]*')
++tecla meta_l-e 8; tecla alt-print 6; tecla alt-f4 3
++tem "captura: sem salvar, quando desligado" "$(rodar 'ls ~/cxfotos | wc -l')" "^$antes\$"
++tem "captura: e a imagem vai para a área de transferência" "$(rodar 'wl-paste --list-types 2>&1')" '^image/png'
++o "ipc captura abrir foto"; a=$(rodar 'hyprctl layers | grep -c cxos-selecao'); sleep 5; b=$(rodar 'hyprctl layers | grep -c cxos-selecao')
++tem "captura: o atraso de 3 segundos segura a tela de escolha" "$a" '^0$'
++tem "captura: e depois ela abre" "$b" '^[1-9]'
++tecla esc 3
++# Sozinho, sem ninguém mexer: bloquear em 1 minuto e apagar a tela em 2.
++o "gravar bloquearMin=1 telaMin=2 capSalvar=true capAtraso=0 naoPerturbe=false luzNoturna=false"
++tem "energia: os tempos escolhidos vão para o arquivo depois de reabrir" "$(rodar 'grep timeout ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"')" 'timeout=60;timeout=120;'
++sleep 75
++tem "energia: bloqueia sozinho no tempo escolhido" "$(o 'ipc lock travado')" '^true'
++sleep 70
++tem "energia: apaga a tela no tempo escolhido" "$(rodar 'hyprctl monitors -j | grep dpmsStatus')" 'false'
++tecla shift 3; digitar "$SENHA"; tecla ret 8
++o "gravar bloquearMin=10 telaMin=15"
++
+ # --- Pelos botões do Super+C (o comando reaplica tudo e esconderia um botão que não aplica).
+ acha() { # captura, padrão: centro vertical da primeira palavra do painel, abaixo das abas
+   recorte "$1" 660x1080+1260+0 /tmp/p.png
+-- 
+2.43.0
+

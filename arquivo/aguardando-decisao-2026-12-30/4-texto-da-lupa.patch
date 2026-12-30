@@ -1,0 +1,13 @@
+diff --git a/shell/cx/ajustes/AjAcessibilidade.qml b/shell/cx/ajustes/AjAcessibilidade.qml
+index 5ce45a5b..3d025b3f 100644
+--- a/shell/cx/ajustes/AjAcessibilidade.qml
++++ b/shell/cx/ajustes/AjAcessibilidade.qml
+@@ -58,7 +58,7 @@ Pagina {
+ 
+     Linha {
+         nome: qsTr("Lupa")
+-        detalhe: qsTr("Super com = aumenta, Super com - diminui e Super com 0 volta ao normal.")
++        detalhe: qsTr("Super com = aumenta, Super com - diminui e Super com Esc volta ao normal.")
+     }
+ 
+     Linha {

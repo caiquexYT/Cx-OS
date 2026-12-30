@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Comando do Cx OS: controla o shell e o papel de parede e informa o computador à interface.
+set -euo pipefail
+VERSAO=0.1.0
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/cxos"
+PADRAO=/etc/xdg/quickshell/cxos/assets/wallpaper.webp
+INTERFACE=/etc/xdg/quickshell/cxos/cx.qml
+
+papel() { # arquivo
+  [ -f "$1" ] || { echo "cxos: arquivo não encontrado: $1" >&2; return 1; }
+  local alvo
+  alvo=$(realpath -- "$1")
+  mkdir -p "$ESTADO/wallpaper"
+  printf '%s' "$alvo" > "$ESTADO/wallpaper/path.txt"
+  ln -sfn -- "$alvo" "$ESTADO/wallpaper/current"
+}
+
+# Uma linha do estado do computador, para os Ajustes, o relatório e o teste de horas:
+# hora,cpu%,ram_usada,ram_total,troca,temperatura,interface,compositor,processos,maiores (MiB; "nome:MiB;...")
+temperatura() {
+  local d t
+  for d in /sys/class/hwmon/hwmon*; do
+    case "$(cat "$d/name" 2>/dev/null)" in
+      coretemp|k10temp|zenpower|cpu_thermal) if t=$(cat "$d/temp1_input" 2>/dev/null); then echo $((t / 1000)); return; fi ;;
+    esac
+  done
+  for d in /sys/class/thermal/thermal_zone*; do
+    if t=$(cat "$d/temp" 2>/dev/null); then echo $((t / 1000)); return; fi
+  done
+}
+
+medir() {
+  local antes depois cpu memoria processos
+  antes=$(head -1 /proc/stat); sleep 1; depois=$(head -1 /proc/stat)
+  cpu=$(printf '%s\n%s\n' "$antes" "$depois" | awk '{t = 0; for (i = 2; i <= 9; i++) t += $i; o = $5 + $6; if (NR == 1) { t1 = t; o1 = o } else printf "%.1f", (t > t1 ? 100 * (1 - (o - o1) / (t - t1)) : 0) }')
+  memoria=$(awk '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} /^SwapTotal/{st=$2} /^SwapFree/{sf=$2} END{printf "%d,%d,%d", (t-a)/1024, t/1024, (st-sf)/1024}' /proc/meminfo)
+  # PSS dos processos do usuário, somado por programa (o dos outros o usuário não pode ler).
+  processos=$({ ls -l /proc/[0-9]*/exe 2>/dev/null; grep -H '^Pss:' /proc/[0-9]*/smaps_rollup 2>/dev/null; } | awk '
+    / -> / { split($0, p, " -> "); n = split(p[1], a, "/"); sub(/ \(deleted\)$/, "", p[2]); m = split(p[2], b, "/"); nome[a[n-1]] = b[m]; next }
+    { split($0, c, "/"); if (c[3] in nome) soma[nome[c[3]]] += $(NF-1) }
+    END { for (x in soma) printf "%d %s\n", soma[x] / 1024, x }' | sort -rn || true)
+  printf '%s,%s,%s,%s,%s,%s,%s,%s\n' "$(date +%H:%M:%S)" "$cpu" "$memoria" "$(temperatura)" \
+    "$(awk '$2 == "quickshell" {s += $1} END {print s + 0}' <<<"$processos")" \
+    "$(awk '$2 == "Hyprland" {s += $1} END {print s + 0}' <<<"$processos")" \
+    "$(find /proc -maxdepth 1 -name '[0-9]*' | wc -l)" \
+    "$(awk 'NR <= 5 {printf "%s%s:%d", (NR > 1 ? ";" : ""), $2, $1}' <<<"$processos")"
+}
+
+# Uma linha "programa:%" do processador inteiro para quem passa de 5% nos 2 segundos medidos (M-14).
+gastando() {
+  # pid, tempo de processador (utime + stime) e nome, de cada processo.
+  # "|| true": um processo que fecha entre a lista e a leitura faz o cat falhar e derrubaria o comando.
+  amostra() { { cat /proc/[0-9]*/stat 2>/dev/null || true; } | awk '{ pid = $1; nome = $0; sub(/^[0-9]+ \(/, "", nome); sub(/\) [^)]*$/, "", nome); sub(/^.*\) /, ""); print pid, $12 + $13, nome }'; }
+  local antes
+  antes=$(amostra); sleep 2
+  awk -v tiques="$(getconf CLK_TCK)" -v nucleos="$(nproc)" '
+    { pid = $1; t = $2; $1 = $2 = ""; sub(/^  /, "") }
+    NR == FNR { a[pid] = t; next }
+    pid in a { soma[$0] += t - a[pid] }
+    END { for (n in soma) { p = 100 * soma[n] / tiques / 2 / nucleos; if (p >= 5) printf "%d:%s\n", p + 0.5, n } }
+  ' <(printf '%s\n' "$antes") <(amostra) | sort -t: -k1,1nr | head -3
+}
+
+case "${1:-}" in
+  --version) echo "cxos-cli $VERSAO" ;;
+  shell)
+    shift
+    if [ $# -eq 0 ]; then exec qs -c cxos -n -d; else exec qs -c cxos ipc call "$@"; fi ;;
+  wallpaper)
+    case "${2:-}" in
+      -f) papel "${3:?cxos wallpaper -f ARQUIVO}" ;;
+      -r)
+        pasta="${CXOS_WALLPAPERS_DIR:-$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Wallpapers}"
+        sorteado=$(find "$pasta" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null | shuf -n 1)
+        papel "${sorteado:-$PADRAO}" ;;
+      *) echo "cxos: uso: cxos wallpaper -f ARQUIVO | -r" >&2; exit 2 ;;
+    esac ;;
+  ajustes) exec qs -p "$INTERFACE" ipc call ajustes abrir "${2:-sistema}" ;;
+  desinstalar) # ID do app (nome do arquivo .desktop)
+    id="${2:?cxos desinstalar APP}"
+    if flatpak info "$id" >/dev/null 2>&1; then exec flatpak uninstall -y "$id"; fi
+    arquivo=""
+    for d in /usr/share/applications /usr/local/share/applications; do
+      if [ -f "$d/$id.desktop" ]; then arquivo="$d/$id.desktop"; break; fi
+    done
+    [ -n "$arquivo" ] || { echo "cxos: não achei o app: $id" >&2; exit 1; }
+    pacote=$(pacman -Qoq "$arquivo")
+    case " cxos-desktop nautilus gnome-software hyprland quickshell systemd " in
+      *" $pacote "*) echo "cxos: $pacote faz parte do sistema" >&2; exit 1 ;;
+    esac
+    exec pkexec /usr/lib/cxos/pacman -Rs --noconfirm "$pacote" ;;
+  gastando) gastando ;;
+  janelas) # "endereço programa" de cada janela aberta, pelo nome do executável (Ajustes > Desempenho)
+    hyprctl -j clients | python3 -I -c 'import json,os,sys
+for w in json.load(sys.stdin):
+    try: print(w["address"], os.path.basename(os.readlink("/proc/%d/exe" % w["pid"])).removesuffix(" (deleted)"))
+    except OSError: pass' ;;
+  medir)
+    case "${2:-}" in
+      "") medir ;;
+      gravar) # [MINUTOS]: uma linha a cada 30 s num arquivo em Documentos, para mandar a quem for ajudar
+        pasta=$(xdg-user-dir DOCUMENTS 2>/dev/null || echo "$HOME")
+        mkdir -p "$pasta"
+        arquivo="$pasta/cxos-desempenho-$(date +%Y-%m-%d-%H%M).csv"
+        echo "# ligar: $(systemd-analyze 2>/dev/null | head -1)" >"$arquivo"
+        echo "hora,cpu_pct,ram_usada_mib,ram_total_mib,troca_mib,temperatura_c,interface_mib,compositor_mib,processos,maiores" >>"$arquivo"
+        fim=$(($(date +%s) + ${3:-60} * 60))
+        while [ "$(date +%s)" -lt "$fim" ]; do medir >>"$arquivo"; sleep 29; done ;;
+      *) echo "cxos: uso: cxos medir [gravar MINUTOS]" >&2; exit 2 ;;
+    esac ;;
+  loja-encerrar) # fechada, a Loja segue na memória (centenas de MB): encerra quando parar de trabalhar
+    gasto() { local p t=0; for p in $(pgrep -x gnome-software); do t=$((t + $(sed 's/.*) //' "${CXOS_PROC:-/proc}/$p/stat" 2>/dev/null | awk '{print $12 + $13}'))); done; echo "$t"; }
+    parada=0
+    while pgrep -x gnome-software >/dev/null; do
+      if hyprctl clients | grep -q 'class: org.gnome.Software'; then exit 0; fi
+      antes=$(gasto); sleep 60; depois=$(gasto)
+      # Instalando ou atualizando ela gasta processador; só encerra depois de 3 minutos quase sem gastar.
+      if [ $((depois - antes)) -lt 100 ]; then parada=$((parada + 1)); else parada=0; fi
+      if [ "$parada" -ge 3 ]; then exec gnome-software --quit; fi
+    done ;;
+  info)
+    printf '%s\t%s\n' \
+      "Nome do computador" "$(uname -n)" \
+      "Processador" "$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -1)" \
+      "Memória" "$(awk '/^MemTotal/{printf "%.1f GB", $2 / 1048576}' /proc/meminfo)" \
+      "Armazenamento" "$(df -h --output=used,size / | awk 'NR==2{print $1 " usados de " $2}')" \
+      "Gráficos" "$({ lspci 2>/dev/null || true; } | sed -nE 's/.*(VGA|3D|Display)[^:]*: //p' | paste -sd ',' -)" \
+      "Kernel" "$(uname -r)" ;;
+  *) echo "cxos: comando não disponível: ${1:-(nenhum)}" >&2; exit 2 ;;
+esac

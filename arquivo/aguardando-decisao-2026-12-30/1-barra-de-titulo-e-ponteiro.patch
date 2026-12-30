@@ -1,0 +1,196 @@
+From 5d9cad702e8b2ebe6c6156b752bf4d217e1acf91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:40:14 +0000
+Subject: [PATCH] =?UTF-8?q?Barra=20de=20t=C3=ADtulo=20e=20ponteiro=20valem?=
+ =?UTF-8?q?=20na=20hora=20e=20no=20pr=C3=B3ximo=20in=C3=ADcio?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A altura da barra de título escolhida no Super+C gravava a escolha anterior (o aviso vinha antes de o
+tamanho em pixels mudar), e o tamanho do ponteiro não ia para o arquivo que o Hyprland lê ao ligar.
+ci/ajustes-teste.py muda cada ajuste como um botão faz e confere o efeito; sem a correção, falha nos dois.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ .github/workflows/cx-os.yml |   5 ++
+ CHANGELOG.md                |   2 +
+ ci/ajustes-teste.py         | 115 ++++++++++++++++++++++++++++++++++++
+ shell/cx/Preferencias.qml   |   4 +-
+ 4 files changed, 124 insertions(+), 2 deletions(-)
+ create mode 100644 ci/ajustes-teste.py
+
+diff --git a/.github/workflows/cx-os.yml b/.github/workflows/cx-os.yml
+index 4e55ad13..b5bd49bd 100644
+--- a/.github/workflows/cx-os.yml
++++ b/.github/workflows/cx-os.yml
+@@ -35,6 +35,11 @@ jobs:
+         run: sh ci/nivel-teste.sh
+       - name: Tela de entrada só aceita valores conhecidos (1.1)
+         run: sh ci/entrada-teste.sh
++      - name: Cada ajuste chega ao sistema só com a mudança da propriedade
++        run: |
++          sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 >/dev/null
++          python3 -m venv /tmp/qt && /tmp/qt/bin/pip install -q PySide6-Essentials==6.12.1
++          /tmp/qt/bin/python -I ci/ajustes-teste.py
+       - name: Certificado A1 de teste no Firefox e em PDF (D-26)
+         run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
+   desktop:
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 37366612..5d47f680 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,6 +7,8 @@
+ - Novo no painel de modelos (Super+C): sons do sistema (vêm desligados; dois conjuntos, um por momento), estilo dos ícones, widgets de calendário, "tocando agora" e porta-retrato, mensagem na tela de bloqueio.
+ - A tela de entrada (quando o computador liga) pode usar o fundo, a hora, a data e a mensagem do bloqueio; pede a senha de administrador.
+ - Correção: os arquivos abertos há pouco não apareciam em "Recentes", no menu Iniciar.
++- Correção: no Super+C, a altura da barra de título aplicava a escolha anterior.
++- Correção: o tamanho do ponteiro mudado no Super+C (ou restaurado em Acessibilidade) não era gravado para o próximo início.
+ - "Este computador" diz o nível de suporte (1 a 4) e avisa antes de instalar num computador não suportado.
+ - A medição gravada em Ajustes > Desempenho traz o tempo para ligar.
+ - Tudo se usa só com o teclado: barra, menu, avisos, configurações rápidas e histórico de copiar, com o item escolhido sempre marcado.
+diff --git a/ci/ajustes-teste.py b/ci/ajustes-teste.py
+new file mode 100644
+index 00000000..fd255913
+--- /dev/null
++++ b/ci/ajustes-teste.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++"""Cada ajuste com efeito fora da interface chega lá quando só a propriedade muda, como nos botões dos
++painéis (o comando "aparencia mudar" reaplica tudo e esconderia um aviso esquecido). Precisa do PySide6."""
++import os
++import pathlib
++import shutil
++import sys
++import tempfile
++
++os.environ["QT_QPA_PLATFORM"] = "offscreen"
++from PySide6.QtCore import QUrl
++from PySide6.QtGui import QGuiApplication
++from PySide6.QtQml import QQmlComponent, QQmlEngine
++
++raiz = pathlib.Path(__file__).resolve().parent.parent
++# Só o que Preferencias.qml usa do Quickshell: os comandos e os arquivos gravados ficam numa lista.
++falsos = {
++    "Quickshell": {
++        "singleton Quickshell": 'QtObject { property var feito: []\nfunction env(n) { return n === "HOME" ? "/home/teste" : ""; }\n'
++        'function shellPath(p) { return "/cx/" + p; }\nfunction execDetached(c) { feito.push(c.join(" ")); } }',
++        "Singleton": "QtObject { default property list<QtObject> filhos }",
++        "SystemClock": "QtObject { enum Precisao { Hours }\nproperty int precision\nproperty int hours: 12 }",
++    },
++    "Quickshell/Io": {
++        "FileView": "QtObject { property string path; property bool blockLoading; property bool blockWrites; property bool preload; property bool printErrors\n"
++        "default property list<QtObject> filhos; signal saved; signal loaded; signal adapterUpdated\n"
++        'function setText(t) { Quickshell.feito.push("gravar " + path + " " + t); }\nfunction text() { return ""; } function reload() {} function writeAdapter() {} }',
++        "Process": "QtObject { property bool running; property var command; property var stdout; signal exited(int codigo) }",
++        "JsonAdapter": "QtObject {}",
++    },
++    "Quickshell/Services/UPower": {"singleton UPower": "QtObject { property bool onBattery: false; property var displayDevice: null }"},
++}
++
++CASOS = r"""
++import QtQuick
++import Quickshell
++import qs.cx
++
++QtObject {
++    property string resultado: ""
++    Component.onCompleted: {
++        Preferencias.pronto = true;
++        const roxo = Tokens.destaques[2];
++        // chave, valor, o que deve sair ao mudar, o que deve sair ao voltar ao de fábrica
++        const casos = [
++            ["tema", "claro", ["color-scheme default", "cx_claro = true"], ["color-scheme prefer-dark", "cx_claro = false"]],
++            ["destaque", roxo[0], ["accent-color " + roxo[1]], ["accent-color slate"]],
++            ["altoContraste", true, ["high-contrast true"], ["high-contrast false"]],
++            ["textoEscala", 1.5, ["text-scaling-factor 1.5"], ["text-scaling-factor 1"]],
++            ["cursorTamanho", 48, ["cursor-size 48", "setcursor Adwaita 48", "cx_cursor = 48"], ["cursor-size 24", "cx_cursor = 24"]],
++            ["fonte", "Noto Serif", ["font-name Noto Serif 11", 'cx_fonte = "Noto Serif"'], ["font-name Inter 11", 'cx_fonte = "Inter"']],
++            ["temaIcones", "Adwaita", ["icon-theme Adwaita", 'cx_icones = "Adwaita"'], ["icon-theme Papirus", 'cx_icones = "Papirus"']],
++            ["material", "vidro", ["cx_opaco = false"], ["cx_opaco = true"]],
++            ["movimento", "nenhum", ['cx_movimento = "nenhum"'], ['cx_movimento = "normal"']],
++            ["cantos", "quadrado", ['cx_cantos = "quadrado"'], ['cx_cantos = "padrao"']],
++            ["sombras", true, ["cx_sombras = true"], ["cx_sombras = false"]],
++            ["opacidadeJanelas", 0.8, ["cx_opacidade = 0.8"], ["cx_opacidade = 1"]],
++            ["borda", 3, ["cx_borda = 3"], ["cx_borda = 1"]],
++            ["bordaDestaque", true, ['cx_borda_cor = "'], ["cx_borda_cor = nil"]],
++            ["tituloAltura", "grande", ["cx_titulo = 44"], ["cx_titulo = 36"]],
++            ["botoesEsquerda", true, ['cx_botoes = "left"'], ['cx_botoes = "right"']],
++            ["tituloCentro", true, ["cx_titulo_centro = true"], ["cx_titulo_centro = false"]],
++            ["papel", "/home/teste/foto.jpg", ["gblur"], []]
++        ];
++        const falhas = [];
++        for (const [chave, valor, ida, volta] of casos) {
++            for (const [v, textos] of [[valor, ida], [Preferencias.fabrica[chave], volta]]) {
++                Quickshell.feito = [];
++                Preferencias[chave] = v;
++                // o último arquivo gravado é o que vale
++                const arquivo = Quickshell.feito.filter(f => f.indexOf("cxos-usuario.lua") >= 0).slice(-1)[0] ?? "";
++                const comandos = Quickshell.feito.filter(f => f.indexOf("gravar ") !== 0).join("\n");
++                for (const t of textos) {
++                    const onde = t.indexOf("cx_") === 0 ? arquivo : comandos;
++                    if (onde.indexOf(t) < 0)
++                        falhas.push(chave + " = " + v + ": faltou " + t);
++                }
++            }
++        }
++        resultado = falhas.length ? falhas.join("\n") : "OK " + casos.length;
++    }
++}
++"""
++
++with tempfile.TemporaryDirectory() as d:
++    d = pathlib.Path(d)
++    for modulo, tipos in falsos.items():
++        pasta = d / modulo
++        pasta.mkdir(parents=True, exist_ok=True)
++        qmldir = [f"module {modulo.replace('/', '.')}"]
++        for nome, corpo in tipos.items():
++            curto = nome.split()[-1]
++            unico = nome.startswith("singleton ")
++            cabeca = ("pragma Singleton\n" if unico else "") + "import QtQuick\n" + ("import Quickshell\n" if curto == "FileView" else "")
++            (pasta / f"{curto}.qml").write_text(cabeca + corpo + "\n")
++            qmldir.append(f"{'singleton ' if unico else ''}{curto} 1.0 {curto}.qml")
++        (pasta / "qmldir").write_text("\n".join(qmldir) + "\n")
++    cx = d / "qs" / "cx"
++    cx.mkdir(parents=True)
++    for nome in ("Preferencias", "Tokens"):
++        shutil.copy(raiz / "shell" / "cx" / f"{nome}.qml", cx / f"{nome}.qml")
++    (cx / "qmldir").write_text("module qs.cx\nsingleton Preferencias 1.0 Preferencias.qml\nsingleton Tokens 1.0 Tokens.qml\n")
++
++    app = QGuiApplication(sys.argv[:1])
++    motor = QQmlEngine()
++    motor.addImportPath(str(d))
++    c = QQmlComponent(motor)
++    c.setData(CASOS.encode(), QUrl.fromLocalFile(str(d / "teste.qml")))
++    o = c.create()
++    if o is None:
++        sys.exit("FALHOU não carregou: " + c.errorString())
++    r = o.property("resultado")
++    if not r.startswith("OK "):
++        sys.exit("FALHOU ajustes com efeito fora da interface:\n" + (r or "o teste parou no meio (erro de QML acima)"))
++    print(f"PASSOU {r[3:]} ajustes aplicam o efeito só com a mudança da propriedade, na ida e na volta")
+diff --git a/shell/cx/Preferencias.qml b/shell/cx/Preferencias.qml
+index 003babc0..37bb3b8a 100644
+--- a/shell/cx/Preferencias.qml
++++ b/shell/cx/Preferencias.qml
+@@ -480,14 +480,14 @@ Singleton {
+     onSombrasChanged: if (pronto) aplicarHyprland()
+     onFonteChanged: if (pronto) { aplicarAcessibilidade(); aplicarHyprland(); }
+     onTextoEscalaChanged: if (pronto) aplicarAcessibilidade()
+-    onCursorTamanhoChanged: if (pronto) aplicarAcessibilidade()
++    onCursorTamanhoChanged: if (pronto) { aplicarAcessibilidade(); aplicarHyprland(); }
+     onAltoContrasteChanged: if (pronto) aplicarAcessibilidade()
+     onDestaqueChanged: if (pronto) aplicarTema()
+     onTemaIconesChanged: if (pronto) aplicarTema()
+     onOpacidadeJanelasChanged: if (pronto) aplicarHyprland()
+     onBordaChanged: if (pronto) aplicarHyprland()
+     onBordaDestaqueChanged: if (pronto) aplicarHyprland()
+-    onTituloAlturaChanged: if (pronto) aplicarHyprland()
++    onTituloPixelsChanged: if (pronto) aplicarHyprland() // não onTituloAlturaChanged: os pixels ainda seriam os de antes
+     onBotoesEsquerdaChanged: if (pronto) aplicarHyprland()
+     onTituloCentroChanged: if (pronto) aplicarHyprland()
+     property bool manterAcordado: false // "Não suspender" das configurações rápidas; vale até sair
+-- 
+2.43.0
+

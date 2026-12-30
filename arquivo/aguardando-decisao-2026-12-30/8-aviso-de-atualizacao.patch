@@ -1,0 +1,96 @@
+diff --git a/PRIVACY.md b/PRIVACY.md
+index 5af0a493..d084f0b0 100644
+--- a/PRIVACY.md
++++ b/PRIVACY.md
+@@ -16,7 +16,7 @@ O Cx OS não coleta nem envia dados. Não há telemetria, conta Cx nem relatóri
+ O relatório de hardware, os registros e as senhas não são enviados a ninguém. Não existe pesquisa de hardware.
+ 
+ ## Com quem o computador fala
+-Procurar atualizações e a Loja acessam os servidores da base (Arch Linux), do Flathub e do GitHub (atualizações do Cx OS), que veem seu endereço IP. O Firefox vem sem telemetria, mas os termos da Mozilla valem.
++Procurar atualizações e a Loja acessam os servidores da base (Arch Linux), do Flathub e do GitHub (atualizações do Cx OS), que veem seu endereço IP. Se você ligar Ajustes > Atualizações > "Avisar quando houver atualização" (desligado de fábrica), o computador procura sozinho uma vez por dia nesses servidores da base e do GitHub. O Firefox vem sem telemetria, mas os termos da Mozilla valem.
+ 
+ Medido na máquina virtual em 25/12/2026, capturando a rede durante a instalação e o primeiro uso do sistema instalado, sem ninguém abrir programa:
+ 
+diff --git a/shell/cx/Atualizador.qml b/shell/cx/Atualizador.qml
+index 8c87a0db..af97e150 100644
+--- a/shell/cx/Atualizador.qml
++++ b/shell/cx/Atualizador.qml
+@@ -53,6 +53,37 @@ Singleton {
+         }
+     }
+ 
++    // Aviso opcional: ligado, procura uma vez por dia (checkupdates, sem senha) e só avisa; nunca instala.
++    Timer {
++        interval: 60000 // a rede já subiu depois da entrada; em seguida, olha a cada hora se passou um dia
++        repeat: true
++        running: Preferencias.avisarAtualizacoes
++        onRunningChanged: if (!running) interval = 60000
++        onTriggered: {
++            interval = 3600000;
++            if (Date.now() - Preferencias.ultimaProcura >= 86400000)
++                diaria.running = true;
++        }
++    }
++
++    Process {
++        id: diaria
++
++        command: ["checkupdates", "--nocolor"]
++        stdout: StdioCollector {
++            id: achadas
++        }
++        onExited: codigo => {
++            if (codigo !== 0 && codigo !== 2)
++                return; // sem internet: tenta de novo em uma hora
++            Preferencias.ultimaProcura = Date.now();
++            if (codigo !== 0)
++                return;
++            const n = achadas.text.trim().split("\n").length;
++            Quickshell.execDetached(["notify-send", "-a", "Cx OS", qsTr("Atualizações"), (n === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(n)) + " " + qsTr("Abra Ajustes > Atualizações.")]);
++        }
++    }
++
+     // O registro ao vivo, para a página.
+     Process {
+         id: espiar
+diff --git a/shell/cx/Preferencias.qml b/shell/cx/Preferencias.qml
+index 003babc0..a48838e0 100644
+--- a/shell/cx/Preferencias.qml
++++ b/shell/cx/Preferencias.qml
+@@ -48,6 +48,9 @@ Singleton {
+     property alias sombras: dados.sombras
+     property alias barraTopo: dados.barraTopo
+     // Economia automática: bateria abaixo de 20% ou pouca memória livre desligam o vidro e encurtam o movimento.
++    // Aviso de atualização: opcional e desligado de fábrica (procurar sozinho mostra o endereço IP aos servidores).
++    property alias avisarAtualizacoes: dados.avisarAtualizacoes
++    property alias ultimaProcura: dados.ultimaProcura // ms desde 1970
+     property bool poucaMemoria: false
+     readonly property bool economia: poucaMemoria || (UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < 0.2)
+     readonly property string materialAtivo: economia && material === "vidro" ? "solido" : material
+@@ -602,6 +605,8 @@ Singleton {
+             property bool luzNoturna: false
+             property int temperaturaNoturna: 4000
+             property int suspenderMin: 0
++            property bool avisarAtualizacoes: false
++            property real ultimaProcura: 0
+             property bool naoPerturbe: false
+             property var blocos: ["wifi", "bluetooth", "foco", "economia", "luz"]
+             property bool historicoCopia: false
+diff --git a/shell/cx/ajustes/AjAtualizacoes.qml b/shell/cx/ajustes/AjAtualizacoes.qml
+index 900c89f3..ede1b786 100644
+--- a/shell/cx/ajustes/AjAtualizacoes.qml
++++ b/shell/cx/ajustes/AjAtualizacoes.qml
+@@ -76,6 +76,13 @@ Pagina {
+         }
+     }
+ 
++    Liga {
++        nome: qsTr("Avisar quando houver atualização")
++        detalhe: qsTr("Procura uma vez por dia e avisa. Não instala nada sozinho.")
++        ligado: Preferencias.avisarAtualizacoes
++        onMudou: valor => Preferencias.avisarAtualizacoes = valor
++    }
++
+     FileView {
+         path: pagina.relatorio
+         printErrors: false

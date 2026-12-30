@@ -1,0 +1,41 @@
+firefox
+firefox-i18n-pt-br
+libreoffice-fresh
+libreoffice-fresh-pt-br
+nautilus
+gvfs
+gnome-text-editor
+foot
+loupe
+papers
+gnome-calculator
+# D-17: gravador de voz, calendário e relógio (alarmes).
+gnome-sound-recorder
+gnome-calendar
+gnome-clocks
+# D-18: galeria local, por data e com busca pelo nome.
+shotwell
+mpv
+# Sem isto o que toca no mpv não aparece em "Tocando agora" nem responde às teclas de mídia.
+mpv-mpris
+file-roller
+flatpak
+gnome-software
+hyprsunset
+cups
+system-config-printer
+gnome-system-monitor
+gnome-characters
+# Celular e câmera no USB, pastas do Windows na rede, iPhone.
+gvfs-mtp
+gvfs-gphoto2
+gvfs-afc
+gvfs-smb
+usbmuxd
+# Arquivos .rar e .7z no gerenciador de arquivos; "abrir com o padrão" para outros programas.
+7zip
+xdg-utils
+# Fontes com as mesmas medidas de Arial, Times, Calibri e Cambria: documentos do Windows não desarrumam.
+ttf-liberation
+ttf-carlito
+ttf-caladea

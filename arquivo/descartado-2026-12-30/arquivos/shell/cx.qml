@@ -1,0 +1,85 @@
+//@ pragma Env QS_CRASHREPORT_URL=https://github.com/caiquexYT/Cx-OS/issues/new
+//@ pragma DefaultEnv QS_NO_RELOAD_POPUP=1
+//@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=1
+//@ pragma DefaultEnv QS_ICON_THEME=Papirus
+
+// Interface leve do Cx OS (D24): papel de parede, barra de tarefas, menu de apps, troca de
+// janelas, notificações, bloqueio de tela, ajustes, autorização e boas-vindas.
+// Substitui aos poucos a interface herdada (shell.qml).
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import qs.cx
+import qs.cx.captura
+
+ShellRoot {
+    Variants {
+        model: Quickshell.screens
+
+        Scope {
+            id: tela
+
+            required property ShellScreen modelData
+
+            Papel { screen: tela.modelData; menuRelogio: menuDoRelogio; menu: menuApps }
+            Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes; rapidas: painelRapido; central: centralAvisos }
+        }
+    }
+
+    Component.onCompleted: Som.entrada()
+
+    // Fechada, a Loja continua na memória; quando a janela dela some, pede para encerrar.
+    readonly property bool lojaAberta: Hyprland.toplevels.values.some(t => t.wayland?.appId === "org.gnome.Software")
+    onLojaAbertaChanged: {
+        if (!lojaAberta)
+            Quickshell.execDetached(["cxos", "loja-encerrar"]);
+    }
+
+    // Uma vez por sessão: a Loja passa a ver o Flathub e abrem os apps marcados em Ajustes > Ao ligar.
+    Process {
+        running: true
+        command: ["sh", "-c", "m=\"$XDG_RUNTIME_DIR/cxos-inicio\"; [ -e \"$m\" ] && exit 1; touch \"$m\""]
+        onExited: codigo => {
+            if (codigo === 0)
+                aoLigar.start();
+        }
+    }
+    Timer {
+        id: aoLigar
+
+        interval: 4000
+        onTriggered: {
+            Quickshell.execDetached(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub", "https://dl.flathub.org/repo/flathub.flatpakrepo"]);
+            // M-18: disco quase cheio ou com defeito, conferido uma vez ao entrar.
+            Quickshell.execDetached(["/usr/lib/cxos/disco"]);
+            for (const id of Preferencias.inicio)
+                DesktopEntries.byId(id)?.execute();
+        }
+    }
+
+    Captura { id: capturaDeTela }
+    MenuRelogio { id: menuDoRelogio }
+    Modelos { id: modelosVisuais; ajustes: janelaAjustes }
+    MenuRapido { id: menuRapido; bloqueio: telaBloqueio; ajustes: janelaAjustes }
+    Menu { id: menuApps; bloqueio: telaBloqueio; ajustes: janelaAjustes }
+
+    // Histórico da área de transferência (Super+V): só quando a pessoa liga; fica neste computador.
+    Process {
+        running: Preferencias.historicoCopia
+        command: ["wl-paste", "--watch", "cliphist", "-max-items", "30", "store"]
+    }
+    Bloqueio { id: telaBloqueio }
+    Cantos {}
+    Central { id: centralAvisos }
+    Rapidas { id: painelRapido; ajustes: janelaAjustes }
+    Copiados { id: historico }
+    Alternador { id: trocador }
+    Ajustes { id: janelaAjustes }
+    Autorizacao {}
+    BoasVindas { id: primeiraVez }
+    Compatibilidade { id: esteComputador }
+    ProgramaWindows { id: programaDoWindows }
+    Recuperacao { id: chaveDoDisco }
+    Atalhos { menu: menuApps; bloqueio: telaBloqueio; alternador: trocador; ajustes: janelaAjustes; boasVindas: primeiraVez; compatibilidade: esteComputador; programaWindows: programaDoWindows; rapidas: painelRapido; central: centralAvisos; copiados: historico; menuRapido: menuRapido; modelos: modelosVisuais; captura: capturaDeTela; recuperacao: chaveDoDisco }
+}

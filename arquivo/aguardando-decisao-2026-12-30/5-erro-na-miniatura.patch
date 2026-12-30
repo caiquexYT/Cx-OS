@@ -1,0 +1,13 @@
+diff --git a/shell/cx/Barra.qml b/shell/cx/Barra.qml
+index 57644dde..e3980ed0 100644
+--- a/shell/cx/Barra.qml
++++ b/shell/cx/Barra.qml
+@@ -393,7 +393,7 @@ PanelWindow {
+         property Item alvo
+ 
+         interval: 300
+-        onTriggered: miniaturas.mostrar(alvo.modelData, alvo)
++        onTriggered: if (alvo) miniaturas.mostrar(alvo.modelData, alvo) // o ícone pode sumir antes (programa fechado)
+     }
+ 
+     Timer {

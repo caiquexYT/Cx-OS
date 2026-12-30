@@ -1,0 +1,16 @@
+# N-11: o sistema base (/usr) fica somente leitura; só o pacman (por /usr/lib/cxos/pacman) o abre para instalar.
+# Para consertar à mão, desligue numa partida com cxos.usr=rw na linha do kernel.
+[Unit]
+Description=Cx OS: sistema somente leitura
+DefaultDependencies=no
+ConditionPathExists=!/run/archiso
+ConditionKernelCommandLine=!cxos.usr=rw
+After=local-fs.target
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/mount --bind /usr /usr
+ExecStart=/usr/bin/mount -o remount,bind,ro /usr
