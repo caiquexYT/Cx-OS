@@ -28,4 +28,13 @@ m.chamada("method call time=1 sender=:1.2 -> destination=:1.7 serial=3 path=/x; 
 assert not feitos  # consulta passiva não acorda
 m.chamada("method call time=1 sender=:1.2 -> destination=org.gnome.TextEditor serial=4 path=/x; interface=org.freedesktop.Application; member=Activate")
 assert feitos == [10]
+# o escopo aberto pela interface é usado; se há janela de outro programa nele, não
+import io
+arquivos = {"/proc/10/cgroup": "0::/user.slice/app.slice/run-r1.scope\n", "/sys/fs/cgroup/g/cgroup.procs": "10\n11\n"}
+c.open = lambda p, *a: io.StringIO(arquivos[p])
+c.rodar = lambda *a: "/g\n"
+assert c.grupo_proprio(10, {30}) == ("run-r1.scope", [10, 11])
+assert c.grupo_proprio(10, {11}) is None  # outro programa com janela no mesmo grupo
+arquivos["/proc/10/cgroup"] = "0::/user.slice/session-1.scope\n"
+assert c.grupo_proprio(10, set()) is None  # aberto por outro caminho: não é um escopo próprio
 print("PASSOU: quem pode ser pausado, a árvore do programa e o que acorda")

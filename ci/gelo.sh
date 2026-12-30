@@ -4,16 +4,23 @@ tecla esc 2; tecla alt-f4 3 # o menu Iniciar e as boas-vindas do primeiro login
 rodar 'pkill -x hypridle; true' # 30 minutos sem ninguém: sem bloquear nem suspender
 janela() { o janelas | awk -v c="$1" '$1 == "janela" && $2 == c {print $3; exit}'; }
 grupo() { grep -a "^grupo .*$2" <<<"$1" | head -1; }
-o "abrir gnome-text-editor"; sleep 12; ed=$(janela org.gnome.TextEditor); digitar textoguardado; sleep 2
-o "abrir firefox"; sleep 45; ff=$(janela firefox); foto 50-abertos
+rss() { grupo "$1" "$2" | grep -o 'rss=[0-9]*' | cut -d= -f2; }
+menu() { tecla meta_l 2; digitar "$1"; sleep 2; tecla ret 2; } # pelo menu, como a pessoa abre
+o "gravar congelarMin=1"; rodar 'pkill -x hypridle; true' # a interface religa o hypridle ao abrir
+menu editor; sleep 12; ed=$(janela org.gnome.TextEditor); digitar textoguardado; sleep 2
+menu firefox; sleep 45; ff=$(janela firefox); foto 50-abertos
+antes=$(o pausados); echo "$antes"
 if [ -z "$ed" ] || [ -z "$ff" ]; then falhou "os dois programas não abriram"; return 0; fi
 o "ipc ajustes abrir desempenho"; sleep 5; foto 50-opcao-desempenho; tecla alt-f4 3
-o "gravar congelarMin=1"; rodar 'pkill -x hypridle; true' # a interface religa o hypridle ao abrir
 o "mover $ed special:minimized"; o "mover $ff special:minimized"
 sleep 240 # a pausa espera 1 minuto parado; o Firefox novo ainda baixa listas no começo
 s=$(o pausados); echo "$s"
 tem "o editor minimizado foi pausado" "$(grupo "$s" gnome-text)" 'frozen 1'
 tem "o Firefox minimizado foi pausado" "$(grupo "$s" firefox)" 'frozen 1'
+a=$(rss "$antes" firefox); d=$(rss "$s" firefox)
+if [ "${a:-0}" -gt 0 ] && [ "${d:-0}" -lt $((a * 7 / 10)) ]; then passou "o Firefox pausado libera memória (${a} kB antes, ${d} kB pausado)"
+else falhou "o Firefox pausado não liberou memória: ${a:-?} kB antes, ${d:-?} kB pausado"; fi
+echo "MEMORIA-EDITOR: antes=$(rss "$antes" gnome-text) pausado=$(rss "$s" gnome-text)"
 sleep 1860
 s=$(o pausados); echo "$s"; foto 50-depois-de-30-minutos
 tem "depois de 30 minutos, o editor continua pausado" "$(grupo "$s" gnome-text)" 'frozen 1'

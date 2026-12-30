@@ -29,10 +29,12 @@ janelas) hyprctl clients -j | python3 -I -c 'import json,sys
 for w in json.load(sys.stdin): print("janela", w["class"], w["address"], w["workspace"]["name"])' ;;
 mover) hyprctl dispatch "hl.dsp.window.move({ window = \"address:$2\", workspace = \"$3\", follow = false })" ;;
 focar) hyprctl dispatch "hl.dsp.focus({ window = \"address:$2\" })" ;;
-pausados) # cada grupo pausado: se o kernel confirma, quanta memória ficou e de quais programas
-  for u in $(systemctl --user list-units --plain --no-legend 'cxos-pausado-*' | awk '{print $1}'); do
+pausados) # cada grupo de programa: se o kernel confirma a pausa, a memória na RAM (RSS somado) e de quais programas
+  for u in $(systemctl --user list-units --plain --no-legend 'cxos-pausado-*' 'run-*.scope' | awk '{print $1}'); do
     g=/sys/fs/cgroup$(systemctl --user show -p ControlGroup --value "$u")
-    echo "grupo $u $(grep frozen "$g/cgroup.events") mem=$(cat "$g/memory.current") $(for p in $(cat "$g/cgroup.procs"); do cat "/proc/$p/comm"; done | sort -u | tr '\n' ' ')"
+    p=$(cat "$g/cgroup.procs")
+    rss=$(for i in $p; do awk '/^VmRSS/{print $2}' "/proc/$i/status"; done | awk '{s += $1} END {print s + 0}')
+    echo "grupo $u $(grep frozen "$g/cgroup.events") rss=$rss $(for i in $p; do cat "/proc/$i/comm"; done | sort -u | tr '\n' ' ')"
   done
   echo "zram=$(awk '/zram/ {print $3, $4}' /proc/swaps)" ;;
 ler)

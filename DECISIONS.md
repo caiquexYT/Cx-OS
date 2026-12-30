@@ -544,6 +544,7 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 
 ## D69. Programas minimizados pausados (N-04, lista de 29/12)
 - **Opções:** (a) `cgroup.freeze` por um escopo do systemd do usuário, com o kernel levando a memória ao zram (`memory.reclaim`); (b) SIGSTOP na árvore de processos; (c) só zram, sem pausar.
+- **Correção (29/12):** o cgroup v2 não transfere a memória já usada quando um processo muda de grupo, então juntar o programa num escopo na hora da pausa não libera quase nada. Com a opção ligada, o menu e a barra passam a abrir cada programa no próprio escopo (`systemd-run --user --scope`); quem foi aberto de outro jeito só para.
 - **Custo:** (a) um serviço em Python ligado só com a opção; (b) perde filhos criados no meio e aparece como "parado" para o programa pai; (c) não atende o item.
 - **Escolha:** (a), **desligado de fábrica**: pausado, o programa não recebe mensagens nem avisos, e isso surpreende quem não pediu. Acorda ao voltar a janela, ao fechar pela barra e com qualquer chamada D-Bus que abra ou controle o programa (senão "abrir de novo" travaria nos programas de instância única, como Firefox e Arquivos). Não pausa terminal, som, leitura e gravação em andamento nem o dono da área de transferência.
 

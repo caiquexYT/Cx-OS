@@ -33,7 +33,7 @@ Seus arquivos não mudam quando o sistema volta.
 
 ## Pausar programas minimizados
 
-Em Ajustes > Desempenho, "Pausar programas minimizados" (desligado de fábrica). Depois do tempo escolhido, o programa minimizado e parado deixa de usar o processador e a memória dele pode ir para a área comprimida (zram). Ele volta na hora ao ser restaurado, fechado ou aberto de novo.
+Em Ajustes > Desempenho, "Pausar programas minimizados" (desligado de fábrica). Depois do tempo escolhido, o programa minimizado e parado deixa de usar o processador. Nos abertos pelo menu ou pela barra, com a opção já ligada, a memória vai para a área comprimida (zram); nos outros, o sistema só a comprime quando precisar. Ele volta na hora ao ser restaurado, fechado ou aberto de novo.
 
 - **Fica como estava:** janelas, texto digitado e não salvo, abas, posição de rolagem.
 - **Pode se perder:** conexões de internet abertas (um site pode pedir para recarregar), chamadas e mensagens que chegariam enquanto pausado, alarmes e lembretes do próprio programa.

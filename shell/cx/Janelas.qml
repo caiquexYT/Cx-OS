@@ -47,7 +47,18 @@ Singleton {
             abrindo = app.name;
             fimAbrindo.restart();
         }
-        app.execute();
+        // Com a pausa ligada (N-04), cada programa abre no próprio grupo: a memória é contada nele e pode ir ao zram.
+        if (Preferencias.congelarMin > 0) {
+            const comando = ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--"];
+            for (let i = 0; i < app.command.length; i++)
+                comando.push(app.command[i]);
+            Quickshell.execDetached({
+                command: comando,
+                workingDirectory: app.workingDirectory
+            });
+        } else {
+            app.execute();
+        }
     }
 
     Timer {

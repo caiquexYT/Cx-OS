@@ -4,6 +4,7 @@
 Quem liga é a interface, quando Ajustes > Desempenho > "Pausar programas minimizados" está escolhido; o tempo é
 lido a cada volta de ~/.config/cxos/ajustes.json (congelarMin, em minutos; 0 não pausa). O programa volta na
 hora em que a janela é restaurada, fechada, ou quando outro programa o chama pelo D-Bus (abrir de novo).
+A memória só vai ao zram se foi contada no grupo do programa: por isso a interface abre cada um no seu (systemd-run).
 Não pausa: terminais, quem toca ou grava som, quem está lendo ou gravando dados (baixando, copiando) e quem
 fez a última cópia para a área de transferência. SIGUSR1 devolve todos.
 """
@@ -70,6 +71,26 @@ def arvore(raiz, com_janela, filhos):
     return pids
 
 
+def grupo_de(unidade):
+    """A pasta do cgroup de uma unidade do usuário, ou None."""
+    caminho = rodar("systemctl", "--user", "show", "-p", "ControlGroup", "--value", unidade).strip()
+    return f"/sys/fs/cgroup{caminho}" if caminho else None
+
+
+def grupo_proprio(raiz, outras):
+    """(unidade, processos) do escopo em que a interface abriu o programa (systemd-run), se não há janela de outro nele."""
+    try:
+        with open(f"/proc/{raiz}/cgroup") as f:
+            unidade = f.read().strip().rsplit("/", 1)[-1]
+        if not (unidade.startswith("run-") and unidade.endswith(".scope")):
+            return None
+        with open(f"{grupo_de(unidade)}/cgroup.procs") as f:
+            dentro = [int(p) for p in f.read().split()]
+    except (OSError, ValueError):
+        return None
+    return (unidade, dentro) if raiz in dentro and not outras & set(dentro) else None
+
+
 def gasto(pids):
     total = 0
     for p in pids:
@@ -116,27 +137,28 @@ class Congelador:
         self.dono_copia = 0
         self.monitor = None
 
-    def congelar(self, raiz, pids):
-        unidade = f"cxos-pausado-{raiz}-{int(time.time())}.scope"
+    def congelar(self, raiz, pids, propria=None):
+        unidade = propria or f"cxos-pausado-{raiz}-{int(time.time())}.scope"
         nomes = nomes_no_dbus(set(pids))
         self.vigiar()  # antes de pausar, para não perder uma chamada
-        subprocess.run(["busctl", "--user", "call", "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
-                        "org.freedesktop.systemd1.Manager", "StartTransientUnit", "ssa(sv)a(sa(sv))", unidade, "fail",
-                        "1", "PIDs", "au", str(len(pids)), *map(str, pids), "0"], stdout=subprocess.DEVNULL)
-        for _ in range(20):
-            if rodar("systemctl", "--user", "is-active", unidade).strip() == "active":
-                break
-            time.sleep(0.1)
+        if not propria:  # aberto por outro caminho: juntar num escopo agora (a memória já usada fica onde está)
+            subprocess.run(["busctl", "--user", "call", "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                            "org.freedesktop.systemd1.Manager", "StartTransientUnit", "ssa(sv)a(sa(sv))", unidade, "fail",
+                            "1", "PIDs", "au", str(len(pids)), *map(str, pids), "0"], stdout=subprocess.DEVNULL)
+            for _ in range(20):
+                if rodar("systemctl", "--user", "is-active", unidade).strip() == "active":
+                    break
+                time.sleep(0.1)
         if subprocess.run(["systemctl", "--user", "freeze", unidade]).returncode:
             print(f"não deu para pausar {raiz}", file=sys.stderr, flush=True)
             return
         self.pausados[raiz] = (unidade, nomes)
         print(f"pausado {raiz} ({len(pids)} processos) em {unidade}", flush=True)
-        grupo = rodar("systemctl", "--user", "show", "-p", "ControlGroup", "--value", unidade).strip()
+        grupo = grupo_de(unidade)
         try:  # parado, não usa a memória: o kernel pode levá-la para o zram agora
-            with open(f"/sys/fs/cgroup{grupo}/memory.current") as f:
+            with open(f"{grupo}/memory.current") as f:
                 usada = f.read().strip()
-            with open(f"/sys/fs/cgroup{grupo}/memory.reclaim", "w") as f:
+            with open(f"{grupo}/memory.reclaim", "w") as f:
                 f.write(usada)
         except OSError:
             pass  # o kernel devolve o que conseguir e reclama do resto
@@ -180,14 +202,16 @@ class Congelador:
         for raiz, classe in fora.items():
             if raiz in self.pausados or classe in TERMINAIS:
                 continue
-            pids = arvore(raiz, a_vista | set(fora), filhos)
+            outras = (a_vista | set(fora)) - {raiz}
+            propria = grupo_proprio(raiz, outras)
+            pids = propria[1] if propria else arvore(raiz, outras, filhos)
             usado = gasto(pids)
             quando, antes = self.desde.get(raiz, (agora, usado))
             if usado - antes > OCUPADO or som & set(pids) or self.dono_copia in pids:
                 quando = agora
             self.desde[raiz] = (quando, usado)
             if agora - quando >= prazo:
-                self.congelar(raiz, pids)
+                self.congelar(raiz, pids, propria[0] if propria else None)
 
 
 def principal():
@@ -202,7 +226,8 @@ def principal():
     copia = subprocess.Popen(["wl-paste", "--watch", "sh", "-c", "cat >/dev/null; echo"], stdout=subprocess.PIPE,
                              stderr=subprocess.DEVNULL, bufsize=0)
     c = Congelador()
-    for sobra in rodar("systemctl", "--user", "list-units", "--plain", "--no-legend", "cxos-pausado-*").splitlines():
+    # "run-*": os grupos abertos pela interface; descongelar o que não está pausado não faz nada
+    for sobra in rodar("systemctl", "--user", "list-units", "--plain", "--no-legend", "cxos-pausado-*", "run-*.scope").splitlines():
         subprocess.run(["systemctl", "--user", "thaw", sobra.split()[0]])  # de uma interface que caiu
     avisar_r, avisar_w = os.pipe()
     os.set_blocking(avisar_w, False)
