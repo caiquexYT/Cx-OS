@@ -33,6 +33,19 @@ Singleton {
         p.running = true;
     }
 
+    // Para conferir de fora (testes e diagnóstico).
+    IpcHandler {
+        function estado(): string {
+            return JSON.stringify(root.estado);
+        }
+
+        function clicar(id: string, botao: string): void {
+            root.clicar(id, botao);
+        }
+
+        target: "componentes"
+    }
+
     // No modo seguro nenhum componente roda.
     Variants {
         id: processos

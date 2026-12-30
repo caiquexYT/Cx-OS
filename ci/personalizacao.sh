@@ -29,6 +29,9 @@ monitor "sendkey spc"; sleep 10 # Espaço no botão "Voltar à última que funci
 etapa seguro-depois;    foto 08-depois-do-modo-seguro
 etapa contraste;        foto 09-recusa-de-contraste
 etapa recusas;          foto 10-arquivos-recusados
+etapa comp-exemplo;     foto 11-componente-na-barra
+etapa comp-limites;     foto 12-componentes-pausados
+etapa comp-tela;        foto 13-pagina-componentes
 echo "--- avisos da interface"
 serial "qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E 'WARN|ERROR' | tail -60" || true
 kill "$(cat "$M.pid")" || true
@@ -42,4 +45,4 @@ echo "--- resumo"
 grep -oE '(PASSOU|FALHOU) .*' "$R/resultado.txt" | tee "$R/resumo.txt"
 if grep -q '^FALHOU' "$R/resumo.txt"; then exit 1; fi
 # Uma etapa que morre sem dizer nada também reprova.
-test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 42
+test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 56

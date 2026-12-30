@@ -300,8 +300,137 @@ def recusas():
     time.sleep(3)
 
 
+EXEMPLO = Path("/usr/share/cxos/exemplos/relogio-mundial")
+PROGRAMA = "/usr/lib/cxos/componente"
+documentos = casa / "Documentos"
+
+
+def componentes(*ids):
+    mudar("componentes", list(ids))
+
+
+def estado_de(ident):
+    try:
+        return json.loads(ipc("componentes", "estado")).get(ident, {})
+    except ValueError:
+        return {}
+
+
+def pecas(ident):
+    return " ".join(str(p.get("texto", p.get("valor", p.get("nome", "")))) for p in estado_de(ident).get("vista", []))
+
+
+def rodando(ident):
+    return bool(sh("pgrep", "-f", f"cxos/componente rodar {ident}$"))
+
+
+def pacote(ident, programa, extra=None):
+    pasta = Path(f"/tmp/comp-{ident}")
+    shutil.rmtree(pasta, ignore_errors=True)
+    shutil.copytree(EXEMPLO, pasta)
+    ficha = json.loads((pasta / "componente.json").read_text())
+    ficha.update(id=ident, nome=ident.capitalize(), **(extra or {}))
+    (pasta / "componente.json").write_text(json.dumps(ficha))
+    (pasta / "principal.py").write_text(programa)
+    documentos.mkdir(exist_ok=True)
+    destino = documentos / f"{ident}.cxcomponente"
+    sh(PROGRAMA, "empacotar", str(pasta), str(destino), check=True)
+    return destino
+
+
+def instalar(ident, programa):
+    sh(PROGRAMA, "instalar", str(pacote(ident, programa)), "--sem-assinatura", check=True)
+
+
+def comp_exemplo():
+    """Camada 3: o exemplo instala com confirmação, roda na caixa, responde ao clique e segue numa API menor nova."""
+    sh(CONFIG, "zerar", check=True)
+    time.sleep(3)
+    documentos.mkdir(exist_ok=True)
+    arquivo = documentos / "relogio-mundial.cxcomponente"
+    sh(PROGRAMA, "empacotar", str(EXEMPLO), str(arquivo), check=True)
+    info = json.loads(sh(PROGRAMA, "conferir", str(arquivo)))
+    confere("1.7: o pacote sem assinatura é mostrado como sem assinatura, com as permissões", info["assinatura"] == "sem" and info["permissoes"], info)
+    recusa = sh(PROGRAMA, "instalar", str(arquivo))
+    confere("1.7: sem assinatura não instala sem confirmação", "confirme" in recusa, recusa)
+    sh(PROGRAMA, "instalar", str(arquivo), "--sem-assinatura", check=True)
+    componentes("relogio-mundial")
+    confere("1.6: o exemplo aparece na barra", ate(lambda: "Tóquio" in pecas("relogio-mundial"), 20), estado_de("relogio-mundial"))
+    ipc("componentes", "clicar", "relogio-mundial", "trocar")
+    confere("1.6: o clique chega ao componente", ate(lambda: "Londres" in pecas("relogio-mundial"), 10), pecas("relogio-mundial"))
+    grupo = sh("sh", "-c", "cat /sys/fs/cgroup$(cut -d: -f3 /proc/$(pgrep -f 'principal.py' | tail -1)/cgroup)/memory.max")
+    confere("1.8: o Linux limita a memória do componente a 100 MB", grupo == "104857600", grupo)
+    raiz("api-nova")
+    componentes()
+    ate(lambda: not rodando("relogio-mundial"), 10)
+    componentes("relogio-mundial")
+    confere("1.6: o componente da API 1.0 segue funcionando com a 1.1", ate(lambda: "Tóquio" in pecas("relogio-mundial"), 20), estado_de("relogio-mundial"))
+    raiz("api-atual")
+
+
+CURIOSO = """
+import json, sys
+for linha in sys.stdin:
+    try:
+        achado = open(%r).read()
+    except OSError:
+        achado = "bloqueado"
+    print(json.dumps({"vista": [{"tipo": "texto", "valor": achado}]}), flush=True)
+"""
+INQUIETO = """
+import time
+while True:
+    time.sleep(0.016)
+"""
+OCUPADO = "while True:\n    pass\n"
+GULOSO = """
+import time
+guardado = []
+while True:
+    guardado.append(bytearray(10 * 1024 * 1024))
+    time.sleep(0.05)
+"""
+
+
+def comp_limites():
+    """1.7 e 1.8: ler arquivo sem permissão, timer de 16 ms, laço ocupado e memória sem fim."""
+    documentos.mkdir(exist_ok=True)
+    segredo = documentos / "segredo.txt"
+    segredo.write_text("conteúdo particular")
+    instalar("curioso", CURIOSO % str(segredo))
+    componentes("curioso")
+    confere("1.7: o componente não lê um arquivo sem permissão", ate(lambda: pecas("curioso") == "bloqueado", 20), estado_de("curioso"))
+    registro = casa / ".local/state/cxos/componentes/curioso.log"
+    confere("1.7: a tentativa fica registrada", ate(lambda: f"NEGADO abrir {segredo}" in registro.read_text(), 10))
+    for ident, programa in (("inquieto", INQUIETO), ("ocupado", OCUPADO), ("guloso", GULOSO)):
+        instalar(ident, programa)
+    monitor = avisos_comecar()
+    time.sleep(1)
+    componentes("inquieto", "ocupado", "guloso")
+    comeco = time.time()
+    confere("1.8: o laço ocupado é pausado", ate(lambda: "processador" in estado_de("ocupado").get("pausado", ""), 60), estado_de("ocupado"))
+    confere("1.8: quem pede memória sem fim é parado", ate(lambda: bool(estado_de("guloso").get("erro")), 30), estado_de("guloso"))
+    confere("1.8: o timer de 16 ms é suspenso", ate(lambda: "acordou" in estado_de("inquieto").get("pausado", ""), 90), estado_de("inquieto"))
+    confere(f"1.8: suspenso com aviso ({int(time.time() - comeco)} s)", ate(lambda: "Pausei o componente" in avisos(), 10), avisos()[-400:])
+    confere("1.8: nenhum processo dos três continua", ate(lambda: not any(rodando(i) for i in ("inquieto", "ocupado", "guloso")) and not sh("pgrep", "-f", "/componente/principal.py"), 10), sh("pgrep", "-af", "principal.py"))
+    monitor.terminate()
+
+
+def comp_tela():
+    """Restaurar tudo desliga os componentes; a página mostra o que cada um pede."""
+    componentes("relogio-mundial")
+    ate(lambda: "Tóquio" in pecas("relogio-mundial"), 20)
+    sh(CONFIG, "zerar", check=True)
+    confere("1.3: restaurar tudo desliga os componentes", ate(lambda: not rodando("relogio-mundial"), 15))
+    componentes("relogio-mundial")
+    ate(lambda: "Tóquio" in pecas("relogio-mundial"), 20)
+    ipc("ajustes", "abrir", "componentes")
+    time.sleep(4)
+
+
 ETAPAS = {f.__name__.replace("_", "-"): f for f in (inicio, separacao, reversao_mudar, reversao_voltar, tecla_antes, tecla_depois,
-                                                     seguro_preparar, seguro_esperar, seguro_depois, contraste, recusas)}
+                                                     seguro_preparar, seguro_esperar, seguro_depois, contraste, recusas,
+                                                     comp_exemplo, comp_limites, comp_tela)}
 
 if __name__ == "__main__":
     etapa = sys.argv[1]

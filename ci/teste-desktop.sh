@@ -31,6 +31,11 @@ case $1 in
     sed -i '/^ShellRoot {/a\    readonly property bool travaDeTeste: { if (Preferencias.bloqueioMensagem === "TRAVAR") while (true) {} return true; }' "$c"
     grep -q travaDeTeste "$c" ;;
   destravar) cp /root/cx.qml.original "$c" ;;
+  api-nova) # como um Cx OS seguinte, com uma API menor a mais
+    cp /usr/lib/cxos/componente /root/componente.original
+    sed -i 's/^API = (1, 0)$/API = (1, 1)/' /usr/lib/cxos/componente
+    grep -q '^API = (1, 1)$' /usr/lib/cxos/componente ;;
+  api-atual) cp /root/componente.original /usr/lib/cxos/componente ;;
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-pers-root"

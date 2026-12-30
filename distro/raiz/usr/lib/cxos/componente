@@ -313,13 +313,17 @@ def rodar(ident):
     log = registro(ident)
     unidade = f"cxos-componente-{ident}-{os.getpid()}"
     comando = caixa(pasta, dados)
-    if shutil.which("systemd-run") and Path(f"/run/user/{os.getuid()}/systemd").is_dir():
+    limitado = bool(shutil.which("systemd-run")) and Path(f"/run/user/{os.getuid()}/systemd").is_dir()
+    if limitado:
         comando = ["systemd-run", "--user", "--scope", "--quiet", "--collect", f"--unit={unidade}", "-p", f"MemoryMax={MEMORIA}",
                    "-p", "MemorySwapMax=0", "-p", f"CPUQuota={TETO_CPU}", "-p", "TasksMax=32", "--", *comando]
     else:
         exigir(os.environ.get("CXOS_SEM_LIMITES") == "1", "não consegui limitar o componente: não vou rodar")
     filho = subprocess.Popen(comando, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     medidor = Medidor(filho.pid, unidade)
+    if limitado and medidor.grupo is None and filho.poll() is None:
+        filho.kill()
+        raise Recusado("não consegui medir o componente: não vou rodar")
 
     def mandar(evento):
         try:
