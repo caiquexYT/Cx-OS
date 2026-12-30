@@ -43,10 +43,11 @@ tem "o texto não salvo continua no editor" "$(rodar 'wl-paste -n')" 'textoguard
 # N-06: o monitor de memória fecha um programa só depois de confirmar.
 o "ipc ajustes abrir desempenho"; sleep 12; foto 50-memoria
 antes=$(o janelas | grep -c 'janela firefox' || true)
-p=$(achar 50-memoria '^Fechar'); if [ -n "$p" ]; then usar clicar $p; sleep 2; else falhou "não achei o botão Fechar"; fi
+f=$(achar 50-memoria '^Fechar'); if [ -n "$f" ]; then usar clicar $f; sleep 2; else falhou "não achei o botão Fechar"; fi
 foto 50-memoria-pergunta
 tem "fechar pede confirmação antes" "$(o janelas | grep -c 'janela firefox' || true)" "^$antes\$"
-p=$(achar 50-memoria-pergunta '^Sim$'); if [ -n "$p" ]; then usar clicar $p; sleep 8; else falhou "não achei o Sim da confirmação"; fi
+# o "Sim" (botão claro, que a leitura da tela não acha) abre 50 pontos à esquerda de onde estava o "Fechar"
+if [ -n "${f:-}" ]; then usar clicar $((${f% *} - 50)) "${f#* }"; sleep 8; fi
 foto 50-memoria-fechado
 w=$(o janelas); echo "$w"
 tem "confirmado, o programa fecha" "$(grep -cE 'janela (firefox|org.gnome.TextEditor)' <<<"$w")" "^[0-2]\$"
