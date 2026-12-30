@@ -161,6 +161,9 @@ o "ipc captura abrir foto"; a=$(rodar 'hyprctl layers | grep -c cxos-selecao'); 
 tem "captura: o atraso de 3 segundos segura a tela de escolha" "$a" '^0$'
 tem "captura: e depois ela abre" "$b" '^[1-9]'
 tecla esc 3
+# D-29: a lupa amplia e volta ao normal.
+tecla meta_l-equal 2; tem "lupa: Super+= amplia" "$(rodar 'hyprctl getoption cursor:zoom_factor')" 'float: 1\.5'
+tecla meta_l-esc 2; tem "lupa: Super+Esc volta ao normal" "$(rodar 'hyprctl getoption cursor:zoom_factor')" 'float: 1\.0'
 # Sozinho, sem ninguém mexer: bloquear em 1 minuto e apagar a tela em 2.
 o "gravar bloquearMin=1 telaMin=2 capSalvar=true capAtraso=0 naoPerturbe=false luzNoturna=false"
 c=$(rodar 'grep -w "^ *timeout" ~/.config/hypr/hypridle.conf | tr -d " " | tr "\n" ";"'); echo "$c" # sem as linhas "on-timeout"
