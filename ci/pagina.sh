@@ -31,35 +31,9 @@ for _ in $(seq 150); do grep -q '^CX-PRONTO' "$S" 2>/dev/null && break; sleep 2;
 ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r')
 tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
-sleep 30; canto; foto 01-area
-tecla meta_l 5; foto 02-menu; tecla esc 2
-tecla meta_l 3; digitar tela; sleep 2; foto 03-busca; tecla esc 2
-cena arquivos 10; tecla meta_l-left 4; cena texto 10; tecla meta_l-right 4; canto; foto 04-janelas
-tecla meta_l 5; canto; foto 00-inicio; tecla esc 3
-cena writer 35; tecla meta_l-up 5; canto; foto 05-writer
-usar baixar alt tocar tab; sleep 1; foto 06-alttab; usar soltar alt
-tecla meta_l-tab 4; foto 07-visao; tecla esc 3
-cena fechar 6
-tecla meta_l-a 4; canto; foto 08-rapidas; tecla esc 3
-cena avisos 12; tecla meta_l-n 4; canto; foto 09-avisos; tecla esc 3
-tecla meta_l-c 6; canto; foto 10-modelos; tecla esc 3
-cena editor 7; canto; foto 11-editor; tecla esc 2; tecla esc 3
-cena claro 14; canto; foto 12-claro
-tecla meta_l 5; foto 13-claro-menu; tecla esc 3
-cena orbita 14; canto; foto 14-orbita
-cena padrao 10
-cena sistema 7; canto; foto 15-ajustes-sistema
-cena aparencia 5; foto 16-ajustes-aparencia
-cena historico 5; foto 17-ajustes-historico
-cena atalhos 5; foto 18-ajustes-atalhos
-cena atualizacoes 8; foto 18b-ajustes-atualizacoes
-tecla alt-f4 4
-tecla meta_l-shift-s 4; foto 19-captura-escolha; tecla esc 3
-cena arquivos 10; tecla meta_l-print 5; sleep 8; cena editar-captura 8; canto; foto 20-captura-editor
-tecla esc 3; tecla alt-f4 3; cena fechar 5
-cena compat 8; canto; foto 21-este-computador; tecla alt-f4 3; tecla esc 3
-cena exe 8; canto; foto 22-programa-windows; tecla alt-f4 3; tecla esc 3
-cena bloqueio 10; canto; foto 23-bloqueio
+sleep 30; canto
+# Só os avisos: um é o aviso de verdade da captura de tela, o outro um lembrete de exemplo.
+tecla meta_l-print 8; cena avisos 12; tecla meta_l-n 4; canto; foto 09-avisos; tecla esc 3
 
 kill "$(cat "$M.pid")" || true
 grep -a '^CENA\|^CX-' "$S" | head -80 || true

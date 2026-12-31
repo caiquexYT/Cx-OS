@@ -47,7 +47,7 @@ case $1 in
   texto) abrir gnome-text-editor "/home/cx/Documentos/Plano da semana.txt" ;;
   writer) abrir libreoffice "/home/cx/Documentos/Trabalho de História.odt" ;;
   fechar) pkill -f soffice; pkill -f nautilus; pkill -f gnome-text-editor; pkill -f gnome-calculator ;;
-  avisos) notify-send 'Cx OS' 'O sistema foi copiado antes da atualização.'; sleep 1; notify-send 'Captura de tela' 'Salva em Imagens.' ;;
+  avisos) notify-send -a 'Lembrete' 'Prova de História' 'Quinta, às 10h.' ;;
   editor) ipc modelos editar cores ;;
   claro) mudar tema claro; mudar papel $s/assets/amanhecer.webp; mudar mostrarNotas true; mudar mostrarUso true; mudar mostrarCalendario true ;;
   orbita) mudar tema escuro; mudar papel $s/assets/orbita.webp; mudar mostrarNotas false; mudar mostrarUso false; mudar mostrarCalendario false; mudar destaque '#27793f' ;;
