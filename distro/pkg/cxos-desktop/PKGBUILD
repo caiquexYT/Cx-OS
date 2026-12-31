@@ -21,6 +21,7 @@ depends=(
   fprintd # entrada por digital (D-09)
   nftables ntfs-3g os-prober efibootmgr # ficam quando o instalador sai: firewall, discos do Windows e Windows no menu de boot
   ttf-material-symbols-variable inter-font noto-fonts noto-fonts-emoji adwaita-icon-theme papirus-icon-theme
+  ttf-opensans cantarell-fonts breeze-icons # letras e ícones dos visuais prontos
   xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
   fwupd # firmware de dock, SSD e sensores (Ajustes > Atualizações)
   python python-gobject python-xlib # ícones de bandeja de programas do Windows (cxos-bandeja-x11)
@@ -60,7 +61,7 @@ package() {
   install -m644 "$repo/shell/assets/wallpaper.webp" "$repo/shell/assets/ondas.webp" "$repo/shell/assets/ondas-desfocado.webp" "$repo/shell/assets/amanhecer.webp" "$repo/shell/assets/orbita.webp" \
     "$repo/shell/assets/dunas.webp" "$repo/shell/assets/horizonte.webp" "$repo/shell/assets/pontos.webp" \
     "$repo/shell/assets/boot.png" "$conf/assets/"
-  cp -r "$repo/shell/assets/marca" "$repo/shell/assets/sons" "$conf/assets/"
+  cp -r "$repo/shell/assets/marca" "$repo/shell/assets/sons" "$repo/shell/assets/fontes" "$repo/shell/assets/papeis" "$conf/assets/"
   /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" -o "$conf/cx/fundo/ondas.frag.qsb" "$repo/shell/cx/fundo/ondas.frag"
   install -m644 "$repo/shell/cx.qml" "$repo/shell/entrada.qml" "$conf/"
   install -Dm644 "$repo/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

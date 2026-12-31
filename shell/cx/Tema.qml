@@ -38,14 +38,23 @@ Singleton {
     readonly property color superficie: escuro ? cores.lateral : cores.fundo
     readonly property color vidro: Preferencias.materialAtivo === "vidro" ? Qt.alpha(superficie, Preferencias.opacidadeVidro) : Preferencias.materialAtivo === "tingido" ? Qt.tint(superficie, Qt.alpha(Preferencias.corPapel, 0.14)) : superficie
     readonly property real fator: Preferencias.cantos === "quadrado" ? 0.25 : Preferencias.cantos === "arredondado" ? 1.5 : 1
-    readonly property int raio: (tema.raio?.controle ?? Tokens.raioControle) * fator
-    readonly property int raioJanela: (tema.raio?.janela ?? Tokens.raioJanela) * fator
-    readonly property int raioDialogo: (tema.raio?.dialogo ?? Tokens.raioDialogo) * fator
+    readonly property var raios: Tokens.estilos[Preferencias.estilo]?.raio ?? ({})
+    readonly property int raio: (tema.raio?.controle ?? raios.controle ?? Tokens.raioControle) * fator
+    readonly property int raioJanela: (tema.raio?.janela ?? raios.janela ?? Tokens.raioJanela) * fator
+    readonly property int raioDialogo: (tema.raio?.dialogo ?? raios.dialogo ?? Tokens.raioDialogo) * fator
     // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
     readonly property real densidade: tema.densidade?.[Preferencias.densidade] ?? Tokens.densidades[Preferencias.densidade] ?? 1
     readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? (tema.movimento?.rapido ?? Tokens.tempoRapido) : (tema.movimento?.padrao ?? Tokens.tempoPadrao)
-    // Símbolos da interface (Material Symbols): desenho e preenchimento.
-    readonly property string simbolos: "Material Symbols " + (({ arredondado: "Rounded", reto: "Sharp" })[Preferencias.simbolos] ?? "Outlined")
+    // Símbolos da interface: Material Symbols (desenho e preenchimento) ou a fonte do visual pronto
+    // (ferramentas/fontes-icones.py), que troca os mesmos nomes por outros desenhos.
+    readonly property var visuais: ({ fluent: "Cx Fluent", adwaita: "Cx Adwaita", breeze: "Cx Breeze" })
+    readonly property string simbolos: visuais[Preferencias.estilo] ?? "Material Symbols " + (({ arredondado: "Rounded", reto: "Sharp" })[Preferencias.simbolos] ?? "Outlined")
     readonly property var eixosSimbolos: ({ FILL: Preferencias.simbolosCheios ? 1 : 0 })
     readonly property font fonte: Qt.font({ family: Preferencias.fonte, pixelSize: 13 })
+
+    readonly property var fontesSimbolos: [
+        FontLoader { source: Quickshell.shellPath("assets/fontes/cx-fluent.otf") },
+        FontLoader { source: Quickshell.shellPath("assets/fontes/cx-adwaita.otf") },
+        FontLoader { source: Quickshell.shellPath("assets/fontes/cx-breeze.otf") }
+    ]
 }

@@ -29,6 +29,16 @@ esperar '^CX-PRONTO' 150 || falhou=1
 ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r'); echo "$ratos"
 tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
+if [ -n "${VISUAL:-}" ]; then
+  . "$AQUI/visual.sh"
+  kill "$(cat "$M.pid")" || true
+  cat "$S" | grep -aE "VISUAL|WARN|ERROR|Cx |Sans|Cantarell" || true
+  for png in "$R"/v-*.png; do
+    convert "$png" -resize 960x540 -quality 70 "${png%.png}.jpg"
+    echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
+  done
+  exit $falhou
+fi
 if [ -n "${TOUR:-}" ]; then
   . "$AQUI/tour.sh"
   kill "$(cat "$M.pid")" || true

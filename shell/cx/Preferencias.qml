@@ -93,6 +93,7 @@ Singleton {
     property alias somCaptura: dados.somCaptura
     property alias somVolume: dados.somVolume
     property alias somErro: dados.somErro
+    property alias estilo: dados.estilo
     property alias simbolos: dados.simbolos
     property alias simbolosCheios: dados.simbolosCheios
     property alias temaIcones: dados.temaIcones
@@ -148,7 +149,7 @@ Singleton {
     property alias fundoSegundos: dados.fundoSegundos
     property alias textoIdioma: dados.textoIdioma
     readonly property int tituloPixels: ({ pequena: 30, normal: 36, grande: 44 })[tituloAltura] ?? 36
-    readonly property var fontes: ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"] // todas vêm instaladas
+    readonly property var fontes: ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono", "Open Sans", "Cantarell"] // todas vêm instaladas
 
     // Valores de fábrica dos atalhos que a pessoa pode trocar (hyprland.lua usa os mesmos).
     readonly property var atalhosPadrao: ({
@@ -194,7 +195,7 @@ Singleton {
             mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.08, usoX: 0.015, usoY: 0.08,
             bloqueioFundo: "area", bloqueioData: true, bloqueioAvatar: true, bloqueioRelogio: "normal", bloqueioMensagem: "",
             somConjunto: "nenhum", somEntrada: true, somAvisos: true, somCaptura: true, somVolume: true, somErro: true,
-            simbolos: "contorno", simbolosCheios: false, temaIcones: "Papirus",
+            estilo: "cx", simbolos: "contorno", simbolosCheios: false, temaIcones: "Papirus",
             mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, fotosMinutos: 5, widgetsOpacidade: 1,
             calendarioX: 0.84, calendarioY: 0.45, musicaX: 0.015, musicaY: 0.36, fotosX: 0.015, fotosY: 0.58 })
     function valorValido(chave, v) {
@@ -209,7 +210,7 @@ Singleton {
             widgets: ["mostrarNotas", "mostrarUso", "mostrarCalendario", "mostrarMusica", "mostrarFotos", "fotosMinutos", "widgetsOpacidade", "notasX", "notasY", "usoX", "usoY", "calendarioX", "calendarioY", "musicaX", "musicaY", "fotosX", "fotosY"],
             bloqueio: ["bloqueioFundo", "bloqueioData", "bloqueioAvatar", "bloqueioRelogio", "bloqueioMensagem"],
             sons: ["somConjunto", "somEntrada", "somAvisos", "somCaptura", "somVolume", "somErro"],
-            icones: ["simbolos", "simbolosCheios", "temaIcones"],
+            icones: ["estilo", "simbolos", "simbolosCheios", "temaIcones"],
             barra: ["barraTopo", "barraCentro", "barraAltura", "iconeTamanho", "mostrarPesquisa", "mostrarData", "segundos", "ocultarBarra", "mostrarRecentes", "avisoSegundos"],
             janelas: ["cantos", "sombras", "material", "opacidadeVidro", "opacidadeJanelas", "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "movimento", "densidade"],
             letras: ["fonte", "textoEscala", "cursorTamanho"],
@@ -262,8 +263,15 @@ Singleton {
 
     readonly property var modelosProntos: [
         { id: "escuro", nome: qsTr("Escuro"), valores: semAcessibilidade(fabrica) },
-        { id: "claro", nome: qsTr("Claro"), valores: semAcessibilidade(Object.assign({}, fabrica, { tema: "claro" })) }
+        { id: "claro", nome: qsTr("Claro"), valores: semAcessibilidade(Object.assign({}, fabrica, { tema: "claro" })) },
+        // Visuais prontos, de conjuntos abertos (cores, símbolos, letra, ícones e papel de parede).
+        visualPronto("fluent", "Fluent", { fonte: "Open Sans", temaIcones: "hicolor" }),
+        visualPronto("adwaita", "Adwaita", { fonte: "Cantarell", temaIcones: "Adwaita", papel: Quickshell.shellPath("assets/papeis/keys.webp") }),
+        visualPronto("breeze", "Breeze", { fonte: "Noto Sans", temaIcones: "breeze-dark", papel: Quickshell.shellPath("assets/papeis/darkest-hour.webp") })
     ]
+    function visualPronto(id, nome, valores) {
+        return { id: id, nome: nome, valores: semAcessibilidade(Object.assign({}, fabrica, { estilo: id }, valores)) };
+    }
     readonly property var todosModelos: modelosProntos.concat(modelos)
     property bool aplicando: false
 
@@ -472,7 +480,7 @@ Singleton {
     property bool carregando: false
     property bool porModelo: false
     property string ultimoErro: ""
-    readonly property var cores: Object.assign({}, escuro ? Tokens.escuro : Tokens.claro, (temaUsuario.cores ?? {})[escuro ? "escuro" : "claro"] ?? {})
+    readonly property var cores: Object.assign({}, escuro ? Tokens.escuro : Tokens.claro, Tokens.estilos[estilo]?.cor[escuro ? "escuro" : "claro"] ?? {}, (temaUsuario.cores ?? {})[escuro ? "escuro" : "claro"] ?? {})
 
     function tudo() {
         const v = {};
@@ -1085,6 +1093,7 @@ Singleton {
             property bool somCaptura: true
             property bool somVolume: true
             property bool somErro: true
+            property string estilo: "cx"
             property string simbolos: "contorno"
             property bool simbolosCheios: false
             property string temaIcones: "Papirus"

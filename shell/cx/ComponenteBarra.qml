@@ -50,7 +50,7 @@ Row {
                     text: peca.modelData.nome
                     textFormat: Text.PlainText
                     color: Tema.texto
-                    font.family: Tema.simbolos
+                    font.family: "Material Symbols Outlined" // o nome vem do componente: só o Material tem todos
                     font.variableAxes: Tema.eixosSimbolos
                     font.pixelSize: 20
                 }

@@ -108,6 +108,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ati
 hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-restaurar"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-visual"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -751,6 +752,20 @@ case $n in
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-v11"
+# Visuais prontos (ci/visual.sh): cada toque aplica o próximo; o último mostra os avisos da interface.
+cat > "$R/usr/local/bin/cx-visual" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-visual 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-visual
+q="qs -p /etc/xdg/quickshell/cxos/cx.qml"
+case $n in
+1) $q ipc call modelos aplicar fluent; echo "VISUAL: fluent" ;;
+2) $q ipc call modelos aplicar adwaita; echo "VISUAL: adwaita" ;;
+3) $q ipc call modelos aplicar breeze; echo "VISUAL: breeze" ;;
+*) $q log 2>&1 | grep -E "WARN|ERROR" | tail -30; fc-list : family | grep -E "^Cx |Open Sans|Cantarell" | sort -u ;;
+esac
+SH
+chmod 755 "$R/usr/local/bin/cx-visual"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh

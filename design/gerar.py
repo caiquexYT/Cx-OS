@@ -22,6 +22,15 @@ def contraste(a, b):
 
 
 def falhas(t):
+    # Cada visual pronto troca só os neutros: o resto vem das cores de sempre e passa pela mesma conferência.
+    for nome, estilo in t.get("estilos", {}).items():
+        cores = {tema: {**t["cor"][tema], **estilo["cor"][tema]} for tema in t["cor"]}
+        for f in falhas_de({**t, "cor": cores}):
+            yield f"{nome}: {f}"
+    yield from falhas_de(t)
+
+
+def falhas_de(t):
     pares = []
     for tema, c in t["cor"].items():
         for fundo in ("fundo", "lateral", "cartao", "fundoAlto"):
@@ -42,6 +51,7 @@ def qml(t):
               "import QtQuick", "import Quickshell", "", "Singleton {"]
     for tema, cores in t["cor"].items():
         linhas.append(f"    readonly property var {tema}: ({json.dumps(cores)})")
+    linhas.append(f"    readonly property var estilos: ({json.dumps(t['estilos'])})")
     linhas.append(f"    readonly property var destaques: {json.dumps(t['destaques'], ensure_ascii=False)}")
     for grupo, prefixo in (("raio", "raio"), ("movimento", "tempo")):
         for nome, valor in t[grupo].items():
@@ -53,7 +63,7 @@ def qml(t):
 
 if __name__ == "__main__":
     tokens = json.loads((RAIZ / "design/tokens.json").read_text())
-    ruins = falhas(tokens)
+    ruins = list(falhas(tokens))
     if ruins:
         sys.exit("Contraste insuficiente:\n" + "\n".join(ruins))
     destino = RAIZ / "shell/cx/Tokens.qml"

@@ -77,3 +77,4 @@ A política (terms.archlinux.org/docs/trademark-policy) permite dizer "baseado e
 - Símbolo Órbita (`shell/assets/marca/`): criado para o Cx OS; a assinatura usa letras da Inter (OFL-1.1) convertidas em curvas.
 - Papel de parede preto e tela de ligar (`distro/arte/papel-preto.py`), amanhecer (`distro/arte/papel.py`) e órbita, dunas, horizonte e pontos (`distro/arte/minimos.py`): desenhos próprios, sem imagem de terceiros.
 
+- Visuais prontos: fontes de símbolos geradas de Fluent UI System Icons (MIT), Adwaita (LGPL-3.0 ou CC-BY-SA-3.0) e Breeze (LGPL-3.0+), em `shell/assets/fontes/`; papéis de parede do GNOME (CC-BY-SA-3.0) e do KDE (LGPL-3.0), em `shell/assets/papeis/`. Créditos nas pastas.

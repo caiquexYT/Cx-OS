@@ -112,6 +112,10 @@ Scope {
             root.modelos.verAba(aba);
         }
 
+        function aplicar(id: string): void {
+            Preferencias.aplicarModelo(id);
+        }
+
         target: "modelos"
     }
 

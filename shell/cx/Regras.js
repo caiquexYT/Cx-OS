@@ -5,7 +5,7 @@
 
 var FORMATO = 2;
 var DADOS = ["modelos", "notas"]; // são da pessoa: guardados à parte, "restaurar padrão" não toca
-var FONTES = ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"];
+var FONTES = ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono", "Open Sans", "Cantarell"];
 var BLOCOS = ["wifi", "bluetooth", "foco", "economia", "acordado", "luz"];
 var GESTOS = ["areas", "visaoGeral", "mostrarArea", "pesquisar", "rapidas", "central", "nada"];
 var ACOES = ["arquivos", "bloquear", "area", "visaoGeral", "ajustes", "desfazer", "captura", "capturaPrint",
@@ -102,9 +102,10 @@ var campos = {
     somCaptura: ["Som de captura", null],
     somVolume: ["Som do volume", null],
     somErro: ["Som de senha errada", null],
+    estilo: ["Visual pronto", um(["cx", "fluent", "adwaita", "breeze"])],
     simbolos: ["Desenho dos símbolos", um(["contorno", "arredondado", "reto"])],
     simbolosCheios: ["Símbolos preenchidos", null],
-    temaIcones: ["Ícones dos programas", um(["Papirus", "Adwaita"])],
+    temaIcones: ["Ícones dos programas", um(["Papirus", "Adwaita", "hicolor", "breeze-dark"])],
     bloquearMin: ["Bloquear a tela depois de (minutos)", inteiro(0, 1440)],
     telaMin: ["Desligar a tela depois de (minutos)", inteiro(0, 1440)],
     suspenderMin: ["Suspender depois de (minutos)", inteiro(0, 1440)],
@@ -450,7 +451,7 @@ function contrasteDoTema(trocas, padrao) {
 // Só aparência. Acessibilidade, privacidade, energia, apps e textos da pessoa nunca vêm de um tema.
 var TEMA_CHAVES = ["tema", "destaque", "corFundo", "corTexto", "animarFundo", "material", "opacidadeVidro", "opacidadeJanelas", "cantos", "sombras",
     "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "densidade", "fonte", "barraTopo", "barraCentro", "barraAltura",
-    "iconeTamanho", "mostrarPesquisa", "mostrarData", "simbolos", "simbolosCheios", "temaIcones", "mostrarDiaHora", "relogioDia", "relogioData",
+    "iconeTamanho", "mostrarPesquisa", "mostrarData", "estilo", "simbolos", "simbolosCheios", "temaIcones", "mostrarDiaHora", "relogioDia", "relogioData",
     "relogioHora", "relogioEstilo", "relogioTamanho", "relogioOpacidade", "relogioSombra"];
 var FICHA = { nome: 60, autor: 80, versao: 20, licenca: 40 };
 
