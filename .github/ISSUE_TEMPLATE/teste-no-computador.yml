@@ -1,0 +1,51 @@
+name: Resultado de teste num computador
+description: Testou o Cx OS num computador de verdade? Conte o que funcionou.
+title: "Teste: marca e modelo"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este aviso é **público**. Não escreva senhas, a chave do BitLocker nem dados pessoais.
+        O roteiro do teste está em [docs/TESTAR-NO-PC.md](https://github.com/caiquexYT/Cx-OS/blob/main/docs/TESTAR-NO-PC.md).
+  - type: input
+    id: modelo
+    attributes:
+      label: Computador (marca e modelo)
+    validations:
+      required: true
+  - type: input
+    id: pecas
+    attributes:
+      label: Processador, memória e placa de vídeo
+    validations:
+      required: true
+  - type: dropdown
+    id: inicializacao
+    attributes:
+      label: Inicialização
+      options: [UEFI, BIOS antiga, Não sei]
+    validations:
+      required: true
+  - type: input
+    id: relatorio
+    attributes:
+      label: Resultado do relatório "Este computador"
+  - type: textarea
+    id: itens
+    attributes:
+      label: Itens do roteiro
+      description: Em cada um, escreva funciona, funciona com ajuste ou não funciona.
+      value: |
+        Wi-Fi:
+        Som e vídeo num site, volume e brilho:
+        Câmera e microfone:
+        Touchpad:
+        Fechar a tampa e abrir:
+        Pendrive ou cartão:
+        Bluetooth e impressora:
+    validations:
+      required: true
+  - type: textarea
+    id: erros
+    attributes:
+      label: O que deu errado, e o que você estava fazendo

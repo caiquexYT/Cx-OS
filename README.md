@@ -1,26 +1,27 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/pagina/logo-escuro.svg">
-    <img alt="Cx OS" src="docs/pagina/logo-claro.svg" width="260">
-  </picture>
+  <img src="docs/pagina/banner.webp" alt="Cx OS. Um Linux que você já sabe usar: em português, com os atalhos do Windows e sem precisar de terminal">
 </p>
 
 <p align="center">
-  <b>Um Linux em português, com os atalhos do Windows, para usar sem abrir o terminal.</b><br>
-  Baseado em Arch Linux. Código aberto (GPL-3.0).
+  <a href="https://github.com/caiquexYT/Cx-OS/actions/workflows/cx-os.yml"><img src="https://github.com/caiquexYT/Cx-OS/actions/workflows/cx-os.yml/badge.svg?branch=cx-os" alt="Situação dos testes"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-555" alt="Licença GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/base-Arch%20Linux-555" alt="Baseado em Arch Linux">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.1%20em%20desenvolvimento-555" alt="Versão 0.1, em desenvolvimento">
 </p>
 
 <p align="center">
   <a href="#por-que-fazer-dele-o-seu-sistema">Por que usar</a> ·
-  <a href="#por-dentro">Telas</a> ·
-  <a href="#vindo-do-windows">Vindo do Windows</a> ·
+  <a href="#por-dentro">Por dentro</a> ·
   <a href="#requisitos">Requisitos</a> ·
-  <a href="#o-que-ainda-falta">O que ainda falta</a> ·
-  <a href="docs/GUIA.md">Guia de uso</a>
+  <a href="#vindo-do-windows">Vindo do Windows</a> ·
+  <a href="#perguntas">Perguntas</a> ·
+  <a href="#como-ajudar">Como ajudar</a>
 </p>
 
+O Cx OS é um sistema operacional em português, feito sobre o Arch Linux, para quem vem do Windows. Barra embaixo, menu com pesquisa, os atalhos que você já usa e tudo ajustado por telas.
+
 <p align="center">
-  <img src="docs/pagina/inicio.webp" alt="Área de trabalho do Cx OS com o gerenciador de arquivos e o editor de texto lado a lado e a barra embaixo">
+  <img src="docs/pagina/tour.webp" alt="Demonstração do Cx OS: menu, janelas encaixadas, configurações rápidas, modelos visuais, temas e tela de bloqueio">
 </p>
 
 > [!IMPORTANT]
@@ -28,122 +29,124 @@
 
 ## Por que fazer dele o seu sistema
 
-### Você já sabe mexer
-
-Barra embaixo, menu com pesquisa, janelas que encaixam nas bordas. Os atalhos seguem os do Windows 11: a tecla do Windows abre o menu, <kbd>Win</kbd> + <kbd>E</kbd> abre os arquivos, <kbd>Win</kbd> + <kbd>I</kbd> abre os Ajustes, <kbd>Alt</kbd> + <kbd>Tab</kbd> troca de janela e <kbd>Win</kbd> + setas encaixa.
-
-### Se algo der errado, dá para voltar
-
-Num disco preparado pelo instalador, o Cx OS guarda uma cópia do sistema antes de atualizar ou mudar partes dele. Se algo quebrar, você volta a ela pelos Ajustes ou pelo menu que aparece ao ligar, e os seus arquivos ficam como estavam. Se um kernel novo não ligar, o mesmo menu oferece o anterior.
-
-### Ninguém recebe seus dados
-
-Não há telemetria, conta obrigatória nem relatório automático, e o firewall já vem ligado. O sistema usa a internet para coisas como acertar o relógio, testar a conexão, carregar a loja de programas e buscar atualizações. A lista completa está em [PRIVACY.md](PRIVACY.md).
-
-### Ele fica com a sua cara
-
-Cores, papel de parede, posição e tamanho da barra, botões das janelas, letras, ponteiro, ícones, sons e widgets mudam por telas, sem editar arquivo nenhum. Não gostou? <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz.
-
-### Já vem pronto para o dia a dia
-
-Navegador, pacote de escritório, arquivos, fotos, PDF, vídeo, calculadora e loja de programas vêm instalados, em português.
-
-### O Windows pode continuar ali
-
-O instalador coloca o Cx OS ao lado do Windows, os Ajustes copiam os seus documentos e um botão reinicia no Windows. Se você desistir, dá para remover o Cx OS pelo próprio pendrive (em computadores com UEFI).
-
-### O código é de todo mundo
-
-Qualquer pessoa pode pegar o código, estudar, mudar e redistribuir, mantendo a mesma licença.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Você já sabe mexer</b><br>
+      Os atalhos seguem os do Windows 11: <kbd>Win</kbd> abre o menu, <kbd>Win</kbd> + <kbd>E</kbd> os arquivos, <kbd>Win</kbd> + <kbd>I</kbd> os Ajustes.
+    </td>
+    <td width="50%" valign="top">
+      <b>Dá para voltar atrás</b><br>
+      Num disco preparado pelo instalador, o sistema guarda uma cópia antes de se atualizar. Seus arquivos ficam como estavam.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>Ninguém recebe seus dados</b><br>
+      Sem telemetria, conta obrigatória ou relatório automático, e com o firewall ligado. <a href="PRIVACY.md">O que acessa a internet</a>.
+    </td>
+    <td valign="top">
+      <b>Fica com a sua cara</b><br>
+      Cores, fundo, barra, janelas, letras, ícones e sons mudam por telas. <kbd>Win</kbd> + <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>Pronto ao ligar</b><br>
+      Navegador, pacote de escritório, fotos, PDF, vídeo e loja de programas já vêm instalados, em português.
+    </td>
+    <td valign="top">
+      <b>O Windows pode continuar ali</b><br>
+      Instale ao lado dele e volte com um botão. Instalar mexe no disco: copie seus arquivos antes.
+    </td>
+  </tr>
+</table>
 
 ## Por dentro
 
-Todas as imagens desta página são do próprio Cx OS rodando em máquina virtual, com arquivos de exemplo.
+As imagens desta seção são do próprio Cx OS rodando em máquina virtual, com arquivos de exemplo.
 
 ### Menu e pesquisa
 
 O menu reúne os apps fixados e os arquivos recentes. A pesquisa acha apps, ajustes e arquivos, e também faz contas.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/pagina/menu.webp" alt="Menu iniciar com apps fixados e botões de bloquear, sair, reiniciar e desligar"></td>
-    <td width="50%"><img src="docs/pagina/busca.webp" alt="Pesquisa do menu mostrando resultados para a palavra tela"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/pagina/menu.webp" alt="Menu iniciar com apps fixados e botões de bloquear, sair, reiniciar e desligar" width="49%">
+  <img src="docs/pagina/busca.webp" alt="Pesquisa do menu mostrando resultados para a palavra tela" width="49%">
+</p>
 
 ### Janelas
 
-Encaixe pelo teclado ou arrastando até a borda, <kbd>Alt</kbd> + <kbd>Tab</kbd> com prévia das janelas, visão geral e várias áreas de trabalho.
+Encaixe pelo teclado ou arrastando até a borda, <kbd>Alt</kbd> + <kbd>Tab</kbd> com prévia, visão geral e várias áreas de trabalho.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/pagina/alttab.webp" alt="Alt+Tab mostrando miniaturas das janelas abertas"></td>
-    <td width="50%"><img src="docs/pagina/writer.webp" alt="LibreOffice Writer com um trabalho de História aberto"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/pagina/alttab.webp" alt="Alt+Tab mostrando miniaturas das janelas abertas">
+</p>
+
+### O mesmo sistema, do seu jeito
+
+<kbd>Win</kbd> + <kbd>C</kbd> abre os modelos visuais. Escolha o escuro ou o claro, mude a barra de lugar, os cantos, as cores e o fundo, e veja na hora. Um tema pode ser levado para outro computador num arquivo só.
+
+<p align="center">
+  <img src="docs/pagina/visuais.webp" alt="Quatro visuais do mesmo sistema: o escuro padrão, o claro com widgets, um com a barra em cima e outro de cantos retos">
+</p>
+
+<p align="center">
+  <img src="docs/pagina/modelos.webp" alt="Tela para escolher um modelo visual" width="49%">
+  <img src="docs/pagina/editor.webp" alt="Editor visual com as abas de cores, fundo, widgets, barra e janelas" width="49%">
+</p>
+
+### Ajustes, sem nenhum comando
+
+São 28 telas, da resolução do monitor às contas de usuário. O histórico guarda o que você mudou no visual e deixa voltar um item, uma parte ou tudo.
+
+<p align="center">
+  <img src="docs/pagina/ajustes.webp" alt="Tela Sobre o computador nos Ajustes" width="80%">
+</p>
 
 ### Configurações rápidas e avisos
 
 Wi-Fi, Bluetooth, volume, luz noturna e Não perturbe ficam a um clique. Os avisos aparecem junto do calendário.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/pagina/rapidas.webp" alt="Painel de configurações rápidas"></td>
-    <td width="50%"><img src="docs/pagina/avisos.webp" alt="Central de avisos com calendário"></td>
-  </tr>
-</table>
-
-### Modelos visuais
-
-<kbd>Win</kbd> + <kbd>C</kbd> abre os modelos. Comece pelo Escuro ou pelo Claro, ou crie o seu e veja cada mudança na hora. Um tema pode ser exportado num arquivo só e levado para outro computador.
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/pagina/modelos.webp" alt="Tela para escolher um modelo visual"></td>
-    <td width="50%"><img src="docs/pagina/editor.webp" alt="Editor visual com as abas de cores, fundo, widgets, barra e janelas"></td>
-  </tr>
-</table>
-
 <p align="center">
-  <img src="docs/pagina/claro.webp" alt="Tema claro com o papel de parede Amanhecer e os widgets de notas, calendário e uso do computador">
+  <img src="docs/pagina/rapidas.webp" alt="Painel de configurações rápidas" width="40%">
+  <img src="docs/pagina/avisos.webp" alt="Central de avisos com calendário" width="40%">
 </p>
-
-<p align="center">
-  <img src="docs/pagina/orbita.webp" alt="Tema escuro com o papel de parede Órbita">
-</p>
-
-Há widgets de calendário, notas, uso do computador, "tocando agora" e porta-retrato. O dia e a hora da área de trabalho podem ser arrastados, mudar de letra, tamanho e cor, ou sumir.
-
-### Ajustes completos
-
-São 28 telas, da resolução do monitor às contas de usuário. A tela de histórico mostra o que foi mudado no visual e deixa voltar um item, uma parte ou tudo.
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/pagina/ajustes.webp" alt="Tela Sobre o computador nos Ajustes"></td>
-    <td width="50%"><img src="docs/pagina/historico.webp" alt="Tela de histórico e restauração nos Ajustes"></td>
-  </tr>
-</table>
 
 ### Capturar e gravar a tela
 
-Capture um retângulo, uma forma livre, uma janela ou a tela toda, risque por cima no editor e copie. Grave a tela com o som do computador e o microfone, ou copie o texto de dentro de uma imagem (português e inglês).
+Capture um pedaço, uma janela ou a tela toda e risque por cima. Grave a tela com o som do computador e o microfone, ou copie o texto de dentro de uma imagem.
 
 <p align="center">
-  <img src="docs/pagina/captura.webp" alt="Editor de capturas com ferramentas de desenho">
+  <img src="docs/pagina/captura.webp" alt="Editor de capturas com ferramentas de desenho" width="80%">
 </p>
 
 ### Tela de bloqueio
 
-Com a hora, a data e, se quiser, uma mensagem sua. A tela que aparece ao ligar pode usar o mesmo fundo. Há suporte a leitor de digital para destravar, testado até agora só com um leitor virtual.
+Com a hora, a data e, se quiser, uma mensagem sua. Há suporte a leitor de digital, testado até agora só com um leitor virtual.
 
 <p align="center">
-  <img src="docs/pagina/bloqueio.webp" alt="Tela de bloqueio com hora, data e uma mensagem">
+  <img src="docs/pagina/bloqueio.webp" alt="Tela de bloqueio com hora, data e uma mensagem" width="80%">
 </p>
+
+## Requisitos
+
+O suporte normal do Windows 10 acabou em 14 de outubro de 2025, com atualizações estendidas até 12 de outubro de 2027 ([Microsoft](https://www.microsoft.com/en-us/windows/extended-security-updates)). Se o seu computador ficou de fora do Windows 11, veja o que cada um pede:
+
+| Para instalar | Windows 11 | Cx OS |
+|---|---|---|
+| Processador | 64 bits, dentro da lista da Microsoft | 64 bits (x86_64). ARM não serve |
+| Memória | 4 GB | 4 GB |
+| Disco | 64 GB | 15 GB |
+| Chip TPM 2.0 | obrigatório | não usa |
+| Placa-mãe | UEFI com suporte a Secure Boot | UEFI ou BIOS, com o Secure Boot desligado |
+| Conta na primeira vez | conta Microsoft (uso pessoal) | conta local, sem precisar de internet |
+
+Requisitos do Windows 11 segundo a [Microsoft](https://www.microsoft.com/en-us/windows/windows-11-specifications), consultados em 31 de dezembro de 2026. Para o Cx OS, o vídeo deve ser Intel ou AMD (NVIDIA tem ressalvas) e o pendrive precisa ter 4 GB. Atender aos requisitos não garante que o seu modelo funcione: nenhum computador real foi testado. Detalhes em [HARDWARE.md](HARDWARE.md).
 
 ## Instalação
 
-O Cx OS liga direto do pendrive e dá para usar **sem instalar nada**. Se gostar, o botão **Instalar** mostra primeiro o relatório **Este computador**, que diz o que deve funcionar e o que pede atenção, antes de qualquer mudança no disco.
+O Cx OS liga direto do pendrive e dá para usar **sem instalar nada**. O botão **Instalar** mostra primeiro o relatório **Este computador**, que diz o que deve funcionar e o que pede atenção, antes de qualquer mudança no disco.
 
 <p align="center">
   <img src="docs/pagina/este-computador.webp" alt="Relatório Este computador listando processador, memória, vídeo, rede, som e disco" width="70%">
@@ -152,7 +155,7 @@ O Cx OS liga direto do pendrive e dá para usar **sem instalar nada**. Se gostar
 No instalador você escolhe entre instalar ao lado do Windows, substituir uma partição, apagar o disco inteiro ou dividir o disco à mão, com criptografia opcional. Antes de mexer no disco, ele pede que você digite o nome dele.
 
 <p align="center">
-  <img src="docs/pagina/instalador.webp" alt="Instalador do Cx OS com as opções de instalar ao lado do Windows, substituir uma partição, apagar o disco ou particionar à mão">
+  <img src="docs/pagina/instalador.webp" alt="Instalador do Cx OS com as opções de instalar ao lado do Windows, substituir uma partição, apagar o disco ou particionar à mão" width="80%">
 </p>
 
 Quando a imagem for publicada, o caminho será este:
@@ -183,6 +186,10 @@ O roteiro completo está em [Testar no seu computador](docs/TESTAR-NO-PC.md).
 
 **Documentos do Office** abrem no LibreOffice. Vêm fontes com as mesmas medidas de Arial, Times, Calibri e Cambria, mas macros e alguns efeitos podem se perder. Confira antes de mandar um documento importante.
 
+<p align="center">
+  <img src="docs/pagina/writer.webp" alt="LibreOffice Writer com um trabalho de História aberto" width="80%">
+</p>
+
 **Programas .exe:** o Cx OS explica os limites e abre pelo Bottles com um botão (na primeira vez precisa de internet). Funciona com vários programas, não com todos.
 
 <p align="center">
@@ -193,31 +200,72 @@ O roteiro completo está em [Testar no seu computador](docs/TESTAR-NO-PC.md).
 
 Mais tarefas, uma a uma, em [Veio do Windows](docs/VEIO-DO-WINDOWS.md).
 
-## Requisitos
+## Perguntas
 
-| Item | Mínimo |
-|---|---|
-| Processador | 64 bits (x86_64). Computadores ARM não servem |
-| Memória | 4 GB |
-| Disco | 15 GB |
-| Vídeo | Intel ou AMD. NVIDIA tem ressalvas e nunca foi testada numa placa |
-| Inicialização | UEFI ou BIOS, com o Secure Boot desligado |
-| Pendrive | 4 GB |
+<details>
+<summary><b>É de graça?</b></summary>
 
-Como o instalador classifica cada computador está em [HARDWARE.md](HARDWARE.md).
+Sim. O código é aberto sob a GPL-3.0: qualquer pessoa pode usar, estudar, mudar e redistribuir, mantendo a mesma licença.
 
-## O que ainda falta
+</details>
+
+<details>
+<summary><b>Já dá para baixar?</b></summary>
+
+Ainda não há imagem publicada. Ela sai depois do teste em computador de verdade. Quem usa Linux com Docker já pode montar a imagem a partir do código (veja [Para quem quer mexer no código](#para-quem-quer-mexer-no-código)).
+
+</details>
+
+<details>
+<summary><b>Preciso saber Linux ou usar o terminal?</b></summary>
+
+Não. Instalar, ajustar, atualizar e voltar atrás é tudo por telas. O terminal vem instalado para quem quiser.
+
+</details>
+
+<details>
+<summary><b>Vai apagar o meu Windows?</b></summary>
+
+Só se você escolher apagar o disco. Dá para instalar ao lado. Antes, copie seus arquivos, desligue a Inicialização Rápida e suspenda o BitLocker, guardando a chave de recuperação.
+
+</details>
+
+<details>
+<summary><b>Roda jogos da Steam?</b></summary>
+
+Jogos da Steam sem anti-cheat costumam rodar pelo Proton, mas a instalação da Steam no Cx OS ainda não foi testada. [Lista de jogos](docs/JOGOS.md).
+
+</details>
+
+<details>
+<summary><b>E se der problema?</b></summary>
+
+Você pode voltar a uma cópia do sistema ou ligar pelo kernel anterior, pelo menu que aparece ao ligar. Para avisar um defeito, [abra um aviso](https://github.com/caiquexYT/Cx-OS/issues). É um projeto pequeno, sem prazo prometido de resposta.
+
+</details>
+
+## Onde o projeto está
+
+- [x] Instalação e área de trabalho testadas em máquina virtual
+- [ ] Testar em computadores de verdade
+- [ ] Publicar a imagem para baixar
+- [ ] Assinar os pacotes de atualização
 
 Para você decidir sem surpresa:
 
-- Nenhum computador real foi testado. Wi-Fi, Bluetooth, som, touchpad, bateria, tampa do notebook e impressora de verdade ainda não têm prova.
-- Não há imagem pública para baixar.
+- Wi-Fi, Bluetooth, som, touchpad, bateria, tampa do notebook e impressora de verdade ainda não têm prova.
 - O Secure Boot precisa ficar desligado.
 - Os pacotes de atualização ainda não têm assinatura própria. A proteção é o HTTPS e a conta do GitHub que os publica.
 - Nenhuma pessoa que usa leitor de tela testou o Cx OS.
 - Não há ditado por voz, transmissão para a TV nem cliente do OneDrive.
 
-A lista completa está em [PROBLEMAS-CONHECIDOS.md](PROBLEMAS-CONHECIDOS.md). Achou um defeito? [Abra um aviso](https://github.com/caiquexYT/Cx-OS/issues).
+A lista completa está em [PROBLEMAS-CONHECIDOS.md](PROBLEMAS-CONHECIDOS.md).
+
+## Como ajudar
+
+- **Testar num computador de verdade.** É o que mais falta. Dá para testar pelo pendrive, sem instalar, seguindo [o roteiro](docs/TESTAR-NO-PC.md) (por enquanto você precisa montar a imagem). Depois, [mande o resultado](https://github.com/caiquexYT/Cx-OS/issues/new?template=teste-no-computador.yml).
+- **Avisar um defeito** em [Issues](https://github.com/caiquexYT/Cx-OS/issues).
+- **Criar um [tema](docs/CRIAR-TEMA.md) ou um [componente](docs/CRIAR-COMPONENTE.md)**, ou mandar código: leia [CONTRIBUINDO.md](CONTRIBUINDO.md).
 
 ## Tudo o que vem junto
 
@@ -295,8 +343,7 @@ Leitor de tela (Orca, <kbd>Win</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd>), leitura e
 <details>
 <summary><b>Para quem gosta de ir mais fundo</b></summary>
 
-- A personalização tem três camadas: a tela de Ajustes, arquivos de texto conferidos antes de valer e componentes feitos por outras pessoas, que rodam isolados. Se a interface não abrir três vezes seguidas, ela volta ao padrão sem apagar o que é seu. Veja [PERSONALIZACAO.md](docs/PERSONALIZACAO.md).
-- [Criar um tema](docs/CRIAR-TEMA.md), [criar um componente](docs/CRIAR-COMPONENTE.md) e a [API para scripts](docs/API.md) (`cxos api`).
+A personalização tem três camadas: a tela de Ajustes, arquivos de texto conferidos antes de valer e componentes feitos por outras pessoas, que rodam isolados. Se a interface não abrir três vezes seguidas, ela volta ao padrão sem apagar o que é seu. Veja [PERSONALIZACAO.md](docs/PERSONALIZACAO.md) e a [API para scripts](docs/API.md) (`cxos api`).
 
 </details>
 
@@ -317,7 +364,7 @@ docker run --rm --privileged -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" \
   archlinux:base-devel bash /repo/ci/construir.sh iso
 ```
 
-A imagem aparece em `out/iso/`. Antes de contribuir, leia [CONTRIBUINDO.md](CONTRIBUINDO.md). As decisões do projeto estão em [DECISIONS.md](DECISIONS.md).
+A imagem aparece em `out/iso/`. As decisões do projeto estão em [DECISIONS.md](DECISIONS.md).
 
 ## Créditos e licença
 
