@@ -11,15 +11,8 @@ Pagina {
 
     property var lista: []
     property string mensagem: qsTr("Clique em Procurar para ver o que há de novo.")
-    property string registro
-    property bool firmwareNovo: false
-    property string mensagemFirmware: qsTr("Dock, SSD, sensores e outras peças que o fabricante publica.")
     property bool temRelatorio: false
     readonly property string relatorio: `${Quickshell.env("HOME")}/.local/state/cxos/migracao.txt`
-
-    function anotar(linha) {
-        registro = (registro + linha + "\n").split("\n").slice(-200).join("\n");
-    }
 
     titulo: qsTr("Atualizações")
 
@@ -33,23 +26,6 @@ Pagina {
         onExited: codigo => {
             pagina.lista = codigo === 0 ? saida.text.trim().split("\n") : [];
             pagina.mensagem = codigo === 0 ? (pagina.lista.length === 1 ? qsTr("Há 1 atualização para instalar.") : qsTr("Há %1 atualizações para instalar.").arg(pagina.lista.length)) : codigo === 2 ? qsTr("O sistema está em dia.") : qsTr("Não foi possível procurar. Verifique a internet.");
-        }
-    }
-
-    // Firmware de dock, SSD e sensores pelo serviço fwupd (catálogo dos fabricantes, o LVFS).
-    Process {
-        id: firmware
-
-        property bool aplicar: false
-
-        command: ["sh", "-c", aplicar ? "fwupdmgr update -y --no-reboot-check 2>&1" : "fwupdmgr refresh >/dev/null 2>&1; fwupdmgr get-updates --no-unreported-check 2>&1"]
-        stdout: SplitParser {
-            onRead: linha => pagina.anotar(linha)
-        }
-        onExited: codigo => {
-            pagina.firmwareNovo = !aplicar && codigo === 0;
-            pagina.mensagemFirmware = aplicar ? (codigo === 0 ? qsTr("Firmware atualizado. Reinicie para aplicar.") : qsTr("Não deu para atualizar o firmware."))
-                : codigo === 0 ? qsTr("Há firmware novo. Veja os detalhes abaixo.") : codigo === 2 ? qsTr("Nenhuma atualização de firmware para este computador.") : qsTr("Não foi possível procurar. Verifique a internet.");
         }
     }
 
@@ -70,7 +46,6 @@ Pagina {
             enabled: !Atualizador.emAndamento
             text: qsTr("Atualizar agora")
             onClicked: {
-                pagina.registro = "";
                 Atualizador.sistema();
             }
         }
@@ -92,37 +67,12 @@ Pagina {
         }
     }
 
-    Linha {
-        nome: qsTr("Firmware das peças")
-        detalhe: firmware.running ? qsTr("Aguarde, sem desligar o computador…") : pagina.mensagemFirmware
-
-        Acao {
-            enabled: !firmware.running
-            text: qsTr("Procurar firmware")
-            onClicked: {
-                pagina.registro = "";
-                firmware.aplicar = false;
-                firmware.running = true;
-            }
-        }
-
-        Acao {
-            visible: pagina.firmwareNovo
-            enabled: !firmware.running
-            text: qsTr("Atualizar firmware")
-            onClicked: {
-                firmware.aplicar = true;
-                firmware.running = true;
-            }
-        }
-    }
-
     Copias {}
 
     Text {
         Layout.fillWidth: true
         Layout.topMargin: 12
-        text: Atualizador.emAndamento ? Atualizador.registro : pagina.registro || Atualizador.registro || pagina.lista.join("\n")
+        text: Atualizador.emAndamento ? Atualizador.registro : Atualizador.registro || pagina.lista.join("\n")
         textFormat: Text.PlainText
         wrapMode: Text.WrapAnywhere
         color: Tema.textoFraco
