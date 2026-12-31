@@ -43,7 +43,15 @@ Começam com o driver livre (nouveau). O driver oficial é opcional, em Ajustes 
 
 ## Fora dos Ajustes por enquanto
 
-Teclas de aderência, OneDrive e Google Drive (fora da 1.0: use o site), limite de tempo e filtro de sites para crianças (fora da 1.0; há conta sem administrador), cópia de segurança dos arquivos pessoais, rede com IP manual, importar arquivo de VPN, papel de parede fora da pasta Imagens.
+Teclas de aderência, OneDrive e Google Drive (fora da 1.0: use o site), limite de tempo e filtro de sites para crianças (fora da 1.0; há conta sem administrador), cópia de segurança dos arquivos pessoais.
+
+## Sem placa de vídeo
+
+A interface desenha pelo processador para gastar menos memória (Ajustes > Desempenho). Assim o Alt+Tab e a barra mostram o ícone do programa no lugar da foto da janela, e o fundo fica parado.
+
+## Idiomas
+
+Português, inglês e espanhol; qualquer outro cai no inglês. Ainda em português nos três: avisos que vêm de scripts do sistema e as mensagens de um valor de ajuste inválido.
 
 ## O que não há
 
