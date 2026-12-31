@@ -110,6 +110,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: 
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-memoria"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + T", hl.dsp.exec_cmd("sh -c 'qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E \"WARN|ERROR\" | tail -30 | sed \"s/^/LEVEZA: /\" >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))

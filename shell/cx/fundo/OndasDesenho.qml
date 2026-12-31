@@ -45,30 +45,24 @@ Item {
             id: parada
 
             readonly property string cinza: Quickshell.shellPath("assets/ondas.webp")
-            readonly property var cores: [efeito.sombra, efeito.meio, efeito.luz]
+            readonly property var cores: [efeito.sombra, efeito.luz]
 
-            canvasSize: Qt.size(960, 540)
             onCoresChanged: requestPaint()
             Component.onCompleted: loadImage(cinza)
             onImageLoaded: requestPaint()
+            // cor = sombra + cinza * (luz - sombra), só com modos de mistura (putImageData não pinta aqui).
             onPaint: {
                 if (!isImageLoaded(cinza))
                     return;
-                const c = getContext("2d");
-                c.drawImage(cinza, 0, 0, 960, 540);
-                const imagem = c.getImageData(0, 0, 960, 540), d = imagem.data;
-                const t = []; // cor de cada tom de cinza
-                for (let v = 0; v < 256; v++) {
-                    const g = v / 255, de = cores[g < 0.5 ? 0 : 1], ate = cores[g < 0.5 ? 1 : 2], q = g < 0.5 ? g * 2 : g * 2 - 1;
-                    t.push([(de.r + (ate.r - de.r) * q) * 255, (de.g + (ate.g - de.g) * q) * 255, (de.b + (ate.b - de.b) * q) * 255]);
-                }
-                for (let i = 0; i < d.length; i += 4) {
-                    const cor = t[d[i]];
-                    d[i] = cor[0];
-                    d[i + 1] = cor[1];
-                    d[i + 2] = cor[2];
-                }
-                c.putImageData(imagem, 0, 0);
+                const c = getContext("2d"), s = cores[0], l = cores[1];
+                c.globalCompositeOperation = "source-over";
+                c.drawImage(cinza, 0, 0, width, height);
+                c.globalCompositeOperation = "qt-multiply";
+                c.fillStyle = Qt.rgba(l.r - s.r, l.g - s.g, l.b - s.b, 1);
+                c.fillRect(0, 0, width, height);
+                c.globalCompositeOperation = "lighter";
+                c.fillStyle = s;
+                c.fillRect(0, 0, width, height);
             }
         }
     }
