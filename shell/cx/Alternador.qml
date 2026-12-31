@@ -64,7 +64,7 @@ LazyLoader {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "cxos-alternador"
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: alternador.geral ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
         HyprlandFocusGrab {
             windows: [painel]
@@ -89,6 +89,11 @@ LazyLoader {
             focus: true
             Component.onCompleted: forceActiveFocus()
 
+            // Quem levanta o Alt antes do Tab: o atalho do Hyprland não dispara, mas as teclas chegam aqui.
+            Keys.onReleased: event => {
+                if (event.key === Qt.Key_Alt || ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && !(event.modifiers & Qt.AltModifier)))
+                    alternador.soltouAlt();
+            }
             Keys.onEscapePressed: alternador.active = false
             Keys.onLeftPressed: alternador.avancar(-1)
             Keys.onRightPressed: alternador.avancar(1)
