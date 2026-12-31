@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.cx
 
 PopupWindow {
@@ -84,6 +85,14 @@ PopupWindow {
                             captureSource: miniaturas.visible ? (cartao.modelData?.wayland ?? null) : null
                             constraintSize: Qt.size(parent.width, parent.height)
                             live: false
+                        }
+
+                        // Sem placa de vídeo não há foto da janela: fica o ícone do programa.
+                        IconImage {
+                            anchors.centerIn: parent
+                            visible: !foto.hasContent && !Janelas.minimizada(cartao.modelData)
+                            implicitSize: 48
+                            source: Quickshell.iconPath(DesktopEntries.heuristicLookup(cartao.modelData?.wayland?.appId ?? "")?.icon ?? "", "application-x-executable")
                         }
 
                         Text {

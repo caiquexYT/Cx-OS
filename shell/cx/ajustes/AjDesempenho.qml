@@ -93,7 +93,7 @@ Pagina {
 
     Opcao {
         nome: qsTr("Quem desenha a interface")
-        detalhe: qsTr("Sem placa de vídeo boa, o processador direto gasta bem menos memória. A tela reabre ao trocar.")
+        detalhe: qsTr("Pelo processador gasta bem menos memória sem placa de vídeo, mas o Alt+Tab mostra ícones no lugar das prévias. A tela reabre ao trocar.")
         valores: ["auto", "placa", "processador"]
         nomes: [qsTr("Automático"), qsTr("Placa de vídeo"), qsTr("Processador")]
         valor: Preferencias.desenho

@@ -1935,8 +1935,8 @@
     </message>
     <message>
         <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="96" />
-        <source>Sem placa de vídeo boa, o processador direto gasta bem menos memória. A tela reabre ao trocar.</source>
-        <translation>Without a good graphics card, drawing on the processor uses much less memory. The screen reopens when you switch.</translation>
+        <source>Pelo processador gasta bem menos memória sem placa de vídeo, mas o Alt+Tab mostra ícones no lugar das prévias. A tela reabre ao trocar.</source>
+        <translation>Without a graphics card, drawing on the processor uses much less memory, but Alt+Tab shows icons instead of window previews. The screen reopens when you switch.</translation>
     </message>
     <message>
         <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="98" />
@@ -3736,107 +3736,107 @@
         <translation>Visual templates</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="207" />
+        <location filename="../../shell/cx/Atalhos.qml" line="215" />
         <source>Trocar o modo de energia</source>
         <translation>Switch power mode</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="212" />
+        <location filename="../../shell/cx/Atalhos.qml" line="220" />
         <source>Economia de energia</source>
         <translation>Power saver</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="212" />
+        <location filename="../../shell/cx/Atalhos.qml" line="220" />
         <source>Desempenho</source>
         <translation>Performance</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="212" />
+        <location filename="../../shell/cx/Atalhos.qml" line="220" />
         <source>Equilibrado</source>
         <translation>Balanced</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="213" />
+        <location filename="../../shell/cx/Atalhos.qml" line="221" />
         <source>Modo de energia: %1</source>
         <translation>Power mode: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="220" />
+        <location filename="../../shell/cx/Atalhos.qml" line="228" />
         <source>Mostrar ou ocultar o dia e a hora</source>
         <translation>Show or hide the day and time</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="227" />
+        <location filename="../../shell/cx/Atalhos.qml" line="235" />
         <source>Tocar ou pausar</source>
         <translation>Play or pause</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="234" />
+        <location filename="../../shell/cx/Atalhos.qml" line="242" />
         <source>Próxima música</source>
         <translation>Next song</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="241" />
+        <location filename="../../shell/cx/Atalhos.qml" line="249" />
         <source>Música anterior</source>
         <translation>Previous song</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="248" />
+        <location filename="../../shell/cx/Atalhos.qml" line="256" />
         <source>Configurações rápidas</source>
         <translation>Quick settings</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="255" />
+        <location filename="../../shell/cx/Atalhos.qml" line="263" />
         <source>Central de notificações</source>
         <translation>Notification center</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="262" />
+        <location filename="../../shell/cx/Atalhos.qml" line="270" />
         <source>Histórico da área de transferência</source>
         <translation>Clipboard history</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="269" />
+        <location filename="../../shell/cx/Atalhos.qml" line="277" />
         <source>Abrir os Ajustes</source>
         <translation>Open Settings</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="312" />
+        <location filename="../../shell/cx/Atalhos.qml" line="320" />
         <source>Trocar de janela</source>
         <translation>Switch window</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="319" />
+        <location filename="../../shell/cx/Atalhos.qml" line="327" />
         <source>Trocar de janela, na ordem inversa</source>
         <translation>Switch windows, reverse order</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="326" />
+        <location filename="../../shell/cx/Atalhos.qml" line="334" />
         <source>Fechar a troca de janelas</source>
         <translation>Close window switching</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="340" />
+        <location filename="../../shell/cx/Atalhos.qml" line="348" />
         <source>Escolher a janela ao soltar o Alt</source>
         <translation>Choose the window when Alt is released</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="347" />
+        <location filename="../../shell/cx/Atalhos.qml" line="355" />
         <source>Ver todas as janelas e áreas de trabalho</source>
         <translation>See all windows and workspaces</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="354" />
+        <location filename="../../shell/cx/Atalhos.qml" line="362" />
         <source>Abrir o menu de apps</source>
         <translation>Open the apps menu</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="361" />
+        <location filename="../../shell/cx/Atalhos.qml" line="369" />
         <source>Mostrar a área de trabalho</source>
         <translation>Show the desktop</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Atalhos.qml" line="368" />
+        <location filename="../../shell/cx/Atalhos.qml" line="376" />
         <source>Bloquear a tela</source>
         <translation>Lock the screen</translation>
     </message>
@@ -5024,7 +5024,7 @@
 <context>
     <name>Miniaturas</name>
     <message>
-        <location filename="../../shell/cx/Miniaturas.qml" line="92" />
+        <location filename="../../shell/cx/Miniaturas.qml" line="101" />
         <source>Minimizada</source>
         <translation>Minimized</translation>
     </message>
@@ -6202,105 +6202,105 @@
         <translation>%1: wrong type</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="590" />
+        <location filename="../../shell/cx/Preferencias.qml" line="592" />
         <source>Mudou: %1</source>
         <translation>Changed: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="608" />
+        <location filename="../../shell/cx/Preferencias.qml" line="610" />
         <source>Não apliquei a mudança</source>
         <translation>I didn't apply the change</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="618" />
+        <location filename="../../shell/cx/Preferencias.qml" line="620" />
         <source>sim=Aplicar mesmo assim</source>
         <translation>sim=Apply anyway</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="618" />
+        <location filename="../../shell/cx/Preferencias.qml" line="620" />
         <source>Não apliquei: ficaria difícil de ler</source>
         <translation>Not applied: it would be hard to read</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="673" />
+        <location filename="../../shell/cx/Preferencias.qml" line="675" />
         <source>Não consegui gravar</source>
         <translation>Couldn't save</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="673" />
+        <location filename="../../shell/cx/Preferencias.qml" line="675" />
         <source>A mudança vale até sair. Confira o espaço no disco.</source>
         <translation>The change lasts until you sign out. Check the disk space.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="688" />
-        <location filename="../../shell/cx/Preferencias.qml" line="698" />
+        <location filename="../../shell/cx/Preferencias.qml" line="690" />
+        <location filename="../../shell/cx/Preferencias.qml" line="700" />
         <source>Não apliquei o ajustes.json</source>
         <translation>I didn't apply ajustes.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="707" />
+        <location filename="../../shell/cx/Preferencias.qml" line="709" />
         <source>Há linhas que não conheço no ajustes.json</source>
         <translation>There are lines I don't know in ajustes.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="721" />
-        <location filename="../../shell/cx/Preferencias.qml" line="842" />
+        <location filename="../../shell/cx/Preferencias.qml" line="723" />
+        <location filename="../../shell/cx/Preferencias.qml" line="844" />
         <source>Editado no arquivo</source>
         <translation>Edited in the file</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="751" />
-        <location filename="../../shell/cx/Preferencias.qml" line="755" />
+        <location filename="../../shell/cx/Preferencias.qml" line="753" />
+        <location filename="../../shell/cx/Preferencias.qml" line="757" />
         <source>Restaurar: %1</source>
         <translation>Restore: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="781" />
+        <location filename="../../shell/cx/Preferencias.qml" line="783" />
         <source>Tema aplicado: %1</source>
         <translation>Theme applied: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="849" />
+        <location filename="../../shell/cx/Preferencias.qml" line="851" />
         <source>Não li os modelos salvos</source>
         <translation>I couldn't read the saved templates</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="901" />
+        <location filename="../../shell/cx/Preferencias.qml" line="903" />
         <source>Não apliquei o tema.json</source>
         <translation>I didn't apply tema.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="908" />
+        <location filename="../../shell/cx/Preferencias.qml" line="910" />
         <source>Editado: tema.json</source>
         <translation>Edited: tema.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="951" />
+        <location filename="../../shell/cx/Preferencias.qml" line="953" />
         <source>Não apliquei o hypr.lua</source>
         <translation>I didn't apply hypr.lua</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="1017" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1019" />
         <source>Bateria em %1%</source>
         <translation>Battery at %1%</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="1017" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1019" />
         <source>Salve o que está fazendo e ligue o carregador.</source>
         <translation>Save what you're doing and plug in the charger.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="1017" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1019" />
         <source>Quando puder, ligue o carregador.</source>
         <translation>When you can, plug in the charger.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="1023" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1025" />
         <source>Economia ligada</source>
         <translation>Power saving on</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="1023" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1025" />
         <source>Pouca bateria ou memória: vidro e animações reduzidos até melhorar.</source>
         <translation>Low battery or memory: glass and animations reduced until things improve.</translation>
     </message>
