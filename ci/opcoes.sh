@@ -27,6 +27,8 @@ ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -
 ler_bloqueio() {
   ler_tela "$1" 1920x1080+0+0
   convert "$R/$1.png" -colorspace Gray -resize 200% -level 50%,100% -negate /tmp/ocr2.png; tesseract /tmp/ocr2.png - 2>/dev/null || true
+  # o relógio grande se lê melhor reduzido
+  convert "$R/$1.png" -colorspace Gray -resize 50% /tmp/ocr3.png; tesseract /tmp/ocr3.png - 2>/dev/null || true
 }
 barra=1920x60+0+1020
 icones=1700x60+0+1020 # a barra sem o relógio, que muda sozinho a cada minuto
@@ -99,7 +101,8 @@ foto 45-widgets
 o "ipc drawers toggle launcher"; sleep 4; foto 45-menu; tecla esc 2
 t=$(ler_tela 45-menu 1920x1080+0+0); tem "controle: o menu abriu" "$t" 'Fixados'
 tem "depois de reiniciar: menu sem os recentes" "$t" 'escola' nao
-o "ipc lock lock"; sleep 5; foto 45-bloqueio
+# depois de reiniciar o ponteiro nasce no meio da tela, em cima da hora
+o "ipc lock lock"; sleep 5; usar mover 1800 100; sleep 1; foto 45-bloqueio
 ano=$(date +%Y)
 tem "controle: o bloqueio de fábrica mostra a data" "$(ler_bloqueio 43-bloqueio-fabrica)" "$ano"
 t=$(ler_bloqueio 45-bloqueio); tem "controle: o bloqueio escolhido é lido (a hora)" "$t" '[0-2]?[0-9]:[0-5][0-9]'
