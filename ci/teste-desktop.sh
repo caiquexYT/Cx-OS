@@ -763,7 +763,11 @@ exec >/dev/ttyS0 2>&1
 n=$(($(cat /tmp/cx-memoria 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-memoria
 c=/etc/xdg/quickshell/cxos/cx.qml
 pss() { p=$(pgrep -x "$1" | head -1); [ -n "$p" ] && awk '/^Pss:/{printf "%d", $2/1024}' /proc/$p/smaps_rollup; }
-medir() { sleep 45; echo "MEDIDA $1: interface=$( (pss qs; pss quickshell) ) MB compositor=$(pss Hyprland) MB usada=$(free -m | awk '/^Mem/{print $3}') MB"; }
+cpu() { awk '/^cpu /{print $2+$3+$4+$7+$8+$9, $2+$3+$4+$5+$6+$7+$8+$9}' /proc/stat; }
+medir() {
+  sleep 45; a=$(cpu); sleep 30; b=$(cpu)
+  echo "MEDIDA $1: interface=$( (pss qs; pss quickshell) ) MB compositor=$(pss Hyprland) MB usada=$(free -m | awk '/^Mem/{print $3}') MB cpu=$(echo "$a $b" | awk '{printf "%.1f", 100 * ($3 - $1) / ($4 - $2)}')%"
+}
 # 1: como o computador liga hoje (sem placa de vídeo = pelo processador). 2: como era antes, pela placa.
 # 3: nível Máximo. 4: sem a interface.
 a() { qs -p $c ipc call aparencia "$@"; sleep 8; }
