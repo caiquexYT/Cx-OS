@@ -23,7 +23,7 @@ v=$(num videos); v=${v:-0}
 tecla meta_l-ctrl-alt-2 1
 tecla meta_l-shift-r 4; tem "Super+Shift+R abre a escolha" 'camadas=[^=]*cxos-selecao'
 usar arrastar 200 200 1000 700; tecla ret 5
-tem "gravando a área" 'gravar=gravando_.*cxos-gravando'; foto 144-gravando
+tem "gravando a área" 'gravar=gravando_.*cxos-notch'; foto 144-gravando # o indicador é o notch (ci/notch.sh)
 tecla meta_l-alt-m 3; tecla meta_l-shift-r 5; foto 145-previa; sleep 10; foto 145b-previa-no-fim
 tem "gravação salva em MP4 com som" "videos=$((v + 1)) dur=([2-9]|[1-9][0-9]+) som=h264,aac"
 tem "o vídeo gravado tem imagem" "luz=(1[0-9][0-9]|2[0-9][0-9]) "

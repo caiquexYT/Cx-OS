@@ -12,6 +12,8 @@ install -m755 /repo/ci/log-shell.sh "$R/usr/local/bin/cx-log-shell"
 install -m755 /repo/ci/resistencia-dentro.sh "$R/usr/local/bin/cx-resistencia"
 install -m755 /repo/ci/repouso-dentro.sh "$R/usr/local/bin/cx-repouso"
 install -Dm644 /repo/ci/atspi.py "$R/usr/local/share/cx-teste/atspi.py"
+install -Dm644 /repo/ci/portal-tela.py "$R/usr/local/share/cx-teste/portal-tela.py"
+install -m755 /repo/ci/notch-dentro.sh "$R/usr/local/bin/cx-notch"
 # Personalização (ci/personalizacao.sh): as etapas dos aceites e a parte que precisa de root.
 install -m755 /repo/ci/personalizacao-dentro.py "$R/usr/local/bin/cx-pers"
 cat > "$R/usr/local/bin/cx-pers-root" <<'SH'
@@ -46,6 +48,13 @@ cat >"$R/usr/local/bin/cx-bateria-falsa" <<'SH'
 u="gdbus call --system -d org.freedesktop.UPower -o /org/freedesktop/UPower -m org.freedesktop.DBus.Mock"
 tela=/org/freedesktop/UPower/devices/DisplayDevice
 if [ "${1:-}" = baixa ]; then exec $u.SetDeviceProperties $tela "{'Percentage': <10.0>}"; fi
+# ci/notch.sh: ligar e tirar o carregador.
+case ${1:-} in
+tomada) $u.SetDeviceProperties $tela "{'State': <uint32 1>}"
+  exec $u.UpdateProperties org.freedesktop.UPower "{'OnBattery': <false>}" ;;
+solta) $u.SetDeviceProperties $tela "{'State': <uint32 2>}"
+  exec $u.UpdateProperties org.freedesktop.UPower "{'OnBattery': <true>}" ;;
+esac
 systemctl mask --runtime upower; systemctl stop upower
 setsid -f python3 -m dbusmock --system --template upower -p '{"OnBattery": true}' >/tmp/upower-falso.log 2>&1
 gdbus wait --system --timeout 20 org.freedesktop.UPower
@@ -108,6 +117,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ati
 hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-restaurar"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + Q", hl.dsp.exec_cmd("/usr/local/bin/cx-notch"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-memoria"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + W", hl.dsp.exec_cmd("/usr/local/bin/cx-lingua"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + V", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar desenho '\"placa\"'"))

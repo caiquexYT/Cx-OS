@@ -167,6 +167,23 @@ Singleton {
     property alias fundoLigado: dados.fundoLigado // gravação em segundo plano, desligada por padrão
     property alias fundoSegundos: dados.fundoSegundos
     property alias textoIdioma: dados.textoIdioma
+    property alias notch: dados.notch
+    property alias notchMonitor: dados.notchMonitor
+    property alias notchOutros: dados.notchOutros
+    property alias notchLayout: dados.notchLayout
+    property alias notchRecorteLargura: dados.notchRecorteLargura
+    property alias notchRecorteAltura: dados.notchRecorteAltura
+    property alias notchTamanho: dados.notchTamanho
+    property alias notchCor: dados.notchCor
+    property alias notchMidia: dados.notchMidia
+    property alias notchBateria: dados.notchBateria
+    property alias notchGravacao: dados.notchGravacao
+    property alias notchUrgente: dados.notchUrgente
+    property alias notchMidiaSegundos: dados.notchMidiaSegundos
+    property alias notchBateriaSegundos: dados.notchBateriaSegundos
+    property alias notchUrgenteSegundos: dados.notchUrgenteSegundos
+    property alias notchTelaCheia: dados.notchTelaCheia
+    property alias notchBloqueio: dados.notchBloqueio
     readonly property int tituloPixels: ({ pequena: 30, normal: 36, grande: 44 })[tituloAltura] ?? 36
     readonly property var fontes: ["Open Sans", "Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"] // todas vêm instaladas
 
@@ -188,7 +205,8 @@ Singleton {
             gravacaoRapida: "SUPER + ALT + R",
             microfoneGravacao: "SUPER + ALT + M",
             ultimosMomentos: "SUPER + ALT + G",
-            textoImagem: "SUPER + SHIFT + T"
+            textoImagem: "SUPER + SHIFT + T",
+            notch: "SUPER + J"
         })
 
     // Cor de destaque: valor usado pela interface e o nome que os apps (libadwaita) entendem (design/tokens.json).
@@ -216,7 +234,10 @@ Singleton {
             somConjunto: "nenhum", somEntrada: true, somAvisos: true, somCaptura: true, somVolume: true, somErro: true,
             simbolos: "fluent", simbolosCheios: false, temaIcones: "Papirus",
             mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, fotosMinutos: 5, widgetsOpacidade: 1,
-            calendarioX: 0.84, calendarioY: 0.45, musicaX: 0.015, musicaY: 0.36, fotosX: 0.015, fotosY: 0.58 })
+            calendarioX: 0.84, calendarioY: 0.45, musicaX: 0.015, musicaY: 0.36, fotosX: 0.015, fotosY: 0.58,
+            notch: true, notchMonitor: "", notchOutros: [], notchLayout: "barra", notchRecorteLargura: 200, notchRecorteAltura: 32, notchTamanho: "normal", notchCor: "preto",
+            notchMidia: true, notchBateria: true, notchGravacao: true, notchUrgente: true, notchMidiaSegundos: 4, notchBateriaSegundos: 4, notchUrgenteSegundos: 0,
+            notchTelaCheia: false, notchBloqueio: "app" })
     function valorValido(chave, v) {
         return chave in fabrica && typeof v === typeof fabrica[chave] && Regras.validar(chave, v) === "";
     }
@@ -236,6 +257,8 @@ Singleton {
             apps: ["fixados", "blocos", "inicio"],
             leveza: ["desenho", "bandeja", "economiaBateria"],
             componentes: ["componentes"],
+            notch: ["notch", "notchMonitor", "notchOutros", "notchLayout", "notchRecorteLargura", "notchRecorteAltura", "notchTamanho", "notchCor", "notchMidia", "notchBateria", "notchGravacao",
+                "notchUrgente", "notchMidiaSegundos", "notchBateriaSegundos", "notchUrgenteSegundos", "notchTelaCheia", "notchBloqueio"],
             avisos: ["naoPerturbe"],
             energia: ["bloquearMin", "telaMin", "suspenderMin"],
             tela: ["telas", "luzNoturna", "temperaturaNoturna"],
@@ -1199,6 +1222,23 @@ Singleton {
             property bool fundoLigado: false
             property int fundoSegundos: 60
             property string textoIdioma: "por+eng"
+            property bool notch: true
+            property string notchMonitor: ""
+            property var notchOutros: []
+            property string notchLayout: "barra"
+            property int notchRecorteLargura: 200
+            property int notchRecorteAltura: 32
+            property string notchTamanho: "normal"
+            property string notchCor: "preto"
+            property bool notchMidia: true
+            property bool notchBateria: true
+            property bool notchGravacao: true
+            property bool notchUrgente: true
+            property int notchMidiaSegundos: 4
+            property int notchBateriaSegundos: 4
+            property int notchUrgenteSegundos: 0
+            property bool notchTelaCheia: false
+            property string notchBloqueio: "app"
     } // FIM dos padrões
 
     FileView {

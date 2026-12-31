@@ -12,7 +12,7 @@ Pagina {
     readonly property var diferentes: Preferencias.chaves.filter(c => c in Preferencias.mudancas && JSON.stringify(Preferencias.mudancas[c]) !== JSON.stringify(Preferencias.padroes[c]))
     readonly property var nomesPartes: ({
             cores: qsTr("Cores"), fundo: qsTr("Fundo"), relogio: qsTr("Dia e hora"), widgets: qsTr("Widgets"), bloqueio: qsTr("Tela de bloqueio"),
-            sons: qsTr("Sons"), icones: qsTr("Ícones"), barra: qsTr("Barra e menu"), janelas: qsTr("Janelas"), letras: qsTr("Letras"),
+            sons: qsTr("Sons"), icones: qsTr("Ícones"), barra: qsTr("Barra e menu"), notch: qsTr("Notch"), janelas: qsTr("Janelas"), letras: qsTr("Letras"),
             apps: qsTr("Apps fixados e ao ligar"), componentes: qsTr("Componentes ligados"), avisos: qsTr("Avisos"), energia: qsTr("Energia"), tela: qsTr("Tela"),
             tecladoMouse: qsTr("Teclado e mouse"), atalhos: qsTr("Atalhos"), captura: qsTr("Captura e gravação"), acessibilidade: qsTr("Acessibilidade")
         })
