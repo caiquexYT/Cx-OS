@@ -130,6 +130,7 @@ Scope {
             y: notch.folga
             width: alvoL
             height: alvoA
+            onWidthChanged: NotchEventos.passos++
             color: NotchEventos.cor
             radius: canto
             topLeftRadius: notch.recorte ? 0 : canto

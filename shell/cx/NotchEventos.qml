@@ -156,6 +156,7 @@ Singleton {
 
     // Para o teste (ci/notch.sh): o que cada tela mostra agora e quantos relógios estão rodando.
     property var vistas: ({})
+    property int passos: 0 // quantas vezes a largura mudou: anima em vários passos, sem movimento em um só
 
     IpcHandler {
         target: "notch"
@@ -166,7 +167,7 @@ Singleton {
 
         function estado(): string {
             const relogios = [fimEvento, fimUrgente].filter(t => t.running).length;
-            return `telas=${root.telas.map(n => `${n}:${root.vistas[n] ?? "-"}`).join(",")} relogios=${relogios} urgentes=${root.urgentes.length} microfones=${root.microfones.length} capturas=${root.capturasDeTela}`;
+            return `telas=${root.telas.map(n => `${n}:${root.vistas[n] ?? "-"}`).join(",")} relogios=${relogios} urgentes=${root.urgentes.length} microfones=${root.microfones.length} capturas=${root.capturasDeTela} passos=${root.passos}`;
         }
     }
 }
