@@ -91,13 +91,13 @@ tecla meta_l-d 3;       atalho "Super+D de novo devolve" '@1;'
 usar baixar meta_l baixar comma; foto 99-espiando; usar soltar comma soltar meta_l
 atalho "Super+vírgula espia e devolve" '@special:minimized' nao
 tecla meta_l-1 3
-tecla meta_l-left 3;     atalho "Super+← metade esquerda" 'at=0,36 tam=960,996'
-tecla meta_l-right 3;    atalho "Super+→ metade direita" 'at=960,36 tam=960,996'
-tecla meta_l-alt-up 3;   atalho "Super+Alt+↑ metade de cima" 'at=0,36 tam=1920,480'
-tecla meta_l-alt-down 3; atalho "Super+Alt+↓ metade de baixo" 'at=0,552 tam=1920,480'
+tecla meta_l-left 3;     atalho "Super+← metade esquerda" 'at=0,44 tam=960,988'
+tecla meta_l-right 3;    atalho "Super+→ metade direita" 'at=960,44 tam=960,988'
+tecla meta_l-alt-up 3;   atalho "Super+Alt+↑ metade de cima" 'at=0,44 tam=1920,476'
+tecla meta_l-alt-down 3; atalho "Super+Alt+↓ metade de baixo" 'at=0,556 tam=1920,476'
 tecla meta_l-up 3;       atalho "Super+↑ maximiza" 'cheia=1'
 tecla meta_l-down 3;     atalho "Super+↓ restaura" 'cheia=0'
-tecla meta_l-shift-up 3; atalho "Super+Shift+↑ estica na altura" 'tam=[0-9]+,996'
+tecla meta_l-shift-up 3; atalho "Super+Shift+↑ estica na altura" 'tam=[0-9]+,988'
 tecla meta_l-shift-down 3; atalho "Super+Shift+↓ volta ao normal" 'cheia=0'
 tecla meta_l-down 3;     atalho "Super+↓ de novo minimiza" '@special:minimized'
 tecla meta_l-shift-m 3
@@ -146,7 +146,7 @@ atalho "\"+\" abre o editor" 'cxos-editor'
 toque 1725 172; toque 1740 388; tecla down 1; tecla ret 3; gravado "editor: barra grande" '"barraAltura":"grande"'
 toque 1518 172; toque 1834 283;  gravado "editor: notas ligadas" '"mostrarNotas":true'
 toque 1834 338;                  gravado "editor: uso do computador ligado" '"mostrarUso":true'
-toque 1810 172; toque 1740 656; tecla down 1; tecla ret 3; gravado "editor: botões à esquerda" '"botoesEsquerda":true'
+toque 1810 172; toque 1740 664; tecla down 1; tecla ret 3; gravado "editor: botões à esquerda" '"botoesEsquerda":true'
 toque 1725 172; toque 1740 282; tecla down 1; tecla ret 3; gravado "editor: barra em cima" '"barraTopo":true'; foto 106-editor-barra-em-cima
 tecla esc 2;         atalho "Esc no editor volta aos modelos" 'cxos-modelos'
 tecla esc 2;         atalho "Esc fecha os modelos" 'cxos-modelos' nao
