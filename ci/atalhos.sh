@@ -8,38 +8,38 @@ confere "discos do Windows: gravar e ler NTFS e exFAT" "$(grep '^DISCOS:' "$S" |
 # --- Painel do dia e hora (posições do painel aberto sobre o relógio no lugar de fábrica).
 tecla meta_l-ctrl-alt-c 10
 usar direito 960 420; sleep 1; foto 84-relogio-painel
-toque 1520 401; gravado "segundos ligados" '"relogioSegundos":true'; foto 86-segundos
-toque 1520 401; gravado "segundos desligados" '"relogioSegundos":false'
-toque 1284 401; gravado "sem o dia" '"relogioDia":false'; foto 86-sem-dia
-toque 1284 401; gravado "com o dia" '"relogioDia":true'
-toque 1378 401; gravado "sem a data" '"relogioData":false'; foto 86-sem-data
-toque 1378 401; gravado "com a data" '"relogioData":true'
-toque 1441 401; gravado "sem a hora" '"relogioHora":false'; foto 86-sem-hora
-toque 1441 401; gravado "com a hora" '"relogioHora":true'
-toque 1353 463; gravado "12 horas" '"relogio12h":true'; foto 87-12-horas
-toque 1266 463; gravado "24 horas" '"relogio12h":false'
-toque 1346 564; gravado "letras finas" '"relogioEstilo":"fina"'; foto 88-finas
-toque 1416 564; gravado "letras fortes" '"relogioEstilo":"forte"'; foto 89-fortes
-toque 1506 564; gravado "letras de máquina" '"relogioEstilo":"mono"'; foto 90-maquina
-toque 1267 564; gravado "letras traçadas" '"relogioEstilo":"tracado"'
-toque 1570 605; gravado "tamanho maior" '"relogioTamanho":1\.[678]'; foto 91-grande
-toque 1397 605; gravado "tamanho menor" '"relogioTamanho":0\.[67]'; foto 92-pequeno
+toque 1520 384; gravado "segundos ligados" '"relogioSegundos":true'; foto 86-segundos
+toque 1520 384; gravado "segundos desligados" '"relogioSegundos":false'
+toque 1284 384; gravado "sem o dia" '"relogioDia":false'; foto 86-sem-dia
+toque 1284 384; gravado "com o dia" '"relogioDia":true'
+toque 1378 384; gravado "sem a data" '"relogioData":false'; foto 86-sem-data
+toque 1378 384; gravado "com a data" '"relogioData":true'
+toque 1441 384; gravado "sem a hora" '"relogioHora":false'; foto 86-sem-hora
+toque 1441 384; gravado "com a hora" '"relogioHora":true'
+toque 1353 448; gravado "12 horas" '"relogio12h":true'; foto 87-12-horas
+toque 1266 448; gravado "24 horas" '"relogio12h":false'
+toque 1346 554; gravado "letras finas" '"relogioEstilo":"fina"'; foto 88-finas
+toque 1416 554; gravado "letras fortes" '"relogioEstilo":"forte"'; foto 89-fortes
+toque 1506 554; gravado "letras de máquina" '"relogioEstilo":"mono"'; foto 90-maquina
+toque 1267 554; gravado "letras traçadas" '"relogioEstilo":"tracado"'
+toque 1570 595; gravado "tamanho maior" '"relogioTamanho":1\.[678]'; foto 91-grande
+toque 1397 595; gravado "tamanho menor" '"relogioTamanho":0\.[67]'; foto 92-pequeno
 # 1.5: com o relógio pequeno, quase transparente não se lê: é recusado e nada é gravado.
-toque 1397 656; gravado "quase transparente é recusado" '"relogioOpacidade"' nao; foto 93-transparente-recusado
-toque 1570 656; gravado "opaco" '"relogioOpacidade":0' nao
-toque 1570 605 # de volta a um relógio grande, em que as cores da lista se leem
-toque 1547 709; gravado "sem sombra" '"relogioSombra":false'; foto 94-sem-sombra
-toque 1547 709; gravado "com sombra" '"relogioSombra":true'
-toque 1401 785; gravado "cor branca" '"corTexto":"#ffffff"'
-toque 1465 785; gravado "cor azul" '"corTexto":"#3a6ea8"'; foto 95-azul
-toque 1463 826; gravado "outra cor pela barra" '"corTexto":"#[0-9a-f]{6}"'
-toque 1338 785; gravado "cor automática" '"corTexto":""'
+toque 1397 646; gravado "quase transparente é recusado" '"relogioOpacidade"' nao; foto 93-transparente-recusado
+toque 1570 646; gravado "opaco" '"relogioOpacidade":0' nao
+toque 1570 595 # de volta a um relógio grande, em que as cores da lista se leem
+toque 1547 699; gravado "sem sombra" '"relogioSombra":false'; foto 94-sem-sombra
+toque 1547 699; gravado "com sombra" '"relogioSombra":true'
+toque 1401 777; gravado "cor branca" '"corTexto":"#ffffff"'
+toque 1465 777; gravado "cor azul" '"corTexto":"#3a6ea8"'; foto 95-azul
+toque 1463 818; gravado "outra cor pela barra" '"corTexto":"#[0-9a-f]{6}"'
+toque 1338 777; gravado "cor automática" '"corTexto":""'
 toque 1393 961 # "Voltar ao padrão": com o tamanho de fábrica, o painel abre onde o teste espera
 toque 60 700 # fecha o painel
 usar arrastar 960 420 500 220; gravado "arrastar muda de lugar" '"relogioX":0\.2'; foto 85-relogio-arrastado
 usar direito 500 220; sleep 1 # o painel abre ao lado do relógio: 415 à esquerda e 169 acima (medido)
-toque 857 792; gravado "centralizar" '"relogioX":0\.5,"relogioY":0\.37'
-toque 1132 738; gravado "travar" '"relogioTravado":true'
+toque 857 812; gravado "centralizar" '"relogioX":0\.5,"relogioY":0\.37'
+toque 1132 757; gravado "travar" '"relogioTravado":true'
 toque 60 700
 usar arrastar 960 420 500 220; gravado "travado não sai do lugar" '"relogioX":0\.5,'
 usar direito 960 420; sleep 1
@@ -47,11 +47,11 @@ toque 1547 907; gravado "destravar" '"relogioTravado":false'
 toque 60 700
 usar arrastar 960 420 500 220
 usar direito 500 220; sleep 1
-toque 978 792; gravado "voltar ao padrão" '"relogioX"' nao # sem escolha no arquivo
+toque 978 812; gravado "voltar ao padrão" '"relogioX"' nao # sem escolha no arquivo
 toque 60 700
 # O que foi escolhido continua depois de reabrir a interface e de reiniciar o computador.
 usar direito 960 420; sleep 1
-toque 1520 401; toque 1353 463; toque 1346 564; toque 1465 785
+toque 1520 384; toque 1353 448; toque 1346 554; toque 1465 777
 toque 60 700
 usar arrastar 960 420 500 220
 ESCOLHIDO='"relogioSegundos":true'

@@ -45,12 +45,12 @@ legenda "Teclas de volume"; v1=$(ler estado meta_l-ctrl-alt-e | grep -o 'som=Vol
 ok "Tecla de aumentar o volume" "$v1( |\$)" nao
 
 legenda "Dia e hora: clique com o botão direito"; usar direito 960 420; sleep 3
-toque 1520 401; salvo "Mostrar os segundos" '"relogioSegundos":true'
-toque 1346 564; salvo "Letras finas" '"relogioEstilo":"fina"'
-toque 1465 785; salvo "Cor azul" '"corTexto":"#3a6ea8"'
+toque 1520 384; salvo "Mostrar os segundos" '"relogioSegundos":true'
+toque 1346 554; salvo "Letras finas" '"relogioEstilo":"fina"'
+toque 1465 777; salvo "Cor azul" '"corTexto":"#3a6ea8"'
 legenda "Voltar ao padrão"; toque 1393 961; salvo "Voltar ao padrão" '"corTexto":"#' nao
 toque 60 700; legenda "Arrastar o dia e a hora"; usar arrastar 960 420 500 220; salvo "Arrastar muda de lugar" '"relogioX":0\.2'
-usar direito 500 220; sleep 2; legenda "Centralizar"; toque 857 792; salvo "Centralizar" '"relogioX":0\.5,'
+usar direito 500 220; sleep 2; legenda "Centralizar"; toque 857 812; salvo "Centralizar" '"relogioX":0\.5,'
 toque 60 700
 
 legenda "Win+C: modelos visuais"; tecla meta_l-c 4; ok "Win+C abre os modelos" 'cxos-modelos'
