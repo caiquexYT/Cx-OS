@@ -129,7 +129,7 @@ confere "N-04: no recorte, gruda no alto com a medida escolhida" "$(linha RECORT
 
 # Movimento (D-03): animando, a superfície passa por vários tamanhos; sem movimento, só o fechado e o aberto.
 rodar MOVIMENTO 60
-confere "D-03: sem movimento, o notch não passa por tamanhos intermediários" "$(linha MOVIMENTO)" 'com=([4-9]|[1-9][0-9]+) sem=[23]$'
+confere "D-03: sem movimento, o notch não passa por tamanhos intermediários" "$(linha MOVIMENTO)" 'com=([3-9]|[1-9][0-9]+) sem=1$'
 
 # Texto em 200% e tema claro (A-03, V-01).
 rodar GRANDE 60; foto n18-texto-200

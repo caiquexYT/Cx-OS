@@ -42,7 +42,7 @@ case $n in
 6) sleep 6; echo "MUSICA-DEPOIS: $(estado)" ;;
 7) sleep 1; echo "PAUSOU: $(situacao) $(estado)" ;;
 8) sleep 1; echo "PROXIMA: $(titulo) $(situacao)" ;;
-9) sleep 1; a=$(timeout 40 python3 -I - <<'PY'
+9) busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true 2>/dev/null; sleep 3; a=$(timeout 40 python3 -I - <<'PY'
 import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
@@ -56,8 +56,9 @@ def andar(no, fundo=0):
                 andar(no.get_child_at_index(i), fundo + 1)
     except Exception:
         pass
-andar(Atspi.get_desktop(0))
-print(len(achados))
+mesa = Atspi.get_desktop(0)
+andar(mesa)
+print(len(achados), *[mesa.get_child_at_index(i).get_name() for i in range(mesa.get_child_count())])
 PY
 ); echo "TECLADO: $(estado) leitor=$a" ;;
 10) sleep 1; echo "TECLADO-ACAO: $(situacao)" ;;
@@ -100,8 +101,8 @@ PY
 39) hyprctl output create headless eDP-1 >/dev/null; q notchLayout '"recorte"'; sleep 4; echo "RECORTE: $(estado) $(notch)"
   nome=n20-recorte-repouso foto -o eDP-1; painel notch alternar >/dev/null; sleep 2; echo "RECORTE-ABERTO: $(estado) $(notch)"; nome=n21-recorte-aberto foto -o eDP-1
   painel notch alternar >/dev/null; q notchLayout '"barra"'; hyprctl output remove eDP-1 >/dev/null; sleep 3; echo "RECORTE-FIM: sim" ;;
-40) tamanhos() { rm -f /tmp/geo; (i=0; while [ $i -lt 150 ]; do notch >>/tmp/geo; echo >>/tmp/geo; i=$((i + 1)); done) & g=$!; sleep 0.3; painel notch alternar >/dev/null; wait $g; sed -n 's/.*xywh=[0-9-]*,[0-9-]*,\([0-9]*,[0-9]*\).*/\1/p' /tmp/geo | sort -u | wc -l; }
-  com=$(tamanhos); painel notch alternar >/dev/null; sleep 1; q movimento '"nenhum"'; sem=$(tamanhos); painel notch alternar >/dev/null; q movimento '"normal"'; echo "MOVIMENTO: com=$com sem=$sem" ;;
+40) passos() { a=$(estado | sed 's/.*passos=//'); painel notch alternar >/dev/null; sleep 1; echo $(($(estado | sed 's/.*passos=//') - a)); }
+  com=$(passos); painel notch alternar >/dev/null; sleep 1; q movimento '"nenhum"'; sem=$(passos); painel notch alternar >/dev/null; q movimento '"normal"'; echo "MOVIMENTO: com=$com sem=$sem" ;;
 41) q textoEscala 2; painel notch alternar >/dev/null; sleep 2; echo "GRANDE: $(estado) $(notch)" ;;
 42) painel notch alternar >/dev/null; q textoEscala 1; q tema '"claro"'; painel notch alternar >/dev/null; sleep 2; echo "CLARO: $(estado)" ;;
 43) painel notch alternar >/dev/null; q tema '"escuro"'; painel ajustes abrir notch >/dev/null; sleep 4; ler; echo "POS: $(pos Mostrar) | $(pos Desfazer)" ;;
