@@ -13,6 +13,9 @@ Pagina {
 
     titulo: qsTr("Rede")
 
+    // A conexão em uso, para o DNS e o IP.
+    readonly property string ativa: "c=$(nmcli -g UUID,TYPE connection show --active | awk -F: '$2 !~ /loopback/ { print $1; exit }'); [ -n \"$c\" ] || exit 1; "
+
     // Procura redes só enquanto a página está aberta.
     Binding {
         target: pagina.wifi
@@ -164,6 +167,46 @@ Pagina {
         nomes: [qsTr("Automático"), "Cloudflare", "Google", "Quad9"]
         valor: undefined
         onEscolhido: v => rede2.rodar(["sh", "-c", "c=$(nmcli -g UUID,TYPE connection show --active | awk -F: '$2 !~ /loopback/ { print $1; exit }'); [ -n \"$c\" ] && nmcli connection modify \"$c\" ipv4.ignore-auto-dns \"$([ -n \"$0\" ] && echo yes || echo no)\" ipv4.dns \"$0\" && nmcli connection up \"$c\"", v])
+    }
+
+    Linha {
+        nome: qsTr("Endereço IP")
+        detalhe: qsTr("Automático serve para quase todos. Manual: endereço/máscara e roteador.")
+
+        Campo {
+            id: ip
+
+            implicitWidth: 170
+            placeholderText: "192.168.0.50/24"
+        }
+
+        Campo {
+            id: roteador
+
+            implicitWidth: 140
+            placeholderText: "192.168.0.1"
+        }
+
+        Acao {
+            enabled: /^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/.test(ip.text) && /^(\d{1,3}\.){3}\d{1,3}$/.test(roteador.text)
+            text: qsTr("Usar")
+            onClicked: rede2.rodar(["sh", "-c", pagina.ativa + "nmcli connection modify \"$c\" ipv4.method manual ipv4.addresses \"$0\" ipv4.gateway \"$1\" && nmcli connection up \"$c\"", ip.text, roteador.text])
+        }
+
+        Acao {
+            text: qsTr("Automático")
+            onClicked: rede2.rodar(["sh", "-c", pagina.ativa + "nmcli connection modify \"$c\" ipv4.method auto ipv4.addresses '' ipv4.gateway '' && nmcli connection up \"$c\""])
+        }
+    }
+
+    Linha {
+        nome: qsTr("Importar VPN")
+        detalhe: qsTr("Arquivo .ovpn (OpenVPN) ou .conf (WireGuard) que a empresa ou o serviço mandou.")
+
+        Acao {
+            text: qsTr("Escolher arquivo…")
+            onClicked: rede2.rodar(["sh", "-c", "f=$(zenity --file-selection --file-filter='VPN | *.ovpn *.conf') || exit 126; case $f in *.ovpn) t=openvpn ;; *) t=wireguard ;; esac; nmcli connection import type $t file \"$f\""])
+        }
     }
 
     Opcao {
