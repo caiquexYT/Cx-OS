@@ -108,6 +108,55 @@ PY
 44) sleep 2; echo "LIGA: $(ajuste notch)" ;;
 45) sleep 1; ler; echo "POS2: $(pos Desfazer)" ;;
 46) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
-47) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
-48) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
+47) # N-06: cada opção vale na hora, sem reiniciar a interface
+  so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
+  pixel() { grim -g "960,4 1x1" /tmp/px.png; ffmpeg -loglevel error -i /tmp/px.png -f rawvideo -pix_fmt rgb24 - | od -An -tx1 | tr -d ' \n'; }
+  q notchCor '"grafite"'; cor=$(pixel); q notchCor '"preto"'
+  q notchTamanho '"grande"'; tam=$(notch | sed 's/.*xywh=[0-9]*,[0-9]*,\([0-9]*,[0-9]*\).*/\1/'); q notchTamanho '"normal"'
+  q notchMidia false; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/1.mp3 >/dev/null 2>&1; sleep 3
+  painel notch alternar >/dev/null; sleep 1; sem=$(so); q notchMidia true; com=$(so); painel notch alternar >/dev/null; pkill -x mpv; sleep 2
+  q notchMidiaSegundos 10; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/2.mp3 >/dev/null 2>&1; sleep 6; dez=$(so); pkill -x mpv; sleep 8
+  q notchMidiaSegundos 2; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/1.mp3 >/dev/null 2>&1; sleep 4; dois=$(so); pkill -x mpv; q notchMidiaSegundos 4
+  q notchGravacao false; setsid -f parecord /tmp/mic.wav >/dev/null 2>&1; sleep 3; mic="$(so),$(estado | grep -o 'microfones=[0-9]*')"; pkill -x parecord; q notchGravacao true
+  q notchUrgente false; urgente; semurg="$(so),avisos=$(camada cxos-avisos)"; pkill -x notify-send; q notchUrgente true; sleep 4
+  q notchUrgenteSegundos 5; urgente; a=$(so); sleep 5; urg="$a,$(so)"; q notchUrgenteSegundos 0; reabrir
+  setsid -f foot >/dev/null 2>&1; sleep 4; hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null; q notchTelaCheia true; cheia=$(notch); q notchTelaCheia false; pkill -x foot
+  echo "AOVIVO: cor=$cor tam=$tam semmidia=$sem commidia=$com dez=$dez dois=$dois mic=$mic semurg=$semurg urg=$urg cheia=$cheia" ;;
+48) sudo /usr/local/bin/cx-bateria-falsa >/dev/null; reabrir; so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
+  q notchBateria false; sudo /usr/local/bin/cx-bateria-falsa tomada >/dev/null; sleep 2; sem=$(so)
+  q notchBateria true; sudo /usr/local/bin/cx-bateria-falsa solta >/dev/null; sleep 2; com=$(so)
+  sudo /usr/local/bin/cx-bateria-real; reabrir; echo "BATERIA-OPCAO: sem=$sem com=$com" ;;
+49) # N-05: cada opção muda, volta com Desfazer e volta ao de fábrica, sem reiniciar a interface
+  ok=0; total=0; ruins=""; pid=$(pgrep -x 'qs|quickshell' | head -1)
+  while read -r chave valor <&3; do
+    total=$((total + 1))
+    antes=$(painel aparencia valor "$chave")
+    q "$chave" " $valor"; mudou=$(painel aparencia valor "$chave")
+    painel aparencia desfazer >/dev/null; sleep 3; voltou=$(painel aparencia valor "$chave")
+    q "$chave" " $valor"; painel aparencia restaurar notch >/dev/null; sleep 2; fabrica=$(painel aparencia valor "$chave")
+    if [ "$mudou" != "$antes" ] && [ "$voltou" = "$antes" ] && [ "$fabrica" = "$antes" ]; then ok=$((ok + 1)); else ruins="$ruins $chave($antes/$mudou/$voltou/$fabrica)"; fi
+  done 3<<'OPCOES'
+notch false
+notchMonitor "CX-B"
+notchOutros ["CX-B"]
+notchLayout "recorte"
+notchRecorteLargura 280
+notchRecorteAltura 40
+notchTamanho "grande"
+notchCor "grafite"
+notchMidia false
+notchBateria false
+notchGravacao false
+notchUrgente false
+notchMidiaSegundos 10
+notchBateriaSegundos 2
+notchUrgenteSegundos 30
+notchTelaCheia true
+notchBloqueio "nada"
+OPCOES
+  echo "OPCOES: ok=$ok de=$total mesma_interface=$([ "$pid" = "$(pgrep -x 'qs|quickshell' | head -1)" ] && echo sim || echo nao)$ruins" ;;
+50) q notchBloqueio '"nada"'; urgente; rm -f /tmp/bloqueio.txt; setsid -f sh -c 'sleep 9; grim /tmp/b.png && ffmpeg -loglevel error -y -i /tmp/b.png -vf scale=iw*2:-2 /tmp/b2.png && tesseract /tmp/b2.png /tmp/bloqueio -l por' >/dev/null 2>&1; echo "BLOQUEIO2: pronto" ;;
+51) t=$(tr '\n' ' ' </tmp/bloqueio.txt); r="nome=$(echo "$t" | grep -c 'urgente de') texto=$(echo "$t" | grep -cE 'segredo|abc123|Reuniao')"; q notchBloqueio '"app"'; reabrir; echo "BLOQUEIO2-LIDO: $r" ;;
+52) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
+53) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
 esac
