@@ -191,6 +191,14 @@ Scope {
             return motivo;
         }
 
+        // "completo", "leve" ou "maximo" (Ajustes > Desempenho).
+        function nivel(nome: string): string {
+            if (!(nome in Preferencias.niveis))
+                return "não conheço esse nível: " + nome;
+            Preferencias.aplicarNivel(nome);
+            return "";
+        }
+
         function restaurar(chave: string): string {
             if (!publica(chave))
                 return "não conheço esse ajuste: " + chave;

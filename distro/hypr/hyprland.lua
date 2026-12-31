@@ -387,7 +387,9 @@ hl.on("hyprland.start", function()
   -- Migra uma vez por versão nova e abre a interface; 3 falhas seguidas = modo seguro.
   hl.exec_cmd("/usr/lib/cxos/iniciar")
   -- Ícones de bandeja de programas do Windows: só quando há Wine ou Bottles (senão nada fica rodando).
-  hl.exec_cmd("command -v wine >/dev/null || flatpak info com.usebottles.bottles >/dev/null 2>&1 && exec cxos-bandeja-x11")
+  if cx_bandeja ~= false then
+    hl.exec_cmd("command -v wine >/dev/null || flatpak info com.usebottles.bottles >/dev/null 2>&1 && exec cxos-bandeja-x11")
+  end
 end)
 
 -- Camada 2: o hypr.lua da pessoa, por último, para valer sobre o padrão. Só a última versão que o

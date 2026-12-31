@@ -108,6 +108,8 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ati
 hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-restaurar"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-memoria"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -751,6 +753,27 @@ case $n in
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-v11"
+# Onde vai a memória (MEDIR=1 no ci/leve.sh): cada toque mede uma variante da interface.
+cat > "$R/usr/local/bin/cx-memoria" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-memoria 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-memoria
+c=/etc/xdg/quickshell/cxos/cx.qml
+pss() { p=$(pgrep -x "$1" | head -1); [ -n "$p" ] && awk '/^Pss:/{printf "%d", $2/1024}' /proc/$p/smaps_rollup; }
+medir() { sleep 45; echo "MEDIDA $1: interface=$( (pss qs; pss quickshell) ) MB compositor=$(pss Hyprland) MB usada=$(free -m | awk '/^Mem/{print $3}') MB"; }
+# 1: como o computador liga hoje (sem placa de vídeo = pelo processador). 2: como era antes, pela placa.
+# 3: nível Máximo. 4: sem a interface.
+a() { qs -p $c ipc call aparencia "$@"; sleep 8; }
+case $n in
+1) free -m; ps -eo rss=,user=,comm= --sort=-rss | head -25 | sed 's/^/PROC /'
+   medir automatico ;;
+2) a mudar desenho '"placa"'; medir placa-como-antes ;;
+3) a mudar desenho '"auto"'; a nivel maximo; medir maximo; ps -eo rss=,user=,comm= --sort=-rss | head -12 | sed 's/^/PROC /' ;;
+4) pkill -x quickshell; pkill -x qs; medir sem-interface ;;
+esac
+echo "MEDIDO $n"
+SH
+chmod 755 "$R/usr/local/bin/cx-memoria"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh

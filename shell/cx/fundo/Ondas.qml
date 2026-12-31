@@ -19,7 +19,7 @@ Item {
     // Sem 3D o processador desenharia cada quadro: aí as ondas ficam paradas. CXOS_ANIMAR é para testes.
     Process {
         running: true
-        command: ["sh", "-c", "[ -n \"$CXOS_ANIMAR\" ] && exit 0; for d in /sys/class/drm/card*/device/driver; do case $(basename \"$(readlink -f \"$d\")\") in i915|xe|amdgpu|radeon|nouveau|nvidia) exit 0;; esac; done; exit 1"]
+        command: ["/usr/lib/cxos/tem-placa"]
         onExited: codigo => fundo.placa = codigo === 0
     }
 

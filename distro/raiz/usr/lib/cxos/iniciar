@@ -17,6 +17,13 @@ escolher() {
   echo "$interface" >"$estado/interface"
 }
 
+# Sem placa de vídeo, desenhar pelo processador direto gasta bem menos memória (Ajustes > Desempenho).
+case $(cat "$estado/desenho" 2>/dev/null) in
+  processador) export QT_QUICK_BACKEND=software ;;
+  placa) ;;
+  *) /usr/lib/cxos/tem-placa || export QT_QUICK_BACKEND=software ;;
+esac
+
 fechar() { pkill -9 -f "qs -p $interface" 2>/dev/null; sleep 1; }
 
 abrir() { # 0 se avisou que está pronta

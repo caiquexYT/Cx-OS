@@ -248,7 +248,7 @@
     <message>
         <location filename="../../shell/cx/ajustes/AjAparencia.qml" line="113" />
         <source>Nenhum</source>
-        <translation>Ninguno</translation>
+        <translation>Ninguna</translation>
     </message>
     <message>
         <location filename="../../shell/cx/ajustes/AjAparencia.qml" line="119" />
@@ -1845,83 +1845,234 @@
     </message>
     <message>
         <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="50" />
+        <source>Nível de leveza</source>
+        <translation>Nivel de ligereza</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="51" />
+        <source>Liga de uma vez os controles abaixo. Cada um também muda sozinho, e Desfazer volta.</source>
+        <translation>Activa de una vez los controles de abajo. Cada uno también se cambia solo, y Deshacer lo revierte.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="53" />
+        <source>Completo</source>
+        <translation>Completo</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="53" />
+        <source>Leve</source>
+        <translation>Ligero</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="53" />
+        <source>Máximo</source>
+        <translation>Máximo</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="54" />
+        <source>Do seu jeito</source>
+        <translation>A tu manera</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="60" />
+        <source>Fundo animado</source>
+        <translation>Fondo animado</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="61" />
+        <source>Gasta processador só com a área de trabalho livre.</source>
+        <translation>Solo usa el procesador con el escritorio libre.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="67" />
+        <source>Animações</source>
+        <translation>Animaciones</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="69" />
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="69" />
+        <source>Reduzido</source>
+        <translation>Reducido</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="69" />
+        <source>Nenhum</source>
+        <translation>Ninguna</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="75" />
+        <source>Transparência e desfoque</source>
+        <translation>Transparencia y desenfoque</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="76" />
+        <source>Custo alto de placa de vídeo e memória.</source>
+        <translation>Alto costo de tarjeta gráfica y memoria.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="82" />
+        <source>Sombras nas janelas</source>
+        <translation>Sombras en las ventanas</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="88" />
+        <source>Relógio grande na área de trabalho</source>
+        <translation>Reloj grande en el escritorio</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="89" />
+        <source>Os outros quadros se ligam e desligam em Win+C.</source>
+        <translation>Los otros widgets se activan y desactivan con Win+C.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="95" />
+        <source>Quem desenha a interface</source>
+        <translation>Quién dibuja la interfaz</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="96" />
+        <source>Sem placa de vídeo boa, o processador direto gasta bem menos memória. A tela reabre ao trocar.</source>
+        <translation>Sin una buena tarjeta gráfica, dibujar con el procesador gasta mucha menos memoria. La pantalla se reabre al cambiar.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="98" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="124" />
         <source>Processador</source>
         <translation>Procesador</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="51" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="98" />
+        <source>Automático</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="98" />
+        <source>Placa de vídeo</source>
+        <translation>Tarjeta gráfica</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="104" />
+        <source>Ícones de programas do Windows na barra</source>
+        <translation>Iconos de programas de Windows en la barra</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="105" />
+        <source>Desligar libera memória quando há programas do Windows instalados.</source>
+        <translation>Apagarlo libera memoria cuando hay programas de Windows instalados.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="111" />
+        <source>Economia automática</source>
+        <translation>Ahorro automático</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="112" />
+        <source>Tira o desfoque e encurta as animações com pouca bateria ou pouca memória.</source>
+        <translation>Quita el desenfoque y acorta las animaciones con poca batería o poca memoria.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="114" />
+        <source>Desligada</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="114" />
+        <source>Bateria em 20%</source>
+        <translation>Batería al 20%</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="114" />
+        <source>Bateria em 40%</source>
+        <translation>Batería al 40%</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="114" />
+        <source>Sempre na bateria</source>
+        <translation>Siempre con batería</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="120" />
+        <source>Gasto agora</source>
+        <translation>Uso actual</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="125" />
         <source>%1% em uso</source>
         <translation>%1% en uso</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="51" />
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="69" />
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="74" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="125" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="143" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="148" />
         <source>Medindo…</source>
         <translation>Midiendo…</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="62" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="136" />
         <source>Gastando agora: %1</source>
         <translation>Consumiendo ahora: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="63" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="137" />
         <source>%1% do processador. %2</source>
         <translation>%1% del procesador. %2</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="68" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="142" />
         <source>Memória</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="69" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="143" />
         <source>%1 de %2 em uso</source>
         <translation>%1 de %2 en uso</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="73" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="147" />
         <source>Temperatura do processador</source>
         <translation>Temperatura del procesador</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="74" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="148" />
         <source>%1 °C</source>
         <translation>%1 °C</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="74" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="148" />
         <source>Este computador não informa a temperatura.</source>
         <translation>Este equipo no informa la temperatura.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="85" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="159" />
         <source>Quem mais usa memória: </source>
         <translation>Quien más usa memoria:</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="85" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="159" />
         <source>%1 MB</source>
         <translation>%1 MB</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="90" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="164" />
         <source>Relatório</source>
         <translation>Informe</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="91" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="165" />
         <source>Gravando em Documentos por 1 hora. Pode fechar os Ajustes e usar o computador.</source>
         <translation>Grabando en Documentos durante 1 hora. Puedes cerrar Ajustes y usar el equipo.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="91" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="165" />
         <source>Se o computador ficar lento ou quente, grave 1 hora de medidas num arquivo.</source>
         <translation>Si el equipo se pone lento o caliente, graba 1 hora de mediciones en un archivo.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="94" />
+        <location filename="../../shell/cx/ajustes/AjDesempenho.qml" line="168" />
         <source>Gravar 1 hora</source>
         <translation>Grabar 1 hora</translation>
     </message>
@@ -5631,7 +5782,7 @@
     <message>
         <location filename="../../shell/cx/Modelos.qml" line="1144" />
         <source>Nenhum</source>
-        <translation>Ninguno</translation>
+        <translation>Ninguna</translation>
     </message>
     <message>
         <location filename="../../shell/cx/Modelos.qml" line="1148" />
@@ -6016,140 +6167,140 @@
 <context>
     <name>Preferencias</name>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="264" />
+        <location filename="../../shell/cx/Preferencias.qml" line="285" />
         <source>Escuro</source>
         <translation>Oscuro</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="265" />
+        <location filename="../../shell/cx/Preferencias.qml" line="286" />
         <source>Claro</source>
         <translation>Claro</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="296" />
+        <location filename="../../shell/cx/Preferencias.qml" line="317" />
         <source>Antes da troca</source>
         <translation>Antes del cambio</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="320" />
+        <location filename="../../shell/cx/Preferencias.qml" line="341" />
         <source>Meu modelo %1</source>
         <translation>Mi plantilla %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="326" />
+        <location filename="../../shell/cx/Preferencias.qml" line="347" />
         <source>%1 (cópia)</source>
         <translation>%1 (copia)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="359" />
+        <location filename="../../shell/cx/Preferencias.qml" line="380" />
         <source>Importado</source>
         <translation>Importada</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="362" />
+        <location filename="../../shell/cx/Preferencias.qml" line="383" />
         <source>%1: tipo errado</source>
         <translation>%1: tipo incorrecto</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="541" />
+        <location filename="../../shell/cx/Preferencias.qml" line="590" />
         <source>Mudou: %1</source>
         <translation>Cambió: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="559" />
+        <location filename="../../shell/cx/Preferencias.qml" line="608" />
         <source>Não apliquei a mudança</source>
         <translation>No apliqué el cambio</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="569" />
+        <location filename="../../shell/cx/Preferencias.qml" line="618" />
         <source>sim=Aplicar mesmo assim</source>
         <translation>sim=Aplicar de todos modos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="569" />
+        <location filename="../../shell/cx/Preferencias.qml" line="618" />
         <source>Não apliquei: ficaria difícil de ler</source>
         <translation>No lo apliqué: sería difícil de leer</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="624" />
+        <location filename="../../shell/cx/Preferencias.qml" line="673" />
         <source>Não consegui gravar</source>
         <translation>No pude guardar</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="624" />
+        <location filename="../../shell/cx/Preferencias.qml" line="673" />
         <source>A mudança vale até sair. Confira o espaço no disco.</source>
         <translation>El cambio vale hasta cerrar sesión. Revisa el espacio en disco.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="639" />
-        <location filename="../../shell/cx/Preferencias.qml" line="649" />
+        <location filename="../../shell/cx/Preferencias.qml" line="688" />
+        <location filename="../../shell/cx/Preferencias.qml" line="698" />
         <source>Não apliquei o ajustes.json</source>
         <translation>No apliqué ajustes.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="658" />
+        <location filename="../../shell/cx/Preferencias.qml" line="707" />
         <source>Há linhas que não conheço no ajustes.json</source>
         <translation>Hay líneas que no conozco en ajustes.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="672" />
-        <location filename="../../shell/cx/Preferencias.qml" line="793" />
+        <location filename="../../shell/cx/Preferencias.qml" line="721" />
+        <location filename="../../shell/cx/Preferencias.qml" line="842" />
         <source>Editado no arquivo</source>
         <translation>Editado en el archivo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="702" />
-        <location filename="../../shell/cx/Preferencias.qml" line="706" />
+        <location filename="../../shell/cx/Preferencias.qml" line="751" />
+        <location filename="../../shell/cx/Preferencias.qml" line="755" />
         <source>Restaurar: %1</source>
         <translation>Restaurar: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="732" />
+        <location filename="../../shell/cx/Preferencias.qml" line="781" />
         <source>Tema aplicado: %1</source>
         <translation>Tema aplicado: %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="800" />
+        <location filename="../../shell/cx/Preferencias.qml" line="849" />
         <source>Não li os modelos salvos</source>
         <translation>No pude leer las plantillas guardadas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="852" />
+        <location filename="../../shell/cx/Preferencias.qml" line="901" />
         <source>Não apliquei o tema.json</source>
         <translation>No apliqué tema.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="859" />
+        <location filename="../../shell/cx/Preferencias.qml" line="908" />
         <source>Editado: tema.json</source>
         <translation>Editado: tema.json</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="902" />
+        <location filename="../../shell/cx/Preferencias.qml" line="951" />
         <source>Não apliquei o hypr.lua</source>
         <translation>No apliqué hypr.lua</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="968" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1017" />
         <source>Bateria em %1%</source>
         <translation>Batería al %1%</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="968" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1017" />
         <source>Salve o que está fazendo e ligue o carregador.</source>
         <translation>Guarda lo que estás haciendo y conecta el cargador.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="968" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1017" />
         <source>Quando puder, ligue o carregador.</source>
         <translation>Cuando puedas, conecta el cargador.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="974" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1023" />
         <source>Economia ligada</source>
         <translation>Ahorro activado</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Preferencias.qml" line="974" />
+        <location filename="../../shell/cx/Preferencias.qml" line="1023" />
         <source>Pouca bateria ou memória: vidro e animações reduzidos até melhorar.</source>
         <translation>Poca batería o memoria: vidrio y animaciones reducidos hasta que mejore.</translation>
     </message>
@@ -6462,531 +6613,546 @@ Abre solo programas de quien confíes.</translation>
     </message>
     <message>
         <location filename="../../shell/cx/Regras.js" line="32" />
+        <source>Quem desenha a interface</source>
+        <translation>Quién dibuja la interfaz</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/Regras.js" line="33" />
+        <source>Ícones de programas do Windows na barra</source>
+        <translation>Iconos de programas de Windows en la barra</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/Regras.js" line="34" />
+        <source>Economia automática</source>
+        <translation>Ahorro automático</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/Regras.js" line="35" />
         <source>Cor do fundo</source>
         <translation>Color de fondo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="33" />
+        <location filename="../../shell/cx/Regras.js" line="36" />
         <source>Cor do relógio</source>
         <translation>Color del reloj</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="34" />
+        <location filename="../../shell/cx/Regras.js" line="37" />
         <source>Dia e hora na área de trabalho</source>
         <translation>Día y hora en el escritorio</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="35" />
+        <location filename="../../shell/cx/Regras.js" line="38" />
         <source>Relógio: dia da semana</source>
         <translation>Reloj: día de la semana</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="36" />
+        <location filename="../../shell/cx/Regras.js" line="39" />
         <source>Relógio: data</source>
         <translation>Reloj: fecha</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="37" />
+        <location filename="../../shell/cx/Regras.js" line="40" />
         <source>Relógio: hora</source>
         <translation>Reloj: hora</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="38" />
+        <location filename="../../shell/cx/Regras.js" line="41" />
         <source>Relógio: segundos</source>
         <translation>Reloj: segundos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="39" />
+        <location filename="../../shell/cx/Regras.js" line="42" />
         <source>Relógio de 12 horas</source>
         <translation>Reloj de 12 horas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="40" />
+        <location filename="../../shell/cx/Regras.js" line="43" />
         <source>Relógio: letras</source>
         <translation>Reloj: letras</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="41" />
+        <location filename="../../shell/cx/Regras.js" line="44" />
         <source>Relógio: tamanho</source>
         <translation>Reloj: tamaño</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="42" />
+        <location filename="../../shell/cx/Regras.js" line="45" />
         <source>Relógio: opacidade</source>
         <translation>Reloj: opacidad</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="43" />
+        <location filename="../../shell/cx/Regras.js" line="46" />
         <source>Relógio: sombra</source>
         <translation>Reloj: sombra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="44" />
+        <location filename="../../shell/cx/Regras.js" line="47" />
         <source>Relógio: posição horizontal</source>
         <translation>Reloj: posición horizontal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="45" />
+        <location filename="../../shell/cx/Regras.js" line="48" />
         <source>Relógio: posição vertical</source>
         <translation>Reloj: posición vertical</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="46" />
+        <location filename="../../shell/cx/Regras.js" line="49" />
         <source>Relógio travado no lugar</source>
         <translation>Reloj fijado en su lugar</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="47" />
+        <location filename="../../shell/cx/Regras.js" line="50" />
         <source>Material da barra e do menu</source>
         <translation>Material de la barra y el menú</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="48" />
+        <location filename="../../shell/cx/Regras.js" line="51" />
         <source>Movimento</source>
         <translation>Movimiento</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="49" />
+        <location filename="../../shell/cx/Regras.js" line="52" />
         <source>Espaço entre os itens</source>
         <translation>Espacio entre los elementos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="50" />
+        <location filename="../../shell/cx/Regras.js" line="53" />
         <source>Cantos</source>
         <translation>Esquinas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="51" />
+        <location filename="../../shell/cx/Regras.js" line="54" />
         <source>Sombras nas janelas</source>
         <translation>Sombras en las ventanas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="52" />
+        <location filename="../../shell/cx/Regras.js" line="55" />
         <source>Quanto o vidro cobre</source>
         <translation>Cuánto cubre el vidrio</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="53" />
+        <location filename="../../shell/cx/Regras.js" line="56" />
         <source>Opacidade das janelas</source>
         <translation>Opacidad de las ventanas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="54" />
+        <location filename="../../shell/cx/Regras.js" line="57" />
         <source>Borda das janelas</source>
         <translation>Borde de las ventanas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="55" />
+        <location filename="../../shell/cx/Regras.js" line="58" />
         <source>Borda na cor de destaque</source>
         <translation>Borde en el color de énfasis</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="56" />
+        <location filename="../../shell/cx/Regras.js" line="59" />
         <source>Altura da barra de título</source>
         <translation>Altura de la barra de título</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="57" />
+        <location filename="../../shell/cx/Regras.js" line="60" />
         <source>Botões da janela à esquerda</source>
         <translation>Botones de la ventana a la izquierda</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="58" />
+        <location filename="../../shell/cx/Regras.js" line="61" />
         <source>Título da janela no centro</source>
         <translation>Título de la ventana al centro</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="59" />
+        <location filename="../../shell/cx/Regras.js" line="62" />
         <source>Fonte</source>
         <translation>Fuente</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="60" />
+        <location filename="../../shell/cx/Regras.js" line="63" />
         <source>Tamanho do texto</source>
         <translation>Tamaño del texto</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="61" />
+        <location filename="../../shell/cx/Regras.js" line="64" />
         <source>Tamanho do ponteiro</source>
         <translation>Tamaño del puntero</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="62" />
+        <location filename="../../shell/cx/Regras.js" line="65" />
         <source>Barra em cima</source>
         <translation>Barra arriba</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="63" />
+        <location filename="../../shell/cx/Regras.js" line="66" />
         <source>Ícones da barra no centro</source>
         <translation>Iconos de la barra al centro</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="64" />
+        <location filename="../../shell/cx/Regras.js" line="67" />
         <source>Tamanho da barra</source>
         <translation>Tamaño de la barra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="65" />
+        <location filename="../../shell/cx/Regras.js" line="68" />
         <source>Tamanho dos ícones da barra</source>
         <translation>Tamaño de los iconos de la barra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="66" />
+        <location filename="../../shell/cx/Regras.js" line="69" />
         <source>Pesquisa na barra</source>
         <translation>Búsqueda en la barra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="67" />
+        <location filename="../../shell/cx/Regras.js" line="70" />
         <source>Data na barra</source>
         <translation>Fecha en la barra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="68" />
+        <location filename="../../shell/cx/Regras.js" line="71" />
         <source>Segundos no relógio da barra</source>
         <translation>Segundos en el reloj de la barra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="69" />
+        <location filename="../../shell/cx/Regras.js" line="72" />
         <source>Esconder a barra sozinha</source>
         <translation>Ocultar la barra sola</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="70" />
+        <location filename="../../shell/cx/Regras.js" line="73" />
         <source>Arquivos recentes no menu</source>
         <translation>Archivos recientes en el menú</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="71" />
+        <location filename="../../shell/cx/Regras.js" line="74" />
         <source>Tempo dos avisos (segundos)</source>
         <translation>Tiempo de los avisos (segundos)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="72" />
+        <location filename="../../shell/cx/Regras.js" line="75" />
         <source>Não perturbe</source>
         <translation>No molestar</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="73" />
+        <location filename="../../shell/cx/Regras.js" line="76" />
         <source>Apps fixados na barra</source>
         <translation>Apps fijadas en la barra</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="74" />
+        <location filename="../../shell/cx/Regras.js" line="77" />
         <source>Apps que abrem ao ligar</source>
         <translation>Apps que se abren al encender</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="75" />
+        <location filename="../../shell/cx/Regras.js" line="78" />
         <source>Ordem das configurações rápidas</source>
         <translation>Orden de los ajustes rápidos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="76" />
+        <location filename="../../shell/cx/Regras.js" line="79" />
         <source>Componentes ligados</source>
         <translation>Componentes activados</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="77" />
+        <location filename="../../shell/cx/Regras.js" line="80" />
         <source>Widget de notas</source>
         <translation>Widget de notas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="78" />
+        <location filename="../../shell/cx/Regras.js" line="81" />
         <source>Widget de uso do computador</source>
         <translation>Widget de uso del equipo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="79" />
+        <location filename="../../shell/cx/Regras.js" line="82" />
         <source>Widget de calendário</source>
         <translation>Widget de calendario</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="80" />
+        <location filename="../../shell/cx/Regras.js" line="83" />
         <source>Widget de música</source>
         <translation>Widget de música</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="81" />
+        <location filename="../../shell/cx/Regras.js" line="84" />
         <source>Porta-retrato</source>
         <translation>Portarretratos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="82" />
+        <location filename="../../shell/cx/Regras.js" line="85" />
         <source>Troca de foto (minutos)</source>
         <translation>Cambio de foto (minutos)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="83" />
+        <location filename="../../shell/cx/Regras.js" line="86" />
         <source>Opacidade dos widgets</source>
         <translation>Opacidad de los widgets</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="84" />
+        <location filename="../../shell/cx/Regras.js" line="87" />
         <source>Notas: posição horizontal</source>
         <translation>Notas: posición horizontal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="85" />
+        <location filename="../../shell/cx/Regras.js" line="88" />
         <source>Notas: posição vertical</source>
         <translation>Notas: posición vertical</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="86" />
+        <location filename="../../shell/cx/Regras.js" line="89" />
         <source>Uso: posição horizontal</source>
         <translation>Uso: posición horizontal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="87" />
+        <location filename="../../shell/cx/Regras.js" line="90" />
         <source>Uso: posição vertical</source>
         <translation>Uso: posición vertical</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="88" />
+        <location filename="../../shell/cx/Regras.js" line="91" />
         <source>Calendário: posição horizontal</source>
         <translation>Calendario: posición horizontal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="89" />
+        <location filename="../../shell/cx/Regras.js" line="92" />
         <source>Calendário: posição vertical</source>
         <translation>Calendario: posición vertical</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="90" />
+        <location filename="../../shell/cx/Regras.js" line="93" />
         <source>Música: posição horizontal</source>
         <translation>Música: posición horizontal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="91" />
+        <location filename="../../shell/cx/Regras.js" line="94" />
         <source>Música: posição vertical</source>
         <translation>Música: posición vertical</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="92" />
+        <location filename="../../shell/cx/Regras.js" line="95" />
         <source>Porta-retrato: posição horizontal</source>
         <translation>Portarretratos: posición horizontal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="93" />
+        <location filename="../../shell/cx/Regras.js" line="96" />
         <source>Porta-retrato: posição vertical</source>
         <translation>Portarretratos: posición vertical</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="94" />
+        <location filename="../../shell/cx/Regras.js" line="97" />
         <source>Fundo do bloqueio</source>
         <translation>Fondo del bloqueo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="95" />
+        <location filename="../../shell/cx/Regras.js" line="98" />
         <source>Data no bloqueio</source>
         <translation>Fecha en el bloqueo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="96" />
+        <location filename="../../shell/cx/Regras.js" line="99" />
         <source>Inicial do nome no bloqueio</source>
         <translation>Inicial del nombre en el bloqueo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="97" />
+        <location filename="../../shell/cx/Regras.js" line="100" />
         <source>Hora do bloqueio</source>
         <translation>Hora del bloqueo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="98" />
+        <location filename="../../shell/cx/Regras.js" line="101" />
         <source>Mensagem do bloqueio</source>
         <translation>Mensaje del bloqueo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="99" />
+        <location filename="../../shell/cx/Regras.js" line="102" />
         <source>Sons do sistema</source>
         <translation>Sonidos del sistema</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="100" />
+        <location filename="../../shell/cx/Regras.js" line="103" />
         <source>Som ao entrar</source>
         <translation>Sonido al entrar</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="101" />
+        <location filename="../../shell/cx/Regras.js" line="104" />
         <source>Som de notificação</source>
         <translation>Sonido de notificación</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="102" />
+        <location filename="../../shell/cx/Regras.js" line="105" />
         <source>Som de captura</source>
         <translation>Sonido de captura</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="103" />
+        <location filename="../../shell/cx/Regras.js" line="106" />
         <source>Som do volume</source>
         <translation>Sonido del volumen</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="104" />
+        <location filename="../../shell/cx/Regras.js" line="107" />
         <source>Som de senha errada</source>
         <translation>Sonido de contraseña incorrecta</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="105" />
+        <location filename="../../shell/cx/Regras.js" line="108" />
         <source>Desenho dos símbolos</source>
         <translation>Dibujo de los símbolos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="106" />
+        <location filename="../../shell/cx/Regras.js" line="109" />
         <source>Símbolos preenchidos</source>
         <translation>Símbolos rellenos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="107" />
+        <location filename="../../shell/cx/Regras.js" line="110" />
         <source>Ícones dos programas</source>
         <translation>Iconos de los programas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="108" />
+        <location filename="../../shell/cx/Regras.js" line="111" />
         <source>Bloquear a tela depois de (minutos)</source>
         <translation>Bloquear la pantalla después de (minutos)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="109" />
+        <location filename="../../shell/cx/Regras.js" line="112" />
         <source>Desligar a tela depois de (minutos)</source>
         <translation>Apagar la pantalla después de (minutos)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="110" />
+        <location filename="../../shell/cx/Regras.js" line="113" />
         <source>Suspender depois de (minutos)</source>
         <translation>Suspender después de (minutos)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="111" />
+        <location filename="../../shell/cx/Regras.js" line="114" />
         <source>Luz noturna</source>
         <translation>Luz nocturna</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="112" />
+        <location filename="../../shell/cx/Regras.js" line="115" />
         <source>Intensidade da luz noturna</source>
         <translation>Intensidad de la luz nocturna</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="113" />
+        <location filename="../../shell/cx/Regras.js" line="116" />
         <source>Resolução e escala das telas</source>
         <translation>Resolución y escala de las pantallas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="114" />
+        <location filename="../../shell/cx/Regras.js" line="117" />
         <source>Layout do teclado</source>
         <translation>Distribución del teclado</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="115" />
+        <location filename="../../shell/cx/Regras.js" line="118" />
         <source>Mouse, touchpad e repetição de teclas</source>
         <translation>Ratón, panel táctil y repetición de teclas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="116" />
+        <location filename="../../shell/cx/Regras.js" line="119" />
         <source>Atalhos</source>
         <translation>Atajos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="117" />
+        <location filename="../../shell/cx/Regras.js" line="120" />
         <source>Histórico do que foi copiado</source>
         <translation>Historial de lo copiado</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="118" />
+        <location filename="../../shell/cx/Regras.js" line="121" />
         <source>Captura: modo</source>
         <translation>Captura: modo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="119" />
+        <location filename="../../shell/cx/Regras.js" line="122" />
         <source>Captura: formato</source>
         <translation>Captura: formato</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="120" />
+        <location filename="../../shell/cx/Regras.js" line="123" />
         <source>Captura: salvar sozinha</source>
         <translation>Captura: guardar sola</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="121" />
+        <location filename="../../shell/cx/Regras.js" line="124" />
         <source>Captura: copiar</source>
         <translation>Captura: copiar</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="122" />
+        <location filename="../../shell/cx/Regras.js" line="125" />
         <source>Pasta das capturas</source>
         <translation>Carpeta de capturas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="123" />
+        <location filename="../../shell/cx/Regras.js" line="126" />
         <source>Captura: atraso</source>
         <translation>Captura: retraso</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="124" />
+        <location filename="../../shell/cx/Regras.js" line="127" />
         <source>Idioma do texto nas imagens</source>
         <translation>Idioma del texto en las imágenes</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="125" />
+        <location filename="../../shell/cx/Regras.js" line="128" />
         <source>Gravação: quadros por segundo</source>
         <translation>Grabación: fotogramas por segundo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="126" />
+        <location filename="../../shell/cx/Regras.js" line="129" />
         <source>Gravação: qualidade</source>
         <translation>Grabación: calidad</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="127" />
+        <location filename="../../shell/cx/Regras.js" line="130" />
         <source>Gravação: resolução</source>
         <translation>Grabación: resolución</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="128" />
+        <location filename="../../shell/cx/Regras.js" line="131" />
         <source>Gravação: codec</source>
         <translation>Grabación: códec</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="129" />
+        <location filename="../../shell/cx/Regras.js" line="132" />
         <source>Gravação: formato</source>
         <translation>Grabación: formato</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="130" />
+        <location filename="../../shell/cx/Regras.js" line="133" />
         <source>Gravar o som do computador</source>
         <translation>Grabar el sonido del equipo</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="131" />
+        <location filename="../../shell/cx/Regras.js" line="134" />
         <source>Gravar o microfone</source>
         <translation>Grabar el micrófono</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="132" />
+        <location filename="../../shell/cx/Regras.js" line="135" />
         <source>Pasta das gravações</source>
         <translation>Carpeta de grabaciones</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="133" />
+        <location filename="../../shell/cx/Regras.js" line="136" />
         <source>Guardar os últimos momentos</source>
         <translation>Guardar los últimos momentos</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="134" />
+        <location filename="../../shell/cx/Regras.js" line="137" />
         <source>Quanto guardar (segundos)</source>
         <translation>Cuánto guardar (segundos)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="135" />
+        <location filename="../../shell/cx/Regras.js" line="138" />
         <source>Modelo em uso</source>
         <translation>Plantilla en uso</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="136" />
+        <location filename="../../shell/cx/Regras.js" line="139" />
         <source>Modelos salvos</source>
         <translation>Plantillas guardadas</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/Regras.js" line="137" />
+        <location filename="../../shell/cx/Regras.js" line="140" />
         <source>Notas</source>
         <translation>Notas</translation>
     </message>

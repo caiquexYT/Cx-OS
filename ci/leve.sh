@@ -29,6 +29,23 @@ esperar '^CX-PRONTO' 150 || falhou=1
 ratos=$(echo "info mice" | socat - "UNIX-CONNECT:$M" | tr -d '\r'); echo "$ratos"
 tablet=$(echo "$ratos" | sed -n 's/.*Mouse #\([0-9]*\):.*Tablet.*/\1/p' | head -1)
 [ -n "$tablet" ] && monitor "mouse_set $tablet"
+if [ -n "${LEVEZA:-}" ]; then
+  . "$AQUI/leveza.sh"
+  kill "$(cat "$M.pid")" || true
+  grep -aE "LEVEZA|WARN|ERROR" "$S" | tr -d '\r' || true
+  for png in "$R"/l-*.png; do
+    convert "$png" -resize 960x540 -quality 70 "${png%.png}.jpg"
+    echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
+  done
+  exit $falhou
+fi
+if [ -n "${MEDIR:-}" ]; then
+  sleep 60
+  for n in 1 2 3 4; do tecla meta_l-ctrl-alt-shift-r 1; esperar "^MEDIDO $n" 90 || falhou=1; done
+  kill "$(cat "$M.pid")" || true
+  grep -aE "^(MEDIDA|PROC|SERVICO|Mem|Swap| +total)" "$S" | tr -d '\r' || true
+  exit $falhou
+fi
 if [ -n "${TOUR:-}" ]; then
   . "$AQUI/tour.sh"
   kill "$(cat "$M.pid")" || true

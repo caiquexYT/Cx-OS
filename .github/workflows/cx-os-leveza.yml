@@ -1,0 +1,37 @@
+# Onde vai a memória do Cx OS parado, numa VM. Não publica nada.
+name: cx-os leveza
+on:
+  workflow_dispatch:
+  push:
+    branches: ['cx-os-medir-leveza']
+permissions:
+  contents: read
+concurrency:
+  group: cx-os-leveza
+  cancel-in-progress: true
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar disco de teste
+        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
+      - name: Instalar QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick dosfstools
+          sudo chown -R "$USER" out
+      - name: Medir
+        run: MEDIR=1 bash ci/leve.sh out/leve
+      - name: Telas desenhadas pelo processador e a página de Leveza
+        if: always()
+        run: LEVEZA=1 bash ci/leve.sh out/leve

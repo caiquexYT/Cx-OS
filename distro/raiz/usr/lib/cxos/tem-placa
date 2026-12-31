@@ -1,0 +1,7 @@
+#!/bin/sh
+# Sai com 0 se há placa de vídeo com driver 3D de verdade. CXOS_ANIMAR é para testes.
+[ -n "${CXOS_ANIMAR:-}" ] && exit 0
+for d in /sys/class/drm/card*/device/driver; do
+  case $(basename "$(readlink -f "$d")") in i915 | xe | amdgpu | radeon | nouveau | nvidia) exit 0 ;; esac
+done
+exit 1

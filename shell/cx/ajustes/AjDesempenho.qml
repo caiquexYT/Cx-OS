@@ -46,6 +46,80 @@ Pagina {
         }
     }
 
+    Opcao {
+        nome: qsTr("Nível de leveza")
+        detalhe: qsTr("Liga de uma vez os controles abaixo. Cada um também muda sozinho, e Desfazer volta.")
+        valores: ["completo", "leve", "maximo"]
+        nomes: [qsTr("Completo"), qsTr("Leve"), qsTr("Máximo")]
+        vazio: qsTr("Do seu jeito")
+        valor: Preferencias.nivel
+        onEscolhido: v => Preferencias.aplicarNivel(v)
+    }
+
+    Liga {
+        nome: qsTr("Fundo animado")
+        detalhe: qsTr("Gasta processador só com a área de trabalho livre.")
+        ligado: Preferencias.animarFundo
+        onMudou: v => Preferencias.animarFundo = v
+    }
+
+    Opcao {
+        nome: qsTr("Animações")
+        valores: ["normal", "reduzido", "nenhum"]
+        nomes: [qsTr("Normal"), qsTr("Reduzido"), qsTr("Nenhum")]
+        valor: Preferencias.movimento
+        onEscolhido: v => Preferencias.movimento = v
+    }
+
+    Liga {
+        nome: qsTr("Transparência e desfoque")
+        detalhe: qsTr("Custo alto de placa de vídeo e memória.")
+        ligado: Preferencias.material === "vidro"
+        onMudou: v => Preferencias.material = v ? "vidro" : "solido"
+    }
+
+    Liga {
+        nome: qsTr("Sombras nas janelas")
+        ligado: Preferencias.sombras
+        onMudou: v => Preferencias.sombras = v
+    }
+
+    Liga {
+        nome: qsTr("Relógio grande na área de trabalho")
+        detalhe: qsTr("Os outros quadros se ligam e desligam em Win+C.")
+        ligado: Preferencias.mostrarDiaHora
+        onMudou: v => Preferencias.mostrarDiaHora = v
+    }
+
+    Opcao {
+        nome: qsTr("Quem desenha a interface")
+        detalhe: qsTr("Sem placa de vídeo boa, o processador direto gasta bem menos memória. A tela reabre ao trocar.")
+        valores: ["auto", "placa", "processador"]
+        nomes: [qsTr("Automático"), qsTr("Placa de vídeo"), qsTr("Processador")]
+        valor: Preferencias.desenho
+        onEscolhido: v => Preferencias.desenho = v
+    }
+
+    Liga {
+        nome: qsTr("Ícones de programas do Windows na barra")
+        detalhe: qsTr("Desligar libera memória quando há programas do Windows instalados.")
+        ligado: Preferencias.bandeja
+        onMudou: v => Preferencias.bandeja = v
+    }
+
+    Opcao {
+        nome: qsTr("Economia automática")
+        detalhe: qsTr("Tira o desfoque e encurta as animações com pouca bateria ou pouca memória.")
+        valores: [0, 20, 40, 100]
+        nomes: [qsTr("Desligada"), qsTr("Bateria em 20%"), qsTr("Bateria em 40%"), qsTr("Sempre na bateria")]
+        valor: Preferencias.economiaBateria
+        onEscolhido: v => Preferencias.economiaBateria = v
+    }
+
+    Secao {
+        text: qsTr("Gasto agora")
+    }
+
     Linha {
         nome: qsTr("Processador")
         detalhe: pagina.pronto ? qsTr("%1% em uso").arg(Math.round(pagina.agora[1])) : qsTr("Medindo…")

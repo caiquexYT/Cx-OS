@@ -50,10 +50,30 @@ Singleton {
     property alias densidade: dados.densidade // "compacta", "normal" ou "confortavel"
     property alias cantos: dados.cantos // "quadrado", "padrao" ou "arredondado"
     property alias sombras: dados.sombras
+    property alias desenho: dados.desenho // "auto", "placa" ou "processador"
+    property alias bandeja: dados.bandeja // ícones de programas do Windows na barra
+    property alias economiaBateria: dados.economiaBateria // 0 = sem economia automática
+
+    // Níveis de leveza (Ajustes > Desempenho). Cada chave também tem o seu próprio controle.
+    readonly property var niveis: ({
+            "completo": { animarFundo: true, movimento: "normal", material: "solido", sombras: false, mostrarDiaHora: true, desenho: "auto", bandeja: true, economiaBateria: 20 },
+            "leve": { animarFundo: false, movimento: "reduzido", material: "solido", sombras: false, opacidadeJanelas: 1, mostrarNotas: false, mostrarUso: false, mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, desenho: "auto", bandeja: true, economiaBateria: 40 },
+            "maximo": { animarFundo: false, movimento: "nenhum", material: "solido", sombras: false, opacidadeJanelas: 1, mostrarDiaHora: false, mostrarNotas: false, mostrarUso: false, mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, desenho: "auto", bandeja: false, economiaBateria: 100 }
+        })
+    readonly property string nivel: ["maximo", "leve", "completo"].find(n => Object.keys(niveis[n]).every(c => root[c] === niveis[n][c])) ?? ""
+
+    function aplicarNivel(nome) {
+        for (const c in niveis[nome])
+            root[c] = niveis[nome][c];
+    }
+
+    // Há placa de vídeo com 3D? null até saber.
+    property var temPlaca: null
+    readonly property var peloProcessador: desenho === "processador" ? true : desenho === "placa" ? false : temPlaca === null ? null : !temPlaca
     property alias barraTopo: dados.barraTopo
-    // Economia automática: bateria abaixo de 20% ou pouca memória livre desligam o vidro e encurtam o movimento.
+    // Economia automática: bateria baixa ou pouca memória livre desligam o vidro e encurtam o movimento.
     property bool poucaMemoria: false
-    readonly property bool economia: poucaMemoria || (UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) < 0.2)
+    readonly property bool economia: economiaBateria > 0 && (poucaMemoria || (UPower.onBattery && (UPower.displayDevice?.percentage ?? 1) * 100 <= economiaBateria))
     readonly property string materialAtivo: economia && material === "vidro" ? "solido" : material
     readonly property string movimentoAtivo: economia && movimento === "normal" ? "reduzido" : movimento
     readonly property bool reduzirMovimento: movimentoAtivo !== "normal"
@@ -214,6 +234,7 @@ Singleton {
             janelas: ["cantos", "sombras", "material", "opacidadeVidro", "opacidadeJanelas", "borda", "bordaDestaque", "tituloAltura", "botoesEsquerda", "tituloCentro", "movimento", "densidade"],
             letras: ["fonte", "textoEscala", "cursorTamanho"],
             apps: ["fixados", "blocos", "inicio"],
+            leveza: ["desenho", "bandeja", "economiaBateria"],
             componentes: ["componentes"],
             avisos: ["naoPerturbe"],
             energia: ["bloquearMin", "telaMin", "suspenderMin"],
@@ -426,7 +447,7 @@ Singleton {
     }
 
     function aplicarHyprland() {
-        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, `cx_icones = ${lua(temaIcones)}`, `cx_cores = ${lua({ barra: rgb(cores.cartao), texto: rgb(cores.texto), botao: rgb(cores.fundoAlto), borda: rgb(cores.linha) })}`, ""].join("\n"));
+        usuario.setText(["-- Gerado pelos Ajustes do Cx OS.", `cx_atalhos = ${lua(atalhos)}`, `cx_telas = ${lua(telas)}`, `cx_teclado = ${lua(teclado)}`, `cx_claro = ${!escuro}`, `cx_opaco = ${materialAtivo !== "vidro"}`, `cx_movimento = ${lua(movimentoAtivo)}`, `cx_entrada = ${lua(entrada)}`, `cx_cantos = ${lua(cantos)}`, `cx_sombras = ${sombras}`, `cx_bandeja = ${bandeja}`, `cx_cursor = ${cursorTamanho}`, `cx_fonte = ${lua(fonte)}`, `cx_opacidade = ${opacidadeJanelas}`, `cx_borda = ${borda}`, `cx_borda_cor = ${bordaDestaque ? lua((escuro && destaque === destaques[0][0] ? destaques[0][3] : destaque).slice(1)) : "nil"}`, `cx_titulo = ${tituloPixels}`, `cx_botoes = ${lua(botoesEsquerda ? "left" : "right")}`, `cx_titulo_centro = ${tituloCentro}`, `cx_icones = ${lua(temaIcones)}`, `cx_cores = ${lua({ barra: rgb(cores.cartao), texto: rgb(cores.texto), botao: rgb(cores.fundoAlto), borda: rgb(cores.linha) })}`, ""].join("\n"));
     }
 
     function aplicarTema() {
@@ -437,8 +458,38 @@ Singleton {
         Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", temaIcones]);
         aplicarHyprland();
         // Os ícones da própria interface só mudam quando ela abre de novo.
-        if (temaIcones !== (Quickshell.env("QS_ICON_THEME") || "Papirus"))
-            Quickshell.execDetached(["sh", "-c", 'sleep 0.5; qs -p "$1" kill; sleep 0.5; QS_ICON_THEME="$0" exec qs -p "$1" -n -d', temaIcones, Quickshell.shellPath("cx.qml")]);
+        reabrirSePreciso();
+    }
+
+    // Tema de ícones e modo de desenho só valem quando a interface abre: reabre se mudaram.
+    property bool reabrindo: false
+    function reabrirSePreciso() {
+        const software = Quickshell.env("QT_QUICK_BACKEND") === "software";
+        const quer = peloProcessador ?? software;
+        if (reabrindo || temaIcones === (Quickshell.env("QS_ICON_THEME") || "Papirus") && quer === software)
+            return;
+        reabrindo = true;
+        Quickshell.execDetached(["sh", "-c", 'sleep 0.5; qs -p "$1" kill; sleep 0.5; export QS_ICON_THEME="$0"; if [ "$2" = software ]; then export QT_QUICK_BACKEND=software; else unset QT_QUICK_BACKEND; fi; exec qs -p "$1" -n -d', temaIcones, Quickshell.shellPath("cx.qml"), quer ? "software" : ""]);
+    }
+
+    // Lido pelo /usr/lib/cxos/iniciar no próximo login.
+    function guardarDesenho() {
+        Quickshell.execDetached(["sh", "-c", 'd=${XDG_STATE_HOME:-$HOME/.local/state}/cxos; mkdir -p "$d" && echo "$0" >"$d/desenho"', desenho]);
+    }
+
+    function aplicarBandeja() {
+        aplicarHyprland();
+        // O [3] impede o padrão de casar com o próprio sh.
+        Quickshell.execDetached(["sh", "-c", bandeja ? "pgrep -f 'python[3].*cxos-bandeja-x11' >/dev/null && exit; { command -v wine || flatpak info com.usebottles.bottles; } >/dev/null 2>&1 && exec cxos-bandeja-x11" : "pkill -f 'python[3].*cxos-bandeja-x11'"]);
+    }
+
+    onDesenhoChanged: if (aoVivoNaTela) { guardarDesenho(); reabrirSePreciso(); }
+    onBandejaChanged: if (aoVivoNaTela) aplicarBandeja()
+
+    Process {
+        running: true
+        command: ["/usr/lib/cxos/tem-placa"]
+        onExited: codigo => root.temPlaca = codigo === 0
     }
 
     function aplicarEnergia() {
@@ -1017,6 +1068,7 @@ Singleton {
             root.lerHypr(arquivoHypr.text());
             root.aplicarAcessibilidade();
             root.aplicarTema();
+            root.guardarDesenho();
             root.aplicarEnergia();
             if (root.luzNoturna)
                 root.aplicarLuz();
@@ -1049,6 +1101,9 @@ Singleton {
             property string densidade: "normal"
             property string cantos: "padrao"
             property bool sombras: false
+            property string desenho: "auto"
+            property bool bandeja: true
+            property int economiaBateria: 20
             property bool barraTopo: false
             property string teclado: "br"
             property int bloquearMin: 10
