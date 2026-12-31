@@ -10,7 +10,7 @@ var BLOCOS = ["wifi", "bluetooth", "foco", "economia", "acordado", "luz"];
 var GESTOS = ["areas", "visaoGeral", "mostrarArea", "pesquisar", "rapidas", "central", "nada"];
 var ACOES = ["arquivos", "bloquear", "area", "visaoGeral", "ajustes", "desfazer", "captura", "capturaPrint",
     "telaInteira", "janelaAtiva", "janelaEscolher", "gravarArea", "painelGravacao", "gravacaoRapida",
-    "microfoneGravacao", "ultimosMomentos", "textoImagem"];
+    "microfoneGravacao", "ultimosMomentos", "textoImagem", "notch"];
 
 function num(de, ate) { return { de: de, ate: ate }; }
 function inteiro(de, ate) { return { de: de, ate: ate, inteiro: true }; }
@@ -21,6 +21,7 @@ var COR = re(/^#[0-9a-f]{6}$/i, "uma cor como #3a6ea8");
 var COR_OU_VAZIO = re(/^(#[0-9a-f]{6})?$/i, "vazio ou uma cor como #3a6ea8");
 var CAMINHO = re(/^(\/[^\n\r]*)?$/, "vazio ou um caminho que começa com /");
 var APP = re(/^[A-Za-z0-9_.+-]{1,200}$/, "o nome de um app, sem espaços");
+var MONITOR = re(/^[A-Za-z0-9_.-]{0,60}$/, "o nome de um monitor, como HDMI-A-1");
 
 // chave: [nome, regra]. Regra nula: só o tipo (sim ou não).
 var campos = {
@@ -125,6 +126,23 @@ var campos = {
     capPasta: [QT_TRANSLATE_NOOP("Regras", "Pasta das capturas"), CAMINHO],
     capAtraso: [QT_TRANSLATE_NOOP("Regras", "Captura: atraso"), inteiro(0, 60)],
     textoIdioma: [QT_TRANSLATE_NOOP("Regras", "Idioma do texto nas imagens"), um(["por+eng", "por", "eng"])],
+    notch: [QT_TRANSLATE_NOOP("Regras", "Notch"), null],
+    notchMonitor: [QT_TRANSLATE_NOOP("Regras", "Notch: monitor principal"), MONITOR],
+    notchOutros: [QT_TRANSLATE_NOOP("Regras", "Notch: outros monitores"), { lista: MONITOR }],
+    notchLayout: [QT_TRANSLATE_NOOP("Regras", "Notch: posição"), um(["barra", "recorte"])],
+    notchRecorteLargura: [QT_TRANSLATE_NOOP("Regras", "Notch: largura do recorte"), inteiro(80, 400)],
+    notchRecorteAltura: [QT_TRANSLATE_NOOP("Regras", "Notch: altura do recorte"), inteiro(20, 60)],
+    notchTamanho: [QT_TRANSLATE_NOOP("Regras", "Notch: tamanho"), um(["pequeno", "normal", "grande"])],
+    notchCor: [QT_TRANSLATE_NOOP("Regras", "Notch: cor de fundo"), um(["preto", "grafite", "cartao"])],
+    notchMidia: [QT_TRANSLATE_NOOP("Regras", "Notch: música e vídeo"), null],
+    notchBateria: [QT_TRANSLATE_NOOP("Regras", "Notch: bateria"), null],
+    notchGravacao: [QT_TRANSLATE_NOOP("Regras", "Notch: gravação"), null],
+    notchUrgente: [QT_TRANSLATE_NOOP("Regras", "Notch: notificação urgente"), null],
+    notchMidiaSegundos: [QT_TRANSLATE_NOOP("Regras", "Notch: tempo da música (segundos)"), um([2, 4, 6, 10])],
+    notchBateriaSegundos: [QT_TRANSLATE_NOOP("Regras", "Notch: tempo da bateria (segundos)"), um([2, 4, 6, 10])],
+    notchUrgenteSegundos: [QT_TRANSLATE_NOOP("Regras", "Notch: tempo da urgência (segundos)"), um([0, 5, 10, 30])],
+    notchTelaCheia: [QT_TRANSLATE_NOOP("Regras", "Notch: aparecer em tela cheia"), null],
+    notchBloqueio: [QT_TRANSLATE_NOOP("Regras", "Notch: na tela bloqueada"), um(["app", "nada"])],
     gravFps: [QT_TRANSLATE_NOOP("Regras", "Gravação: quadros por segundo"), um([30, 60])],
     gravQualidade: [QT_TRANSLATE_NOOP("Regras", "Gravação: qualidade"), um(["alta", "media", "baixa"])],
     gravAltura: [QT_TRANSLATE_NOOP("Regras", "Gravação: resolução"), um([0, 720, 1080])],

@@ -152,6 +152,28 @@ Scope {
                 precision: SystemClock.Minutes
             }
 
+            // Com a tela bloqueada, de uma notificação urgente só o nome do app: nunca o texto (P-02).
+            Rectangle {
+                anchors.top: parent.top
+                anchors.topMargin: 2
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: Preferencias.notchBloqueio === "app" && NotchEventos.urgentes.length > 0
+                width: avisoUrgente.implicitWidth + 32
+                height: 36
+                radius: 18
+                color: NotchEventos.cor
+
+                Text {
+                    id: avisoUrgente
+
+                    anchors.centerIn: parent
+                    text: qsTr("Aviso urgente de %1").arg(NotchEventos.urgentes[0]?.appName || qsTr("um app"))
+                    textFormat: Text.PlainText
+                    color: NotchEventos.texto
+                    font: Tema.fonte
+                }
+            }
+
             ColumnLayout {
                 anchors.centerIn: parent
                 spacing: 12

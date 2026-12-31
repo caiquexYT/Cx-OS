@@ -5,7 +5,12 @@ import Quickshell.Wayland
 import qs.cx
 
 LazyLoader {
-    active: Avisos.noCanto.length > 0
+    id: cantos
+
+    // As urgentes aparecem no notch; aqui ficam as outras.
+    readonly property var lista: Avisos.noCanto.filter(n => NotchEventos.urgentes.indexOf(n) < 0)
+
+    active: lista.length > 0
 
     PanelWindow {
         anchors {
@@ -31,7 +36,7 @@ LazyLoader {
             spacing: 8
 
             Repeater {
-                model: Avisos.noCanto
+                model: cantos.lista
 
                 Aviso {
                     id: aviso_

@@ -29,6 +29,7 @@ Pagina {
         { id: "telaInteira", nome: qsTr("Salvar a tela inteira") },
         { id: "janelaAtiva", nome: qsTr("Capturar a janela em uso") },
         { id: "janelaEscolher", nome: qsTr("Escolher uma janela para capturar") },
+        { id: "notch", nome: qsTr("Abrir ou fechar o notch") },
         { id: "gravarArea", nome: qsTr("Gravar uma área") },
         { id: "painelGravacao", nome: qsTr("Painel de gravação") },
         { id: "gravacaoRapida", nome: qsTr("Começar ou encerrar a gravação") },

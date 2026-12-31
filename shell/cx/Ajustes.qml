@@ -27,6 +27,7 @@ LazyLoader {
         { id: "rede", grupo: qsTr("Rede"), icone: "wifi", nome: qsTr("Rede e internet"), termos: "wifi cabo vpn dns proxy avião ponto de acesso" },
         { id: "aparencia", grupo: qsTr("Personalização"), icone: "palette", nome: qsTr("Aparência"), termos: "tema escuro claro automático papel de parede cor destaque transparência vidro material sólido tingido movimento animação densidade cantos sombras preset leve acessível desfazer restaurar exportar importar relógio dia hora widget segundos" },
         { id: "barra", grupo: qsTr("Personalização"), icone: "dock_to_bottom", nome: qsTr("Barra e menu"), termos: "barra de tarefas iniciar relógio fixados ocultar centro esquerda cima topo pesquisa data segundos recentes" },
+        { id: "notch", grupo: qsTr("Personalização"), icone: "horizontal_rule", nome: qsTr("Notch"), termos: "topo música mídia bateria carregador gravação microfone urgente recorte câmera" },
         { id: "historico", grupo: qsTr("Personalização"), icone: "history", nome: qsTr("Histórico e restauração"), termos: "desfazer restaurar padrão voltar mudanças histórico modo seguro" },
         { id: "componentes", grupo: qsTr("Personalização"), icone: "extension", nome: qsTr("Componentes"), termos: "extensão widget barra permissões assinatura instalar de outras pessoas" },
         { id: "instalados", grupo: qsTr("Apps"), icone: "apps", nome: qsTr("Apps instalados"), termos: "desinstalar loja instalar" },
@@ -68,6 +69,7 @@ LazyLoader {
             rede: pg_rede,
             aparencia: pg_aparencia,
             barra: pg_barra,
+            notch: pg_notch,
             historico: pg_historico,
             componentes: pg_componentes,
             instalados: pg_instalados,
@@ -107,6 +109,7 @@ LazyLoader {
         Component { id: pg_rede; AjRede {} }
         Component { id: pg_aparencia; AjAparencia {} }
         Component { id: pg_barra; AjBarra {} }
+        Component { id: pg_notch; AjNotch {} }
         Component { id: pg_historico; AjHistorico {} }
         Component { id: pg_componentes; AjComponentes {} }
         Component { id: pg_instalados; AjInstalados {} }

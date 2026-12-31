@@ -43,6 +43,7 @@ jobs:
       - name: Regras dos ajustes e histórico da personalização
         run: |
           node ci/regras-teste.mjs
+          node ci/notch-teste.mjs
           python3 -I ci/config-teste.py
       - name: Cada ajuste chega ao sistema só com a mudança da propriedade
         run: |
