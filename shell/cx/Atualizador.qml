@@ -10,7 +10,7 @@ Singleton {
     id: raiz
 
     readonly property bool emAndamento: atualizar.running
-    property string oQue // "sistema" ou "nvidia"
+    property string oQue // "sistema"
     property string registro
     property string resultado
     property bool terminou: false // deu certo

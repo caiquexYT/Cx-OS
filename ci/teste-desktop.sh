@@ -401,8 +401,6 @@ chmod 755 "$R/usr/local/bin/cx-janelas"
 # três apps, digitação com avisos, bandeja e o fechar vermelho. Um passo por toque.
 e="$R/usr/local/share/cx-teste"; mkdir -p "$e/electron"
 pacman -Syu --noconfirm --needed mingw-w64-gcc >/dev/null # só para montar o programa de Windows do teste (-u: o repositório cxos local ainda não foi sincronizado)
-# D-12: os pacotes que o botão do driver da NVIDIA instala têm de existir nos repositórios.
-if pacman -Si nvidia-open nvidia-utils >/dev/null; then echo "PASSOU D-12: pacotes do driver da NVIDIA existem"; else echo "ERRO D-12: pacote da NVIDIA não encontrado"; fi
 # D-24: as fontes com as mesmas medidas entram no lugar das da Microsoft.
 f=$(arch-chroot "$R" sh -c 'for f in Calibri Cambria Arial "Times New Roman"; do printf "%s=%s; " "$f" "$(fc-match -f "%{family[0]}" "$f")"; done')
 if [ "$f" = "Calibri=Carlito; Cambria=Caladea; Arial=Liberation Sans; Times New Roman=Liberation Serif; " ]; then echo "PASSOU D-24: $f"; else echo "ERRO D-24: $f"; fi

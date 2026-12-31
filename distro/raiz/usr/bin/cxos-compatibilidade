@@ -26,7 +26,7 @@ for c in "$r"/sys/class/drm/card*/device/vendor; do
   case $(cat "$c") in
     0x8086) linha ok Vídeo "Intel, com driver livre."; fisicas=$((fisicas + 1)) ;;
     0x1002) linha ajuste Vídeo "AMD: precisa de um firmware fechado, que o Cx OS não leva. A tela pode ficar preta ou lenta."; fisicas=$((fisicas + 1)); ressalva "placa AMD sem firmware" ;;
-    0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre. Depois de instalar, o driver oficial está em Ajustes > Sistema (placas GTX 16, RTX ou mais novas)."; fisicas=$((fisicas + 1)); ressalva "placa NVIDIA" ;;
+    0x10de) linha ajuste Vídeo "NVIDIA: só o driver livre, sem o firmware fechado. Placas recentes ficam sem aceleração e a tela pode ficar preta."; fisicas=$((fisicas + 1)); ressalva "placa NVIDIA" ;;
     0x1af4 | 0x1234 | 0x15ad | 0x80ee) linha ok Vídeo "Máquina virtual." ;;
     *) linha ajuste Vídeo "Placa não testada; pode funcionar só sem aceleração."; ressalva "placa de vídeo não testada" ;;
   esac
