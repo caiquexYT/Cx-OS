@@ -762,6 +762,7 @@ case $n in
 1) $q ipc call modelos aplicar fluent; echo "VISUAL: fluent" ;;
 2) $q ipc call modelos aplicar adwaita; echo "VISUAL: adwaita" ;;
 3) $q ipc call modelos aplicar breeze; echo "VISUAL: breeze" ;;
+4) $q ipc call modelos aplicar adwaita; sleep 15; $q ipc call aparencia mudar papel '""'; echo "VISUAL: ondas" ;;
 *) $q log 2>&1 | grep -E "WARN|ERROR" | tail -30; fc-list : family | grep -E "^Cx |Open Sans|Cantarell" | sort -u ;;
 esac
 SH

@@ -1,7 +1,8 @@
 # Trecho do leve.sh (VISUAL=1): as mesmas telas no visual de hoje e em cada visual pronto, para escolher.
 # shellcheck disable=SC2154
-for v in hoje fluent adwaita breeze; do
+for v in hoje fluent adwaita breeze ondas; do
   if [ $v != hoje ]; then tecla meta_l-ctrl-alt-shift-q 30; fi
+  if [ $v = ondas ]; then sleep 15; fi
   usar mover 1900 200
   foto v-$v-1-area
   tecla meta_l 6;            foto v-$v-2-menu;     tecla esc 2
