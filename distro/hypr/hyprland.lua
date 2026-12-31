@@ -299,6 +299,11 @@ hl.bind("ALT + Tab", hl.dsp.global("cxos:alternar"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.global("cxos:alternarVoltar"))
 hl.bind("ALT + Escape", hl.dsp.global("cxos:alternarCancelar")) -- fecha o Alt+Tab; sem ele, passa à próxima janela
 hl.bind("ALT + ALT_L", hl.dsp.global("cxos:alternarFim"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+hl.bind("ALT + ALT_R", hl.dsp.global("cxos:alternarFim"), { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+-- Quem levanta o Alt antes do Tab: o soltar do Alt não chega, então o soltar do Tab, já sem o Alt, escolhe.
+for _, t in ipairs({ "Tab", "SHIFT + Tab" }) do
+  hl.bind(t, hl.dsp.global("cxos:alternarFim"), { release = true, transparent = true, non_consuming = true })
+end
 hl.bind(atalhos.visaoGeral or "SUPER + Tab", hl.dsp.global("cxos:visaoGeral"))
 hl.bind("CTRL + ALT + Tab", hl.dsp.global("cxos:visaoGeral"))
 -- Super+1 a 0: abre ou mostra o app naquela posição da barra; com Shift, abre outro.
