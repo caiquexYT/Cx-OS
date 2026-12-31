@@ -522,6 +522,16 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Widgets:** vêm desligados. "Tocando agora" usa o padrão de mídia do sistema (MPRIS); `mpv-mpris` entrou para o reprodutor padrão aparecer. O porta-retrato só lê a pasta Imagens.
 - **Tela de entrada:** (a) a tela ler a configuração de quem usa; (b) uma cópia em `/var/lib/cxos`, gravada por um ajudante com `pkexec` que só aceita valores conhecidos. **Escolha:** (b): a tela de entrada roda antes de qualquer pessoa entrar e não deve ler a pasta de ninguém.
 
+## D66. Notch (especificação de 31/12)
+
+- O Hyprland só reserva a borda inteira do alto (layer shell): a faixa reservada tem a altura do notch parado (8 px), numa superfície própria; aberto, ele passa por cima da janela.
+- Camada "top" (a tela cheia o cobre); "overlay" só com gravação, urgência ou se a pessoa pedir.
+- Barra em cima: o notch fica logo abaixo dela.
+- N-04: nem o EDID nem o Wayland informam o recorte da câmera, então não há detecção. A pessoa escolhe "Em volta do recorte" e a medida; só vale para a tela do próprio notebook (eDP, LVDS, DSI).
+- Capa de música só de arquivo local ou embutida: nada é baixado (P-01).
+- P-03: gravação começada com o indicador no notch continua nele mesmo se a pessoa desligar; com o notch desligado antes, vale a pílula de sempre.
+- Sem código de outro projeto de notch.
+
 ## D65. Visual pronto Fluent (31/12)
 - **Opções mostradas, com capturas da VM:** A Fluent, B Adwaita, C Breeze, e B com o fundo animado.
 - **Escolha do dono:** A. Ícones do sistema do Fluent UI System Icons, letra Open Sans, cores e cantos neutros do Fluent. O fundo de ondas, a barra e o menu ficam como estavam; ícones dos programas seguem Papirus.
