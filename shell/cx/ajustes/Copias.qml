@@ -24,7 +24,7 @@ ColumnLayout {
     }
 
     function quando(texto) {
-        return Qt.formatDateTime(new Date(texto.replace(" ", "T")), "dd/MM/yyyy HH:mm");
+        return Qt.formatDateTime(new Date(texto.replace(" ", "T")), Qt.locale().dateFormat(Locale.ShortFormat).replace(/y+/, "yyyy") + " HH:mm");
     }
 
     // A descrição é o comando que ia rodar (vem do snap-pac).

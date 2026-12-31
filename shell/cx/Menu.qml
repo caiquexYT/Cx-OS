@@ -138,7 +138,7 @@ LazyLoader {
                 return qsTr("há %1 min").arg(min);
             if (min < 24 * 60)
                 return qsTr("há %1 h").arg(Math.floor(min / 60));
-            return Qt.formatDateTime(data, "dd/MM");
+            return Qt.formatDateTime(data, Qt.locale().dateFormat(Locale.ShortFormat).replace(/[\/.-]?y+[\/.-]?/, ""));
         }
 
         anchors {

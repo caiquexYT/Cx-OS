@@ -144,7 +144,7 @@ ShellRoot {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.bottomMargin: mensagem.visible ? 0 : 24
                 visible: root.escolhas.data === "1"
-                text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
+                text: Qt.formatDateTime(relogio.date, Qt.locale().dateFormat(Locale.ShortFormat).replace(/y+/, "yyyy"))
                 color: "#ffffff"
                 font.family: "Inter"
                 font.pixelSize: 16

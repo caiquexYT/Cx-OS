@@ -169,7 +169,7 @@ Scope {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.bottomMargin: recado.visible ? 0 : 32
                     visible: Preferencias.bloqueioData
-                    text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
+                    text: Qt.formatDateTime(relogio.date, Qt.locale().dateFormat(Locale.ShortFormat).replace(/y+/, "yyyy"))
                     color: "#ffffff"
                     font.family: Tema.fonte.family
                     font.pixelSize: 16

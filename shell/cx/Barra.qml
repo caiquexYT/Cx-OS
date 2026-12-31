@@ -349,7 +349,7 @@ PanelWindow {
             Text {
                 visible: Preferencias.mostrarData
                 anchors.right: parent.right
-                text: Qt.formatDateTime(relogio.date, "dd/MM/yyyy")
+                text: Qt.formatDateTime(relogio.date, Qt.locale().dateFormat(Locale.ShortFormat).replace(/y+/, "yyyy"))
                 color: Tema.texto
                 font.family: Tema.fonte.family
                 font.pixelSize: 12

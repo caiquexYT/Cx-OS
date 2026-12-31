@@ -43,7 +43,7 @@ Pagina {
     }
 
     Linha {
-        nome: Qt.formatDateTime(agora.date, "dd/MM/yyyy  HH:mm")
+        nome: Qt.formatDateTime(agora.date, Qt.locale().dateFormat(Locale.ShortFormat).replace(/y+/, "yyyy") + "  HH:mm")
         detalhe: acao.resultado || fuso.texto
         alerta: acao.falhou
     }
