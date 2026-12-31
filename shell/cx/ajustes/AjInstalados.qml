@@ -17,7 +17,7 @@ Pagina {
 
     Linha {
         nome: qsTr("Instalar novos apps")
-        detalhe: qsTr("Loja com apps do Flathub.")
+        detalhe: qsTr("Loja com os apps livres do Flathub.")
 
         Acao {
             highlighted: true

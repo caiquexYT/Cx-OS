@@ -1,0 +1,5 @@
+#!/bin/sh
+# A loja só mostra software livre: se a Flathub estiver configurada no sistema, fica no subconjunto "floss".
+if flatpak remotes --system --columns=name 2>/dev/null | grep -qx flathub; then
+  flatpak remote-modify --system --subset=floss flathub
+fi

@@ -5,7 +5,7 @@ set -e
 app=com.usebottles.bottles
 if ! flatpak info "$app" >/dev/null 2>&1; then
   echo instalando
-  flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  flatpak remote-add --user --if-not-exists --subset=floss flathub https://dl.flathub.org/repo/flathub.flatpakrepo # só software livre
   flatpak install --user -y --noninteractive flathub "$app" >&2
   command -v cxos-bandeja-x11 >/dev/null && setsid -f cxos-bandeja-x11 >/dev/null 2>&1 # ícones dele na barra
 fi
