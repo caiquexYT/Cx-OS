@@ -82,8 +82,9 @@ Scope {
         // Com a barra em cima ele fica logo abaixo dela; no recorte, é sempre o alto da tela.
         margins.top: Preferencias.barraTopo && !Preferencias.ocultarBarra && !notch.recorte ? Tema.alturaBarra : 0
         exclusionMode: ExclusionMode.Ignore
-        implicitWidth: Math.max(1, Math.ceil(fundo.width))
-        implicitHeight: Math.max(1, Math.ceil(fundo.y + fundo.height))
+        // Crescendo, a janela já nasce do tamanho final (senão os cantos saem cortados durante a animação).
+        implicitWidth: Math.max(1, Math.ceil(Math.max(fundo.width, fundo.alvoL)))
+        implicitHeight: Math.max(1, Math.ceil(fundo.y + Math.max(fundo.height, fundo.alvoA)))
         visible: notch.estado.modo !== "oculto"
         color: "transparent"
         WlrLayershell.namespace: "cxos-notch"
@@ -125,6 +126,7 @@ Scope {
             // Cantos concêntricos: o de fora é o de dentro mais a margem.
             readonly property real canto: expandido ? (Tema.raioJanela + 12) * notch.escala : Math.min(height / 2, notch.recorte ? 12 : 18)
 
+            x: (parent.width - width) / 2
             y: notch.folga
             width: alvoL
             height: alvoA
