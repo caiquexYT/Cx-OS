@@ -7,8 +7,9 @@ tecla meta_l 6;            foto l-3-menu;     tecla esc 2
 tecla meta_l-ctrl-alt-shift-s 10; foto l-4-desempenho
 tecla meta_l-e 8
 tecla meta_l-tab 5;        foto l-5-visao-geral; tecla esc 2
-monitor "sendkey alt-tab 6000"; sleep 4; foto l-6-alt-tab; sleep 6
-foto l-7-depois
+usar baixar alt tocar tab; foto l-6-alt-tab; usar soltar alt; foto l-7-depois
+# Quem levanta o Alt antes do Tab: o alternador tem de fechar do mesmo jeito.
+usar baixar alt baixar tab; usar soltar alt; usar soltar tab; foto l-11-alt-antes; tecla esc 2
 tecla meta_l-a 4;          foto l-9-rapidas;  tecla esc 2
 tecla meta_l-c 6;          foto l-10-modelos; tecla esc 2
 tecla meta_l-ctrl-alt-shift-t 8
