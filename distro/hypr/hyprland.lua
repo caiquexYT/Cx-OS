@@ -18,10 +18,10 @@ end
 -- As cores dos cartões da interface (design/tokens.json), para parecer uma peça só.
 -- A interface manda as cores já com o que o tema.json da pessoa trocar (cx_cores).
 local cores = cx_cores or (cx_claro == true -- preto por padrão
-    and { barra = "rgb(ffffff)", texto = "rgb(1b1d21)", botao = "rgb(e8eaef)", borda = "rgb(dfe2e7)" }
-  or { barra = "rgb(16171b)", texto = "rgb(f2f3f5)", botao = "rgb(1f2025)", borda = "rgb(2a2b31)" })
+    and { barra = "rgb(ffffff)", texto = "rgb(1a1a1a)", botao = "rgb(e9e9e9)", borda = "rgb(e0e0e0)" }
+  or { barra = "rgb(2b2b2b)", texto = "rgb(ffffff)", botao = "rgb(333333)", borda = "rgb(3b3b3b)" })
 local barra_titulo = cx_titulo or 36
-local fonte = cx_fonte or "Inter"
+local fonte = cx_fonte or "Open Sans"
 -- Borda das janelas: da cor do tema ou da cor de destaque.
 local borda = cx_borda_cor and ("rgb(" .. cx_borda_cor .. ")") or cores.borda
 -- "normal", "reduzido" (só esmaecer) ou "nenhum".

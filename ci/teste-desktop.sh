@@ -729,7 +729,7 @@ case $n in
   echo "ICONES: trocou=$a reaberto=$(ambiente) sistema=$(gsettings get org.gnome.desktop.interface icon-theme) arquivo=$(grep -c 'cx_icones = "Adwaita"' ~/.config/hypr/cxos-usuario.lua)" ;;
 7) painel modelos editar icones ;;
 8) painel modelos editar sons ;;
-9) q simbolos '"contorno"'; q simbolosCheios false; painel aparencia mudar temaIcones '"Papirus"'; sleep 18
+9) q simbolos '"fluent"'; q simbolosCheios false; painel aparencia mudar temaIcones '"Papirus"'; sleep 18
   p=$(xdg-user-dir PICTURES); mkdir -p "$p"
   ffmpeg -loglevel error -y -f lavfi -i gradients=s=1280x800:c0=0x1d3557:c1=0xe9c46a -frames:v 1 "$p/a-viagem.jpg"
   ffmpeg -loglevel error -y -f lavfi -i gradients=s=1280x800:c0=0x2a9d8f:c1=0xf4a261 -frames:v 1 "$p/b-praia.jpg"

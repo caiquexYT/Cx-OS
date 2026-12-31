@@ -51,7 +51,7 @@ QtObject {
             ["altoContraste", true, ["high-contrast true"], ["high-contrast false"]],
             ["textoEscala", 1.5, ["text-scaling-factor 1.5"], ["text-scaling-factor 1"]],
             ["cursorTamanho", 48, ["cursor-size 48", "setcursor Adwaita 48", "cx_cursor = 48"], ["cursor-size 24", "cx_cursor = 24"]],
-            ["fonte", "Noto Serif", ["font-name Noto Serif 11", 'cx_fonte = "Noto Serif"'], ["font-name Inter 11", 'cx_fonte = "Inter"']],
+            ["fonte", "Noto Serif", ["font-name Noto Serif 11", 'cx_fonte = "Noto Serif"'], ["font-name Open Sans 11", 'cx_fonte = "Open Sans"']],
             ["temaIcones", "Adwaita", ["icon-theme Adwaita", 'cx_icones = "Adwaita"'], ["icon-theme Papirus", 'cx_icones = "Papirus"']],
             ["material", "vidro", ["cx_opaco = false"], ["cx_opaco = true"]],
             ["movimento", "nenhum", ['cx_movimento = "nenhum"'], ['cx_movimento = "normal"']],

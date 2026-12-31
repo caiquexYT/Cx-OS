@@ -124,7 +124,7 @@ o "restaurar cores fundo barra janelas letras icones bloqueio widgets"; sleep 15
 s=$(rodar 'cx-opcoes ler'); echo "$s"
 tem "restaurar: cantos, borda e barra de título de fábrica" "$(tr '\n' ';' <<<"$s")" 'rounding = int: 12;.*border_size = int: 1;.*bar_height = int: 36;'
 tem "restaurar: sem sombra e sem vidro" "$(tr '\n' ';' <<<"$s")" 'shadow:enabled = (int|bool): (0|false);.*blur:enabled = (int|bool): (0|false);'
-tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Inter 11;.*cursor-size = 24;'
+tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Open Sans 11;.*cursor-size = 24;'
 tem "restaurar: barra embaixo" "$s" '^reservado = 0 0 0 [1-9]'
 sleep 5; foto 46-restaurado
 t="$(ler_caixa 46-restaurado) $(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; echo "restaurado, lido na barra: $t"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesq.*202[0-9]'
@@ -141,7 +141,7 @@ o "mudar densidade='\"confortavel\"'"; sleep 3; b=$(rodar 'cx-opcoes ler' | sed 
 [ "${a%%[!0-9]*}" -lt "${b%%[!0-9]*}" ] 2>/dev/null && passou "densidade muda a altura da barra ($a, $b)" || falhou "densidade não mudou a altura ($a, $b)"
 o "mudar densidade='\"normal\"' simbolos='\"arredondado\"' simbolosCheios=true"; sleep 4; foto 46-simbolos
 mudou "desenho dos ícones da barra" 46-restaurado 46-simbolos 220x60+1600+1020 40
-o "mudar simbolos='\"contorno\"' simbolosCheios=false material='\"vidro\"' opacidadeVidro=1"; sleep 3; foto 46-vidro-opaco
+o "mudar simbolos='\"fluent\"' simbolosCheios=false material='\"vidro\"' opacidadeVidro=1"; sleep 3; foto 46-vidro-opaco
 o "mudar opacidadeVidro=0.5"; sleep 3; foto 46-vidro-transparente
 # vidro escuro sobre papel escuro: a diferença é pequena, então a tolerância de cor é de 1%
 mudou "opacidade do vidro" 46-vidro-opaco 46-vidro-transparente $icones 150 1%

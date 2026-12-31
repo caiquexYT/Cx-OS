@@ -5,7 +5,7 @@
 
 var FORMATO = 2;
 var DADOS = ["modelos", "notas"]; // são da pessoa: guardados à parte, "restaurar padrão" não toca
-var FONTES = ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"];
+var FONTES = ["Open Sans", "Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"];
 var BLOCOS = ["wifi", "bluetooth", "foco", "economia", "acordado", "luz"];
 var GESTOS = ["areas", "visaoGeral", "mostrarArea", "pesquisar", "rapidas", "central", "nada"];
 var ACOES = ["arquivos", "bloquear", "area", "visaoGeral", "ajustes", "desfazer", "captura", "capturaPrint",
@@ -105,7 +105,7 @@ var campos = {
     somCaptura: [QT_TRANSLATE_NOOP("Regras", "Som de captura"), null],
     somVolume: [QT_TRANSLATE_NOOP("Regras", "Som do volume"), null],
     somErro: [QT_TRANSLATE_NOOP("Regras", "Som de senha errada"), null],
-    simbolos: [QT_TRANSLATE_NOOP("Regras", "Desenho dos símbolos"), um(["contorno", "arredondado", "reto"])],
+    simbolos: [QT_TRANSLATE_NOOP("Regras", "Desenho dos símbolos"), um(["fluent", "contorno", "arredondado", "reto"])],
     simbolosCheios: [QT_TRANSLATE_NOOP("Regras", "Símbolos preenchidos"), null],
     temaIcones: [QT_TRANSLATE_NOOP("Regras", "Ícones dos programas"), um(["Papirus", "Adwaita"])],
     bloquearMin: [QT_TRANSLATE_NOOP("Regras", "Bloquear a tela depois de (minutos)"), inteiro(0, 1440)],

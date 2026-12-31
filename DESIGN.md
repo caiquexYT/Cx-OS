@@ -17,7 +17,7 @@ Clareza; leveza (efeito não custa CPU, GPU ou memória em repouso); conteúdo p
 
 | Decisão | Padrão |
 |---|---|
-| Títulos | tipografia neutra (Inter) |
+| Títulos | tipografia neutra (Open Sans) |
 | Vidro | opção, desligado |
 | Acento | fixo, com opção de tirar do papel de parede |
 | Tema no primeiro uso | automático (claro de dia, escuro à noite) |
@@ -71,4 +71,4 @@ Ligar (GRUB) > entrada > área de trabalho (papel de parede, barra, dia e hora) 
 
 ## Fontes e ícones
 
-Inter (OFL-1.1) para a interface; Noto Sans Mono para código (OFL-1.1); Material Symbols (Apache-2.0) para ícones do sistema, uma única família; Papirus (GPL-3.0) para ícones de apps. O monograma Cx é próprio. Nada de Apple ou Microsoft. Conferir os arquivos de licença de cada pacote na auditoria final.
+Desde 31/12, por escolha do dono (visual "A", Fluent): Open Sans (OFL-1.1) para a interface; Noto Sans Mono para código (OFL-1.1); ícones do sistema do Fluent UI System Icons (MIT, da Microsoft, só os desenhos, com o aviso de licença), com Material Symbols (Apache-2.0) como opção em Super+C; cores e cantos neutros do Fluent; Papirus (GPL-3.0) para ícones de apps. O monograma Cx é próprio e nenhuma marca da Apple ou da Microsoft é usada. Conferir os arquivos de licença de cada pacote na auditoria final.

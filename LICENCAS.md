@@ -48,6 +48,8 @@ Não vão na imagem, mas o sistema oferece: o driver da NVIDIA (`nvidia-utils` �
 | firefox | MPL-2.0 (marca Mozilla tem regras próprias) | página |
 | cups | Apache-2.0 e outras | página |
 | Material Symbols | Apache-2.0 | página |
+| Open Sans (`ttf-opensans`) | OFL-1.1 | página |
+| Fluent UI System Icons 1.1.348 (desenhos em `shell/assets/fontes/`) | MIT, © Microsoft Corporation | pacote `@fluentui/svg-icons` |
 | Inter, Source Serif 4, Source Code Pro, Noto, Liberation | OFL-1.1 | páginas |
 | nvidia-open | MIT e GPL-2.0 | página |
 | nvidia-utils | licença proprietária da NVIDIA | página |

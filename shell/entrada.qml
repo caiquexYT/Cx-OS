@@ -133,7 +133,7 @@ ShellRoot {
                 Layout.bottomMargin: dataHoje.visible || mensagem.visible ? 0 : 24
                 text: Qt.formatDateTime(relogio.date, root.escolhas.h12 === "1" ? "h:mm AP" : "HH:mm")
                 color: "#ffffff"
-                font.family: "Inter"
+                font.family: "Open Sans"
                 font.pixelSize: root.escolhas.relogio === "grande" ? 144 : 96
                 font.weight: Font.DemiBold
             }
@@ -146,7 +146,7 @@ ShellRoot {
                 visible: root.escolhas.data === "1"
                 text: Qt.formatDateTime(relogio.date, Qt.locale().dateFormat(Locale.ShortFormat).replace(/y+/, "yyyy"))
                 color: "#ffffff"
-                font.family: "Inter"
+                font.family: "Open Sans"
                 font.pixelSize: 16
             }
 
@@ -162,7 +162,7 @@ ShellRoot {
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 color: "#ffffff"
-                font.family: "Inter"
+                font.family: "Open Sans"
                 font.pixelSize: 16
             }
 
@@ -192,7 +192,7 @@ ShellRoot {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.erro
                 color: "#ffd0d0"
-                font.family: "Inter"
+                font.family: "Open Sans"
                 font.pixelSize: 13
             }
 
@@ -209,7 +209,7 @@ ShellRoot {
 
                         text: modelData[0]
                         color: "#ffffff"
-                        font.family: "Inter"
+                        font.family: "Open Sans"
                         font.pixelSize: 14
 
                         MouseArea {
@@ -252,7 +252,7 @@ ShellRoot {
             anchors.margins: 12
             echoMode: campo.segredo ? TextInput.Password : TextInput.Normal
             color: "#f2f3f5"
-            font.family: "Inter"
+            font.family: "Open Sans"
             font.pixelSize: 13
             onTextEdited: campo.digitado(text)
             Keys.onTabPressed: campo.proximo?.focar()

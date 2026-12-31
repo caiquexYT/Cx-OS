@@ -2,7 +2,7 @@
 color-scheme='prefer-dark'
 accent-color='slate'
 icon-theme='Papirus'
-font-name='Inter 10'
+font-name='Open Sans 10'
 
 # Os botões de janela são os do Cx OS (um só lugar para todos os apps).
 [org.gnome.desktop.wm.preferences]

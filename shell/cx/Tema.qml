@@ -44,8 +44,12 @@ Singleton {
     // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
     readonly property real densidade: tema.densidade?.[Preferencias.densidade] ?? Tokens.densidades[Preferencias.densidade] ?? 1
     readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? (tema.movimento?.rapido ?? Tokens.tempoRapido) : (tema.movimento?.padrao ?? Tokens.tempoPadrao)
-    // Símbolos da interface (Material Symbols): desenho e preenchimento.
-    readonly property string simbolos: "Material Symbols " + (({ arredondado: "Rounded", reto: "Sharp" })[Preferencias.simbolos] ?? "Outlined")
+    // Símbolos da interface: Fluent (fonte própria, ferramentas/fontes-icones.py) ou Material Symbols,
+    // que escrevem os mesmos nomes com outros desenhos.
+    readonly property string simbolos: Preferencias.simbolos === "fluent" ? (Preferencias.simbolosCheios ? "Cx Fluent Cheio" : "Cx Fluent")
+        : "Material Symbols " + (({ arredondado: "Rounded", reto: "Sharp" })[Preferencias.simbolos] ?? "Outlined")
     readonly property var eixosSimbolos: ({ FILL: Preferencias.simbolosCheios ? 1 : 0 })
     readonly property font fonte: Qt.font({ family: Preferencias.fonte, pixelSize: 13 })
+    readonly property FontLoader fonteFluent: FontLoader { source: Quickshell.shellPath("assets/fontes/cx-fluent.otf") }
+    readonly property FontLoader fonteFluentCheio: FontLoader { source: Quickshell.shellPath("assets/fontes/cx-fluent-cheio.otf") }
 }

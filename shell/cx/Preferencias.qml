@@ -168,7 +168,7 @@ Singleton {
     property alias fundoSegundos: dados.fundoSegundos
     property alias textoIdioma: dados.textoIdioma
     readonly property int tituloPixels: ({ pequena: 30, normal: 36, grande: 44 })[tituloAltura] ?? 36
-    readonly property var fontes: ["Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"] // todas vêm instaladas
+    readonly property var fontes: ["Open Sans", "Inter", "Noto Sans", "Noto Serif", "Noto Sans Mono"] // todas vêm instaladas
 
     // Valores de fábrica dos atalhos que a pessoa pode trocar (hyprland.lua usa os mesmos).
     readonly property var atalhosPadrao: ({
@@ -210,11 +210,11 @@ Singleton {
             barraTopo: false, barraCentro: true, barraAltura: "normal", iconeTamanho: "normal", mostrarPesquisa: true, mostrarData: true, segundos: false, ocultarBarra: false, mostrarRecentes: true,
             cantos: "padrao", sombras: false, material: "solido", opacidadeVidro: 0.85, opacidadeJanelas: 1, movimento: "normal", densidade: "normal",
             borda: 1, bordaDestaque: false, tituloAltura: "normal", botoesEsquerda: false, tituloCentro: false,
-            fonte: "Inter", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5,
+            fonte: "Open Sans", textoEscala: 1, cursorTamanho: 24, avisoSegundos: 5,
             mostrarNotas: false, mostrarUso: false, notasX: 0.84, notasY: 0.08, usoX: 0.015, usoY: 0.08,
             bloqueioFundo: "area", bloqueioData: true, bloqueioAvatar: true, bloqueioRelogio: "normal", bloqueioMensagem: "",
             somConjunto: "nenhum", somEntrada: true, somAvisos: true, somCaptura: true, somVolume: true, somErro: true,
-            simbolos: "contorno", simbolosCheios: false, temaIcones: "Papirus",
+            simbolos: "fluent", simbolosCheios: false, temaIcones: "Papirus",
             mostrarCalendario: false, mostrarMusica: false, mostrarFotos: false, fotosMinutos: 5, widgetsOpacidade: 1,
             calendarioX: 0.84, calendarioY: 0.45, musicaX: 0.015, musicaY: 0.36, fotosX: 0.015, fotosY: 0.58 })
     function valorValido(chave, v) {
@@ -1146,7 +1146,7 @@ Singleton {
             property bool somCaptura: true
             property bool somVolume: true
             property bool somErro: true
-            property string simbolos: "contorno"
+            property string simbolos: "fluent"
             property bool simbolosCheios: false
             property string temaIcones: "Papirus"
             property bool mostrarCalendario: false
@@ -1172,7 +1172,7 @@ Singleton {
             property var inicio: []
             property string barraAltura: "normal"
             property string iconeTamanho: "normal"
-            property string fonte: "Inter"
+            property string fonte: "Open Sans"
             property real opacidadeVidro: 0.85
             property real opacidadeJanelas: 1
             property int borda: 1

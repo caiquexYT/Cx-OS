@@ -521,3 +521,9 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Ícones:** símbolos do Cx OS nos três desenhos da mesma fonte; ícones dos programas Papirus ou os de cada programa (Adwaita). Trocar este último reabre a barra, porque o Qt lê o tema ao abrir.
 - **Widgets:** vêm desligados. "Tocando agora" usa o padrão de mídia do sistema (MPRIS); `mpv-mpris` entrou para o reprodutor padrão aparecer. O porta-retrato só lê a pasta Imagens.
 - **Tela de entrada:** (a) a tela ler a configuração de quem usa; (b) uma cópia em `/var/lib/cxos`, gravada por um ajudante com `pkexec` que só aceita valores conhecidos. **Escolha:** (b): a tela de entrada roda antes de qualquer pessoa entrar e não deve ler a pasta de ninguém.
+
+## D65. Visual pronto Fluent (31/12)
+- **Opções mostradas, com capturas da VM:** A Fluent, B Adwaita, C Breeze, e B com o fundo animado.
+- **Escolha do dono:** A. Ícones do sistema do Fluent UI System Icons, letra Open Sans, cores e cantos neutros do Fluent. O fundo de ondas, a barra e o menu ficam como estavam; ícones dos programas seguem Papirus.
+- Os desenhos viram duas fontes pequenas (`ferramentas/fontes-icones.py`, mapa em `design/icones.json`), então a interface continua escrevendo os mesmos nomes de símbolo. Os três desenhos do Material Symbols seguem como opção.
+- Substitui a letra de D9 e os ícones de D10. B e C não entraram.

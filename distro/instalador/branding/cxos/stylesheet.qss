@@ -1,21 +1,21 @@
 /* Instalador com o mesmo visual do sistema: fundo neutro, uma cor de destaque, um canto pequeno. */
-QWidget { background-color: #0b0c0f; color: #f2f3f5; selection-background-color: #e8e8ea; selection-color: #0b0c0f; }
+QWidget { background-color: #202020; color: #ffffff; selection-background-color: #e8e8ea; selection-color: #202020; }
 QLabel, QRadioButton, QCheckBox, QGroupBox { background: transparent; }
-QPushButton { background-color: #16171b; border: 1px solid #2a2b31; border-radius: 8px; padding: 6px 16px; }
-QPushButton:hover { background-color: #2a2b31; }
+QPushButton { background-color: #2b2b2b; border: 1px solid #3b3b3b; border-radius: 8px; padding: 6px 16px; }
+QPushButton:hover { background-color: #3b3b3b; }
 QPushButton:default, QPushButton:focus { border-color: #e8e8ea; }
-QPushButton:default { background-color: #e8e8ea; color: #0b0c0f; }
-QPushButton:disabled { background-color: #0b0c0f; color: #5f626a; border-color: #16171b; }
-QLineEdit, QComboBox, QSpinBox { background-color: #16171b; border: 1px solid #2a2b31; border-radius: 8px; padding: 4px 8px; }
+QPushButton:default { background-color: #e8e8ea; color: #202020; }
+QPushButton:disabled { background-color: #202020; color: #717171; border-color: #2b2b2b; }
+QLineEdit, QComboBox, QSpinBox { background-color: #2b2b2b; border: 1px solid #3b3b3b; border-radius: 8px; padding: 4px 8px; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #e8e8ea; }
-QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #16171b; alternate-background-color: #16171b; border: 1px solid #2a2b31; }
-QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #74767e; }
+QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #2b2b2b; alternate-background-color: #2b2b2b; border: 1px solid #3b3b3b; }
+QRadioButton::indicator, QCheckBox::indicator { width: 14px; height: 14px; border: 1px solid #8a8a8a; }
 QRadioButton::indicator { border-radius: 8px; }
 QCheckBox::indicator { border-radius: 2px; }
 QRadioButton::indicator:checked, QCheckBox::indicator:checked { background-color: #e8e8ea; border-color: #e8e8ea; }
 /* quadrado cheio sem o sinal parecia desmarcado */
 QCheckBox::indicator:checked { image: url(/etc/calamares/branding/cxos/marcado.svg); }
-QRadioButton::indicator:disabled { border-color: #2a2b31; }
-QProgressBar { background-color: #16171b; border: none; border-radius: 8px; text-align: center; }
+QRadioButton::indicator:disabled { border-color: #3b3b3b; }
+QProgressBar { background-color: #2b2b2b; border: none; border-radius: 8px; text-align: center; }
 QProgressBar::chunk { background-color: #e8e8ea; border-radius: 8px; }
-QToolTip { background-color: #16171b; color: #f2f3f5; border: 1px solid #2a2b31; }
+QToolTip { background-color: #2b2b2b; color: #ffffff; border: 1px solid #3b3b3b; }

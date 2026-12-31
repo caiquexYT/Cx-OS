@@ -9,6 +9,8 @@ tecla meta_l-e 8
 tecla meta_l-tab 5;        foto l-5-visao-geral; tecla esc 2
 monitor "sendkey alt-tab 6000"; sleep 4; foto l-6-alt-tab; sleep 6
 foto l-7-depois
+tecla meta_l-a 4;          foto l-9-rapidas;  tecla esc 2
+tecla meta_l-c 6;          foto l-10-modelos; tecla esc 2
 tecla meta_l-ctrl-alt-shift-t 8
 tecla alt-f4 3; tecla alt-f4 3
 for l in en es; do

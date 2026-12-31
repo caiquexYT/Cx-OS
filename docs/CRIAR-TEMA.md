@@ -39,7 +39,7 @@ zip verde-mar.cxtema tema.json fundo.jpg
   textoFraco, textoInativo, sucesso, aviso, perigo.
 - `raio`: controle, janela, dialogo. `movimento`: rapido, padrao, enfase, saida, maximo (ms).
   `densidade`: compacta, normal, confortavel.
-- As fontes precisam estar instaladas (Inter, Noto Sans, Noto Serif, Noto Sans Mono); outra é ignorada
+- As fontes precisam estar instaladas (Open Sans, Inter, Noto Sans, Noto Serif, Noto Sans Mono); outra é ignorada
   com aviso.
 
 Se um campo estiver errado ou um texto ficar difícil de ler, o tema inteiro é recusado e a mensagem diz

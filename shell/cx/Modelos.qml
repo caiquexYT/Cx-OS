@@ -911,8 +911,8 @@ Scope {
                         nome: qsTr("Desenho dos símbolos")
                         detalhe: qsTr("Os símbolos da barra, do menu e dos Ajustes.")
                         chave: "simbolos"
-                        valores: ["contorno", "arredondado", "reto"]
-                        nomes: [qsTr("Contorno"), qsTr("Arredondado"), qsTr("Reto")]
+                        valores: ["fluent", "contorno", "arredondado", "reto"]
+                        nomes: ["Fluent", qsTr("Contorno"), qsTr("Arredondado"), qsTr("Reto")]
                     }
 
                     Chavinha {

@@ -23,9 +23,9 @@ images:
   productLogo: "logo.svg"
   productWelcome: "logo.svg"
 style:
-  SidebarBackground: "#0b0c0f"
-  SidebarText: "#f2f3f5"
-  SidebarTextCurrent: "#0b0c0f"
+  SidebarBackground: "#202020"
+  SidebarText: "#ffffff"
+  SidebarTextCurrent: "#202020"
   SidebarBackgroundCurrent: "#e8e8ea"
 slideshow: "show.qml"
 slideshowAPI: 2
