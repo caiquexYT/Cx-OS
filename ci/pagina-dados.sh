@@ -11,7 +11,7 @@ printf '%s\n' 'Plano da semana' '' 'Segunda: revisar as anotações de História
 printf 'Enviar o trabalho de História\nEstudar para quinta\nComprar um pendrive\n' >"$H/.config/cxos/usuario/notas.txt"
 
 cat >/tmp/Revolucao-Industrial.html <<'HTML'
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Revolução Industrial</title></head><body>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Revolução Industrial</title></head><body>
 <h1>A Revolução Industrial</h1>
 <p>A Revolução Industrial começou na Grã-Bretanha na segunda metade do século XVIII e mudou a forma de produzir, de trabalhar e de morar.</p>
 <h2>O que mudou</h2>
@@ -23,7 +23,7 @@ cat >/tmp/Revolucao-Industrial.html <<'HTML'
 </body></html>
 HTML
 cp /tmp/Revolucao-Industrial.html "$R/root/" # o arch-chroot monta um /tmp próprio
-arch-chroot "$R" env HOME=/tmp soffice --headless --convert-to odt:writer8 --outdir /home/cx/Documentos /root/Revolucao-Industrial.html
+arch-chroot "$R" env HOME=/tmp soffice --headless "--infilter=HTML (StarWriter)" --convert-to odt:writer8 --outdir /home/cx/Documentos /root/Revolucao-Industrial.html
 test -s "$H/Documentos/Revolucao-Industrial.odt"
 mv "$H/Documentos/Revolucao-Industrial.odt" "$H/Documentos/Trabalho de História.odt"
 
@@ -33,6 +33,7 @@ for n in amanhecer dunas horizonte orbita pontos; do
 done
 printf 'MZ\x90\x00' >"$H/Downloads/Instalador.exe"; head -c 2000000 /dev/zero >>"$H/Downloads/Instalador.exe"
 
+echo cxos >"$R/etc/hostname"
 cat >"$R/usr/local/bin/cx-cena" <<'SH'
 #!/bin/sh
 exec >/dev/ttyS0 2>&1
@@ -42,9 +43,9 @@ ipc() { /usr/lib/cxos/ipc "$@"; }
 mudar() { cxos api mudar "$1" "$2" || echo "CENA-RECUSOU $1"; }
 abrir() { setsid -f "$@" >/dev/null 2>&1; }
 case $1 in
-  arquivos) abrir nautilus /home/cx/Imagens ;;
+  arquivos) abrir nautilus /home/cx ;;
   texto) abrir gnome-text-editor "/home/cx/Documentos/Plano da semana.txt" ;;
-  writer) abrir libreoffice --writer "/home/cx/Documentos/Trabalho de História.odt" ;;
+  writer) abrir libreoffice "/home/cx/Documentos/Trabalho de História.odt" ;;
   fechar) pkill -f soffice; pkill -f nautilus; pkill -f gnome-text-editor; pkill -f gnome-calculator ;;
   avisos) notify-send 'Cx OS' 'O sistema foi copiado antes da atualização.'; sleep 1; notify-send 'Captura de tela' 'Salva em Imagens.' ;;
   editor) ipc modelos editar cores ;;
