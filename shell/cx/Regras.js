@@ -105,7 +105,7 @@ var campos = {
     estilo: ["Visual pronto", um(["cx", "fluent", "adwaita", "breeze"])],
     simbolos: ["Desenho dos símbolos", um(["contorno", "arredondado", "reto"])],
     simbolosCheios: ["Símbolos preenchidos", null],
-    temaIcones: ["Ícones dos programas", um(["Papirus", "Adwaita", "hicolor", "breeze-dark"])],
+    temaIcones: ["Ícones dos programas", um(["Papirus", "Adwaita", "breeze-dark"])],
     bloquearMin: ["Bloquear a tela depois de (minutos)", inteiro(0, 1440)],
     telaMin: ["Desligar a tela depois de (minutos)", inteiro(0, 1440)],
     suspenderMin: ["Suspender depois de (minutos)", inteiro(0, 1440)],

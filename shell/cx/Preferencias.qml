@@ -265,7 +265,7 @@ Singleton {
         { id: "escuro", nome: qsTr("Escuro"), valores: semAcessibilidade(fabrica) },
         { id: "claro", nome: qsTr("Claro"), valores: semAcessibilidade(Object.assign({}, fabrica, { tema: "claro" })) },
         // Visuais prontos, de conjuntos abertos (cores, símbolos, letra, ícones e papel de parede).
-        visualPronto("fluent", "Fluent", { fonte: "Open Sans", temaIcones: "hicolor" }),
+        visualPronto("fluent", "Fluent", { fonte: "Open Sans" }),
         visualPronto("adwaita", "Adwaita", { fonte: "Cantarell", temaIcones: "Adwaita", papel: Quickshell.shellPath("assets/papeis/keys.webp") }),
         visualPronto("breeze", "Breeze", { fonte: "Noto Sans", temaIcones: "breeze-dark", papel: Quickshell.shellPath("assets/papeis/darkest-hour.webp") })
     ]
