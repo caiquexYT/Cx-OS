@@ -34,7 +34,7 @@ Barra embaixo, menu com pesquisa, janelas que encaixam nas bordas. Os atalhos se
 
 ### Se algo der errado, dá para voltar
 
-Antes de atualizar ou mudar partes do sistema, o Cx OS guarda uma cópia dele. Se algo quebrar, você volta a ela pelos Ajustes ou pelo menu que aparece ao ligar, e os seus arquivos ficam como estavam. Se um kernel novo não ligar, o mesmo menu oferece o anterior.
+Num disco preparado pelo instalador, o Cx OS guarda uma cópia do sistema antes de atualizar ou mudar partes dele. Se algo quebrar, você volta a ela pelos Ajustes ou pelo menu que aparece ao ligar, e os seus arquivos ficam como estavam. Se um kernel novo não ligar, o mesmo menu oferece o anterior.
 
 ### Ninguém recebe seus dados
 
@@ -58,7 +58,7 @@ Qualquer pessoa pode pegar o código, estudar, mudar e redistribuir, mantendo a 
 
 ## Por dentro
 
-As imagens abaixo são do próprio Cx OS rodando em máquina virtual.
+Todas as imagens desta página são do próprio Cx OS rodando em máquina virtual, com arquivos de exemplo.
 
 ### Menu e pesquisa
 
@@ -178,7 +178,7 @@ O roteiro completo está em [Testar no seu computador](docs/TESTAR-NO-PC.md).
 | Inserir um emoji | <kbd>Win</kbd> + ponto |
 | Capturar um pedaço da tela | <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> |
 | Bloquear | <kbd>Win</kbd> + <kbd>L</kbd> |
-| Trazer arquivos e favoritos | Ajustes > Armazenamento > Copiar |
+| Trazer seus arquivos | Ajustes > Armazenamento > Copiar |
 | Voltar ao Windows | botão no menu ou em <kbd>Win</kbd> + <kbd>X</kbd> |
 
 **Documentos do Office** abrem no LibreOffice. Vêm fontes com as mesmas medidas de Arial, Times, Calibri e Cambria, mas macros e alguns efeitos podem se perder. Confira antes de mandar um documento importante.
