@@ -51,6 +51,12 @@ case $1 in
   editor) ipc modelos editar cores ;;
   claro) mudar tema claro; mudar papel $s/assets/amanhecer.webp; mudar mostrarNotas true; mudar mostrarUso true; mudar mostrarCalendario true ;;
   orbita) mudar tema escuro; mudar papel $s/assets/orbita.webp; mudar mostrarNotas false; mudar mostrarUso false; mudar mostrarCalendario false; mudar destaque '#27793f' ;;
+  visual) n=$(($(cat /tmp/cx-visual 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-visual
+    case $n in
+      1) mudar tema claro; mudar papel $s/assets/horizonte.webp; mudar barraTopo true; mudar destaque '#3a6ea8' ;;
+      2) mudar tema escuro; mudar papel $s/assets/dunas.webp; mudar barraTopo false; mudar barraCentro false; mudar cantos arredondado; mudar destaque '#7455b5' ;;
+      3) mudar tema escuro; mudar papel $s/assets/pontos.webp; mudar barraCentro true; mudar cantos quadrado; mudar barraAltura grande; mudar destaque '#a8531f' ;;
+    esac ;;
   padrao) for k in tema papel destaque mostrarNotas mostrarUso mostrarCalendario; do cxos api restaurar $k; done ;;
   sistema|aparencia|historico|atalhos|atualizacoes) ipc ajustes abrir "$1" ;;
   editar-captura) f=$(ls -t "$(xdg-user-dir PICTURES)/Cx OS/Capturas de tela"/* | head -1); ipc captura editar "$f" ;;
@@ -63,8 +69,8 @@ chmod 755 "$R/usr/local/bin/cx-cena"
 
 {
   echo '-- Só no ramo de fotos: uma tecla por cena.'
-  k=0; letras=(A B C D E F G H I Q R S T U V W X Y)
-  for c in arquivos texto writer fechar avisos editor claro orbita padrao sistema aparencia historico atalhos editar-captura compat exe bloqueio atualizacoes; do
+  k=0; letras=(A B C D E F G H I Q R S T U V W X Y O)
+  for c in arquivos texto writer fechar avisos editor claro orbita padrao sistema aparencia historico atalhos editar-captura compat exe bloqueio atualizacoes visual; do
     echo "hl.bind(\"SUPER + CTRL + ALT + SHIFT + ${letras[$k]}\", hl.dsp.exec_cmd(\"/usr/local/bin/cx-cena $c\"))"
     k=$((k + 1))
   done

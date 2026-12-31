@@ -28,7 +28,7 @@ jobs:
       - name: Instalar QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo apt-get install -y qemu-system-x86 socat imagemagick ffmpeg python3-pil
           sudo chown -R "$USER" out
       - name: Fotografar as telas
         run: bash ci/pagina.sh out/leve
