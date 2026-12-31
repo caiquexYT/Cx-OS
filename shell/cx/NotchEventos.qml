@@ -112,8 +112,10 @@ Singleton {
     // ---- Gravação ----
 
     readonly property var gravador: captura?.gravador ?? null
-    readonly property bool gravandoCx: !!gravador && gravador.estado !== "parado"
-    readonly property bool segundoPlano: !!gravador && gravador.fundoLigado
+    // Estes três são "var" e não "bool": ao fechar a interface o gravador já está sendo destruído e a
+    // leitura volta vazia, o que num "bool" vira erro no registro.
+    readonly property var gravandoCx: !!gravador && gravador.estado !== "parado"
+    readonly property var segundoPlano: !!gravador && gravador.fundoLigado
     // Outro programa capturando a tela: o Hyprland avisa quando começa e quando para.
     property int capturasDeTela: 0
     readonly property bool outraTela: capturasDeTela > 0 && !gravandoCx && !segundoPlano
@@ -135,7 +137,7 @@ Singleton {
     }
 
     // Gravando uma área do alto da tela, o indicador vai para a pílula de baixo, fora do vídeo.
-    readonly property bool regiaoNoAlto: {
+    readonly property var regiaoNoAlto: {
         const r = gravador?.regiao;
         if (!gravandoCx || !r || r.width <= 0)
             return false;
@@ -167,7 +169,7 @@ Singleton {
 
         function estado(): string {
             const relogios = [fimEvento, fimUrgente].filter(t => t.running).length;
-            return `telas=${root.telas.map(n => `${n}:${root.vistas[n] ?? "-"}`).join(",")} relogios=${relogios} urgentes=${root.urgentes.length} microfones=${root.microfones.length} capturas=${root.capturasDeTela} aberto=${root.abertoEm || "-"} passos=${root.passos}`;
+            return `telas=${root.telas.map(n => `${n}:${root.vistas[n] ?? "-"}`).join(",")} relogios=${relogios} urgentes=${root.urgentes.length} microfones=${root.microfones.length} capturas=${root.capturasDeTela} passos=${root.passos}`;
         }
     }
 }
