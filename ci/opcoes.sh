@@ -22,7 +22,8 @@ mudou() { local n; n=$(pontos "$2" "$3" "$4" "${6:-}"); if [ "$n" -gt "${5:-150}
 igual() { local n; n=$(pontos "$2" "$3" "$4" "${5:-}"); if [ "$n" -le 150 ]; then passou "$1 ($n pontos)"; else falhou "$1: $n pontos mudaram"; fi; }
 # o relógio da barra (hora e data pequenas) só é lido bem ampliado; o segundo argumento é a altura na tela
 ler_relogio() { recorte "$1" "200x60+1720+${2:-1020}" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 500% /tmp/ocr.png; tesseract --psm 6 /tmp/ocr.png - 2>/dev/null || true; }
-ler_tela() { recorte "$1" "$2" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 200% /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; }
+# Duas leituras (a segunda invertida e maior): desenhada pelo processador, a letra miúda escapa de uma só.
+ler_tela() { recorte "$1" "$2" /tmp/c.png; for op in "-resize 200%" "-negate -resize 300%"; do convert /tmp/c.png -colorspace Gray $op /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; done; }
 # tela de bloqueio: letra clara ou escura conforme o tema, então lê das duas formas
 ler_bloqueio() {
   ler_tela "$1" 1920x1080+0+0
@@ -128,7 +129,7 @@ t="$(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; echo "restaur
 
 # --- Uma opção por vez, olhando a tela.
 o "mudar segundos=true"; sleep 3; foto 46-segundos-a; sleep 3; foto 46-segundos-b
-mudou "segundos na barra: o relógio anda" 46-segundos-a 46-segundos-b $relogio_barra 60 # um dígito só: ~130 pontos
+mudou "segundos na barra: o relógio anda" 46-segundos-a 46-segundos-b $relogio_barra 25 # um dígito só: ~130 pontos pela placa, ~45 pelo processador
 o "mudar segundos=false barraCentro=false"; sleep 3; foto 46-a-esquerda
 mudou "ícones à esquerda" 46-restaurado 46-a-esquerda $icones
 o "mudar barraCentro=true ocultarBarra=true"; sleep 4
