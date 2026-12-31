@@ -50,7 +50,15 @@ Scope {
     Component.onDestruction: publicar(undefined)
 
     // As partes são refeitas quando a lista muda: o foco volta ao primeiro botão.
-    onAbertoChanged: if (aberto) Qt.callLater(focar)
+    // Fechado pelo teclado, fecha mesmo: sem isto o "mouse em cima" podia ficar preso até o mouse se mexer.
+    onAbertoChanged: {
+        if (aberto) {
+            Qt.callLater(focar);
+        } else {
+            saiu.stop();
+            sobre = false;
+        }
+    }
     onSecoesChanged: if (aberto) Qt.callLater(focar)
 
     Timer {
@@ -99,6 +107,7 @@ Scope {
 
         HoverHandler {
             onHoveredChanged: {
+                console.log("notch hover", hovered, Math.round(point.position.x), Math.round(point.position.y), janela.width, janela.height);
                 if (hovered) {
                     saiu.stop();
                     notch.sobre = true;

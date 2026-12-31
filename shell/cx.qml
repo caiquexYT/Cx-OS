@@ -73,8 +73,8 @@ ShellRoot {
         }
     }
 
-    Captura { id: capturaDeTela }
-    Binding { target: NotchEventos; property: "captura"; value: capturaDeTela }
+    // Sem Binding: ao fechar a interface ele reescrevia o valor no meio do desmonte (erros no registro).
+    Captura { id: capturaDeTela; Component.onCompleted: NotchEventos.captura = capturaDeTela }
     MenuRelogio { id: menuDoRelogio }
     Modelos { id: modelosVisuais; ajustes: janelaAjustes }
     MenuRapido { id: menuRapido; bloqueio: telaBloqueio; ajustes: janelaAjustes }
