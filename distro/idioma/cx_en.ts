@@ -2660,180 +2660,211 @@
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="30" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="33" />
         <source>Cabo de rede</source>
         <translation>Network cable</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="31" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="34" />
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="31" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="34" />
         <source>Desconectado</source>
         <translation>Disconnected</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="36" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="39" />
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="37" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="40" />
         <source>Nenhuma placa de Wi-Fi encontrada</source>
         <translation>No Wi-Fi card found</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="49" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="52" />
         <source>Procurando redes…</source>
         <translation>Searching for networks…</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="215" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="67" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="258" />
         <source>Conectada</source>
         <translation>Connected</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="67" />
         <source>Conectando…</source>
         <translation>Connecting…</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="67" />
         <source>Aberta</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="67" />
         <source>Com senha</source>
         <translation>With password</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="67" />
         <source>sinal</source>
         <translation>signal</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="70" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="73" />
         <source>Não foi possível conectar. Confira a senha.</source>
         <translation>Couldn't connect. Check the password.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="81" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="84" />
         <source>Senha da rede</source>
         <translation>Network password</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="94" />
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="218" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="97" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="261" />
         <source>Desconectar</source>
         <translation>Disconnect</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="94" />
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="218" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="97" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="261" />
         <source>Conectar</source>
         <translation>Connect</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="110" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="113" />
         <source>Esquecer</source>
         <translation>Forget</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="117" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="120" />
         <source>Mais opções</source>
         <translation>More options</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="149" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="152" />
         <source>Aguarde…</source>
         <translation>Please wait…</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="154" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="157" />
         <source>Modo avião</source>
         <translation>Airplane mode</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="155" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="158" />
         <source>Desliga o Wi-Fi e a rede móvel.</source>
         <translation>Turns off Wi-Fi and mobile network.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="161" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="164" />
         <source>Servidor de nomes (DNS)</source>
         <translation>Name server (DNS)</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="162" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="165" />
         <source>Vale para a conexão em uso.</source>
         <translation>Applies to the current connection.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="164" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="167" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="197" />
         <source>Automático</source>
         <translation>Automatic</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="170" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="173" />
+        <source>Endereço IP</source>
+        <translation>IP address</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="174" />
+        <source>Automático serve para quase todos. Manual: endereço/máscara e roteador.</source>
+        <translation>Automatic works for almost everyone. Manual: address/mask and router.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="192" />
+        <source>Usar</source>
+        <translation>Use</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="203" />
+        <source>Importar VPN</source>
+        <translation>Import VPN</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="204" />
+        <source>Arquivo .ovpn (OpenVPN) ou .conf (WireGuard) que a empresa ou o serviço mandou.</source>
+        <translation>The .ovpn (OpenVPN) or .conf (WireGuard) file sent by your company or service.</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="207" />
+        <source>Escolher arquivo…</source>
+        <translation>Choose file…</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="213" />
         <source>Proxy</source>
         <translation>Proxy</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="171" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="214" />
         <source>Só se a sua empresa ou escola pedir.</source>
         <translation>Only if your company or school asks.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="173" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="216" />
         <source>Sem proxy</source>
         <translation>No proxy</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="173" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="216" />
         <source>Proxy manual</source>
         <translation>Manual proxy</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="183" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="226" />
         <source>Endereço e porta do proxy</source>
         <translation>Proxy address and port</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="201" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="244" />
         <source>Salvar</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="214" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="257" />
         <source>VPN %1</source>
         <translation>VPN %1</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="226" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="269" />
         <source>Compartilhar a internet por Wi-Fi</source>
         <translation>Share internet over Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="227" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="270" />
         <source>Senha com 8 caracteres ou mais.</source>
         <translation>Password of 8 characters or more.</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="233" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="276" />
         <source>Nome</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="241" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="284" />
         <source>Senha</source>
         <translation>Password</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/AjRede.qml" line="246" />
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="289" />
         <source>Ligar</source>
         <translation>Turn on</translation>
     </message>
@@ -4539,12 +4570,17 @@
 <context>
     <name>Fundos</name>
     <message>
-        <location filename="../../shell/cx/ajustes/Fundos.qml" line="46" />
+        <location filename="../../shell/cx/ajustes/Fundos.qml" line="59" />
         <source>Ondas</source>
         <translation>Waves</translation>
     </message>
     <message>
-        <location filename="../../shell/cx/ajustes/Fundos.qml" line="74" />
+        <location filename="../../shell/cx/ajustes/Fundos.qml" line="87" />
+        <source>Outra imagem…</source>
+        <translation>Other image…</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/Fundos.qml" line="94" />
         <source>Fotos na pasta Imagens aparecem aqui.</source>
         <translation>Photos in the Pictures folder show up here.</translation>
     </message>
