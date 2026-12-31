@@ -244,7 +244,7 @@ Scope {
 
         Rotulo {
             Layout.fillWidth: true
-            Layout.maximumWidth: captura.compacto ? 180 : -1
+            Layout.maximumWidth: captura.compacto ? 260 : -1
             text: captura.texto
         }
 
