@@ -190,12 +190,12 @@ Pagina {
         Acao {
             enabled: /^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/.test(ip.text) && /^(\d{1,3}\.){3}\d{1,3}$/.test(roteador.text)
             text: qsTr("Usar")
-            onClicked: rede2.rodar(["sh", "-c", pagina.ativa + "nmcli connection modify \"$c\" ipv4.method manual ipv4.addresses \"$0\" ipv4.gateway \"$1\" && nmcli connection up \"$c\"", ip.text, roteador.text])
+            onClicked: rede2.rodar(["sh", "-c", pagina.ativa + "d=$(nmcli -g ipv4.dns connection show \"$c\"); [ -n \"$d\" ] || d=$(nmcli -g IP4.DNS connection show \"$c\" | sed 's/ *| */,/g'); nmcli connection modify \"$c\" ipv4.method manual ipv4.addresses \"$0\" ipv4.gateway \"$1\" ipv4.dns \"${d:-$1}\" && nmcli connection up \"$c\"", ip.text, roteador.text])
         }
 
         Acao {
             text: qsTr("Automático")
-            onClicked: rede2.rodar(["sh", "-c", pagina.ativa + "nmcli connection modify \"$c\" ipv4.method auto ipv4.addresses '' ipv4.gateway '' && nmcli connection up \"$c\""])
+            onClicked: rede2.rodar(["sh", "-c", pagina.ativa + "[ \"$(nmcli -g ipv4.ignore-auto-dns connection show \"$c\")\" = yes ] || nmcli connection modify \"$c\" ipv4.dns ''; nmcli connection modify \"$c\" ipv4.method auto ipv4.addresses '' ipv4.gateway '' && nmcli connection up \"$c\""])
         }
     }
 

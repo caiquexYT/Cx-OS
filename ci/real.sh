@@ -1,6 +1,10 @@
 # Trecho do leve.sh: o que uma pessoa faz num computador de verdade e dá para simular na VM. Os comandos
 # de dentro (cx-pendrive, cx-impressora, cx-wifi, cx-suspender) vêm do teste-desktop.sh.
 # shellcheck disable=SC2154
+# Ajustes > Rede: IP manual e importar VPN, com os comandos dos botões (antes do Wi-Fi: só a rede da VM).
+tecla meta_l-ctrl-alt-shift-u 2; esperar '^REDE-VPN:' 90 || true
+confere "rede: IP manual mantém os nomes e volta ao automático" "$(grep -a '^REDE-IP:' "$S" | tail -1 | tr -d '\r')" 'manual=10\.0\.2\.50/24 nomes=ok volta=ok'
+confere "rede: importa um perfil de VPN" "$(grep -a '^REDE-VPN:' "$S" | tail -1 | tr -d '\r')" 'importadas=1'
 confere "sessão ativa: suspender sem senha" "$(grep '^POLKIT: org.freedesktop.login1.suspend' "$S" | tail -1 | tr -d '\r')" ' sim$'
 confere "sessão ativa: entrar numa rede sem senha de administrador" "$(grep '^POLKIT: org.freedesktop.NetworkManager.network-control' "$S" | tail -1 | tr -d '\r')" ' sim$'
 confere "a tela bloqueia sozinha (hypridle rodando)" "$(grep '^HYPRIDLE:' "$S" | tail -1 | tr -d '\r')" 'HYPRIDLE: 1'

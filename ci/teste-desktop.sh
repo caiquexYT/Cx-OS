@@ -109,6 +109,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-res
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-memoria"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + U", hl.dsp.exec_cmd("/usr/local/bin/cx-ip"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + T", hl.dsp.exec_cmd("sh -c 'qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E \"WARN|ERROR\" | tail -30 | sed \"s/^/LEVEZA: /\" >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
@@ -831,6 +832,33 @@ echo "OCR: $(cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
 echo "OCR-POR: $(CXOS_IDIOMA=por cxos-captura texto /tmp/ocr.png | tr '\n' ' ')"
 echo "DICIONARIO: $(ls /usr/share/hunspell/pt_BR.dic 2>/dev/null) IDIOMAS: $(tesseract --list-langs 2>&1 | tr '\n' ' ')"
 SH
+cat > "$R/usr/local/bin/cx-ip" <<'PY'
+#!/usr/bin/env python3
+# Os mesmos comandos dos botões de Ajustes > Rede (lidos do AjRede.qml instalado), na rede da VM.
+import json, re, subprocess, time
+src = open('/etc/xdg/quickshell/cxos/cx/ajustes/AjRede.qml').read()
+ativa = json.loads(re.search(r'property string ativa: (".*")', src)[1])
+def comando(marca):
+    linha = next(l for l in src.splitlines() if marca in l and 'rede2.rodar' in l)
+    m = re.search(r'"-c", (pagina\.ativa \+ )?(".*?(?<!\\)")(?=, ip\.text|\])', linha)
+    return (ativa if m[1] else '') + json.loads(m[2])
+def sh(cmd, *args): return subprocess.run(['sh', '-c', cmd, *args], capture_output=True, text=True, timeout=90)
+def nm(*a): return subprocess.run(['nmcli', *a], capture_output=True, text=True).stdout.strip()
+serial = open('/dev/ttyS0', 'w')
+c = sh(ativa + 'echo "$c"').stdout.strip()
+r = sh(comando('ipv4.method manual'), '10.0.2.50/24', '10.0.2.2'); time.sleep(5)
+ip = nm('-g', 'IP4.ADDRESS', 'connection', 'show', c)
+nomes = 'ok' if subprocess.run(['timeout', '30', 'getent', 'hosts', 'archlinux.org'], capture_output=True).returncode == 0 else 'nao'
+a = sh(comando('ipv4.method auto')); time.sleep(8)
+volta = 'ok' if nm('-g', 'ipv4.method', 'connection', 'show', c) == 'auto' and '10.0.2.50' not in nm('-g', 'IP4.ADDRESS', 'connection', 'show', c) else 'nao'
+print(f"REDE-IP: manual={ip} nomes={nomes} volta={volta} erro={(r.stderr + a.stderr).strip()[:120]!r}", file=serial, flush=True)
+open('/tmp/teste.ovpn', 'w').write('client\ndev tun\nproto udp\nremote vpn.example.com 1194\nauth-user-pass\nca /etc/ssl/certs/ca-certificates.crt\n')
+v = sh(comando('connection import').replace("zenity --file-selection --file-filter='VPN | *.ovpn *.conf'", 'echo /tmp/teste.ovpn'))
+n = sum(l.startswith('teste:vpn') for l in nm('-t', '-f', 'NAME,TYPE', 'connection', 'show').splitlines())
+subprocess.run(['nmcli', 'connection', 'delete', 'teste'], capture_output=True)
+print(f"REDE-VPN: importadas={n} erro={v.stderr.strip()[:120]!r}", file=serial, flush=True)
+PY
+chmod 755 "$R/usr/local/bin/cx-ip"
 cat > "$R/usr/local/bin/cx-rede" <<'SH'
 #!/bin/sh
 echo "REDE: $(LC_ALL=C nmcli -t -f DEVICE,STATE,CONNECTION dev | grep ^wlan0)" >/dev/ttyS0
