@@ -47,6 +47,9 @@ if [ -n "${NOTCH:-}" ]; then
   for png in "$R"/*.png; do
     convert "$png" -resize 960x540 -quality 70 "${png%.png}.jpg"
     echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
+    # O alto da tela no tamanho real, para o notch ser visto nítido.
+    convert "$png" -gravity North -crop 960x360+0+0 +repage -quality 80 "${png%.png}-alto.jpg"
+    echo "--- BASE64 $(basename "${png%.png}")-alto"; base64 -w 120 "${png%.png}-alto.jpg"; echo "--- FIM-BASE64"
   done
   exit $falhou
 fi
