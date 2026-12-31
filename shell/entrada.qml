@@ -5,6 +5,7 @@
 // greetd, por isso não usa as preferências de ninguém.
 import QtQuick
 import QtQuick.Layouts
+import CxIdioma // traduções (distro/idioma)
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd

@@ -74,7 +74,7 @@ LazyLoader {
                 spacing: 8
 
                 Text {
-                    text: Qt.locale("pt_BR").toString(janela.hoje, "dddd, d 'de' MMMM")
+                    text: Qt.locale().toString(janela.hoje, qsTr("dddd, d 'de' MMMM"))
                     color: Tema.texto
                     font.family: Tema.fonte.family
                     font.pixelSize: 16
@@ -86,7 +86,7 @@ LazyLoader {
 
                     Text {
                         Layout.fillWidth: true
-                        text: Qt.locale("pt_BR").toString(new Date(janela.ano, janela.mes, 1), "MMMM 'de' yyyy")
+                        text: Qt.locale().toString(new Date(janela.ano, janela.mes, 1), qsTr("MMMM 'de' yyyy"))
                         color: Tema.textoFraco
                         font: Tema.fonte
                     }

@@ -15,6 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Todo texto da interface traduzido (inglês e espanhol)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq qt6-l10n-tools >/dev/null
+          /usr/lib/qt6/bin/lupdate shell/cx shell/cx.qml shell/entrada.qml -extensions qml,js -no-obsolete -silent -ts distro/idioma/cx_en.ts distro/idioma/cx_es.ts
+          python3 -I ferramentas/traducoes.py checar
       - name: Tokens em dia e contraste WCAG AA
         run: python3 design/gerar.py --checar
       - name: Nome antigo fora da interface # o cxos-migrar precisa do caminho antigo para mudar a pasta (X-01)

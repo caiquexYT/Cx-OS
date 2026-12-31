@@ -16,7 +16,8 @@ Presentation {
             wrapMode: Text.Wrap
             font.pixelSize: 18
             color: "#f2f3f5"
-            text: "Instalando o Cx OS.\nNão desligue o computador."
+            text: ({ pt: "Instalando o Cx OS.\nNão desligue o computador.", es: "Instalando Cx OS.\nNo apagues el equipo." })[Qt.locale().name.slice(0, 2)]
+                || "Installing Cx OS.\nDon't turn off the computer."
         }
     }
 }

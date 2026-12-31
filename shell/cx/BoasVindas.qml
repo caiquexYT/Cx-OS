@@ -143,10 +143,10 @@ Scope {
 
                     Linha {
                         nome: qsTr("Idioma dos aplicativos")
-                        detalhe: qsTr("Vale depois de sair e entrar de novo. Os menus do Cx OS continuam em português.")
+                        detalhe: qsTr("Vale depois de sair e entrar de novo. Os menus do Cx OS acompanham o idioma.")
 
                         Escolha {
-                            readonly property var idiomas: ["pt_BR.UTF-8", "en_US.UTF-8"]
+                            readonly property var idiomas: ["pt_BR.UTF-8", "en_US.UTF-8", "es_ES.UTF-8"]
 
                             implicitWidth: 240
                             model: [qsTr("Português (Brasil)"), qsTr("English (US)")]

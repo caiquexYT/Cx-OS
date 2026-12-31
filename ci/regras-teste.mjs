@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const raiz = new URL("..", import.meta.url).pathname;
 const fonte = readFileSync(raiz + "shell/cx/Regras.js", "utf8").replace(".pragma library", "");
-const R = new Function(fonte + "; return { campos, DADOS, validar, ler, escrever, canonico, contraste, legivel, sobre, problemasDeContraste, lerTema, lerPacoteDeTema };")();
+const R = new Function("const QT_TRANSLATE_NOOP = (contexto, texto) => texto;\n" + fonte + "; return { campos, DADOS, validar, ler, escrever, canonico, contraste, legivel, sobre, problemasDeContraste, lerTema, lerPacoteDeTema };")();
 
 const pref = readFileSync(raiz + "shell/cx/Preferencias.qml", "utf8");
 const bloco = pref.slice(pref.indexOf("id: dados"), pref.indexOf("// FIM dos padrões"));

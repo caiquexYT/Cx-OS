@@ -2,7 +2,7 @@
   "policies": {
     "OverrideFirstRunPage": "",
     "OverridePostUpdatePage": "",
-    "RequestedLocales": ["pt-BR"],
+    "RequestedLocales": "",
     "DisableTelemetry": true,
     "DisplayBookmarksToolbar": "never",
     "NoDefaultBookmarks": true,

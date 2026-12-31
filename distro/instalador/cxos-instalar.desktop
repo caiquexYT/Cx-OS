@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Instalar o Cx OS
+Name[en]=Install Cx OS
+Name[es]=Instalar Cx OS
 Comment=Instalar no computador
+Comment[en]=Install on this computer
+Comment[es]=Instalar en este equipo
 Keywords=instalador;install;
 Exec=cxos-instalar
 Icon=cxos

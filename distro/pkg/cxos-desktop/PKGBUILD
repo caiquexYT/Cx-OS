@@ -26,7 +26,7 @@ depends=(
   python python-gobject python-xlib # ícones de bandeja de programas do Windows (cxos-bandeja-x11)
   bubblewrap gnupg # caixa isolada e assinatura dos componentes de outras pessoas
 )
-makedepends=(git qt6-shadertools)
+makedepends=(git qt6-shadertools qt6-tools) # qt6-tools: lrelease (traduções)
 options=('!debug') # o pacote de depuração não vai para as atualizações
 _plugins=2e03a09a92ba8b0adcd2840a69d84ffc2174b886 # o indicado para o Hyprland 0.57.2
 # Dicionário pt-BR (VERO, LGPL-3.0/MPL) para o corretor do LibreOffice e do editor de texto: a base não o tem.
@@ -45,6 +45,7 @@ prepare() {
 
 build() {
   make -C hyprland-plugins/hyprbars
+  "$startdir/../../idioma/compilar.sh" "$srcdir/idioma"
 }
 
 package() {
@@ -63,6 +64,7 @@ package() {
   cp -r "$repo/shell/assets/marca" "$repo/shell/assets/sons" "$conf/assets/"
   /usr/lib/qt6/bin/qsb --glsl "100 es,120,150" -o "$conf/cx/fundo/ondas.frag.qsb" "$repo/shell/cx/fundo/ondas.frag"
   install -m644 "$repo/shell/cx.qml" "$repo/shell/entrada.qml" "$conf/"
+  cp -a "$srcdir/idioma/." "$pkgdir/" # carregador de traduções e catálogos
   install -Dm644 "$repo/shell/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm755 "$repo/shell/cli/cxos" "$pkgdir/usr/bin/cxos"
 

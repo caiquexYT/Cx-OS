@@ -482,7 +482,7 @@ Singleton {
     }
 
     function nomeDe(chave) {
-        return Regras.nomeDe(chave);
+        return qsTranslate("Regras", Regras.nomeDe(chave));
     }
 
     function avisar(titulo, texto) {
@@ -537,7 +537,7 @@ Singleton {
         aceito = agora;
         if (!modelo && meuModelo(modeloAtual))
             modelos = modelos.map(m => m.id === modeloAtual ? { id: m.id, nome: m.nome, valores: valoresAtuais() } : m);
-        const nomes = mudou.slice(0, 3).map(c => Regras.nomeDe(c)).join(", ");
+        const nomes = mudou.slice(0, 3).map(c => nomeDe(c)).join(", ");
         gravar(qsTr("Mudou: %1").arg(mudou.length > 3 ? nomes + "…" : nomes));
     }
 
@@ -699,11 +699,11 @@ Singleton {
 
     function restaurarParte(nome) {
         if (partes[nome])
-            restaurar(partes[nome], qsTr("Restaurar: %1").arg(partes[nome].map(c => Regras.nomeDe(c)).slice(0, 2).join(", ") + (partes[nome].length > 2 ? "…" : "")));
+            restaurar(partes[nome], qsTr("Restaurar: %1").arg(partes[nome].map(c => nomeDe(c)).slice(0, 2).join(", ") + (partes[nome].length > 2 ? "…" : "")));
     }
 
     function restaurarItem(chave) {
-        restaurar([chave], qsTr("Restaurar: %1").arg(Regras.nomeDe(chave)));
+        restaurar([chave], qsTr("Restaurar: %1").arg(nomeDe(chave)));
     }
 
     // Estes dois mudam os arquivos; a interface vê a mudança e aplica.

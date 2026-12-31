@@ -30,7 +30,7 @@ Pagina {
 
     Opcao {
         nome: qsTr("Idioma e formatos")
-        detalhe: acao.resultado || qsTr("Vale para os apps depois de sair e entrar. As telas do Cx OS estão só em português.")
+        detalhe: acao.resultado || qsTr("Vale para os apps depois de sair e entrar. As telas do Cx OS existem em português, inglês e espanhol.")
         alerta: acao.falhou
         valores: pagina.idiomas
         nomes: pagina.idiomas.map(i => pagina.nomes[i] ?? i)

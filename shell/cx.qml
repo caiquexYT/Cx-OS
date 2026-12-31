@@ -10,6 +10,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import CxIdioma // traduções (distro/idioma)
 import qs.cx
 import qs.cx.captura
 

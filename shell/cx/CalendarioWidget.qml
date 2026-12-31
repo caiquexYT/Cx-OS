@@ -6,7 +6,7 @@ import qs.cx
 Widget {
     id: cartao
 
-    titulo: Qt.locale("pt_BR").toString(relogio.date, "MMMM 'de' yyyy")
+    titulo: Qt.locale().toString(relogio.date, qsTr("MMMM 'de' yyyy"))
     posX: Preferencias.calendarioX
     posY: Preferencias.calendarioY
     onSolto: (x, y) => {

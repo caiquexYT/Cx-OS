@@ -1,7 +1,10 @@
 firefox
 firefox-i18n-pt-br
+firefox-i18n-en-us
+firefox-i18n-es-es
 libreoffice-fresh
 libreoffice-fresh-pt-br
+libreoffice-fresh-es
 nautilus
 gvfs
 gnome-text-editor
