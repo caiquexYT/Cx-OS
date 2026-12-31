@@ -38,11 +38,28 @@ case $n in
   ffmpeg -loglevel error -y -f lavfi -i gradients=s=400x400:c0=0x1d3557:c1=0xe9c46a -frames:v 1 /tmp/m/cover.jpg
   i=0; for t in "Faixa um" "Faixa dois"; do i=$((i + 1)); ffmpeg -loglevel error -y -f lavfi -i sine=frequency=$((220 * i)):duration=600 -metadata "title=$t" -metadata "artist=Teste do Cx OS" /tmp/m/$i.mp3; done
   setsid -f mpv --really-quiet --no-video --audio-display=no /tmp/m/1.mp3 /tmp/m/2.mp3 >/dev/null 2>&1
-  sleep 3; echo "MUSICA: $(estado) $(titulo)" ;;
+  sleep 1; echo "MUSICA: $(estado) $(titulo)" ;;
 6) sleep 6; echo "MUSICA-DEPOIS: $(estado)" ;;
 7) sleep 1; echo "PAUSOU: $(situacao) $(estado)" ;;
 8) sleep 1; echo "PROXIMA: $(titulo) $(situacao)" ;;
-9) sleep 1; echo "TECLADO: $(estado)" ;;
+9) sleep 1; a=$(timeout 40 python3 -I - <<'PY'
+import gi
+gi.require_version("Atspi", "2.0")
+from gi.repository import Atspi
+alvo, achados = {"Música anterior", "Tocar ou pausar", "Próxima música"}, set()
+def andar(no, fundo=0):
+    try:
+        if no.get_name() in alvo:
+            achados.add(no.get_name())
+        for i in range(min(no.get_child_count(), 200)):
+            if fundo < 40:
+                andar(no.get_child_at_index(i), fundo + 1)
+    except Exception:
+        pass
+andar(Atspi.get_desktop(0))
+print(len(achados))
+PY
+); echo "TECLADO: $(estado) leitor=$a" ;;
 10) sleep 1; echo "TECLADO-ACAO: $(situacao)" ;;
 11) sleep 1; echo "ESC: $(estado)"; pkill -x mpv ;;
 12) sudo /usr/local/bin/cx-bateria-falsa >/dev/null; reabrir; echo "BATERIA-REPOUSO: $(estado)" ;;
@@ -83,12 +100,14 @@ case $n in
 39) hyprctl output create headless eDP-1 >/dev/null; q notchLayout '"recorte"'; sleep 4; echo "RECORTE: $(estado) $(notch)"
   nome=n20-recorte-repouso foto -o eDP-1; painel notch alternar >/dev/null; sleep 2; echo "RECORTE-ABERTO: $(estado) $(notch)"; nome=n21-recorte-aberto foto -o eDP-1
   painel notch alternar >/dev/null; q notchLayout '"barra"'; hyprctl output remove eDP-1 >/dev/null; sleep 3; echo "RECORTE-FIM: sim" ;;
-40) q textoEscala 2; painel notch alternar >/dev/null; sleep 2; echo "GRANDE: $(estado) $(notch)" ;;
-41) painel notch alternar >/dev/null; q textoEscala 1; q tema '"claro"'; painel notch alternar >/dev/null; sleep 2; echo "CLARO: $(estado)" ;;
-42) painel notch alternar >/dev/null; q tema '"escuro"'; painel ajustes abrir notch >/dev/null; sleep 4; ler; echo "POS: $(pos Mostrar) | $(pos Desfazer)" ;;
-43) sleep 2; echo "LIGA: $(ajuste notch)" ;;
-44) sleep 1; ler; echo "POS2: $(pos Desfazer)" ;;
-45) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
-46) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
-47) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
+40) tamanhos() { rm -f /tmp/geo; (i=0; while [ $i -lt 150 ]; do notch >>/tmp/geo; echo >>/tmp/geo; i=$((i + 1)); done) & g=$!; sleep 0.3; painel notch alternar >/dev/null; wait $g; sed -n 's/.*xywh=[0-9-]*,[0-9-]*,\([0-9]*,[0-9]*\).*/\1/p' /tmp/geo | sort -u | wc -l; }
+  com=$(tamanhos); painel notch alternar >/dev/null; sleep 1; q movimento '"nenhum"'; sem=$(tamanhos); painel notch alternar >/dev/null; q movimento '"normal"'; echo "MOVIMENTO: com=$com sem=$sem" ;;
+41) q textoEscala 2; painel notch alternar >/dev/null; sleep 2; echo "GRANDE: $(estado) $(notch)" ;;
+42) painel notch alternar >/dev/null; q textoEscala 1; q tema '"claro"'; painel notch alternar >/dev/null; sleep 2; echo "CLARO: $(estado)" ;;
+43) painel notch alternar >/dev/null; q tema '"escuro"'; painel ajustes abrir notch >/dev/null; sleep 4; ler; echo "POS: $(pos Mostrar) | $(pos Desfazer)" ;;
+44) sleep 2; echo "LIGA: $(ajuste notch)" ;;
+45) sleep 1; ler; echo "POS2: $(pos Desfazer)" ;;
+46) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
+47) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
+48) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
 esac
