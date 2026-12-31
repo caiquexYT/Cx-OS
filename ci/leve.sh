@@ -42,6 +42,17 @@ if [ -n "${LEVEZA:-}" ]; then
   done
   exit $falhou
 fi
+if [ -n "${NOTCH:-}" ]; then
+  . "$AQUI/notch.sh"
+  kill "$(cat "$M.pid")" || true
+  grep -av "^.\{100,\}$" "$S" | grep -aE "^[A-Z0-9-]+:|WARN|ERROR|PORTAL" | tr -d '\r' || true
+  sed -n '/^--- BASE64 /,/^--- FIM-BASE64/p' "$S" | tr -d '\r'
+  for png in "$R"/*.png; do
+    convert "$png" -resize 960x540 -quality 70 "${png%.png}.jpg"
+    echo "--- BASE64 $(basename "${png%.png}")"; base64 -w 120 "${png%.png}.jpg"; echo "--- FIM-BASE64"
+  done
+  exit $falhou
+fi
 if [ -n "${MEDIR:-}" ]; then
   sleep 60
   for n in 1 2 3 4; do tecla meta_l-ctrl-alt-shift-r 1; esperar "^MEDIDO $n" 90 || falhou=1; done

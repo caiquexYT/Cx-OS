@@ -24,7 +24,7 @@ PanelWindow {
     readonly property var ligada: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var som: Pipewire.defaultAudioSink?.audio ?? null
 
-    readonly property int altura: ({ pequena: 40, normal: 48, grande: 58 })[Preferencias.barraAltura] ?? 48
+    readonly property int altura: ({ pequena: 40, normal: 48, grande: 58 })[Preferencias.barraAltura] ?? 48 // Tema.alturaBarra é esta, já com a densidade
     readonly property int botaoApp: altura - 8
     readonly property int icone: ({ pequeno: 20, normal: 24, grande: 30 })[Preferencias.iconeTamanho] ?? 24
 

@@ -25,6 +25,12 @@ ShellRoot {
 
             Papel { screen: tela.modelData; menuRelogio: menuDoRelogio; menu: menuApps }
             Barra { screen: tela.modelData; menu: menuApps; ajustes: janelaAjustes; rapidas: painelRapido; central: centralAvisos }
+            // Depois da barra: com ela em cima, a faixa do notch fica logo abaixo.
+            LazyLoader {
+                active: NotchEventos.telas.includes(tela.modelData.name) && (Preferencias.notch || NotchEventos.gravacao)
+
+                Notch { monitor: tela.modelData }
+            }
         }
     }
 
@@ -68,6 +74,7 @@ ShellRoot {
     }
 
     Captura { id: capturaDeTela }
+    Binding { target: NotchEventos; property: "captura"; value: capturaDeTela }
     MenuRelogio { id: menuDoRelogio }
     Modelos { id: modelosVisuais; ajustes: janelaAjustes }
     MenuRapido { id: menuRapido; bloqueio: telaBloqueio; ajustes: janelaAjustes }
