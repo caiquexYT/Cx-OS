@@ -7703,10 +7703,6 @@ Only open programs from people you trust.</translation>
         <translation>Turn off</translation>
     </message>
     <message>
-        <source>Tela sendo gravada ou compartilhada</source>
-        <translation>Screen being recorded or shared</translation>
-    </message>
-    <message>
         <source>Parar compartilhamento</source>
         <translation>Stop sharing</translation>
     </message>
@@ -7757,6 +7753,18 @@ Only open programs from people you trust.</translation>
     <message>
         <source>Nada por aqui agora</source>
         <translation>Nothing here right now</translation>
+    </message>
+    <message>
+        <source>Tela sendo compartilhada</source>
+        <translation>Screen being shared</translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>Cortar</source>
+        <translation>Cut</translation>
     </message>
 </context>
 <context>

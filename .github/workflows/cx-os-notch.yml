@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['cx-os-notch*']
+  # O consumo leva mais de uma hora: só no ramo cx-os-notch-consumo ou chamado à mão.
 permissions:
   contents: read
 concurrency:
@@ -11,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   notch:
+    if: github.ref_name != 'cx-os-notch-consumo'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -39,3 +41,30 @@ jobs:
           sudo chown -R "$USER" out
       - name: Usar o notch e capturar
         run: NOTCH=1 bash ci/leve.sh out/leve
+  consumo:
+    if: github.ref_name == 'cx-os-notch-consumo' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [desligado-parado, ligado-parado, desligado-ativo, ligado-ativo]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar disco de teste
+        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/leve:/out" archlinux:base-devel bash /repo/ci/construir.sh disco
+      - name: Instalar QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo chown -R "$USER" out
+      - name: Uma hora medindo
+        run: CHAVE=repouso EXTRA=cx.notch=${{ matrix.variante }} bash ci/resistencia.sh out/leve 4096 60

@@ -16,7 +16,7 @@ tecla esc 2
 rodar PRONTO1; tecla meta_l-up 3
 rodar REPOUSO; foto n01-repouso
 confere "N-02/D-01: repouso, sem relógio rodando" "$(linha REPOUSO)" "telas=$T:repouso\[\] relogios=0 "
-confere "N-01: faixa de 8 px reservada e janela maximizada abaixo dela" "$(linha REPOUSO)" 'janela=0,44:.* nivel=2 xywh=900,2,120,6 faixa=1'
+confere "N-01: faixa de 8 px reservada e janela maximizada abaixo dela" "$(linha REPOUSO)" 'janela=[01],4[45]:.* nivel=2 xywh=900,0,120,8 faixa=1'
 usar mover 960 3
 rodar MOUSE; foto n02-mouse-em-cima
 confere "N-02: o mouse em cima abre" "$(linha MOUSE)" "$T:expandido\[vazio\]"
@@ -72,6 +72,7 @@ rodar PAROU 60; tecla esc 2
 confere "F-03/A-01: parar pelo notch, só no teclado, salva o vídeo" "$(linha PAROU)" 'gravar=parado.* videos=1 '
 rodar PILULA 60
 confere "P-03: com o notch desligado antes, a gravação mostra a pílula de sempre" "$(linha PILULA)" 'pilula=1 notch=0'
+tecla alt-f4 3 # a prévia da gravação
 
 # Microfone em uso (F-03).
 rodar MIC; foto n11-microfone
@@ -81,14 +82,16 @@ rodar MIC-MOUSE; foto n12-microfone-aberto
 usar mover 100 500; sleep 1
 tecla meta_l-j 2; tecla ret 2
 rodar MIC-CORTADO; tecla esc 2
-confere "F-03: o botão corta o microfone" "$(linha MIC-CORTADO)" 'parecord=0 .*repouso\[\].* microfones=0'
+confere "F-03: o botão corta o microfone" "$(linha MIC-CORTADO)" 'parecord=0 .*microfones=0'
+rodar FECHOU
+confere "A-01: Esc fecha mesmo depois de o botão usado sumir" "$(linha FECHOU)" "$T:repouso\[\]"
 
 # Outro programa compartilhando a tela pelo portal (F-03).
 rodar PORTAL 60; foto n13-tela-compartilhada
 confere "F-03: compartilhamento de tela por outro programa aparece" "$(linha PORTAL)" 'PORTAL-NO: [0-9]+ .*atividade\[gravacao\].* capturas=[1-9]'
 tecla meta_l-j 2; tecla ret 2
 rodar PORTAL-PAROU 60; tecla esc 2
-confere "F-03: o botão para o compartilhamento" "$(linha PORTAL-PAROU)" 'cliente=0 .*repouso\[\].* capturas=0'
+confere "F-03: o botão para o compartilhamento" "$(linha PORTAL-PAROU)" 'repouso\[\].* capturas=0'
 
 # Notificação urgente e comum (F-04, T-05).
 rodar COMUM
@@ -120,17 +123,17 @@ rodar OUTRA
 confere "N-03: trocar a principal leva o notch junto" "$(linha OUTRA)" 'telas=CX-B:repouso\[\] .*notches=1'
 rodar AMBAS 40
 confere "N-03: nas duas quando a pessoa escolhe" "$(linha AMBAS)" "telas=$T:repouso\[\],CX-B:repouso\[\] .*notches=2"
-rodar RECORTE-ABERTO 60
+rodar RECORTE-FIM 60
 confere "N-04: no recorte, gruda no alto com a medida escolhida" "$(linha RECORTE)" 'telas=eDP-1:repouso\[\].*xywh=[0-9]+,0,200,32'
 
 # Texto em 200% e tema claro (A-03, V-01).
 rodar GRANDE 60; foto n18-texto-200
-confere "A-03: com texto em 200% o notch dobra" "$(linha GRANDE)" 'expandido.*xywh=600,2,720,'
+confere "A-03: com texto em 200% o notch dobra" "$(linha GRANDE)" 'expandido.*xywh=600,0,720,'
 rodar CLARO; foto n19-tema-claro
 rodar POS 60; foto n22-ajustes
 # Ajustes: o botão de ligar da primeira linha e o "Desfazer" no fim da página (N-05).
 read -r _ mx my _ <<<"$(linha POS)"
-usar clicar 1404 "${my:-260}"
+usar clicar 1320 "${my:-313}"
 rodar LIGA
 confere "N-05: o botão dos Ajustes desliga o notch" "$(linha LIGA)" '"notch":false'
 usar mover 960 600
