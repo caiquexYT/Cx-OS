@@ -50,10 +50,17 @@ LazyLoader {
         active = false;
         if (!t)
             return;
-        if (Janelas.minimizada(t))
-            Janelas.restaurar(t);
-        else
-            Janelas.focar(t);
+        focarDepois.janela = t;
+        focarDepois.restart();
+    }
+
+    // Só depois de o alternador sair da tela: enquanto ele segura o teclado, o Hyprland o devolveria à
+    // janela de antes em vez da escolhida.
+    property Timer focarDepois: Timer {
+        property var janela
+
+        interval: 60
+        onTriggered: Janelas.minimizada(janela) ? Janelas.restaurar(janela) : Janelas.focar(janela)
     }
 
     PanelWindow {
