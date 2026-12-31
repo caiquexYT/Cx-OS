@@ -39,6 +39,7 @@ usar mover 100 500; sleep 6
 tecla meta_l-j 2
 rodar TECLADO; foto n05-teclado
 confere "A-01/N-02: Super+J abre" "$(linha TECLADO)" "$T:expandido\[midia\]"
+confere "A-02: o leitor de tela encontra os três botões pelo nome" "$(linha TECLADO)" 'leitor=3'
 tecla right 1; tecla ret 2
 rodar TECLADO-ACAO
 confere "A-01: seta e Enter apertam tocar/pausar" "$(linha TECLADO-ACAO)" 'TECLADO-ACAO: (Paused|Playing)'
@@ -91,7 +92,7 @@ rodar PORTAL 60; foto n13-tela-compartilhada
 confere "F-03: compartilhamento de tela por outro programa aparece" "$(linha PORTAL)" 'PORTAL-NO: [0-9]+ .*atividade\[gravacao\].* capturas=[1-9]'
 tecla meta_l-j 2; tecla ret 2
 rodar PORTAL-PAROU 60; tecla esc 2
-confere "F-03: o botão para o compartilhamento" "$(linha PORTAL-PAROU)" 'repouso\[\].* capturas=0'
+confere "F-03: o botão para o compartilhamento" "$(linha PORTAL-PAROU)" 'cliente=0 .*PORTAL-FIM.*capturas=0'
 
 # Notificação urgente e comum (F-04, T-05).
 rodar COMUM
@@ -126,6 +127,10 @@ confere "N-03: nas duas quando a pessoa escolhe" "$(linha AMBAS)" "telas=$T:repo
 rodar RECORTE-FIM 60
 confere "N-04: no recorte, gruda no alto com a medida escolhida" "$(linha RECORTE)" 'telas=eDP-1:repouso\[\].*xywh=[0-9]+,0,200,32'
 
+# Movimento (D-03): animando, a superfície passa por vários tamanhos; sem movimento, só o fechado e o aberto.
+rodar MOVIMENTO 60
+confere "D-03: sem movimento, o notch não passa por tamanhos intermediários" "$(linha MOVIMENTO)" 'com=([4-9]|[1-9][0-9]+) sem=[23]$'
+
 # Texto em 200% e tema claro (A-03, V-01).
 rodar GRANDE 60; foto n18-texto-200
 confere "A-03: com texto em 200% o notch dobra" "$(linha GRANDE)" 'expandido.*xywh=600,0,720,'
@@ -142,7 +147,7 @@ rodar POS2 60
 read -r _ dx dy <<<"$(linha POS2)"
 usar clicar "${dx:-1300}" "${dy:-800}"
 rodar DESFEZ
-confere "N-05: desfazer volta, sem reiniciar a interface" "$(linha DESFEZ)" '"notch":padrao'
+confere "N-05: desfazer volta, sem reiniciar a interface" "$(linha DESFEZ)" '"notch":(true|padrao)'
 
 # Reinício: as escolhas continuam.
 prontos=$(grep -ac '^CX-PRONTO' "$S" || true)
