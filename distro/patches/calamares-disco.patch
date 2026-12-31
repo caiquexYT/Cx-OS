@@ -10,15 +10,16 @@ index 0e8c4531c..c190ae02d 100644
  #include "JobQueue.h"
  #include "Settings.h"
  
-@@ -32,6 +33,7 @@
+@@ -32,6 +33,8 @@
  #include <QClipboard>
  #include <QDialogButtonBox>
  #include <QFile>
 +#include <QInputDialog>
++#include <QLocale>
  #include <QMessageBox>
  #include <QMetaObject>
  
-@@ -331,7 +333,25 @@ ViewManager::next()
+@@ -331,7 +334,36 @@ ViewManager::next()
          // Special case when the user clicks next on the very last page in a view phase
          // and right before switching to an execution phase.
          // Depending on Calamares::Settings, we show an "are you sure" prompt or not.
@@ -27,12 +28,23 @@ index 0e8c4531c..c190ae02d 100644
 +        if ( !cxosDiscos.isEmpty() && stepIsExecute( m_steps, m_currentStep + 1 ) )
 +        {
 +            // Cx OS: nada é escrito sem a pessoa digitar o nome dos discos que serão alterados.
++            // Os três idiomas ficam aqui: o tr() não acha frases nossas nas traduções do Calamares.
 +            const QString nomes = cxosDiscos.join( QStringLiteral( " " ) );
++            const auto lingua = QLocale().language(); // o que foi escolhido na primeira tela
++            const bool pt = lingua == QLocale::Portuguese || lingua == QLocale::C;
++            const bool es = lingua == QLocale::Spanish;
++            const QString titulo = pt ? QStringLiteral( "Confirmar alterações no disco" )
++                : es          ? QStringLiteral( "Confirmar los cambios en el disco" )
++                              : QStringLiteral( "Confirm disk changes" );
++            const QString aviso = pt
++                ? QStringLiteral( "O que está em %1 pode ser apagado, e isso não tem volta.\nPara continuar, digite: %1" )
++                : es ? QStringLiteral( "Lo que hay en %1 se puede borrar y no se puede recuperar.\nPara continuar, escriba: %1" )
++                     : QStringLiteral( "Everything on %1 may be erased, and this cannot be undone.\nTo continue, type: %1" );
 +            bool ok = false;
 +            const QString digitado = QInputDialog::getText(
 +                m_widget,
-+                tr( "Confirmar alterações no disco" ),
-+                tr( "O que está em %1 pode ser apagado, e isso não tem volta.\nPara continuar, digite: %1" ).arg( nomes ),
++                titulo,
++                aviso.arg( nomes ),
 +                QLineEdit::Normal,
 +                QString(),
 +                &ok );

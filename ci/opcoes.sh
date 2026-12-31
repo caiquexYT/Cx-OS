@@ -24,6 +24,8 @@ igual() { local n; n=$(pontos "$2" "$3" "$4" "${5:-}"); if [ "$n" -le 150 ]; the
 ler_relogio() { recorte "$1" "200x60+1720+${2:-1020}" /tmp/c.png; convert /tmp/c.png -colorspace Gray -resize 500% /tmp/ocr.png; tesseract --psm 6 /tmp/ocr.png - 2>/dev/null || true; }
 # Duas leituras (a segunda invertida e maior): desenhada pelo processador, a letra miúda escapa de uma só.
 ler_tela() { recorte "$1" "$2" /tmp/c.png; for op in "-resize 200%" "-negate -resize 300%"; do convert /tmp/c.png -colorspace Gray $op /tmp/ocr.png; tesseract /tmp/ocr.png - 2>/dev/null || true; done; }
+# só a caixa de pesquisa da barra, ampliada: basta para saber que ela está lá
+ler_caixa() { recorte "$1" 230x44+710+1030 /tmp/c.png; convert /tmp/c.png -colorspace Gray -negate -resize 400% /tmp/ocr.png; tesseract --psm 7 /tmp/ocr.png - 2>/dev/null || true; }
 # tela de bloqueio: letra clara ou escura conforme o tema, então lê das duas formas
 ler_bloqueio() {
   ler_tela "$1" 1920x1080+0+0
@@ -38,8 +40,8 @@ relogio_barra=200x60+1720+1020
 tecla esc 2; tecla alt-f4 3 # o menu Iniciar e as boas-vindas do primeiro login
 rodar 'pkill -x hypridle; true' # sem isto a tela apaga no meio das capturas
 sleep 5; foto 43-fabrica
-t="$(ler_tela 43-fabrica $barra) $(ler_relogio 43-fabrica)"; echo "$t"
-tem "controle: a barra de fábrica tem a pesquisa e a data" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
+t="$(ler_caixa 43-fabrica) $(ler_tela 43-fabrica $barra) $(ler_relogio 43-fabrica)"; echo "$t"
+tem "controle: a barra de fábrica tem a pesquisa e a data" "$(tr '\n' ' ' <<<"$t")" 'Pesq.*202[0-9]'
 # um arquivo recente, para o menu ter o que mostrar
 rodar 'a=$(date -u +%Y-%m-%dT%H:%M:%SZ); printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xbel version=\"1.0\">\n<bookmark href=\"file:///home/cx/Relatorio%%20da%%20escola.txt\" added=\"%s\" modified=\"%s\" visited=\"%s\">\n</bookmark>\n</xbel>\n" $a $a $a > ~/.local/share/recently-used.xbel; touch "$HOME/Relatorio da escola.txt"'
 usar clicar 673 1054; sleep 4; foto 43-menu-fabrica; tecla esc 2
@@ -125,7 +127,7 @@ tem "restaurar: sem sombra e sem vidro" "$(tr '\n' ';' <<<"$s")" 'shadow:enabled
 tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Inter 11;.*cursor-size = 24;'
 tem "restaurar: barra embaixo" "$s" '^reservado = 0 0 0 [1-9]'
 sleep 5; foto 46-restaurado
-t="$(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; echo "restaurado, lido na barra: $t"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
+t="$(ler_caixa 46-restaurado) $(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; echo "restaurado, lido na barra: $t"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesq.*202[0-9]'
 
 # --- Uma opção por vez, olhando a tela.
 o "mudar segundos=true"; sleep 3; foto 46-segundos-a; sleep 3; foto 46-segundos-b
