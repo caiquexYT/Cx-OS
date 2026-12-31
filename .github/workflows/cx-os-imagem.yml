@@ -1,0 +1,56 @@
+# Monta a imagem da cx-os (commit fixo), testa essa mesma imagem numa VM e guarda como arquivo do Actions
+# por 1 dia: nesse prazo, qualquer conta do GitHub pode baixar (escolha do dono). Não cria release, tag nem
+# atualização. Ramo de uso temporário: não juntar em cx-os.
+name: Imagem de teste (1 dia)
+on:
+  push:
+    branches: [cx-os-teste-imagem]
+permissions:
+  contents: read
+concurrency:
+  group: cx-os-imagem
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c95601979c0f75bf584be1bfaaa8a00f9349d3e7
+          fetch-depth: 0 # a versão do pacote é o número de commits, como na publicação
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar a ISO
+        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" archlinux:base-devel bash /repo/ci/construir.sh iso
+      - name: Instalar QEMU e firmware UEFI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools cryptsetup tesseract-ocr
+          sudo chown -R "$USER" out
+      - name: Ligar a ISO em BIOS e em UEFI
+        run: bash ci/ligar-iso.sh out/iso
+      - name: Instalar e entrar no sistema instalado
+        run: bash ci/instalar-vm.sh out/iso vazio
+      - name: Separar a imagem testada (o checksum tem de ser o da montagem)
+        run: |
+          (cd out/iso && sha256sum -c resultado/SHA256SUMS)
+          mkdir entrega
+          ln out/iso/*.iso entrega/
+          cp out/iso/resultado/SHA256SUMS docs/TESTAR-NO-PC.md entrega/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cxos-imagem-de-teste
+          path: entrega
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imagem-telas
+          path: out/iso/resultado
+          retention-days: 1
