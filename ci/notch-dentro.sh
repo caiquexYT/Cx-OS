@@ -111,7 +111,7 @@ PY
 46) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
 47) # N-06: cada opção vale na hora, sem reiniciar a interface
   so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
-  d() { echo "DIAG$1: $(estado | sed 's/.*Virtual-1:\([^ ]*\).*\(aberto=[^ ]*\).*/\1 \2/')"; } # onde o estado muda
+  d() { grep -ah "notch hover" /run/user/*/quickshell/by-id/*/log.log | tail -n 1 | sed "s/.*notch hover/HOVER:/" | cut -c1-90; echo "DIAG$1: $(estado | sed 's/.*Virtual-1:\([^ ]*\).*\(aberto=[^ ]*\).*/\1 \2/')"; } # onde o estado muda
   d 0
   pixel() { grim -g "960,4 1x1" /tmp/px.png; ffmpeg -loglevel error -i /tmp/px.png -f rawvideo -pix_fmt rgb24 - | od -An -tx1 | tr -d ' \n'; }
   q notchCor '"grafite"'; cor=$(pixel); q notchCor '"preto"'
@@ -160,6 +160,6 @@ OPCOES
   echo "OPCOES: ok=$ok de=$total mesma_interface=$([ "$pid" = "$(pgrep -x 'qs|quickshell' | head -1)" ] && echo sim || echo nao)$ruins" ;;
 50) q notchBloqueio '"nada"'; urgente; rm -f /tmp/bloqueio.txt; setsid -f sh -c 'sleep 9; grim /tmp/b.png && ffmpeg -loglevel error -y -i /tmp/b.png -vf scale=iw*2:-2 /tmp/b2.png && tesseract /tmp/b2.png /tmp/bloqueio -l por' >/dev/null 2>&1; echo "BLOQUEIO2: pronto" ;;
 51) t=$(tr '\n' ' ' </tmp/bloqueio.txt); r="nome=$(echo "$t" | grep -c 'urgente de') texto=$(echo "$t" | grep -cE 'segredo|abc123|Reuniao')"; q notchBloqueio '"app"'; reabrir; echo "BLOQUEIO2-LIDO: $r" ;;
-52) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
+52) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; qs -p $c kill >/dev/null 2>&1; sleep 3; /usr/local/bin/cx-log-shell; systemctl reboot ;;
 53) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
 esac
