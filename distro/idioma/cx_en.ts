@@ -3262,6 +3262,61 @@
         <translation>German</translation>
     </message>
     <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Inglês (Reino Unido)</source>
+        <translation>English (United Kingdom)</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Italiano</source>
+        <translation>Italian</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Canadense</source>
+        <translation>Canadian</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Suíço</source>
+        <translation>Swiss</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Belga</source>
+        <translation>Belgian</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Polonês</source>
+        <translation>Polish</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Sueco</source>
+        <translation>Swedish</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Norueguês</source>
+        <translation>Norwegian</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Dinamarquês</source>
+        <translation>Danish</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Finlandês</source>
+        <translation>Finnish</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="18" />
+        <source>Turco</source>
+        <translation>Turkish</translation>
+    </message>
+    <message>
         <location filename="../../shell/cx/ajustes/AjTeclado.qml" line="27" />
         <source>Usar este layout também na tela de entrada</source>
         <translation>Use this layout on the sign-in screen too</translation>

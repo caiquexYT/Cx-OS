@@ -4,7 +4,7 @@ import qs.cx
 Pagina {
     id: pagina
 
-    readonly property var layouts: ["br", "us:intl", "us", "pt", "latam", "es", "fr", "de"]
+    readonly property var layouts: ["br", "us:intl", "us", "pt", "latam", "es", "fr", "de", "gb", "it", "ca", "ch", "be", "pl", "se", "no", "dk", "fi", "tr"]
 
     titulo: qsTr("Teclado")
 
@@ -15,7 +15,7 @@ Pagina {
     Opcao {
         nome: qsTr("Layout do teclado")
         valores: pagina.layouts
-        nomes: [qsTr("Português (Brasil, ABNT2)"), qsTr("Inglês internacional (acentos)"), qsTr("Inglês (EUA)"), qsTr("Português (Portugal)"), qsTr("Espanhol (América Latina)"), qsTr("Espanhol (Espanha)"), qsTr("Francês"), qsTr("Alemão")]
+        nomes: [qsTr("Português (Brasil, ABNT2)"), qsTr("Inglês internacional (acentos)"), qsTr("Inglês (EUA)"), qsTr("Português (Portugal)"), qsTr("Espanhol (América Latina)"), qsTr("Espanhol (Espanha)"), qsTr("Francês"), qsTr("Alemão"), qsTr("Inglês (Reino Unido)"), qsTr("Italiano"), qsTr("Canadense"), qsTr("Suíço"), qsTr("Belga"), qsTr("Polonês"), qsTr("Sueco"), qsTr("Norueguês"), qsTr("Dinamarquês"), qsTr("Finlandês"), qsTr("Turco")]
         valor: Preferencias.teclado
         onEscolhido: v => {
             Preferencias.teclado = v;
