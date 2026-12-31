@@ -149,7 +149,7 @@ Pagina {
 
             nome: modelData.motivo
             // De qual camada foi: os ajustes da tela ou um dos arquivos da pessoa.
-            detalhe: `${modelData.data} · ${modelData.arquivos.map(a => ({ "ajustes.json": qsTr("Ajustes"), "tema.json": qsTr("Arquivo de tema"), "hypr.lua": qsTr("Arquivo do Hyprland") })[a] ?? a).join(", ")}`
+            detalhe: modelData.data + " · " + modelData.arquivos.map(a => ({ "ajustes.json": qsTr("Ajustes"), "tema.json": qsTr("Arquivo de tema"), "hypr.lua": qsTr("Arquivo do Hyprland") })[a] ?? a).join(", ")
 
             Acao {
                 text: qsTr("Voltar para antes")

@@ -61,7 +61,7 @@ Pagina {
 
             nome: modelData.name
             alerta: falha !== ""
-            detalhe: falha || (modelData.connected ? qsTr("Conectada") : modelData.stateChanging ? qsTr("Conectando…") : `${modelData.security === WifiSecurityType.Open ? qsTr("Aberta") : qsTr("Com senha")} · ${qsTr("sinal")} ${Math.round(modelData.signalStrength * 100)}%`)
+            detalhe: falha || (modelData.connected ? qsTr("Conectada") : modelData.stateChanging ? qsTr("Conectando…") : (modelData.security === WifiSecurityType.Open ? qsTr("Aberta") : qsTr("Com senha")) + " · " + qsTr("sinal") + " " + Math.round(modelData.signalStrength * 100) + "%")
 
             Connections {
                 target: rede.modelData

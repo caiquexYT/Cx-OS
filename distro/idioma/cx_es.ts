@@ -2238,6 +2238,21 @@
         <translation>Todavía no hay cambios guardados.</translation>
     </message>
     <message>
+        <location filename="../../shell/cx/ajustes/AjHistorico.qml" line="152" />
+        <source>Ajustes</source>
+        <translation>Ajustes</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjHistorico.qml" line="152" />
+        <source>Arquivo de tema</source>
+        <translation>Archivo de tema</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjHistorico.qml" line="152" />
+        <source>Arquivo do Hyprland</source>
+        <translation>Archivo de Hyprland</translation>
+    </message>
+    <message>
         <location filename="../../shell/cx/ajustes/AjHistorico.qml" line="155" />
         <source>Voltar para antes</source>
         <translation>Volver a antes</translation>
@@ -2684,6 +2699,21 @@
         <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
         <source>Conectando…</source>
         <translation>Conectando…</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <source>Aberta</source>
+        <translation>Abierta</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <source>Com senha</source>
+        <translation>Con contraseña</translation>
+    </message>
+    <message>
+        <location filename="../../shell/cx/ajustes/AjRede.qml" line="64" />
+        <source>sinal</source>
+        <translation>señal</translation>
     </message>
     <message>
         <location filename="../../shell/cx/ajustes/AjRede.qml" line="70" />
