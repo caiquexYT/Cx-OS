@@ -22,8 +22,8 @@ cat >/tmp/Revolucao-Industrial.html <<'HTML'
 <table border="1" width="100%"><tr><th>Invenção</th><th>Época</th></tr><tr><td>Máquina de fiar Jenny</td><td>década de 1760</td></tr><tr><td>Máquina a vapor de Watt</td><td>patente de 1769</td></tr><tr><td>Locomotiva de Stephenson</td><td>década de 1820</td></tr></table>
 </body></html>
 HTML
-cp /tmp/Revolucao-Industrial.html "$R/tmp/"
-arch-chroot "$R" env HOME=/tmp soffice --headless --convert-to odt:writer8 --outdir /home/cx/Documentos /tmp/Revolucao-Industrial.html
+cp /tmp/Revolucao-Industrial.html "$R/root/" # o arch-chroot monta um /tmp próprio
+arch-chroot "$R" env HOME=/tmp soffice --headless --convert-to odt:writer8 --outdir /home/cx/Documentos /root/Revolucao-Industrial.html
 test -s "$H/Documentos/Revolucao-Industrial.odt"
 mv "$H/Documentos/Revolucao-Industrial.odt" "$H/Documentos/Trabalho de História.odt"
 
