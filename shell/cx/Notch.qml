@@ -267,6 +267,7 @@ Scope {
             Loader {
                 active: NotchEventos.gravandoCx
                 visible: active
+                Layout.alignment: Qt.AlignHCenter
                 sourceComponent: ControlesGravacao {
                     gravador: NotchEventos.gravador
                     compacto: gravacoes.compacto
