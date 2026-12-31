@@ -888,7 +888,7 @@ SH
 chmod 755 "$R/usr/local/bin/cx-rede"
 chmod 755 "$R"/usr/local/bin/cx-cap "$R"/usr/local/bin/cx-editar "$R"/usr/local/bin/cx-fundo-cap "$R"/usr/local/bin/cx-ocr
 chmod 755 "$R"/usr/local/bin/cx-pendrive "$R"/usr/local/bin/cx-impressora "$R"/usr/local/bin/cx-wifi "$R"/usr/local/bin/cx-suspender
-# Relógio fixo (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
+# Relógio sem acerto pela rede (ver -rtc no leve.sh): sem isto a rede corrigiria a data e o painel mudaria de lugar.
 ln -sf /dev/null "$R/etc/systemd/system/systemd-timesyncd.service"
 # Para conferir os atalhos e o painel: o que está aberto e o que ficou gravado.
 cat > "$R/usr/local/bin/cx-estado" <<'SH'

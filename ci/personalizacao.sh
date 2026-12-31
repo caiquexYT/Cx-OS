@@ -6,11 +6,14 @@ D=$(realpath "${1:?pasta com root.img}")
 R="$D/resultado/personalizacao"; mkdir -p "$R"
 M=/tmp/cx-mon-pers; P=/tmp/cx-serial-pers
 AQUI=$(dirname "$(realpath "$0")")
+# Data da VM: sempre uma sexta-feira (o painel do relógio muda de lugar com o nome do dia) e depois de hoje,
+# porque o systemd adianta um relógio anterior à data em que ele mesmo foi montado.
+SEXTA=$(date -u -d 'next friday' +%F)T15:00:00
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0 console=ttyS0 cx.personalizacao=1" \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "unix:$P,server,nowait" -device virtio-tablet-pci \
-  -rtc base=2026-12-25T15:00:00 -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
+  -rtc base="$SEXTA" -monitor "unix:$M,server,nowait" -daemonize -pidfile "$M.pid"
 
 monitor() { echo "$1" | socat - "UNIX-CONNECT:$M" >/dev/null; }
 foto() { sleep 1; monitor "screendump $R/$1.png -f png"; sleep 1; }

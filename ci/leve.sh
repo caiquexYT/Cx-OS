@@ -7,13 +7,16 @@ R="$D/resultado/desktop"; mkdir -p "$R"
 M=/tmp/cx-mon-leve; Q=/tmp/cx-qmp-leve; V=/tmp/cx-qmp-video; S="$R/serial.log"
 AQUI=$(dirname "$(realpath "$0")")
 truncate -s 64M /tmp/cx-pen.img; mkfs.vfat -n PENDRIVE /tmp/cx-pen.img >/dev/null # o pendrive do ci/real.sh
+# Data da VM: sempre uma sexta-feira (o painel do relógio muda de lugar com o nome do dia) e depois de hoje,
+# porque o systemd adianta um relógio anterior à data em que ele mesmo foi montado.
+SEXTA=$(date -u -d 'next friday' +%F)T15:00:00
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0" \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
   -device virtio-tablet-pci -device qemu-xhci,id=xhci -qmp "unix:$Q,server,nowait" \
   -audiodev wav,id=som,path=/tmp/cx-som.wav -device intel-hda -device hda-duplex,audiodev=som \
-  -rtc base=2026-12-25T15:00:00 \
+  -rtc base="$SEXTA" \
   -monitor "unix:$M,server,nowait" -qmp "unix:$V,server,nowait" -daemonize -pidfile "$M.pid"
 
 esperar() { for _ in $(seq "$2"); do grep -qE "$1" "$S" 2>/dev/null && return 0; sleep 2; done; echo "faltou: $1"; return 1; }
