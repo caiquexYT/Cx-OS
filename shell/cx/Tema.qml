@@ -43,6 +43,7 @@ Singleton {
     readonly property int raioDialogo: (tema.raio?.dialogo ?? Tokens.raioDialogo) * fator
     // Densidade: 0,875 compacta, 1 normal, 1,125 confortável.
     readonly property real densidade: tema.densidade?.[Preferencias.densidade] ?? Tokens.densidades[Preferencias.densidade] ?? 1
+    readonly property int alturaBarra: Math.round(({ pequena: 40, grande: 58 }[Preferencias.barraAltura] ?? 48) * densidade)
     readonly property int duracao: Preferencias.movimentoAtivo === "nenhum" ? 0 : Preferencias.movimentoAtivo === "reduzido" ? (tema.movimento?.rapido ?? Tokens.tempoRapido) : (tema.movimento?.padrao ?? Tokens.tempoPadrao)
     // Símbolos da interface: Fluent (fonte própria, ferramentas/fontes-icones.py) ou Material Symbols,
     // que escrevem os mesmos nomes com outros desenhos.

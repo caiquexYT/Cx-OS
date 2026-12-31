@@ -372,6 +372,13 @@ Scope {
 
     GlobalShortcut {
         appid: "cxos"
+        name: "notch"
+        description: qsTr("Abrir ou fechar o notch")
+        onPressed: NotchEventos.alternar()
+    }
+
+    GlobalShortcut {
+        appid: "cxos"
         name: "bloquear"
         description: qsTr("Bloquear a tela")
         onPressed: root.bloqueio.bloquear()

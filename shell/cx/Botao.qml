@@ -14,6 +14,10 @@ Rectangle {
     property bool esquerda: false // conteúdo alinhado à esquerda, como item de menu
     property string nome: rotulo // lido pelo leitor de tela
     property int larguraRotulo: 160
+    // O notch é sempre escuro, qualquer que seja o tema: ele troca estas três.
+    property color cor: Tema.texto
+    property color realce: Tema.cartao
+    property color foco: Tema.foco
 
     Accessible.role: Accessible.Button
     Accessible.name: nome
@@ -33,7 +37,7 @@ Rectangle {
         }
     }
     border.width: activeFocus ? 2 : 0
-    border.color: Tema.foco
+    border.color: botao.foco
 
     readonly property alias sobre: area.containsMouse
     signal clicado
@@ -43,7 +47,7 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: Math.max(36, conteudo.implicitWidth + 16)
     radius: Tema.raio
-    color: area.containsMouse || ativo ? Tema.cartao : "transparent"
+    color: area.containsMouse || ativo ? botao.realce : "transparent"
     opacity: apagado ? 0.55 : 1
 
     Row {
@@ -64,7 +68,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: botao.simbolo !== ""
             text: botao.simbolo
-            color: Tema.texto
+            color: botao.cor
             font.family: Tema.simbolos
             font.variableAxes: Tema.eixosSimbolos
             font.pixelSize: 20
@@ -76,7 +80,7 @@ Rectangle {
             width: Math.min(implicitWidth, botao.larguraRotulo)
             elide: Text.ElideRight
             text: botao.rotulo
-            color: Tema.texto
+            color: botao.cor
             font: Tema.fonte
         }
     }

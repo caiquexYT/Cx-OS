@@ -891,6 +891,10 @@
         <source>Do Windows e ainda sem equivalente aqui: ditado por voz (Super + H), transmitir para a TV (Super + K), gravar a tela (Super + Shift + R), extrair texto da imagem (Super + Shift + T), layouts de encaixe (Super + Z), widgets (Super + W), barra de jogos (Super + G), HDR (Super + Alt + B), filtros de cor (Super + Ctrl + C), ajuda remota (Super + Ctrl + Q), procurar na rede (Super + Ctrl + F) e girar travado (Super + O).</source>
         <translation>Funciones de Windows aún sin equivalente aquí: dictado por voz (Super + H), transmitir a la TV (Super + K), grabar la pantalla (Super + Shift + R), extraer texto de imagen (Super + Shift + T), diseños de acoplamiento (Super + Z), widgets (Super + W), barra de juegos (Super + G), HDR (Super + Alt + B), filtros de color (Super + Ctrl + C), ayuda remota (Super + Ctrl + Q), buscar en la red (Super + Ctrl + F) y bloqueo de giro (Super + O).</translation>
     </message>
+    <message>
+        <source>Abrir ou fechar o notch</source>
+        <translation>Abrir o cerrar el notch</translation>
+    </message>
 </context>
 <context>
     <name>AjAtualizacoes</name>
@@ -2408,6 +2412,10 @@
         <source>Voltar para antes</source>
         <translation>Volver a antes</translation>
     </message>
+    <message>
+        <source>Notch</source>
+        <translation>Notch</translation>
+    </message>
 </context>
 <context>
     <name>AjHora</name>
@@ -3684,6 +3692,10 @@
         <source>Procurar um ajuste</source>
         <translation>Buscar un ajuste</translation>
     </message>
+    <message>
+        <source>Notch</source>
+        <translation>Notch</translation>
+    </message>
 </context>
 <context>
     <name>Alternador</name>
@@ -3895,6 +3907,10 @@
         <source>Bloquear a tela</source>
         <translation>Bloquear la pantalla</translation>
     </message>
+    <message>
+        <source>Abrir ou fechar o notch</source>
+        <translation>Abrir o cerrar el notch</translation>
+    </message>
 </context>
 <context>
     <name>Atualizador</name>
@@ -4044,6 +4060,14 @@
         <location filename="../../shell/cx/Bloqueio.qml" line="251" />
         <source>Ou encoste o dedo no leitor</source>
         <translation>O toca el lector con el dedo</translation>
+    </message>
+    <message>
+        <source>Aviso urgente de %1</source>
+        <translation>Aviso urgente de %1</translation>
+    </message>
+    <message>
+        <source>um app</source>
+        <translation>una aplicación</translation>
     </message>
 </context>
 <context>
@@ -4857,54 +4881,6 @@
         <location filename="../../shell/cx/captura/Gravador.qml" line="204" />
         <source>Salvando o que foi gravado.</source>
         <translation>Guardando lo grabado.</translation>
-    </message>
-</context>
-<context>
-    <name>Gravando</name>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="55" />
-        <source>Salvando…</source>
-        <translation>Guardando…</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="55" />
-        <source>Começando…</source>
-        <translation>Empezando…</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="61" />
-        <source>Gravando há %1</source>
-        <translation>Grabando hace %1</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="67" />
-        <source>Continuar</source>
-        <translation>Continuar</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="67" />
-        <source>Pausar</source>
-        <translation>Pausar</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="74" />
-        <source>Parar</source>
-        <translation>Detener</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="81" />
-        <source>Desligar o microfone</source>
-        <translation>Apagar el micrófono</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="81" />
-        <source>Ligar o microfone</source>
-        <translation>Encender el micrófono</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/captura/Gravando.qml" line="88" />
-        <source>Cancelar e apagar</source>
-        <translation>Cancelar y borrar</translation>
     </message>
 </context>
 <context>
@@ -7211,6 +7187,74 @@ Abre solo programas de quien confíes.</translation>
         <source>Notas</source>
         <translation>Notas</translation>
     </message>
+    <message>
+        <source>Notch</source>
+        <translation>Notch</translation>
+    </message>
+    <message>
+        <source>Notch: monitor principal</source>
+        <translation>Notch: monitor principal</translation>
+    </message>
+    <message>
+        <source>Notch: outros monitores</source>
+        <translation>Notch: otros monitores</translation>
+    </message>
+    <message>
+        <source>Notch: posição</source>
+        <translation>Notch: posición</translation>
+    </message>
+    <message>
+        <source>Notch: largura do recorte</source>
+        <translation>Notch: ancho del recorte</translation>
+    </message>
+    <message>
+        <source>Notch: altura do recorte</source>
+        <translation>Notch: alto del recorte</translation>
+    </message>
+    <message>
+        <source>Notch: tamanho</source>
+        <translation>Notch: tamaño</translation>
+    </message>
+    <message>
+        <source>Notch: cor de fundo</source>
+        <translation>Notch: color de fondo</translation>
+    </message>
+    <message>
+        <source>Notch: música e vídeo</source>
+        <translation>Notch: música y video</translation>
+    </message>
+    <message>
+        <source>Notch: bateria</source>
+        <translation>Notch: batería</translation>
+    </message>
+    <message>
+        <source>Notch: gravação</source>
+        <translation>Notch: grabación</translation>
+    </message>
+    <message>
+        <source>Notch: notificação urgente</source>
+        <translation>Notch: notificación urgente</translation>
+    </message>
+    <message>
+        <source>Notch: tempo da música (segundos)</source>
+        <translation>Notch: tiempo de la música (segundos)</translation>
+    </message>
+    <message>
+        <source>Notch: tempo da bateria (segundos)</source>
+        <translation>Notch: tiempo de la batería (segundos)</translation>
+    </message>
+    <message>
+        <source>Notch: tempo da urgência (segundos)</source>
+        <translation>Notch: tiempo de la urgencia (segundos)</translation>
+    </message>
+    <message>
+        <source>Notch: aparecer em tela cheia</source>
+        <translation>Notch: mostrar en pantalla completa</translation>
+    </message>
+    <message>
+        <source>Notch: na tela bloqueada</source>
+        <translation>Notch: en la pantalla bloqueada</translation>
+    </message>
 </context>
 <context>
     <name>Reparar</name>
@@ -7607,6 +7651,295 @@ Abre solo programas de quien confíes.</translation>
         <location filename="../../shell/entrada.qml" line="205" />
         <source>Desligar</source>
         <translation>Apagar</translation>
+    </message>
+</context>
+<context>
+    <name>ControlesGravacao</name>
+    <message>
+        <source>Salvando…</source>
+        <translation>Guardando…</translation>
+    </message>
+    <message>
+        <source>Começando…</source>
+        <translation>Empezando…</translation>
+    </message>
+    <message>
+        <source>Gravando há %1</source>
+        <translation>Grabando hace %1</translation>
+    </message>
+    <message>
+        <source>Continuar</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Pausar</source>
+        <translation>Pausar</translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Desligar o microfone</source>
+        <translation>Apagar el micrófono</translation>
+    </message>
+    <message>
+        <source>Ligar o microfone</source>
+        <translation>Encender el micrófono</translation>
+    </message>
+    <message>
+        <source>Cancelar e apagar</source>
+        <translation>Cancelar y borrar</translation>
+    </message>
+</context>
+<context>
+    <name>Notch</name>
+    <message>
+        <source>Guardando os últimos momentos</source>
+        <translation>Guardando los últimos momentos</translation>
+    </message>
+    <message>
+        <source>Desligar</source>
+        <translation>Desactivar</translation>
+    </message>
+    <message>
+        <source>Tela sendo gravada ou compartilhada</source>
+        <translation>Pantalla grabándose o compartiéndose</translation>
+    </message>
+    <message>
+        <source>Parar compartilhamento</source>
+        <translation>Dejar de compartir</translation>
+    </message>
+    <message>
+        <source>Microfone em uso por %1</source>
+        <translation>Micrófono en uso por %1</translation>
+    </message>
+    <message>
+        <source>Cortar o microfone</source>
+        <translation>Cortar el micrófono</translation>
+    </message>
+    <message>
+        <source>Urgente</source>
+        <translation>Urgente</translation>
+    </message>
+    <message>
+        <source>Dispensar</source>
+        <translation>Descartar</translation>
+    </message>
+    <message>
+        <source>Música anterior</source>
+        <translation>Canción anterior</translation>
+    </message>
+    <message>
+        <source>Tocar ou pausar</source>
+        <translation>Reproducir o pausar</translation>
+    </message>
+    <message>
+        <source>Próxima música</source>
+        <translation>Canción siguiente</translation>
+    </message>
+    <message>
+        <source>Bateria cheia</source>
+        <translation>Batería llena</translation>
+    </message>
+    <message>
+        <source>Carregando</source>
+        <translation>Cargando</translation>
+    </message>
+    <message>
+        <source>Na bateria</source>
+        <translation>Con batería</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Nada por aqui agora</source>
+        <translation>No hay nada por ahora</translation>
+    </message>
+</context>
+<context>
+    <name>AjNotch</name>
+    <message>
+        <source>Até fechar</source>
+        <translation>Hasta cerrar</translation>
+    </message>
+    <message>
+        <source>%1 segundos</source>
+        <translation>%1 segundos</translation>
+    </message>
+    <message>
+        <source>Notch</source>
+        <translation>Notch</translation>
+    </message>
+    <message>
+        <source>Mostrar o notch</source>
+        <translation>Mostrar el notch</translation>
+    </message>
+    <message>
+        <source>Fica no alto da tela. Abre com o mouse em cima ou pelo atalho.</source>
+        <translation>Está arriba en la pantalla. Se abre con el ratón encima o con el atajo.</translation>
+    </message>
+    <message>
+        <source>O que aparece</source>
+        <translation>Qué muestra</translation>
+    </message>
+    <message>
+        <source>Música e vídeo</source>
+        <translation>Música y video</translation>
+    </message>
+    <message>
+        <source>Capa, título e botões quando começa a tocar.</source>
+        <translation>Portada, título y botones cuando empieza a sonar.</translation>
+    </message>
+    <message>
+        <source>Tempo aberto ao trocar de música</source>
+        <translation>Tiempo abierto al cambiar de canción</translation>
+    </message>
+    <message>
+        <source>Bateria ao ligar ou tirar o carregador</source>
+        <translation>Batería al conectar o quitar el cargador</translation>
+    </message>
+    <message>
+        <source>Tempo do aviso de bateria</source>
+        <translation>Tiempo del aviso de batería</translation>
+    </message>
+    <message>
+        <source>Gravação de tela e microfone</source>
+        <translation>Grabación de pantalla y micrófono</translation>
+    </message>
+    <message>
+        <source>Enquanto uma gravação está em andamento, o indicador não some.</source>
+        <translation>Mientras haya una grabación en curso, el indicador no desaparece.</translation>
+    </message>
+    <message>
+        <source>Notificações urgentes</source>
+        <translation>Notificaciones urgentes</translation>
+    </message>
+    <message>
+        <source>As comuns continuam no canto da tela.</source>
+        <translation>Las comunes siguen en la esquina de la pantalla.</translation>
+    </message>
+    <message>
+        <source>Tempo da notificação urgente</source>
+        <translation>Tiempo de la notificación urgente</translation>
+    </message>
+    <message>
+        <source>Urgente com a tela bloqueada</source>
+        <translation>Urgente con la pantalla bloqueada</translation>
+    </message>
+    <message>
+        <source>O texto da mensagem nunca aparece na tela bloqueada.</source>
+        <translation>El texto del mensaje nunca aparece en la pantalla bloqueada.</translation>
+    </message>
+    <message>
+        <source>Só o nome do app</source>
+        <translation>Solo el nombre de la aplicación</translation>
+    </message>
+    <message>
+        <source>Não mostrar</source>
+        <translation>No mostrar</translation>
+    </message>
+    <message>
+        <source>Aparência</source>
+        <translation>Apariencia</translation>
+    </message>
+    <message>
+        <source>Posição</source>
+        <translation>Posición</translation>
+    </message>
+    <message>
+        <source>Recorte: para notebook com a câmera dentro da tela. O computador não informa onde ela fica, então a escolha e a medida são suas.</source>
+        <translation>Recorte: para portátiles con la cámara dentro de la pantalla. El equipo no informa dónde está, así que la elección y la medida son tuyas.</translation>
+    </message>
+    <message>
+        <source>Barra no alto</source>
+        <translation>Barra arriba</translation>
+    </message>
+    <message>
+        <source>Em volta do recorte</source>
+        <translation>Alrededor del recorte</translation>
+    </message>
+    <message>
+        <source>Largura do recorte</source>
+        <translation>Ancho del recorte</translation>
+    </message>
+    <message>
+        <source>Altura do recorte</source>
+        <translation>Alto del recorte</translation>
+    </message>
+    <message>
+        <source>Tamanho</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>Também acompanha o tamanho do texto da Acessibilidade.</source>
+        <translation>También sigue el tamaño de texto de Accesibilidad.</translation>
+    </message>
+    <message>
+        <source>Pequeno</source>
+        <translation>Pequeño</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Grande</source>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <source>Cor de fundo</source>
+        <translation>Color de fondo</translation>
+    </message>
+    <message>
+        <source>Preto</source>
+        <translation>Negro</translation>
+    </message>
+    <message>
+        <source>Grafite</source>
+        <translation>Grafito</translation>
+    </message>
+    <message>
+        <source>Cinza</source>
+        <translation>Gris</translation>
+    </message>
+    <message>
+        <source>Aparecer também em tela cheia</source>
+        <translation>Mostrar también en pantalla completa</translation>
+    </message>
+    <message>
+        <source>Desligado, jogos e vídeos em tela cheia cobrem o notch. Gravação e urgência aparecem sempre.</source>
+        <translation>Desactivado, los juegos y videos en pantalla completa cubren el notch. La grabación y las urgencias siempre aparecen.</translation>
+    </message>
+    <message>
+        <source>Telas</source>
+        <translation>Pantallas</translation>
+    </message>
+    <message>
+        <source>Tela principal do notch</source>
+        <translation>Pantalla principal del notch</translation>
+    </message>
+    <message>
+        <source>Automática</source>
+        <translation>Automática</translation>
+    </message>
+    <message>
+        <source>Mostrar também em %1</source>
+        <translation>Mostrar también en %1</translation>
+    </message>
+    <message>
+        <source>Voltar o notch ao de fábrica</source>
+        <translation>Volver el notch a los valores de fábrica</translation>
+    </message>
+    <message>
+        <source>Restaurar</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>Desfazer a última mudança</source>
+        <translation>Deshacer el último cambio</translation>
     </message>
 </context>
 </TS>
