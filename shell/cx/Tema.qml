@@ -52,9 +52,7 @@ Singleton {
     readonly property var eixosSimbolos: ({ FILL: Preferencias.simbolosCheios ? 1 : 0 })
     readonly property font fonte: Qt.font({ family: Preferencias.fonte, pixelSize: 13 })
 
-    readonly property var fontesSimbolos: [
-        FontLoader { source: Quickshell.shellPath("assets/fontes/cx-fluent.otf") },
-        FontLoader { source: Quickshell.shellPath("assets/fontes/cx-adwaita.otf") },
-        FontLoader { source: Quickshell.shellPath("assets/fontes/cx-breeze.otf") }
-    ]
+    readonly property FontLoader fonteFluent: FontLoader { source: Quickshell.shellPath("assets/fontes/cx-fluent.otf") }
+    readonly property FontLoader fonteAdwaita: FontLoader { source: Quickshell.shellPath("assets/fontes/cx-adwaita.otf") }
+    readonly property FontLoader fonteBreeze: FontLoader { source: Quickshell.shellPath("assets/fontes/cx-breeze.otf") }
 }
