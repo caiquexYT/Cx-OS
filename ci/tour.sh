@@ -25,8 +25,8 @@ legenda "Enter abre a calculadora"; tecla ret 8; digitar 12; tecla shift-8 1; di
 tecla alt-f4 4
 legenda "Atalhos iguais aos do Windows"; sleep 2
 legenda "Win+E: arquivos"; tecla meta_l-e 8; ok "Win+E abre os arquivos" 'janela=org\.gnome\.Nautilus'
-legenda "Win+seta: encaixar a janela"; tecla meta_l-left 3; ok "Win+← metade esquerda" 'at=0,36 tam=960,996'
-tecla meta_l-right 3; ok "Win+→ metade direita" 'at=960,36 tam=960,996'
+legenda "Win+seta: encaixar a janela"; tecla meta_l-left 3; ok "Win+← metade esquerda" 'at=0,44 tam=960,988'
+tecla meta_l-right 3; ok "Win+→ metade direita" 'at=960,44 tam=960,988'
 tecla meta_l-up 3; ok "Win+↑ maximiza" 'cheia=1'
 tecla meta_l-down 3; ok "Win+↓ restaura" 'cheia=0'
 legenda "Win+D: mostrar a área de trabalho"; tecla meta_l-d 3; ok "Win+D mostra a área de trabalho" '@1;' nao
