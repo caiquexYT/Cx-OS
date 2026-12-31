@@ -149,6 +149,25 @@ usar clicar "${dx:-1300}" "${dy:-800}"
 rodar DESFEZ
 confere "N-05: desfazer volta, sem reiniciar a interface" "$(linha DESFEZ)" '"notch":(true|padrao)'
 
+# Cada opção vale na hora (N-06) e muda, desfaz e restaura (N-05); desligada, a função não age (N-07).
+rodar AOVIVO 150
+confere "N-06: cor grafite na hora" "$(linha AOVIVO)" 'cor=202020 '
+confere "N-06: tamanho grande na hora" "$(linha AOVIVO)" 'tam=144,9 '
+confere "N-06/N-07: música desligada não aparece; ligada, volta" "$(linha AOVIVO)" 'semmidia=expandido\[vazio\] commidia=expandido\[midia\]'
+confere "N-06: tempo da música: 10 s ainda aberto aos 6; 2 s fechado aos 4" "$(linha AOVIVO)" 'dez=expandido\[midia\] dois=repouso\[\]'
+confere "N-07: gravação desligada não olha o microfone" "$(linha AOVIVO)" 'mic=repouso\[\],microfones=0 '
+confere "N-07: urgente desligada vai para o canto" "$(linha AOVIVO)" 'semurg=repouso\[\],avisos=1 '
+confere "N-06: tempo da urgente" "$(linha AOVIVO)" 'urg=expandido\[urgente\],repouso\[\] '
+confere "N-06: em tela cheia quando a pessoa pede" "$(linha AOVIVO)" 'cheia=nivel=3 '
+rodar BATERIA-OPCAO 90
+confere "N-06/N-07: bateria desligada não aparece; ligada, volta" "$(linha BATERIA-OPCAO)" 'sem=repouso\[\] com=expandido\[bateria\]'
+rodar OPCOES 200
+confere "N-05: as 17 opções mudam, desfazem e restauram sem reiniciar a interface" "$(linha OPCOES)" 'ok=17 de=17 mesma_interface=sim'
+rodar BLOQUEIO2
+tecla meta_l-l 8; sleep 8; digitar teste123; tecla ret 5
+rodar BLOQUEIO2-LIDO 60
+confere "P-02/N-06: com "Não mostrar", nada aparece bloqueado" "$(linha BLOQUEIO2-LIDO)" 'nome=0 texto=0'
+
 # Reinício: as escolhas continuam.
 prontos=$(grep -ac '^CX-PRONTO' "$S" || true)
 rodar GRAVADO 60
