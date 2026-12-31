@@ -124,11 +124,11 @@ tem "restaurar: sem sombra e sem vidro" "$(tr '\n' ';' <<<"$s")" 'shadow:enabled
 tem "restaurar: tema escuro, fonte e ponteiro de fábrica" "$(tr '\n' ';' <<<"$s")" 'color-scheme = prefer-dark;.*font-name = Inter 11;.*cursor-size = 24;'
 tem "restaurar: barra embaixo" "$s" '^reservado = 0 0 0 [1-9]'
 sleep 5; foto 46-restaurado
-t="$(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
+t="$(ler_tela 46-restaurado $barra) $(ler_relogio 46-restaurado)"; echo "restaurado, lido na barra: $t"; tem "restaurar: a pesquisa e a data voltam" "$(tr '\n' ' ' <<<"$t")" 'Pesquisar.*202[0-9]'
 
 # --- Uma opção por vez, olhando a tela.
 o "mudar segundos=true"; sleep 3; foto 46-segundos-a; sleep 3; foto 46-segundos-b
-mudou "segundos na barra: o relógio anda" 46-segundos-a 46-segundos-b $relogio_barra
+mudou "segundos na barra: o relógio anda" 46-segundos-a 46-segundos-b $relogio_barra 60 # um dígito só: ~130 pontos
 o "mudar segundos=false barraCentro=false"; sleep 3; foto 46-a-esquerda
 mudou "ícones à esquerda" 46-restaurado 46-a-esquerda $icones
 o "mudar barraCentro=true ocultarBarra=true"; sleep 4

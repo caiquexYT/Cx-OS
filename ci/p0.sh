@@ -145,5 +145,5 @@ esperar_linha MIGRADO: 30
 confere "A-20: atualizar a versão guarda a configuração e escreve o relatório" "$(linha MIGRADO)" 'linha=1 antiga=nao nova=sim semerros=1'
 esperar_linha NOMEANTIGO: 60
 confere "T-06: nenhum ativo da Apple ou da Microsoft instalado" "$(linha PROPRIETARIOS)" 'PROPRIETARIOS: 0$'
-confere "X-01: nome antigo só no crédito e na mudança da pasta" "$(linha NOMEANTIGO)" 'NOMEANTIGO: AjSobre.qml cxos-migrar $'
+confere "X-01: nome antigo só no crédito e na mudança da pasta" "$(linha NOMEANTIGO)" 'NOMEANTIGO: AjSobre.qml (cx_en.qm cx_es.qm )?cxos-migrar $' # os .qm levam o mesmo crédito traduzido
 confere "M-07: os gestos de três e quatro dedos foram aceitos" "$(linha GESTOS)" 'GESTOS: ok'
