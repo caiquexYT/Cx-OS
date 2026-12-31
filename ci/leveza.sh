@@ -10,3 +10,8 @@ tecla meta_l-tab 5;        foto l-5-visao-geral; tecla esc 2
 monitor "sendkey alt-tab 6000"; sleep 4; foto l-6-alt-tab; sleep 6
 foto l-7-depois
 tecla meta_l-ctrl-alt-shift-t 8
+# A mesma barra, em tamanho real, pelo processador e pela placa, para comparar a letra.
+convert "$R/l-1-area.png" -crop 420x56+1500+1024 "$R/barra-processador.png"
+tecla meta_l-ctrl-alt-shift-v 20; usar mover 1900 200; foto l-8-pela-placa
+convert "$R/l-8-pela-placa.png" -crop 420x56+1500+1024 "$R/barra-placa.png"
+for b in barra-processador barra-placa; do echo "--- BASE64 $b"; base64 -w 120 "$R/$b.png"; echo "--- FIM-BASE64"; done

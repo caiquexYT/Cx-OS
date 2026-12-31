@@ -109,6 +109,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-res
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-memoria"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + V", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar desenho '\\\"placa\\\"'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + U", hl.dsp.exec_cmd("/usr/local/bin/cx-ip"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + T", hl.dsp.exec_cmd("sh -c 'qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E \"WARN|ERROR\" | tail -30 | sed \"s/^/LEVEZA: /\" >/dev/ttyS0'"))
