@@ -108,6 +108,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + L", hl.dsp.exec_cmd("/usr/local/bin/cx-ati
 hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-restaurar"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-medir"))
 hl.bind("SUPER + CTRL + ALT + 2", hl.dsp.exec_cmd("mpv --really-quiet --no-video 'av://lavfi:sine=frequency=880:duration=25'"))
 hl.bind("SUPER + CTRL + ALT + 3", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call captura pausar"))
 hl.bind("SUPER + CTRL + ALT + 4", hl.dsp.exec_cmd("/usr/local/bin/cx-editar"))
@@ -751,6 +752,28 @@ case $n in
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-v11"
+# Onde vai a memória (ci/medir-leve.sh): cada toque mede uma variante da interface.
+cat > "$R/usr/local/bin/cx-medir" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-medir 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-medir
+c=/etc/xdg/quickshell/cxos/cx.qml
+pss() { p=$(pgrep -x "$1" | head -1); [ -n "$p" ] && awk '/^Pss:/{printf "%d", $2/1024}' /proc/$p/smaps_rollup; }
+medir() { sleep 45; echo "MEDIDA $1: interface=$( (pss qs; pss quickshell) ) MB compositor=$(pss Hyprland) MB usada=$(free -m | awk '/^Mem/{print $3}') MB"; }
+reabrir() { pkill -x quickshell; pkill -x qs; sleep 3; hyprctl dispatch "hl.dsp.exec_cmd(\"env $1 qs -p $c -n -d\")" >/dev/null; }
+case $n in
+1) free -m; ps -eo rss=,user=,comm= --sort=-rss | head -25 | sed 's/^/PROC /'
+   systemctl list-units --type=service --state=running --no-legend | awk '{printf "SERVICO %s\n", $1}'
+   medir padrao ;;
+2) reabrir MALLOC_ARENA_MAX=2; medir arenas2 ;;
+3) reabrir QSG_RENDER_LOOP=basic; medir basic ;;
+4) reabrir QT_QUICK_BACKEND=software; medir software ;;
+5) reabrir CX=1; for k in 'animarFundo false' 'movimento "nenhum"' 'mostrarDiaHora false'; do sleep 2; qs -p $c ipc call aparencia mudar ${k%% *} "${k#* }"; done; reabrir CX=1; medir ajustes-leves ;;
+6) pkill -x quickshell; pkill -x qs; medir sem-interface ;;
+esac
+echo "MEDIDO $n"
+SH
+chmod 755 "$R/usr/local/bin/cx-medir"
 # Escala 150% e segunda tela (virtual), ligadas e desligadas pela mesma tecla.
 cat > "$R/usr/local/bin/cx-escala" <<'SH'
 #!/bin/sh
