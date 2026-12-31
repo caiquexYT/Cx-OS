@@ -34,6 +34,7 @@ LazyLoader {
     }
 
     function soltouAlt() {
+        console.warn("DIAG soltouAlt", active, geral, indice);
         if (active && !geral)
             escolher(janelas[indice]);
     }
@@ -91,6 +92,7 @@ LazyLoader {
 
             // Quem levanta o Alt antes do Tab: o atalho do Hyprland não dispara, mas as teclas chegam aqui.
             Keys.onReleased: event => {
+                console.warn("DIAG tecla", event.key, event.modifiers);
                 if (event.key === Qt.Key_Alt || ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && !(event.modifiers & Qt.AltModifier)))
                     alternador.soltouAlt();
             }

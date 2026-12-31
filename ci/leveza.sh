@@ -9,7 +9,7 @@ tecla meta_l-e 8
 tecla meta_l-tab 5;        foto l-5-visao-geral; tecla esc 2
 usar baixar alt tocar tab; foto l-6-alt-tab; usar soltar alt; foto l-7-depois
 # Quem levanta o Alt antes do Tab: o alternador tem de fechar do mesmo jeito.
-usar baixar alt baixar tab; usar soltar alt; usar soltar tab; foto l-11-alt-antes; tecla esc 2
+usar baixar alt baixar tab; usar soltar alt; usar soltar tab; foto l-11-alt-antes; tecla meta_l-ctrl-alt-shift-t 8; tecla esc 2
 tecla meta_l-a 4;          foto l-9-rapidas;  tecla esc 2
 tecla meta_l-c 6;          foto l-10-modelos; tecla esc 2
 tecla meta_l-ctrl-alt-shift-t 8
