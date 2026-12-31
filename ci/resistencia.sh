@@ -4,7 +4,7 @@ set -euo pipefail
 D=$(realpath "${1:?pasta com root.img}"); MEM=${2:?memória em MiB}; MIN=${3:?minutos}
 R="$D/resultado"; mkdir -p "$R"; S="$R/serial.log"; M=/tmp/cx-mon-res
 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m "$MEM" -snapshot \
-  -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0 cx.${CHAVE:-resistencia}=$MIN" \
+  -kernel "$D/vmlinuz-linux" -initrd "$D/initramfs-linux.img" -append "root=/dev/vda rw console=tty0 cx.${CHAVE:-resistencia}=$MIN ${EXTRA:-}" \
   -drive "file=$D/root.img,format=raw,if=virtio" -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
   -nic user,model=virtio-net-pci -display none -serial "file:$S" \
   -audiodev none,id=som -device intel-hda -device hda-duplex,audiodev=som \

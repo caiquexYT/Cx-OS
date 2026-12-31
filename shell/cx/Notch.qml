@@ -15,12 +15,13 @@ Scope {
     id: notch
 
     required property ShellScreen monitor
-    readonly property bool recorte: Estado.recorte(Preferencias.notchLayout, monitor.name)
+    readonly property string nome: monitor?.name ?? "" // a tela desligada some antes do notch dela
+    readonly property bool recorte: Estado.recorte(Preferencias.notchLayout, nome)
     readonly property real escala: ({ pequeno: 0.85, grande: 1.2 }[Preferencias.notchTamanho] ?? 1) * Preferencias.textoEscala
     readonly property int folga: recorte ? 0 : 2
     readonly property int repousoL: recorte ? Preferencias.notchRecorteLargura : Math.round(120 * escala)
     readonly property int repousoA: recorte ? Preferencias.notchRecorteAltura : Math.round(6 * escala)
-    readonly property bool aberto: NotchEventos.abertoEm === monitor.name
+    readonly property bool aberto: NotchEventos.abertoEm === nome
     property bool sobre: false
 
     readonly property var estado: Estado.ver({
@@ -32,15 +33,25 @@ Scope {
     readonly property string secoes: estado.secoes.join(",")
     readonly property string resumo: `${estado.modo}[${secoes}]`
 
+    property string publicado: ""
+
     function publicar(valor) {
-        NotchEventos.vistas = Object.assign({}, NotchEventos.vistas, { [monitor.name]: valor });
+        if (nome)
+            publicado = nome;
+        NotchEventos.vistas = Object.assign({}, NotchEventos.vistas, { [publicado]: valor });
+    }
+
+    function focar() {
+        conteudo.nextItemInFocusChain(true).forceActiveFocus();
     }
 
     onResumoChanged: publicar(resumo)
     Component.onCompleted: publicar(resumo)
     Component.onDestruction: publicar(undefined)
 
-    onAbertoChanged: if (aberto) Qt.callLater(() => conteudo.nextItemInFocusChain(true).forceActiveFocus())
+    // As partes são refeitas quando a lista muda: o foco volta ao primeiro botão.
+    onAbertoChanged: if (aberto) Qt.callLater(focar)
+    onSecoesChanged: if (aberto) Qt.callLater(focar)
 
     Timer {
         id: saiu
@@ -78,6 +89,12 @@ Scope {
         WlrLayershell.namespace: "cxos-notch"
         WlrLayershell.layer: NotchEventos.acima ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: notch.aberto ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+        // Na janela, e não no botão em uso: o botão pode sumir (microfone cortado) e o Esc continua valendo.
+        Shortcut {
+            sequence: "Escape"
+            onActivated: NotchEventos.abertoEm = ""
+        }
 
         HoverHandler {
             onHoveredChanged: {
@@ -145,7 +162,6 @@ Scope {
                 transformOrigin: Item.TopLeft
                 visible: fundo.expandido || fundo.compacto
                 focus: true
-                Keys.onEscapePressed: NotchEventos.abertoEm = ""
                 Keys.onLeftPressed: andar(false)
                 Keys.onUpPressed: andar(false)
                 Keys.onRightPressed: andar(true)
@@ -201,6 +217,7 @@ Scope {
 
         property string texto
         property string acao
+        property string descricao: acao // lida pelo leitor de tela
         property bool compacto: false
 
         signal parar
@@ -224,7 +241,7 @@ Scope {
             implicitHeight: captura.compacto ? 24 : 36
             simbolo: "stop"
             rotulo: captura.compacto ? "" : captura.acao
-            nome: captura.acao
+            nome: captura.descricao
             onClicado: captura.parar()
         }
     }
@@ -274,8 +291,9 @@ Scope {
             OutraCaptura {
                 visible: NotchEventos.outraTela
                 compacto: gravacoes.compacto
-                texto: qsTr("Tela sendo gravada ou compartilhada")
-                acao: qsTr("Parar compartilhamento")
+                texto: qsTr("Tela sendo compartilhada")
+                acao: qsTr("Parar")
+                descricao: qsTr("Parar compartilhamento")
                 // Encerra o intermediário por onde os programas compartilham a tela; ele volta sozinho quando pedirem de novo.
                 onParar: Quickshell.execDetached(["pkill", "-f", "/usr/lib/xdg-desktop-portal-hyprland"])
             }
@@ -289,7 +307,8 @@ Scope {
 
                     compacto: gravacoes.compacto
                     texto: qsTr("Microfone em uso por %1").arg(gravacoes.nomeDe(modelData))
-                    acao: qsTr("Cortar o microfone")
+                    acao: qsTr("Cortar")
+                    descricao: qsTr("Cortar o microfone")
                     onParar: Quickshell.execDetached(["pw-cli", "destroy", `${modelData.id}`])
                 }
             }

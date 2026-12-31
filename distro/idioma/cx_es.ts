@@ -7703,10 +7703,6 @@ Abre solo programas de quien confíes.</translation>
         <translation>Desactivar</translation>
     </message>
     <message>
-        <source>Tela sendo gravada ou compartilhada</source>
-        <translation>Pantalla grabándose o compartiéndose</translation>
-    </message>
-    <message>
         <source>Parar compartilhamento</source>
         <translation>Dejar de compartir</translation>
     </message>
@@ -7757,6 +7753,18 @@ Abre solo programas de quien confíes.</translation>
     <message>
         <source>Nada por aqui agora</source>
         <translation>No hay nada por ahora</translation>
+    </message>
+    <message>
+        <source>Tela sendo compartilhada</source>
+        <translation>Pantalla compartiéndose</translation>
+    </message>
+    <message>
+        <source>Parar</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Cortar</source>
+        <translation>Cortar</translation>
     </message>
 </context>
 <context>
