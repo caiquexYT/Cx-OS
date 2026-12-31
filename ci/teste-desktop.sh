@@ -401,6 +401,9 @@ chmod 755 "$R/usr/local/bin/cx-janelas"
 # três apps, digitação com avisos, bandeja e o fechar vermelho. Um passo por toque.
 e="$R/usr/local/share/cx-teste"; mkdir -p "$e/electron"
 pacman -Syu --noconfirm --needed mingw-w64-gcc >/dev/null # só para montar o programa de Windows do teste (-u: o repositório cxos local ainda não foi sincronizado)
+# Só software livre: se houver Flathub no sistema, só o subconjunto "floss".
+loja=$(arch-chroot "$R" flatpak remotes --system --columns=name,subset 2>&1) || true
+if awk '$1 == "flathub" && $2 != "floss" {exit 1}' <<<"$loja"; then echo "PASSOU loja: só software livre ($loja)"; else echo "ERRO loja: $loja"; fi
 # D-24: as fontes com as mesmas medidas entram no lugar das da Microsoft.
 f=$(arch-chroot "$R" sh -c 'for f in Calibri Cambria Arial "Times New Roman"; do printf "%s=%s; " "$f" "$(fc-match -f "%{family[0]}" "$f")"; done')
 if [ "$f" = "Calibri=Carlito; Cambria=Caladea; Arial=Liberation Sans; Times New Roman=Liberation Serif; " ]; then echo "PASSOU D-24: $f"; else echo "ERRO D-24: $f"; fi
