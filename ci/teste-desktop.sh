@@ -109,6 +109,7 @@ hl.bind("SUPER + CTRL + ALT + SHIFT + M", hl.dsp.exec_cmd("/usr/local/bin/cx-res
 hl.bind("SUPER + CTRL + ALT + SHIFT + N", hl.dsp.exec_cmd("sh -c 'echo ENERGIA: $(powerprofilesctl get) >/dev/ttyS0'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + P", hl.dsp.exec_cmd("/usr/local/bin/cx-v11"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + R", hl.dsp.exec_cmd("/usr/local/bin/cx-memoria"))
+hl.bind("SUPER + CTRL + ALT + SHIFT + W", hl.dsp.exec_cmd("/usr/local/bin/cx-lingua"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + V", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call aparencia mudar desenho '\"placa\"'"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + U", hl.dsp.exec_cmd("/usr/local/bin/cx-ip"))
 hl.bind("SUPER + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd("qs -p /etc/xdg/quickshell/cxos/cx.qml ipc call ajustes abrir desempenho"))
@@ -756,6 +757,17 @@ case $n in
 esac
 SH
 chmod 755 "$R/usr/local/bin/cx-v11"
+# Reabre a interface em inglês (1ª vez) e em espanhol (2ª), para as capturas dos idiomas.
+cat > "$R/usr/local/bin/cx-lingua" <<'SH'
+#!/bin/sh
+exec >/dev/ttyS0 2>&1
+n=$(($(cat /tmp/cx-lingua 2>/dev/null || echo 0) + 1)); echo $n >/tmp/cx-lingua
+case $n in 1) l=en_US.UTF-8 ;; *) l=es_ES.UTF-8 ;; esac
+pkill -x quickshell; pkill -x qs; sleep 3
+hyprctl dispatch "hl.dsp.exec_cmd(\"env LANG=$l LC_ALL= LC_MESSAGES= LC_TIME= QT_QUICK_BACKEND=software qs -p /etc/xdg/quickshell/cxos/cx.qml -n -d\")" >/dev/null
+sleep 15; echo "LINGUA: $l"
+SH
+chmod 755 "$R/usr/local/bin/cx-lingua"
 # Onde vai a memória (MEDIR=1 no ci/leve.sh): cada toque mede uma variante da interface.
 cat > "$R/usr/local/bin/cx-memoria" <<'SH'
 #!/bin/sh
