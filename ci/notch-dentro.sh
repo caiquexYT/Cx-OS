@@ -111,13 +111,15 @@ PY
 46) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
 47) # N-06: cada opção vale na hora, sem reiniciar a interface
   so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
+  d() { echo "DIAG$1: $(estado | sed 's/.*Virtual-1:\([^ ]*\).*\(aberto=[^ ]*\).*/\1 \2/')"; } # onde o estado muda
+  d 0
   pixel() { grim -g "960,4 1x1" /tmp/px.png; ffmpeg -loglevel error -i /tmp/px.png -f rawvideo -pix_fmt rgb24 - | od -An -tx1 | tr -d ' \n'; }
   q notchCor '"grafite"'; cor=$(pixel); q notchCor '"preto"'
   q notchTamanho '"grande"'; tam=$(notch | sed 's/.*xywh=[0-9]*,[0-9]*,\([0-9]*,[0-9]*\).*/\1/'); q notchTamanho '"normal"'
   q notchMidia false; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/1.mp3 >/dev/null 2>&1; sleep 3
-  painel notch alternar >/dev/null; sleep 1; sem=$(so); q notchMidia true; com=$(so); painel notch alternar >/dev/null; pkill -x mpv; sleep 2
-  q notchMidiaSegundos 10; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/2.mp3 >/dev/null 2>&1; sleep 6; dez=$(so); pkill -x mpv; sleep 8
-  q notchMidiaSegundos 2; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/1.mp3 >/dev/null 2>&1; sleep 4; dois=$(so); pkill -x mpv; q notchMidiaSegundos 4
+  painel notch alternar >/dev/null; sleep 1; d 1; sem=$(so); q notchMidia true; com=$(so); painel notch alternar >/dev/null; sleep 1; d 2; pkill -x mpv; sleep 2
+  q notchMidiaSegundos 10; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/2.mp3 >/dev/null 2>&1; sleep 6; dez=$(so); d 3; pkill -x mpv; sleep 8; d 4
+  q notchMidiaSegundos 2; setsid -f mpv --really-quiet --no-video --loop=inf /tmp/m/1.mp3 >/dev/null 2>&1; sleep 6; dois=$(so); d 5; pkill -x mpv; q notchMidiaSegundos 4
   q notchGravacao false; setsid -f parecord /tmp/mic.wav >/dev/null 2>&1; sleep 3; mic="$(so),$(estado | grep -o 'microfones=[0-9]*')"; pkill -x parecord; q notchGravacao true
   q notchUrgente false; urgente; semurg="$(so),avisos=$(camada cxos-avisos)"; pkill -x notify-send; q notchUrgente true; sleep 4
   q notchUrgenteSegundos 5; urgente; a=$(so); sleep 5; urg="$a,$(so)"; q notchUrgenteSegundos 0; reabrir

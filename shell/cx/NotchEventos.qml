@@ -167,7 +167,7 @@ Singleton {
 
         function estado(): string {
             const relogios = [fimEvento, fimUrgente].filter(t => t.running).length;
-            return `telas=${root.telas.map(n => `${n}:${root.vistas[n] ?? "-"}`).join(",")} relogios=${relogios} urgentes=${root.urgentes.length} microfones=${root.microfones.length} capturas=${root.capturasDeTela} passos=${root.passos}`;
+            return `telas=${root.telas.map(n => `${n}:${root.vistas[n] ?? "-"}`).join(",")} relogios=${relogios} urgentes=${root.urgentes.length} microfones=${root.microfones.length} capturas=${root.capturasDeTela} aberto=${root.abertoEm || "-"} passos=${root.passos}`;
         }
     }
 }

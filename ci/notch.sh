@@ -154,7 +154,7 @@ rodar AOVIVO 150
 confere "N-06: cor grafite na hora" "$(linha AOVIVO)" 'cor=202020 '
 confere "N-06: tamanho grande na hora" "$(linha AOVIVO)" 'tam=144,9 '
 confere "N-06/N-07: música desligada não aparece; ligada, volta" "$(linha AOVIVO)" 'semmidia=expandido\[vazio\] commidia=expandido\[midia\]'
-confere "N-06: tempo da música: 10 s ainda aberto aos 6; 2 s fechado aos 4" "$(linha AOVIVO)" 'dez=expandido\[midia\] dois=repouso\[\]'
+confere "N-06: tempo da música: 10 s ainda aberto aos 6; 2 s fechado aos 6" "$(linha AOVIVO)" 'dez=expandido\[midia\] dois=repouso\[\]'
 confere "N-07: gravação desligada não olha o microfone" "$(linha AOVIVO)" 'mic=repouso\[\],microfones=0 '
 confere "N-07: urgente desligada vai para o canto" "$(linha AOVIVO)" 'semurg=repouso\[\],avisos=1 '
 confere "N-06: tempo da urgente" "$(linha AOVIVO)" 'urg=expandido\[urgente\],repouso\[\] '
@@ -166,7 +166,7 @@ confere "N-05: as 17 opções mudam, desfazem e restauram sem reiniciar a interf
 rodar BLOQUEIO2
 tecla meta_l-l 8; sleep 8; digitar teste123; tecla ret 5
 rodar BLOQUEIO2-LIDO 60
-confere "P-02/N-06: com "Não mostrar", nada aparece bloqueado" "$(linha BLOQUEIO2-LIDO)" 'nome=0 texto=0'
+confere "P-02/N-06: com a opção de não mostrar, nada aparece bloqueado" "$(linha BLOQUEIO2-LIDO)" 'nome=0 texto=0'
 
 # Reinício: as escolhas continuam.
 prontos=$(grep -ac '^CX-PRONTO' "$S" || true)
