@@ -462,10 +462,15 @@ Singleton {
     }
 
     // Tema de ícones e modo de desenho só valem quando a interface abre: reabre se mudaram.
+    // Quem abre a interface escolhe o desenho (/usr/lib/cxos/iniciar); ela só troca quando a pessoa muda o ajuste.
     property bool reabrindo: false
+    property string desenhoAplicado: ""
     function reabrirSePreciso() {
         const software = Quickshell.env("QT_QUICK_BACKEND") === "software";
-        const quer = peloProcessador ?? software;
+        const mudouDesenho = desenhoAplicado !== "" && desenho !== desenhoAplicado;
+        const quer = mudouDesenho ? peloProcessador ?? software : software;
+        if (mudouDesenho)
+            guardarDesenho();
         if (reabrindo || temaIcones === (Quickshell.env("QS_ICON_THEME") || "Papirus") && quer === software)
             return;
         reabrindo = true;
@@ -483,7 +488,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c", bandeja ? "pgrep -f 'python[3].*cxos-bandeja-x11' >/dev/null && exit; { command -v wine || flatpak info com.usebottles.bottles; } >/dev/null 2>&1 && exec cxos-bandeja-x11" : "pkill -f 'python[3].*cxos-bandeja-x11'"]);
     }
 
-    onDesenhoChanged: if (aoVivoNaTela) { guardarDesenho(); reabrirSePreciso(); }
+    onDesenhoChanged: if (aoVivoNaTela) reabrirSePreciso()
     onBandejaChanged: if (aoVivoNaTela) aplicarBandeja()
 
     Process {
@@ -1068,6 +1073,7 @@ Singleton {
             root.lerHypr(arquivoHypr.text());
             root.aplicarAcessibilidade();
             root.aplicarTema();
+            root.desenhoAplicado = root.desenho;
             root.guardarDesenho();
             root.aplicarEnergia();
             if (root.luzNoturna)
