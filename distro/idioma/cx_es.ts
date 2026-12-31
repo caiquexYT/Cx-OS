@@ -4977,7 +4977,7 @@
     <message>
         <location filename="../../shell/cx/Menu.qml" line="547" />
         <source>Sair</source>
-        <translation>Salir</translation>
+        <translation>Cerrar sesión</translation>
     </message>
     <message>
         <location filename="../../shell/cx/Menu.qml" line="554" />
@@ -4997,7 +4997,7 @@
     <message>
         <location filename="../../shell/cx/Menu.qml" line="567" />
         <source>Desligar</source>
-        <translation>Desactivar</translation>
+        <translation>Apagar</translation>
     </message>
 </context>
 <context>
@@ -5068,7 +5068,7 @@
     <message>
         <location filename="../../shell/cx/MenuRapido.qml" line="22" />
         <source>Desligar</source>
-        <translation>Desactivar</translation>
+        <translation>Apagar</translation>
     </message>
     <message>
         <location filename="../../shell/cx/MenuRapido.qml" line="23" />
@@ -7606,7 +7606,7 @@ Abre solo programas de quien confíes.</translation>
     <message>
         <location filename="../../shell/entrada.qml" line="205" />
         <source>Desligar</source>
-        <translation>Desactivar</translation>
+        <translation>Apagar</translation>
     </message>
 </context>
 </TS>
