@@ -28,6 +28,7 @@ confere() { # nível esperado, caso
 }
 pc;                                                        confere 2 "computador comum"
 pc; echo 0x10de >"$r/sys/class/drm/card0/device/vendor";   confere 3 "NVIDIA"
+pc; echo 0x1002 >"$r/sys/class/drm/card0/device/vendor";   confere 3 "AMD sem firmware"
 pc; placa2 0x1002;                                         confere 3 "duas placas de vídeo"
 pc; wifi mt7921e;                                          confere 3 "Wi-Fi MT7921/MT7922"
 pc; wifi mt7925e;                                          confere 3 "Wi-Fi MT7925"

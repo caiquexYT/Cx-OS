@@ -25,7 +25,7 @@ for c in "$r"/sys/class/drm/card*/device/vendor; do
   placas=1
   case $(cat "$c") in
     0x8086) linha ok Vídeo "Intel, com driver livre."; fisicas=$((fisicas + 1)) ;;
-    0x1002) linha ok Vídeo "AMD, com driver livre."; fisicas=$((fisicas + 1)) ;;
+    0x1002) linha ajuste Vídeo "AMD: precisa de um firmware fechado, que o Cx OS não leva. A tela pode ficar preta ou lenta."; fisicas=$((fisicas + 1)); ressalva "placa AMD sem firmware" ;;
     0x10de) linha ajuste Vídeo "NVIDIA: começa com o driver livre. Depois de instalar, o driver oficial está em Ajustes > Sistema (placas GTX 16, RTX ou mais novas)."; fisicas=$((fisicas + 1)); ressalva "placa NVIDIA" ;;
     0x1af4 | 0x1234 | 0x15ad | 0x80ee) linha ok Vídeo "Máquina virtual." ;;
     *) linha ajuste Vídeo "Placa não testada; pode funcionar só sem aceleração."; ressalva "placa de vídeo não testada" ;;
@@ -39,7 +39,7 @@ if ls -d "$r"/sys/class/net/*/wireless >/dev/null 2>&1; then
   if readlink "$r"/sys/class/net/*/device/driver 2>/dev/null | grep -q 'mt792[15]'; then
     linha ajuste Wi-Fi "Reconhecido. Este chip MediaTek já falhou depois de suspender em algumas versões do sistema."; ressalva "Wi-Fi MediaTek"
   else linha ok Wi-Fi "Reconhecido."; fi
-elif lspci -k 2>/dev/null | grep -A3 'Network controller' | grep -q .; then linha nao Wi-Fi "A placa existe, mas não há driver incluído. Use cabo ou um adaptador USB."
+elif lspci -k 2>/dev/null | grep -A3 'Network controller' | grep -q .; then linha nao Wi-Fi "A placa existe, mas não funciona sem um firmware fechado (que o Cx OS não leva) ou sem driver. Use cabo."
 else linha ajuste Wi-Fi "Nenhuma placa de Wi-Fi encontrada. Com cabo funciona."; fi
 
 if ls "$r"/sys/class/bluetooth/hci* >/dev/null 2>&1; then linha ok Bluetooth "Reconhecido."
@@ -53,7 +53,7 @@ elif cat "$r"/sys/bus/usb/devices/*/idVendor 2>/dev/null | grep -qxiE '06cb|138a
 fi
 
 if grep -q '^ *[0-9]' "$r/proc/asound/cards" 2>/dev/null; then linha ok Som "Placa de som reconhecida."
-elif lspci 2>/dev/null | grep -qiE 'audio device|multimedia audio'; then linha nao Som "A placa de som existe, mas não há driver incluído."
+elif lspci 2>/dev/null | grep -qiE 'audio device|multimedia audio'; then linha nao Som "A placa de som existe, mas não funciona sem um firmware fechado (que o Cx OS não leva) ou sem driver."
 else linha ajuste Som "Nenhuma placa de som encontrada."; fi
 
 # Discos fixos de 15 GB ou mais (o mínimo do instalador).

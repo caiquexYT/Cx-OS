@@ -1,10 +1,8 @@
 # Base de partida e instalação (a área de trabalho e os apps vêm de cxos-desktop e apps.txt).
 base
 linux
-linux-firmware
-linux-firmware-marvell
-# Computadores de verdade: som em notebooks Intel recentes, canais de Wi-Fi de 5 GHz e vídeo acelerado.
-sof-firmware
+# Só software livre: nada de linux-firmware, sof-firmware ou microcódigo (ver LICENCAS.md).
+# Computadores de verdade: canais de Wi-Fi de 5 GHz e vídeo acelerado.
 wireless-regdb
 intel-media-driver
 mkinitcpio
@@ -12,8 +10,6 @@ mkinitcpio-archiso
 syslinux
 memtest86+
 memtest86+-efi
-intel-ucode
-amd-ucode
 arch-install-scripts
 efibootmgr
 grub
