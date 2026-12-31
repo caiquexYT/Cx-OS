@@ -20,7 +20,7 @@ confere "pendrive: abrir e gravar sem senha" "$(grep '^PENDRIVE:' "$S" | tail -1
 monitor "device_del pendrive"; sleep 2
 
 # Impressora de rede sem driver (IPP Everywhere): aparece sozinha e recebe a página.
-tecla meta_l-ctrl-alt-q 2; esperar '^IMPRESSORA:' 60 || true
+tecla meta_l-ctrl-alt-q 2; esperar '^IMPRESSORA:' 150 || true
 confere "impressora de rede aparece sozinha e imprime" "$(grep '^IMPRESSORA' "$S" | tr -d '\r' | tr '\n' ' ')" 'IMPRESSORA: recebeu'
 
 # Wi-Fi simulado: a rede "CasaCx" deve aparecer nos Ajustes > Rede.

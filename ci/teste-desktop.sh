@@ -293,13 +293,18 @@ ippeveprinter -v -n localhost -p 8631 "Cx Teste" >/tmp/ipp.log 2>&1 &
 for i in $(seq 30); do p=$(lpstat -e 2>/dev/null | grep -i cx_teste | head -1); [ -n "$p" ] && break; sleep 1; done
 echo "IMPRESSORA-ACHADA: $p"
 echo "página de teste do Cx OS" >/tmp/teste.txt
+# Aqui a impressora é esta própria máquina: o nome dela na rede (.local) tem de responder, e o teste de IP
+# manual, logo antes, acabou de trocar o endereço. A resposta fica no registro, para explicar uma falha.
+nome="$(uname -n).local"
+for i in $(seq 30); do getent ahostsv4 "$nome" >/dev/null && break; sleep 1; done
+echo "IMPRESSORA-NOME: $nome=$(getent ahosts "$nome" | awk '{print $1}' | sort -u | tr '\n' ' ')aqui=$(ip -br addr | awk '$1!="lo"{print $1"="$3}' | tr '\n' ' ')"
 # A fila temporária do CUPS às vezes ainda não está pronta na 1ª vez ("arquivo inexistente"): tenta de novo e registra.
-for t in 1 2 3; do
+for t in 1 2 3 4 5 6; do
   lp -d "$p" /tmp/teste.txt && break
   echo "IMPRESSORA-TENTATIVA: $t falhou"
   # O motivo, logo depois da falha (antes que o registro encha de repetições), e a fila de novo.
   grep -iE "no such|temporary|cups-driverless|ppd|$p" /var/log/cups/error_log | grep -v "Get-Printer-Attributes" | tail -25
-  lpadmin -x "$p" 2>/dev/null; sleep 5
+  lpadmin -x "$p" 2>/dev/null; sleep 10
 done
 for i in $(seq 30); do grep -qE "Print-Job|Send-Document" /tmp/ipp.log && break; sleep 1; done
 if grep -qE "Print-Job|Send-Document" /tmp/ipp.log; then echo "IMPRESSORA: recebeu"; else echo "IMPRESSORA: nao recebeu"; touch /tmp/cx-impressora-falhou; lpstat -W all -o; lpstat -l -p; lpstat -v; journalctl -b --no-pager -u cups.service | grep -viE "connection|https session|encrypted" | tail -60; tail -8 /tmp/ipp.log; fi
