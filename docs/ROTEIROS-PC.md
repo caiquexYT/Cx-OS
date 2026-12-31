@@ -62,6 +62,22 @@ Em cada um, anote **passou**, **falhou** (com o que aconteceu) ou **não dá par
 | D-24 | Monitor HDR | HDR só nele; monitores comuns não mudam |
 | T-07 | Notebook com dock: suspenda por 8 horas | Anote a bateria antes e depois |
 
+## Notch
+
+O notch só foi testado em máquina virtual, com carregador e monitores de mentira. Faça num computador de verdade e anote **passou**, **falhou** (o que aconteceu, com foto da tela) ou **não dá para testar**.
+
+| ID | O que fazer | Passa se |
+|---|---|---|
+| NT-01 | Maximize uma janela e olhe o alto da tela | A tira do notch aparece e a janela não fica embaixo dela |
+| NT-02 | Passe o mouse no alto, no meio; depois aperte Super + J, setas, Enter e Esc | Abre, anda pelos botões e fecha |
+| F-01 | Toque música no navegador e num programa de música; use anterior, pausar e próxima | Título aparece; os botões obedecem. Capa só quando o programa a guarda no computador |
+| F-02 | Notebook: ligue e tire o carregador 5 vezes | Aparece com a porcentagem certa e some sozinho |
+| F-03 | Super + Alt + R para gravar a tela; pare pelo botão do notch. Depois grave áudio num programa e compartilhe a tela numa reunião de teste | O indicador aparece em cada caso e o botão de parar funciona |
+| F-04 | Deixe o disco com menos de 5% livre, ou use um programa que mande aviso urgente; bloqueie a tela com o aviso aberto | Aparece no notch; bloqueado, só o nome do app |
+| N-03 | Ligue um monitor externo; em Ajustes > Notch troque a tela principal e ligue nas duas | O notch vai para a tela escolhida |
+| N-04 | Só notebook com a câmera dentro da tela: Ajustes > Notch > Posição > Em volta do recorte, e acerte largura e altura | O notch cobre o recorte e o conteúdo aberto fica abaixo dele; no monitor externo continua a barra |
+| D-01 | Ajustes > Desempenho: anote o processador com o computador parado, com o notch ligado e desligado | Mesma faixa |
+
 ## Como mandar o resultado
 
 Mande o formulário, os resultados e as capturas. Para problemas de desempenho ou calor: Ajustes > Desempenho > gravar medição (o arquivo fica em Documentos).

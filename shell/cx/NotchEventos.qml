@@ -41,7 +41,7 @@ Singleton {
     }
 
     function alternar() {
-        if (abertoEm !== "" || !(Preferencias.notch || gravacao)) {
+        if (telas.includes(abertoEm) || !(Preferencias.notch || gravacao)) {
             abertoEm = "";
             return;
         }

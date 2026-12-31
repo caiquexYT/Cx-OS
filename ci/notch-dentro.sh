@@ -49,45 +49,46 @@ case $n in
 13) sudo /usr/local/bin/cx-bateria-falsa tomada >/dev/null; sleep 1; echo "TOMADA: $(estado)" ;;
 14) sleep 6; echo "TOMADA-DEPOIS: $(estado)" ;;
 15) sudo /usr/local/bin/cx-bateria-falsa solta >/dev/null; sleep 1; echo "SOLTA: $(estado)" ;;
-16) sleep 6; echo "SOLTA-DEPOIS: $(estado)"; sudo /usr/local/bin/cx-bateria-real; reabrir ;;
+16) sleep 6; r=$(estado); sudo /usr/local/bin/cx-bateria-real; reabrir; echo "SOLTA-DEPOIS: $r" ;;
 17) v=$(videos); echo "$v" >/tmp/videos; painel captura rapida; sleep 4; echo "GRAVA: $(estado) gravar=$(gravando) pilula=$(camada cxos-gravando)" ;;
 18) sleep 1; echo "GRAVA-MOUSE: $(estado)" ;;
 19) q notchGravacao false; q notch false; echo "P03: $(estado) gravar=$(gravando) $(notch)pilula=$(camada cxos-gravando)"; q notch true; q notchGravacao true ;;
 20) sleep 4; echo "PAROU: gravar=$(gravando) videos=$(($(videos) - $(cat /tmp/videos))) $(estado)" ;;
-21) q notch false; painel captura rapida; sleep 4; echo "PILULA: pilula=$(camada cxos-gravando) notch=$(camada cxos-notch)"; painel captura rapida; q notch true; sleep 4 ;;
+21) q notch false; painel captura rapida; sleep 4; r="pilula=$(camada cxos-gravando) notch=$(camada cxos-notch)"; painel captura rapida; q notch true; sleep 4; echo "PILULA: $r" ;;
 22) setsid -f parecord /tmp/mic.wav >/dev/null 2>&1; sleep 3; echo "MIC: $(estado)" ;;
 23) sleep 1; echo "MIC-MOUSE: $(estado)" ;;
 24) sleep 3; echo "MIC-CORTADO: parecord=$(pgrep -c -x parecord) $(estado)"; pkill -x parecord ;;
-25) # outro programa compartilhando a tela pelo portal, com um seletor que escolhe a tela sozinho
+25) echo "FECHOU: $(estado)" ;;
+26) # outro programa compartilhando a tela pelo portal, com um seletor que escolhe a tela sozinho
   printf '#!/bin/sh\necho "[SELECTION]/screen:%s"\n' "$(hyprctl monitors | awk 'NR==1{print $2}')" >"$HOME/.cache/cx-notch/seletor"
   chmod +x "$HOME/.cache/cx-notch/seletor"
   printf 'screencopy {\n    custom_picker_binary = %s\n}\n' "$HOME/.cache/cx-notch/seletor" >"$HOME/.config/hypr/xdph.conf"
   pkill -f /usr/lib/xdg-desktop-portal-hyprland; sleep 2
   # Algo se mexendo na tela: parada, o Hyprland não conta como gravação.
-  setsid -f mpv --really-quiet --geometry=320x240 av://lavfi:testsrc2=rate=30 >/dev/null 2>&1
+  setsid -f mpv --really-quiet --load-scripts=no --geometry=320x240 av://lavfi:testsrc2=rate=30 >/dev/null 2>&1
   setsid -f sh -c 'exec python3 -I /usr/local/share/cx-teste/portal-tela.py >/tmp/portal.txt 2>&1' >/dev/null 2>&1
   sleep 12; echo "PORTAL: $(tr '\n' ' ' </tmp/portal.txt) $(estado)" ;;
-26) sleep 6; echo "PORTAL-PAROU: cliente=$(pgrep -fc portal-tela.py) $(tr '\n' ' ' </tmp/portal.txt | tail -c 200) $(estado)"; pkill -f portal-tela.py; pkill -x mpv; rm -f "$HOME/.config/hypr/xdph.conf" ;;
-27) notify-send -a Teste -u normal "Aviso comum" "nada de mais"; sleep 2; echo "COMUM: $(estado) avisos=$(camada cxos-avisos)"; sleep 6 ;;
-28) urgente; echo "URGENTE: $(estado) avisos=$(camada cxos-avisos) $(notch)" ;;
-29) sleep 3; echo "ACAO: $(cat /tmp/acao.txt) $(estado)" ;;
-30) urgente; setsid -f sh -c 'sleep 9; grim /tmp/b.png && ffmpeg -loglevel error -y -i /tmp/b.png -vf scale=iw*2:-2 /tmp/b2.png && tesseract /tmp/b2.png /tmp/bloqueio -l por' >/dev/null 2>&1; echo "BLOQUEIO: pronto" ;;
-31) t=$(tr '\n' ' ' </tmp/bloqueio.txt); echo "BLOQUEIO-LIDO: nome=$(echo "$t" | grep -c 'urgente de Mensagens') texto=$(echo "$t" | grep -cE 'segredo|abc123|Reuniao')"; reabrir ;;
-32) setsid -f foot >/dev/null 2>&1; sleep 4; hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null; sleep 2; echo "CHEIA: $(notch)$(estado)" ;;
-33) urgente; echo "CHEIA-URGENTE: $(notch)$(estado)" ;;
-34) pkill -x foot; pkill -x notify-send; reabrir; echo "CHEIA-FIM: $(estado)" ;;
-35) hyprctl output create headless CX-B >/dev/null; sleep 4; echo "DUAS: $(estado) notches=$(camada cxos-notch)" ;;
-36) q notchMonitor '"CX-B"'; sleep 2; echo "OUTRA: $(estado) notches=$(camada cxos-notch)" ;;
-37) q notchMonitor '""'; q notchOutros '["CX-B"]'; sleep 2; echo "AMBAS: $(estado) notches=$(camada cxos-notch)"; q notchOutros '[]'; hyprctl output remove CX-B >/dev/null; sleep 3 ;;
-38) hyprctl output create headless eDP-1 >/dev/null; q notchLayout '"recorte"'; sleep 4; echo "RECORTE: $(estado) $(notch)"
+27) sleep 6; r="portal=$(pgrep -fc /usr/lib/xdg-desktop-portal-hyprland) cliente=$(pgrep -fc portal-tela.py) $(tr '\n' ' ' </tmp/portal.txt | tail -c 200) $(estado)"; pkill -f portal-tela.py; pkill -x mpv; rm -f "$HOME/.config/hypr/xdph.conf"; echo "PORTAL-PAROU: $r" ;;
+28) notify-send -a Teste -u normal "Aviso comum" "nada de mais"; sleep 2; r="$(estado) avisos=$(camada cxos-avisos)"; sleep 8; echo "COMUM: $r" ;;
+29) urgente; echo "URGENTE: $(estado) avisos=$(camada cxos-avisos) $(notch)" ;;
+30) sleep 3; echo "ACAO: $(cat /tmp/acao.txt) $(estado)" ;;
+31) urgente; setsid -f sh -c 'sleep 9; grim /tmp/b.png && ffmpeg -loglevel error -y -i /tmp/b.png -vf scale=iw*2:-2 /tmp/b2.png && tesseract /tmp/b2.png /tmp/bloqueio -l por' >/dev/null 2>&1; echo "BLOQUEIO: pronto" ;;
+32) t=$(tr '\n' ' ' </tmp/bloqueio.txt); r="nome=$(echo "$t" | grep -c 'urgente de Mensagens') texto=$(echo "$t" | grep -cE 'segredo|abc123|Reuniao')"; reabrir; echo "BLOQUEIO-LIDO: $r" ;;
+33) setsid -f foot >/dev/null 2>&1; sleep 4; hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null; sleep 2; echo "CHEIA: $(notch)$(estado)" ;;
+34) urgente; echo "CHEIA-URGENTE: $(notch)$(estado)" ;;
+35) pkill -x foot; pkill -x notify-send; reabrir; echo "CHEIA-FIM: $(estado)" ;;
+36) hyprctl output create headless CX-B >/dev/null; sleep 4; echo "DUAS: $(estado) notches=$(camada cxos-notch)" ;;
+37) q notchMonitor '"CX-B"'; sleep 2; echo "OUTRA: $(estado) notches=$(camada cxos-notch)" ;;
+38) q notchMonitor '""'; q notchOutros ' ["CX-B"]'; sleep 2; r="$(estado) notches=$(camada cxos-notch)"; q notchOutros ' []'; hyprctl output remove CX-B >/dev/null; sleep 3; echo "AMBAS: $r" ;; # o espaço: "[...]" o qs ipc lê como lista própria
+39) hyprctl output create headless eDP-1 >/dev/null; q notchLayout '"recorte"'; sleep 4; echo "RECORTE: $(estado) $(notch)"
   nome=n20-recorte-repouso foto -o eDP-1; painel notch alternar >/dev/null; sleep 2; echo "RECORTE-ABERTO: $(estado) $(notch)"; nome=n21-recorte-aberto foto -o eDP-1
-  painel notch alternar >/dev/null; q notchLayout '"barra"'; hyprctl output remove eDP-1 >/dev/null; sleep 3 ;;
-39) q textoEscala 2; painel notch alternar >/dev/null; sleep 2; echo "GRANDE: $(estado) $(notch)" ;;
-40) painel notch alternar >/dev/null; q textoEscala 1; q tema '"claro"'; painel notch alternar >/dev/null; sleep 2; echo "CLARO: $(estado)" ;;
-41) painel notch alternar >/dev/null; q tema '"escuro"'; painel ajustes abrir notch >/dev/null; sleep 4; ler; echo "POS: $(pos Mostrar) | $(pos Desfazer)" ;;
-42) sleep 2; echo "LIGA: $(ajuste notch)" ;;
-43) sleep 1; ler; echo "POS2: $(pos Desfazer)" ;;
-44) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
-45) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
-46) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
+  painel notch alternar >/dev/null; q notchLayout '"barra"'; hyprctl output remove eDP-1 >/dev/null; sleep 3; echo "RECORTE-FIM: sim" ;;
+40) q textoEscala 2; painel notch alternar >/dev/null; sleep 2; echo "GRANDE: $(estado) $(notch)" ;;
+41) painel notch alternar >/dev/null; q textoEscala 1; q tema '"claro"'; painel notch alternar >/dev/null; sleep 2; echo "CLARO: $(estado)" ;;
+42) painel notch alternar >/dev/null; q tema '"escuro"'; painel ajustes abrir notch >/dev/null; sleep 4; ler; echo "POS: $(pos Mostrar) | $(pos Desfazer)" ;;
+43) sleep 2; echo "LIGA: $(ajuste notch)" ;;
+44) sleep 1; ler; echo "POS2: $(pos Desfazer)" ;;
+45) sleep 3; echo "DESFEZ: $(ajuste notch) $(estado)" ;;
+46) q notchCor '"grafite"'; q notchTamanho '"grande"'; q notchMidiaSegundos 6; echo "GRAVADO: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) rede=$(wc -l <"$guardado/rede")"; /usr/local/bin/cx-log-shell; systemctl reboot ;;
+47) sleep 2; echo "DEPOIS: $(ajuste notchCor) $(ajuste notchTamanho) $(ajuste notchMidiaSegundos) $(estado) $(notch)"; /usr/local/bin/cx-log-shell; q notchCor '"preto"'; q notchTamanho '"normal"' ;;
 esac

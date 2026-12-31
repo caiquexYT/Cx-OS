@@ -11,6 +11,7 @@ Os mesmos do Windows 11. "Super" é a tecla com o símbolo do Windows. A mesma l
 | Super + A | Configurações rápidas |
 | Super + Ctrl + V | Som |
 | Super + N | Notificações e calendário |
+| Super + J | Abrir ou fechar o notch (setas andam, Enter aperta, Esc fecha) |
 | Super + X ou Ctrl + Alt + Del | Sair, desligar e ferramentas |
 | Ctrl + Shift + Esc | Gerenciador de tarefas |
 | Super + V | Histórico do que foi copiado |
