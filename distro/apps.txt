@@ -26,8 +26,9 @@ gvfs-gphoto2
 gvfs-afc
 gvfs-smb
 usbmuxd
-# Arquivos .rar e .7z no gerenciador de arquivos; "abrir com o padrão" para outros programas.
-7zip
+# Arquivos .rar no gerenciador de arquivos (o .7z já abre pelo libarchive, sem o código unRAR do 7zip).
+unarchiver
+# "abrir com o padrão" para outros programas.
 xdg-utils
 # Fontes com as mesmas medidas de Arial, Times, Calibri e Cambria: documentos do Windows não desarrumam.
 ttf-liberation

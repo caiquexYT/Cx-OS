@@ -2,9 +2,9 @@
 base
 linux
 # Só software livre: nada de linux-firmware, sof-firmware ou microcódigo (ver LICENCAS.md).
-# Computadores de verdade: canais de Wi-Fi de 5 GHz e vídeo acelerado.
+# Computadores de verdade: canais de Wi-Fi de 5 GHz e vídeo acelerado nas placas Intel de até cerca de 2019 (o driver novo leva blocos sem código-fonte).
 wireless-regdb
-intel-media-driver
+libva-intel-driver
 mkinitcpio
 mkinitcpio-archiso
 syslinux
