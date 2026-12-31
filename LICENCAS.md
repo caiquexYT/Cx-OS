@@ -2,6 +2,19 @@
 
 Data: 24/12/2026; lista de todos os pacotes da ISO em [docs/LICENCAS-PACOTES.txt](docs/LICENCAS-PACOTES.txt) (26/12/2026). Não é aconselhamento jurídico.
 
+## O que não é código aberto na imagem
+
+Conferido em 31/12/2026 pelo rótulo de licença de cada pacote (mais de 700) de uma montagem da cx-os. O projeto em si é GPL-3.0-only (arquivo `LICENSE`).
+
+| Item | Por que não é aberto |
+|---|---|
+| `linux-firmware-*` | firmwares dos fabricantes, sem código-fonte (Wi-Fi, Bluetooth, vídeo, rede) |
+| `intel-ucode`, `amd-ucode` | correções do processador, sem código-fonte |
+| `7zip`, trecho unRAR | o código está disponível, mas a licença proíbe usá-lo para recriar a compressão RAR |
+| `libfdk-aac` | licença própria da Fraunhofer; o Debian a classifica como não livre |
+
+Não vão na imagem, mas o sistema oferece: o driver da NVIDIA (`nvidia-utils` é proprietário; botão em Ajustes > Sistema) e a Flathub, adicionada ao abrir o primeiro programa do Windows, que também distribui programas fechados.
+
 ## Problemas encontrados no código de origem
 
 | Item | Problema | Ação |
