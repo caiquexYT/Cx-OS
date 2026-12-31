@@ -107,7 +107,6 @@ Scope {
 
         HoverHandler {
             onHoveredChanged: {
-                console.log("notch hover", hovered, Math.round(point.position.x), Math.round(point.position.y), janela.width, janela.height);
                 if (hovered) {
                     saiu.stop();
                     notch.sobre = true;
