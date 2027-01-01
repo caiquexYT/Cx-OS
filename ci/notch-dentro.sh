@@ -125,8 +125,8 @@ PY
   echo "AOVIVO: cor=$cor tam=$tam semmidia=$sem commidia=$com dez=$dez dois=$dois mic=$mic semurg=$semurg urg=$urg cheia=$cheia" ;;
 48) sudo /usr/local/bin/cx-bateria-falsa >/dev/null; echo "PASSO48: 1"; reabrir; echo "PASSO48: 2"; so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
   q notchBateria false; sudo /usr/local/bin/cx-bateria-falsa tomada >/dev/null; sleep 2; sem=$(so); echo "PASSO48: 3"
-  q notchBateria true; sudo /usr/local/bin/cx-bateria-falsa solta >/dev/null; sleep 2; com=$(so)
-  sudo /usr/local/bin/cx-bateria-real; reabrir; echo "BATERIA-OPCAO: sem=$sem com=$com" ;;
+  q notchBateria true; echo "PASSO48: 4"; timeout 60 sudo /usr/local/bin/cx-bateria-falsa solta >/dev/null; echo "PASSO48: 5 rc=$?"; sleep 2; com=$(so)
+  echo "BATERIA-OPCAO: sem=$sem com=$com" ;; # a bateria de mentira fica até o reinício do fim do teste
 49) # N-05: cada opção muda, volta com Desfazer e volta ao de fábrica, sem reiniciar a interface
   ok=0; total=0; ruins=""; pid=$(pgrep -x 'qs|quickshell' | head -1)
   while read -r chave valor <&3; do
