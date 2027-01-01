@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://caiquexyt.github.io/Cx-OS/"><b>Abrir o site</b></a> ·
   <a href="#por-que-fazer-dele-o-seu-sistema">Por que usar</a> ·
   <a href="#por-dentro">Por dentro</a> ·
   <a href="#requisitos">Requisitos</a> ·
