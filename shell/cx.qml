@@ -73,8 +73,10 @@ ShellRoot {
         }
     }
 
-    Captura { id: capturaDeTela }
-    Binding { target: NotchEventos; property: "captura"; value: capturaDeTela }
+    Captura {
+        id: capturaDeTela
+        Component.onCompleted: NotchEventos.captura = { gravador: capturaDeTela.gravador, monitorAtual: () => capturaDeTela.monitorAtual() }
+    }
     MenuRelogio { id: menuDoRelogio }
     Modelos { id: modelosVisuais; ajustes: janelaAjustes }
     MenuRapido { id: menuRapido; bloqueio: telaBloqueio; ajustes: janelaAjustes }

@@ -8,7 +8,7 @@ n=$(($(cat "$guardado/passo" 2>/dev/null || echo 0) + 1))
 echo $n >"$guardado/passo"
 c=/etc/xdg/quickshell/cxos/cx.qml
 
-painel() { qs -p $c ipc call "$@"; }
+painel() { timeout 30 qs -p $c ipc call "$@"; }
 q() { painel aparencia mudar "$@" >/dev/null; sleep 2; }
 estado() { painel notch estado; }
 notch() { hyprctl layers | awk '/Layer level/{l=$3} /namespace: cxos-notch(,|$)/{for (i = 1; i <= NF; i++) if ($i == "xywh:") printf "nivel=%s xywh=%s,%s,%s,%s ", l, $(i+1), $(i+2), $(i+3), $(i+4)+0}'; }
@@ -123,8 +123,8 @@ PY
   q notchUrgenteSegundos 5; urgente; a=$(so); sleep 5; urg="$a,$(so)"; q notchUrgenteSegundos 0; reabrir
   setsid -f foot >/dev/null 2>&1; sleep 4; hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })' >/dev/null; q notchTelaCheia true; cheia=$(notch); q notchTelaCheia false; pkill -x foot
   echo "AOVIVO: cor=$cor tam=$tam semmidia=$sem commidia=$com dez=$dez dois=$dois mic=$mic semurg=$semurg urg=$urg cheia=$cheia" ;;
-48) sudo /usr/local/bin/cx-bateria-falsa >/dev/null; reabrir; so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
-  q notchBateria false; sudo /usr/local/bin/cx-bateria-falsa tomada >/dev/null; sleep 2; sem=$(so)
+48) sudo /usr/local/bin/cx-bateria-falsa >/dev/null; echo "PASSO48: 1"; reabrir; echo "PASSO48: 2"; so() { estado | sed 's/.*Virtual-1:\([a-z]*\[[a-z+]*\]\).*/\1/'; }
+  q notchBateria false; sudo /usr/local/bin/cx-bateria-falsa tomada >/dev/null; sleep 2; sem=$(so); echo "PASSO48: 3"
   q notchBateria true; sudo /usr/local/bin/cx-bateria-falsa solta >/dev/null; sleep 2; com=$(so)
   sudo /usr/local/bin/cx-bateria-real; reabrir; echo "BATERIA-OPCAO: sem=$sem com=$com" ;;
 49) # N-05: cada opção muda, volta com Desfazer e volta ao de fábrica, sem reiniciar a interface
