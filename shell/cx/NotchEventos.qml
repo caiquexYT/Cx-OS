@@ -18,7 +18,9 @@ import "Regras.js" as Regras
 Singleton {
     id: root
 
-    property var captura: null // a Captura do cx.qml, dona do gravador de tela
+    // { gravador, monitorAtual() } posto pelo cx.qml. Um objeto simples, para a destruição do gravador (ao
+    // fechar a interface) não refazer contas no meio do desmonte, o que enche o registro de erros.
+    property var captura: null
 
     function dados() {
         return Array.from(Quickshell.screens, t => ({ name: t.name, x: t.x, y: t.y }));
@@ -111,11 +113,8 @@ Singleton {
 
     // ---- Gravação ----
 
-    readonly property var gravador: captura?.gravador ?? null
-    // Estes três são "var" e não "bool": ao fechar a interface o gravador já está sendo destruído e a
-    // leitura volta vazia, o que num "bool" vira erro no registro.
-    readonly property var gravandoCx: !!gravador && gravador.estado !== "parado"
-    readonly property var segundoPlano: !!gravador && gravador.fundoLigado
+    readonly property bool gravandoCx: !!captura && captura.gravador.estado !== "parado"
+    readonly property bool segundoPlano: !!captura && captura.gravador.fundoLigado
     // Outro programa capturando a tela: o Hyprland avisa quando começa e quando para.
     property int capturasDeTela: 0
     readonly property bool outraTela: capturasDeTela > 0 && !gravandoCx && !segundoPlano
@@ -137,8 +136,8 @@ Singleton {
     }
 
     // Gravando uma área do alto da tela, o indicador vai para a pílula de baixo, fora do vídeo.
-    readonly property var regiaoNoAlto: {
-        const r = gravador?.regiao;
+    readonly property bool regiaoNoAlto: {
+        const r = captura?.gravador.regiao;
         if (!gravandoCx || !r || r.width <= 0)
             return false;
         const t = Array.from(Quickshell.screens).find(s => r.x >= s.x && r.x < s.x + s.width && r.y >= s.y && r.y < s.y + s.height);

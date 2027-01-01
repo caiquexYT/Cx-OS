@@ -278,7 +278,7 @@ Scope {
                 visible: active
                 Layout.alignment: Qt.AlignHCenter
                 sourceComponent: ControlesGravacao {
-                    gravador: NotchEventos.gravador
+                    gravador: NotchEventos.captura?.gravador ?? null
                     compacto: gravacoes.compacto
                     cor: NotchEventos.texto
                     fraco: NotchEventos.fraco
@@ -296,7 +296,7 @@ Scope {
                 acao: qsTr("Desligar")
                 onParar: {
                     Preferencias.fundoLigado = false;
-                    NotchEventos.gravador.ajustarFundo(NotchEventos.captura.monitorAtual());
+                    NotchEventos.captura.gravador.ajustarFundo(NotchEventos.captura.monitorAtual());
                 }
             }
 
