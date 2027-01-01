@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c95601979c0f75bf584be1bfaaa8a00f9349d3e7
+          ref: e5ace3bcb69f78f6acc1f22935c021967e545c25
           fetch-depth: 0 # a versão do pacote é o número de commits, como na publicação
       - name: Liberar KVM
         run: |
