@@ -106,7 +106,7 @@ t=$(ler_tela 45-menu 1920x1080+0+0); tem "controle: o menu abriu" "$t" 'Fixados'
 tem "depois de reiniciar: menu sem os recentes" "$t" 'escola' nao
 # depois de reiniciar o ponteiro nasce no meio da tela, em cima da hora
 o "ipc lock lock"; sleep 5; usar mover 1800 100; sleep 1; foto 45-bloqueio
-ano=$(date +%Y)
+ano='202[0-9]' # não o ano de quem roda o teste: na virada a VM (São Paulo) ainda está no ano anterior
 tem "controle: o bloqueio de fábrica mostra a data" "$(ler_bloqueio 43-bloqueio-fabrica)" "$ano"
 t=$(ler_bloqueio 45-bloqueio); tem "controle: o bloqueio escolhido é lido (a hora)" "$t" '[0-2]?[0-9]:[0-5][0-9]'
 tem "depois de reiniciar: bloqueio sem a data" "$t" "$ano" nao
