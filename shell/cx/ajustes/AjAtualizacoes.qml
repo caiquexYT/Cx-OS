@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.cx
+import "../Atualizacao.js" as Regra
 
 Pagina {
     id: pagina
@@ -200,7 +201,7 @@ Pagina {
         Layout.fillWidth: true
         Layout.topMargin: 8
         visible: pagina.verMudancas && Atualizador.mudou.trim() !== ""
-        text: [notasInstaladas.text().trim(), Atualizador.mudou.trim()].filter(t => t).join("\n\n")
+        text: [Regra.semRevisao(notasInstaladas.text()), Atualizador.mudou.trim()].filter(t => t).join("\n\n")
         Accessible.role: Accessible.StaticText
         Accessible.name: text
         textFormat: Text.PlainText

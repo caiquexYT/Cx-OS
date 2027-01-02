@@ -312,7 +312,7 @@ Singleton {
         stdout: StdioCollector {
             id: textoNotas
         }
-        onExited: saiu => raiz.notas = saiu === 0 && textoNotas.text.trim() !== "" ? textoNotas.text.trim() : qsTr("Não consegui ler as notas desta versão. Confira a internet.")
+        onExited: saiu => raiz.notas = saiu === 0 && textoNotas.text.trim() !== "" ? Regra.semRevisao(textoNotas.text) : qsTr("Não consegui ler as notas desta versão. Confira a internet.")
     }
 
     Process {
