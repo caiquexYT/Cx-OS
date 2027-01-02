@@ -38,6 +38,8 @@ Rectangle {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: cartao.aviso.summary
+                Accessible.role: Accessible.StaticText // o leitor de tela lê o aviso
+                Accessible.name: text
                 textFormat: Text.PlainText
                 color: Tema.texto
                 font.family: Tema.fonte.family
@@ -72,6 +74,8 @@ Rectangle {
             elide: Text.ElideRight
             visible: text !== ""
             text: cartao.aviso.body
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
             textFormat: Text.PlainText
             color: Tema.textoFraco
             font: Tema.fonte
