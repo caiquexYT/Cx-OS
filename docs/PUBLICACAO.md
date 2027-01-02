@@ -44,13 +44,13 @@ jeito, mas o pacote vem sempre do `cx-os-preparo`.
 
 ## O que é público, item por item
 
-Situação em 01/01/2027. Nada novo foi publicado.
+Situação em 02/01/2027. Nada novo foi publicado.
 
 | Item | Situação | Pendência | "Sim" do dono |
 |---|---|---|---|
 | Código-fonte (`cx-os`, `main`) | público | avançar a `main` quando o dono disser | falta para o que é novo |
 | Página do GitHub (README) | publicada | trocar as fotos pelo visual atual | falta |
 | Site (GitHub Pages) | no ar, versão antiga | mandar as capturas e publicar | falta |
-| Atualizações (`cx-os-repo`) | **não publicar agora** | criar a chave; teste da atualização em VM | falta |
+| Atualizações (`cx-os-repo`) | **não publicar agora** | criar a chave (o teste da atualização em VM já passou) | falta |
 | Imagem de instalação (ISO) | **não publicar agora** | computador real, advogado, chave | falta |
 | Notas de versão | escritas em `distro/notas.md` | revisão de texto por pessoa de fora | falta |
