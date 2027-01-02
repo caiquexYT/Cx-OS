@@ -162,6 +162,12 @@ def repo(qual):
     root(f"ln -sfn {qual} /srv/cx/atual; touch /srv/cx/{qual}/cxos.db.tar.gz /srv/cx/{qual}/notas.txt; rm -f /var/cache/pacman/pkg/cxos-desktop-*")
 
 
+def reabrir_interface():
+    sh('pkill -f "qs -p $(cat ~/.local/state/cxos/interface)"; sleep 1; setsid -f /usr/lib/cxos/iniciar >/dev/null 2>&1')
+    time.sleep(3)
+    shell_pronto()
+
+
 def ajustes():
     ipc("ajustes", "abrir", "atualizacoes")
     time.sleep(3)
@@ -315,6 +321,7 @@ elif etapa == "bateria":
     tela = "/org/freedesktop/UPower/devices/DisplayDevice"
     root("systemctl mask --runtime upower; systemctl stop upower; setsid -f python3 -m dbusmock --system --template upower -p '{\"OnBattery\": true}' >/tmp/upower.log 2>&1; "
          "gdbus wait --system --timeout 20 org.freedesktop.UPower; " + u + ".SetupDisplayDevice 2 2 10.0 10.0 100.0 5.0 1440 0 true battery-low-symbolic 1")
+    reabrir_interface()  # a bateria de mentira precisa estar lá quando a interface conecta ao serviço
     # Sem adiamento: o aviso só some por causa da bateria.
     agora = datetime.now()
     acertar(agora + timedelta(days=8))
@@ -323,6 +330,7 @@ elif etapa == "bateria":
     confere("1.3 na tomada, o aviso volta", esperar(lambda: estado().get("reinicio") == "vencido", 90, 5), str(estado()))
     acertar(agora)
     root("pkill -f 'dbusmock --system --template upower'; systemctl unmask --runtime upower; systemctl start upower")
+    reabrir_interface()
 
 elif etapa == "noite-aberto":
     hoje = datetime.now().replace(hour=22, minute=58, second=0)
