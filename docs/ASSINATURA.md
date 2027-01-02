@@ -2,7 +2,8 @@
 
 Cada atualização leva uma assinatura feita com uma chave que só você tem. O computador de quem usa o Cx OS
 confere a assinatura antes de instalar. Assim, quem invadir a conta do GitHub não consegue empurrar uma
-atualização falsa.
+atualização falsa para quem já conhece a chave (a exceção é a passagem descrita em
+[PUBLICACAO.md](PUBLICACAO.md#a-primeira-publicação-a-versão-ponte)).
 
 Tudo aqui é feito por telas, no Windows. **VERIFICAR:** os nomes dos botões vêm dos manuais do Gpg4win e do
 Kleopatra; não foram conferidos num Windows de verdade e podem mudar um pouco de uma versão para outra.
