@@ -78,8 +78,13 @@ por_no_repo && cp /tmp/original.sig "$alvo.sig" && indice
 if instalar >/tmp/saida 2>&1 && instalado; then passou "2.2 o pacman aceita o assinado"; else falhou "2.2 aceitar o assinado: $(tail -3 /tmp/saida)"; fi
 pacman -R --noconfirm cxos-desktop >/dev/null 2>&1
 
-por_no_repo && cp /tmp/original.sig "$alvo.sig" && trocar_byte "$alvo" && indice
-recusado "2.2 um byte trocado é recusado (índice com o conteúdo novo e a assinatura antiga)"
+# Trocado no servidor depois de o índice ser feito.
+por_no_repo && cp /tmp/original.sig "$alvo.sig" && indice && trocar_byte "$alvo"
+recusado "2.2 um byte trocado é recusado"
+
+# Quem controla o servidor refaz o índice: o pacote continua legível, mas a assinatura antiga não confere.
+por_no_repo && zstd -dqc /tmp/original.pkg.tar.zst | zstd -q -19 -f -o "$alvo" && cp /tmp/original.sig "$alvo.sig" && indice
+recusado "2.2 pacote refeito com índice novo é recusado pela assinatura"
 
 por_no_repo && indice
 recusado "1.2 pacote sem assinatura é recusado"
