@@ -263,6 +263,8 @@ elif etapa == "parcial-conferir":
     c = fim_da_instalacao()
     ok = esperar(lambda: any("não deu para voltar sozinho" in n for n in nomes_na_tela()), 10, 1) and c == "parcial"
     confere("1.4 a volta também falhou: a mensagem diz o que fazer", ok, f"{c} {sh('tail -8 ~/.local/state/cxos/atualizacao.log')} " + " | ".join(nomes_na_tela())[:400])
+    if not ok:
+        print("SAIDA: " + root("grep -iE 'warning|error|restaurar' /var/lib/cxos/atualizacao/saida | head -20; lsattr /usr/lib/cxos/restaurar; ls -l /usr/lib/cxos/; pacman -Qo /usr/lib/cxos/restaurar").replace("\n", " | "))
     # A pessoa volta pelo menu de inicialização; aqui, a mesma cópia pelo mesmo programa.
     root("chattr -i /usr/lib/cxos/restaurar; chmod +x /usr/lib/cxos/restaurar")
     root("/usr/lib/cxos/restaurar $(snapper -c root --csvout list --columns number,description | awk -F, '/Antes de atualizar o Cx OS/{n=$1} END{print n}')")
