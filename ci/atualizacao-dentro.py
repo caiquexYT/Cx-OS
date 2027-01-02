@@ -163,7 +163,8 @@ def repo(qual):
 
 
 def reabrir_interface():
-    sh('pkill -f "qs -p $(cat ~/.local/state/cxos/interface)"; sleep 1; setsid -f /usr/lib/cxos/iniciar >/dev/null 2>&1')
+    # Pelo Hyprland, para nascer na sessão gráfica: aberta pela porta serial, o reinício pediria senha.
+    sh('pkill -f "qs -p $(cat ~/.local/state/cxos/interface)"; sleep 1; hyprctl dispatch \'hl.dsp.exec_cmd("/usr/lib/cxos/iniciar")\'')
     time.sleep(3)
     shell_pronto()
 
