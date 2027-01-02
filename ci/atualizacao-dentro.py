@@ -174,6 +174,17 @@ def ajustes():
     time.sleep(3)
 
 
+# 1.4: os outros tipos de falha. caso: (código, pedaço da mensagem no aviso, preparar, desfazer).
+FALHAS = {
+    "reiniciar": ("reiniciar-antes", "Reinicie o computador antes", "", ""),
+    "internet": ("sem-internet", "Não consegui baixar", "ln -sfn nada /srv/cx/atual", ""),
+    "espaco": ("sem-espaco", "Falta espaço no disco", "fallocate -l $(($(df -B1 --output=avail /home | tail -1) - 3000000)) /home/cx/enche", "rm -f /home/cx/enche; sync"),
+    "arquivo": ("falhou", "A atualização falhou. Nada mudou", "mkdir -p /usr/share/cxos/teste-novidade; touch /usr/share/cxos/teste-novidade/arquivo", "rm -rf /usr/share/cxos/teste-novidade"),
+    "ocupado": ("ocupado", "Já há uma atualização", "setsid -f flock /var/lib/cxos/atualizacao/trava sleep 97", "pkill -f 'sleep 97'"),
+    # sem aviso: a página oferece atualizar mesmo assim
+    "sem-copia": ("sem-copia", "", "umount /.snapshots", "mount /.snapshots"),
+}
+
 etapa = sys.argv[1]
 sessao()
 
@@ -258,6 +269,26 @@ elif etapa == "meio-conferir":
     ajustes()
     confere("1.3 depois de voltar, pede para reiniciar e não reinicia sozinho", bool(botoes("Reiniciar agora")), " | ".join(nomes_na_tela())[:600])
     (casa / "boot-antes").write_text(boot())
+
+elif etapa.startswith("falha-"):
+    caso, fase = etapa[6:].rsplit("-", 1)
+    codigo, frase, preparar, desfazer = FALHAS[caso]
+    if fase == "pedir":
+        if preparar:
+            root(preparar)
+        ajustes()
+        apertar("Atualizar agora" if caso == "reiniciar" else "Tentar de novo")
+    else:
+        c = fim_da_instalacao()
+        mostra = (lambda: any(frase in n for n in nomes_na_tela())) if frase else (lambda: bool(botoes("Atualizar mesmo assim")))
+        ok = esperar(mostra, 10, 1) and c == codigo
+        confere(f"1.4 {caso}: mensagem clara", ok, f"{c} {sh('tail -8 ~/.local/state/cxos/atualizacao.log')} " + " | ".join(nomes_na_tela())[:400])
+        if desfazer:
+            root(desfazer)
+        if caso == "internet":
+            repo("nova")
+        if caso != "reiniciar":  # antes de reiniciar, o que está rodando é o sistema descartado
+            confere(f"1.4 {caso}: nada mudou", versao() == (casa / "versao-antes").read_text(), versao())
 
 elif etapa == "voltou":
     shell_pronto()
