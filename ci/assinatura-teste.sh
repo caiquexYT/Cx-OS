@@ -120,5 +120,20 @@ espera 4 "2.2 chave cancelada não publica" publicacao
 trocar_byte "$alvo"
 rm /tmp/arvore/distro/chave/revogadas
 espera 4 "2.2 um byte trocado não publica" publicacao
+
+# Hyprland diferente do publicado: as notas precisam de um parágrafo começando com ATENÇÃO (2.3).
+for v in 1 2; do
+  mkdir -p /tmp/h$v && sed "s/^depends=.*/depends=(hyprland=$v)/" /tmp/p/PKGBUILD >/tmp/h$v/PKGBUILD
+  chown -R monta /tmp/h$v && su monta -c "cd /tmp/h$v && makepkg -f -d --noconfirm" >/dev/null 2>&1
+done
+mkdir -p /tmp/publicado && repo-add /tmp/publicado/cxos.db.tar.gz /tmp/h1/*.pkg.tar.zst >/dev/null 2>&1
+cp --remove-destination /tmp/publicado/cxos.db.tar.gz /tmp/publicado/cxos.db
+rm -rf /tmp/preparo && mkdir /tmp/preparo && cp /tmp/h2/*.pkg.tar.zst /tmp/preparo/
+assinar "$(ls /tmp/preparo/*.pkg.tar.zst)" dono
+printf 'Cx OS 9.0\n\nRevisado por: Pessoa de Teste\n' >/tmp/preparo/notas.txt
+publicacao_nova() { rm -rf /out && bash /tmp/arvore/ci/conferir-publicacao.sh /tmp/preparo file:///tmp/publicado; }
+espera 5 "2.3 Hyprland novo sem aviso destacado não publica" publicacao_nova
+printf 'ATENÇÃO: o Hyprland muda nesta versão.\n' >>/tmp/preparo/notas.txt
+espera 0 "2.3 com o aviso destacado fica pronto" publicacao_nova
 echo "assinatura: $falhas falha(s)"
 [ "$falhas" = 0 ]
