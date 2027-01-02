@@ -30,11 +30,12 @@ repo() { # pasta, pacote, assinatura (ou vazio)
 }
 repo nova "$nova" "$nova.sig"
 repo sem-assinatura "$nova"
-cp "$nova" /tmp/trocado
-meio=$(($(stat -c %s /tmp/trocado) / 2))
-b=$(od -An -tu1 -j"$meio" -N1 /tmp/trocado | tr -d ' ')
-printf "\\$(printf %03o $((b ^ 1)))" | dd of=/tmp/trocado bs=1 seek="$meio" conv=notrunc status=none
-repo trocado /tmp/trocado "$nova.sig"
+# Um byte trocado no servidor depois de o índice ser feito.
+repo trocado "$nova" "$nova.sig"
+alvo="$R/srv/cx/trocado/$(basename "$nova")"
+meio=$(($(stat -c %s "$alvo") / 2))
+b=$(od -An -tu1 -j"$meio" -N1 "$alvo" | tr -d ' ')
+printf "\\$(printf %03o $((b ^ 1)))" | dd of="$alvo" bs=1 seek="$meio" conv=notrunc status=none
 ln -s nova "$R/srv/cx/atual"
 printf '\n[cxos]\nSigLevel = Required DatabaseOptional\nServer = file:///srv/cx/atual\n' >>"$R/etc/pacman.conf"
 
