@@ -2,6 +2,9 @@
 
 ## 0.1.0 (em desenvolvimento)
 
+- Atualizações: aviso que você liga (a checagem diária vem desligada), "Ver o que muda", atualizar agora ou depois, cópia antes e volta pela cópia se falhar no meio, e o reinício na hora que você escolher. Nunca reinicia sozinho.
+- As atualizações do Cx OS passam a ser assinadas (quando a chave do projeto existir).
+
 **Atenção, o que pode mudar para você:** o menu de inicialização ficou mais curto (sem entradas internas da placa-mãe) e ganhou "Cx OS com o kernel anterior" depois da primeira atualização do kernel.
 
 - Novo no painel de modelos (Super+C): sons do sistema (vêm desligados; dois conjuntos, um por momento), estilo dos ícones, widgets de calendário, "tocando agora" e porta-retrato, mensagem na tela de bloqueio.
