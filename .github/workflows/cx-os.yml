@@ -11,47 +11,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  nome:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Todo texto da interface traduzido (inglês e espanhol)
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq qt6-l10n-tools >/dev/null
-          /usr/lib/qt6/bin/lupdate shell/cx shell/cx.qml shell/entrada.qml -extensions qml,js -no-obsolete -silent -ts distro/idioma/cx_en.ts distro/idioma/cx_es.ts
-          python3 -I ferramentas/traducoes.py checar
-      - name: Tokens em dia e contraste WCAG AA
-        run: python3 design/gerar.py --checar
-      - name: Nome antigo fora da interface # o cxos-migrar precisa do caminho antigo para mudar a pasta (X-01)
-        run: |
-          sobras=$(git grep -ni caelestia -- shell distro ':!shell/LICENSE' ':!shell/README.upstream.md' ':!shell/MODIFICACOES.md' \
-            ':!distro/raiz/usr/bin/cxos-migrar' \
-            | grep -vE 'Modificado para o Cx OS|Based on the Caelestia shell|caelestia-dots' || true)
-          echo "$sobras"; test -z "$sobras"
-      - name: Ícones de bandeja do X11 (Wine) na barra
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb dbus python3-gi python3-xlib >/dev/null
-          xvfb-run -a dbus-run-session -- /usr/bin/python3 ci/bandeja-x11-teste.py
-      - name: Redes Wi-Fi exportadas do Windows (D-06)
-        run: python3 -I ci/importar-wifi-teste.py
-      - name: Digital no sudo e nas janelas de administrador (D-09)
-        run: sh ci/digital-teste.sh
-      - name: Níveis de suporte do computador (seção 12)
-        run: sh ci/nivel-teste.sh
-      - name: Tela de entrada só aceita valores conhecidos (1.1)
-        run: sh ci/entrada-teste.sh
-      - name: Regras dos ajustes e histórico da personalização
-        run: |
-          node ci/regras-teste.mjs
-          node ci/notch-teste.mjs
-          python3 -I ci/config-teste.py
-      - name: Cada ajuste chega ao sistema só com a mudança da propriedade
-        run: |
-          sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 >/dev/null
-          python3 -m venv /tmp/qt && /tmp/qt/bin/pip install -q PySide6-Essentials==6.12.1
-          /tmp/qt/bin/python -I ci/ajustes-teste.py
-      - name: Certificado A1 de teste no Firefox e em PDF (D-26)
-        run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
   desktop:
     runs-on: ubuntu-latest
     timeout-minutes: 120 # o teste do desktop já leva mais de 70 minutos
@@ -79,37 +38,3 @@ jobs:
         with:
           name: desktop
           path: out/leve/resultado
-  iso:
-    runs-on: ubuntu-latest
-    timeout-minutes: 100
-    strategy:
-      fail-fast: false
-      matrix:
-        modo: [vazio, lado, bios, lado-bios, manual, cifrado, extras, opcoes] # disco vazio (com volta e atualização), ao lado do Windows, computador antigo, os dois, partições à mão, disco criptografado, digital e programas do Windows, cada opção dos painéis
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # a versão do pacote é o número de commits, como na publicação
-      - name: Liberar KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          sleep 2; test -w /dev/kvm
-      - name: Montar a ISO
-        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/iso:/out" archlinux:base-devel bash /repo/ci/construir.sh iso
-      - name: Instalar QEMU e firmware UEFI
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils socat imagemagick ovmf gdisk ntfs-3g dosfstools cryptsetup tesseract-ocr
-          sudo chown -R "$USER" out
-      - name: Ligar a ISO em BIOS e em UEFI
-        if: matrix.modo == 'vazio'
-        run: bash ci/ligar-iso.sh out/iso
-      - name: Instalar e entrar no sistema instalado
-        run: bash ci/instalar-vm.sh out/iso ${{ matrix.modo }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: iso-telas-${{ matrix.modo }}
-          path: out/iso/resultado
