@@ -560,3 +560,10 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Opções:** (a) publicar direto do fluxo (como antes); (b) montar só depois de todos os testes, guardar no ramo `cx-os-preparo` e publicar o mesmo arquivo depois da assinatura e da revisão; (c) artefatos do GitHub Actions.
 - **Custo:** (a) publica sem testar o que publica; (b) cada versão (cerca de 350 KB) fica no histórico do git; (c) os artefatos expiram e não dá para juntar a assinatura pelo site.
 - **Escolha:** (b).
+
+## D71. Site (seção 4, 01/01/2027)
+- **Opções:** (a) uma página só, escrita à mão; (b) várias páginas montadas por um script a partir dos documentos do projeto; (c) um gerador pronto (Hugo, Jekyll).
+- **Custo:** (a) as listas ficariam copiadas em dois lugares; (b) um script de Python sem dependências; (c) uma ferramenta a mais para manter.
+- **Escolha:** (b), com `site/gerar.py`. Ele para se um link, uma âncora, um texto alternativo, o contraste ou o tamanho falhar.
+- Letras Open Sans e Source Serif 4 (OFL) servidas pelo próprio site; vídeo sem tocar sozinho.
+- **Sem ícones por enquanto:** os ícones Fluent do visual A são desenhos da Microsoft (licença MIT), e a regra é não usar ativos da Microsoft. **A decidir pelo dono.**

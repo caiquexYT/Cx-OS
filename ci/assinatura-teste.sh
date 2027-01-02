@@ -64,7 +64,7 @@ mkdir -p /tmp/repo
 printf '\n[cxos]\nSigLevel = Required DatabaseOptional\nServer = file:///tmp/repo\n' >>/etc/pacman.conf
 indice() { # com ou sem assinatura, conforme o .sig ao lado do pacote
   rm -f /tmp/repo/cxos.* && repo-add --include-sigs /tmp/repo/cxos.db.tar.gz /tmp/repo/*.pkg.tar.zst >/dev/null 2>&1
-  pacman -Sy --noconfirm >/dev/null 2>&1
+  pacman -Syy --noconfirm >/dev/null 2>&1 # -Syy: os índices de teste nascem no mesmo segundo
   rm -f /var/cache/pacman/pkg/cxos-desktop-*
 }
 instalar() { pacman -S --noconfirm cxos-desktop; }
