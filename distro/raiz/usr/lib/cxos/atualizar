@@ -57,7 +57,7 @@ velha=$(cat /var/lib/cxos/kernel-anterior/versao 2>/dev/null || true)
 pacman -Syu --noconfirm --noprogressbar ${velha:+--overwrite "usr/lib/modules/$velha/*"} 2>&1 | tee "$pasta/saida"
 codigo=${PIPESTATUS[0]}
 # O pacman segue em frente quando não consegue escrever um arquivo (só avisa): é falha do mesmo jeito.
-if [ "$codigo" -eq 0 ] && grep -qE "could not extract|warning given when extracting .*\((Can't create|Can't replace|Write failed)" "$pasta/saida"; then
+if [ "$codigo" -eq 0 ] && grep -qE "could not extract|warning given when extracting .*\((Can't create|Can't replace|Can't unlink|Can't remove|Write failed)" "$pasta/saida"; then
     codigo=1
 fi
 feitos=$(tail -c +$((inicio + 1)) "$registro" 2>/dev/null)
