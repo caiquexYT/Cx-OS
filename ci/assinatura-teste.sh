@@ -83,7 +83,7 @@ por_no_repo && cp /tmp/original.sig "$alvo.sig" && indice && trocar_byte "$alvo"
 recusado "2.2 um byte trocado é recusado"
 
 # Quem controla o servidor refaz o índice: o pacote continua legível, mas a assinatura antiga não confere.
-por_no_repo && zstd -dqc /tmp/original.pkg.tar.zst | zstd -q -19 -f -o "$alvo" && cp /tmp/original.sig "$alvo.sig" && indice
+por_no_repo && zstd -dqc /tmp/original.pkg.tar.zst | zstd -q -19 --no-check -f -o "$alvo" && cp /tmp/original.sig "$alvo.sig" && indice
 recusado "2.2 pacote refeito com índice novo é recusado pela assinatura"
 
 por_no_repo && indice
