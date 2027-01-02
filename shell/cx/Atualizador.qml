@@ -386,7 +386,7 @@ Singleton {
 
         // Para o teste e para quem for ajudar: o que a atualização sabe agora.
         function estado(): string {
-            return JSON.stringify({ estado: raiz.estado, avisar: raiz.avisar, reinicio: raiz.reinicio, codigo: raiz.codigo, em: raiz.emAndamento, lista: raiz.lista.length });
+            return JSON.stringify({ estado: raiz.estado, avisar: raiz.avisar, reinicio: raiz.reinicio, codigo: raiz.codigo, em: raiz.emAndamento, lista: raiz.lista.length, notas: raiz.notas.length });
         }
 
         target: "atualizacoes"
