@@ -37,8 +37,14 @@ etapa trocado-pedir;            senha 07-senha
 etapa trocado-conferir;         foto 08-recusado-byte-trocado
 etapa meio-pedir;               senha 09-senha
 etapa meio-conferir;            foto 10-voltou-para-a-copia
+etapa falha-reiniciar-pedir;    senha 10b-senha
+etapa falha-reiniciar-conferir; foto 10b-reiniciar-antes
 serial "s reboot" || true; reiniciou
 etapa voltou;                   foto 11-depois-de-voltar
+for f in internet espaco arquivo ocupado sem-copia; do
+  etapa "falha-$f-pedir";       senha "11-senha-$f"
+  etapa "falha-$f-conferir";    foto "11-falha-$f"
+done
 etapa denovo-pedir;             senha 12-senha
 etapa denovo-conferir;          foto 13-atualizado
 etapa nucleo-preparar;          senha 14-senha
@@ -65,4 +71,4 @@ echo "--- resumo"
 grep -oE '(PASSOU|FALHOU|MEDIDA:|VERSAO:|MUDOU:|KERNEL) .*' "$R/resultado.txt" | tee "$R/resumo.txt"
 if grep -q '^FALHOU' "$R/resumo.txt"; then exit 1; fi
 # Uma etapa que morre sem dizer nada também reprova.
-test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 32
+test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 43
