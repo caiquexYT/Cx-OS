@@ -1,8 +1,14 @@
-# Publica o repositório de atualizações do Cx OS na release "repo": é dali que os computadores instalados
-# recebem o Cx OS novo. Publica só o que for enviado ao ramo cx-os-repo (ou chamado à mão).
+# Publica uma atualização na release "repo": é dali que os computadores instalados recebem o Cx OS novo.
+# PUBLICAR É DECISÃO DO DONO: só o envio ao ramo cx-os-repo, ou "Run workflow" escrevendo PUBLICAR.
+# Publica o MESMO pacote que passou nos testes e foi assinado (ramo cx-os-preparo); não reconstrói nada.
+# Sem assinatura válida, sem notas revisadas, ou sem preparo, para e não publica.
 name: cx-os-repo
 on:
   workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Para publicar, escreva PUBLICAR'
+        required: true
   push:
     branches: [cx-os-repo]
 permissions:
@@ -12,31 +18,35 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    if: github.event_name == 'push' || inputs.confirmar == 'PUBLICAR'
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - name: Montar os pacotes e o índice
+          ref: cx-os-preparo
+          path: preparo
+      - name: Conferir assinatura, notas e índice
         run: |
-          docker run --rm -e CXOS_REV="$(git rev-list --count HEAD)" -e CXOS_REL="$((GITHUB_RUN_NUMBER + 1))" \
-            -v "$PWD:/repo:ro" -v "$PWD/out/repo:/out" archlinux:base-devel bash /repo/ci/construir.sh repo
+          docker run --rm -v "$PWD:/repo:ro" -v "$PWD/out:/out" archlinux:base-devel \
+            bash /repo/ci/conferir-publicacao.sh /repo/preparo "https://github.com/$GITHUB_REPOSITORY/releases/download/repo"
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           notas="Repositório de atualizações do Cx OS (beta), usado pelo próprio sistema. Não é um instalador.
-          Código destes pacotes: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA
+          Pacotes assinados com a chave do projeto (distro/chave).
           Licenças: GPL-3.0-only (Cx OS) e BSD-3-Clause (hyprbars, com o nosso patch)."
           gh release view repo >/dev/null 2>&1 || gh release create repo --target "$GITHUB_SHA" --prerelease --title "Atualizações do Cx OS (beta)" --notes "$notas"
           gh release edit repo --notes "$notas"
-          gh release upload repo out/repo/*.pkg.tar.zst --clobber # os pacotes antes do índice que aponta para eles
-          gh release upload repo out/repo/cxos.db out/repo/cxos.files --clobber
-      - name: Conferir que o endereço público entrega o pacote
+          gh release upload repo out/*.pkg.tar.zst out/*.sig --clobber # o pacote e a assinatura antes do índice que aponta para eles
+          gh release upload repo out/cxos.db out/cxos.files out/notas.txt --clobber
+      - name: Conferir que o endereço público entrega o pacote com a assinatura certa
         run: |
-          docker run --rm archlinux:base bash -ec "
-            printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = https://github.com/$GITHUB_REPOSITORY/releases/download/repo\n' >> /etc/pacman.conf
+          docker run --rm -v "$PWD/distro/chave:/chave:ro" archlinux:base bash -ec "
+            pacman-key --init >/dev/null 2>&1; pacman-key --add /chave/cxos.asc
+            gpg --batch --with-colons --show-keys /chave/cxos.asc | awk -F: '\$1==\"pub\"{p=1} \$1==\"fpr\"&&p{print \$10; p=0}' | xargs -n1 pacman-key --lsign-key
+            printf '\n[cxos]\nSigLevel = Required DatabaseOptional\nServer = https://github.com/$GITHUB_REPOSITORY/releases/download/repo\n' >> /etc/pacman.conf
             pacman -Sy
             pacman -Swdd --noconfirm cxos-desktop
-            ls -l /var/cache/pacman/pkg/cxos-desktop-*
-            pacman -Si cxos-desktop | grep -E 'Vers|Depend'"
+            pacman -Si cxos-desktop | grep -E 'Vers|Validated'"
