@@ -134,7 +134,7 @@ Pagina {
     }
 
     Linha {
-        nome: Atualizador.emAndamento ? qsTr("Atualizando… não desligue o computador.") : Atualizador.procurando ? qsTr("Procurando…") : Atualizador.resultado || pagina.estadoBusca
+        nome: Atualizador.emAndamento ? qsTr("Atualizando… não desligue o computador.") : Atualizador.procurando ? qsTr("Procurando…") : (Atualizador.estado.falha ? "" : Atualizador.resultado) || pagina.estadoBusca // a falha já tem a sua linha
 
         Acao {
             enabled: !Atualizador.procurando && !Atualizador.emAndamento
