@@ -29,6 +29,7 @@ depends=(
 )
 makedepends=(git qt6-shadertools qt6-tools) # qt6-tools: lrelease (traduções)
 options=('!debug') # o pacote de depuração não vai para as atualizações
+install=cxos-desktop.install
 _plugins=2e03a09a92ba8b0adcd2840a69d84ffc2174b886 # o indicado para o Hyprland 0.57.2
 # Dicionário pt-BR (VERO, LGPL-3.0/MPL) para o corretor do LibreOffice e do editor de texto: a base não o tem.
 _dic=https://raw.githubusercontent.com/LibreOffice/dictionaries/79195b017e6d70151337856c59e7d13d311d6630/pt_BR
@@ -76,7 +77,17 @@ package() {
   install -Dm644 hyprland-plugins/LICENSE "$pkgdir/usr/share/licenses/$pkgname/hyprbars-LICENSE"
 
   cp -r --no-preserve=ownership "$repo/distro/raiz/." "$pkgdir/"
+  # Chave pública do Cx OS no formato de chaveiro do pacman (pacman-key --populate cxos), quando existir.
+  local chave="$repo/distro/chave"
+  if [ -f "$chave/cxos.asc" ]; then
+    local chaveiro="$pkgdir/usr/share/pacman/keyrings"
+    install -Dm644 "$chave/cxos.asc" "$chaveiro/cxos.gpg"
+    gpg --batch --with-colons --show-keys "$chave/cxos.asc" |
+      awk -F: '$1 == "pub" {principal = 1} $1 == "fpr" && principal {print $10 ":4:"; principal = 0}' >"$chaveiro/cxos-trusted"
+    grep -vE '^\s*(#|$)' "$chave/revogadas" 2>/dev/null >"$chaveiro/cxos-revoked" || true
+  fi
   echo "$pkgver-$pkgrel" | install -Dm644 /dev/stdin "$pkgdir/usr/share/cxos/versao" # cxos-migrar compara com esta
+  sed '/^<!--/,/-->/d' "$repo/distro/notas.md" | install -Dm644 /dev/stdin "$pkgdir/usr/share/cxos/notas.txt" # o que mudou
   install -Dm644 -t "$pkgdir/etc/xdg/cxos" "$repo/distro/hypr/hyprland.lua" "$repo/distro/hypr/entrada.lua"
   install -Dm644 /dev/stdin "$pkgdir/etc/skel/.config/hypr/hyprland.lua" <<'LUA'
 -- Configuração do Cx OS (atualizada junto com o sistema). Acrescente as suas depois desta linha.
