@@ -65,6 +65,10 @@ function pendente(texto, boot) {
 }
 
 // "nao", "avisar" (dá para adiar) ou "vencido" (passou de 7 dias).
+function semRevisao(texto) { // "Revisado por:" é para quem publica, não para quem atualiza
+    return String(texto).replace(/^Revisado por:.*$/m, "").trim();
+}
+
 function reinicio(pend, adiadoAte, agoraS, bateriaBaixa) {
     if (!pend || bateriaBaixa)
         return "nao";

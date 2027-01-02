@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 
 const raiz = new URL("..", import.meta.url).pathname;
 const fonte = readFileSync(raiz + "shell/cx/Atualizacao.js", "utf8").replace(".pragma library", "");
-const A = new Function(fonte + "; return { DIA, PRAZO, dia, deveProcurar, versaoNova, deveAvisar, amanha, proximaNoite, noite, chaves, pendente, reinicio, grupos, trocaInterface };")();
+const A = new Function(fonte + "; return { DIA, PRAZO, dia, deveProcurar, versaoNova, deveAvisar, amanha, proximaNoite, noite, chaves, pendente, reinicio, grupos, trocaInterface, semRevisao };")();
 
 const d = (h, m = 0, dia = 5) => new Date(2027, 0, dia, h, m);
 const s = data => Math.floor(data.getTime() / 1000);
@@ -18,6 +18,7 @@ assert.equal(A.deveProcurar(d(12, 0, 6), true, 12, A.dia(d(12))), true);
 
 const saida = "bash 5.2-1 -> 5.3-1\ncxos-desktop 0.1.0.r10-1 -> 0.1.0.r11-1\n";
 assert.equal(A.versaoNova(saida), "0.1.0.r11-1");
+assert.equal(A.semRevisao("Cx OS 9\n\nBom saber:\n- x\n\nRevisado por: Fulana\n"), "Cx OS 9\n\nBom saber:\n- x");
 assert.equal(A.versaoNova("bash 5.2-1 -> 5.3-1\n"), "");
 
 // Lembrar amanhã e "não atualizar" valem só para a versão em questão.
