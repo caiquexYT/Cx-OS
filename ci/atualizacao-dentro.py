@@ -180,7 +180,7 @@ FALHAS = {
     "internet": ("sem-internet", "Não consegui baixar", "ln -sfn nada /srv/cx/atual", ""),
     "espaco": ("sem-espaco", "Falta espaço no disco", "fallocate -l $(($(df -B1 --output=avail /home | tail -1) - 3000000)) /home/cx/enche", "rm -f /home/cx/enche; sync"),
     "arquivo": ("falhou", "A atualização falhou. Nada mudou", "mkdir -p /usr/share/cxos/teste-novidade; touch /usr/share/cxos/teste-novidade/arquivo", "rm -rf /usr/share/cxos/teste-novidade"),
-    "ocupado": ("ocupado", "Já há uma atualização", "setsid -f flock /var/lib/cxos/atualizacao/trava sleep 97", "pkill -f 'sleep 97'"),
+    "ocupado": ("ocupado", "Já há uma atualização", "setsid -f flock /var/lib/cxos/atualizacao/trava sleep 97 >/dev/null 2>&1 </dev/null", "pkill -fx 'sleep 97'"),
     # sem aviso: a página oferece atualizar mesmo assim
     "sem-copia": ("sem-copia", "", "umount /.snapshots", "mount /.snapshots"),
 }
@@ -361,7 +361,7 @@ elif etapa == "bateria":
     root(u + f".SetDeviceProperties {tela} \"{{'State': <uint32 1>}}\"; " + u.replace("DBus.Mock", "DBus.Mock") + ".UpdateProperties org.freedesktop.UPower \"{'OnBattery': <false>}\"")
     confere("1.3 na tomada, o aviso volta", esperar(lambda: estado().get("reinicio") == "vencido", 90, 5), str(estado()))
     acertar(agora)
-    root("pkill -f 'dbusmock --system --template upower'; systemctl unmask --runtime upower; systemctl start upower")
+    root("pkill -f '[d]busmock --system --template upower'; systemctl unmask --runtime upower; systemctl start upower")
     reabrir_interface()
 
 elif etapa == "noite-aberto":
