@@ -41,6 +41,7 @@ main p, main ul, main ol { max-width: 70ch; }
 ul, ol { padding-left: 22px; }
 li + li { margin-top: 6px; }
 strong { color: var(--texto); }
+kbd { font: 600 .85em "Open Sans", sans-serif; color: var(--texto); background: var(--cartao); border: 1px solid var(--linha); border-radius: 4px; padding: 1px 6px; }
 code, pre { font-family: "Noto Sans Mono", monospace; font-size: .9em; }
 pre { background: var(--cartao); border-radius: 8px; padding: 16px; overflow-x: auto; color: var(--secundario); }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
