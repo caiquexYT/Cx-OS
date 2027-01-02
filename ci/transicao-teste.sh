@@ -43,7 +43,7 @@ publica() { # pasta, pacote, assinado(sim/nao)
     repo-add "$1/cxos.db.tar.gz" "$a" >/dev/null 2>&1
   fi
 }
-atualiza() { pacman -Sy --noconfirm >/dev/null 2>&1 && timeout 200 pacman -S --noconfirm cxos-desktop >/tmp/saida 2>&1; }
+atualiza() { pacman -Syy --noconfirm >/dev/null 2>&1 && timeout 200 pacman -S --noconfirm cxos-desktop >/tmp/saida 2>&1; }
 versao() { pacman -Q cxos-desktop | awk '{print $2}'; }
 
 v8=$(monta 8 nao)
