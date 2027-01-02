@@ -1,0 +1,94 @@
+#!/bin/bash
+# Atualização inteira do sistema (pacman -Syu), com uma cópia antes e a volta se falhar no meio.
+# Roda como administrador (pkexec). Uso: atualizar [--sem-copia]
+# Nunca reinicia. O resultado fica em /var/lib/cxos/atualizacao/, que a interface lê:
+#   resultado  codigo=ok|revertido|parcial|assinatura|sem-espaco|sem-internet|base-nova|sem-copia|ocupado|reiniciar-antes|falhou
+#   mudou      uma linha por pacote mudado
+#   reiniciar  boot=, desde= e pacotes= quando parte das novidades só vale depois de reiniciar
+set -u
+export LC_ALL=C # as mensagens do pacman são lidas abaixo
+pasta=/var/lib/cxos/atualizacao
+registro=/var/log/pacman.log
+lista=/usr/share/cxos/precisa-reiniciar
+mkdir -p "$pasta"
+chmod 755 /var/lib/cxos "$pasta"
+umask 022
+
+resultado() { # codigo
+    printf 'codigo=%s\nquando=%s\n' "$1" "$(date +%s)" >"$pasta/resultado"
+    echo "CXOS-RESULTADO $1"
+}
+
+exec 9>"$pasta/trava"
+flock -n 9 || { echo "CXOS-RESULTADO ocupado"; exit 3; }
+boot=$(cat /proc/sys/kernel/random/boot_id)
+
+# Depois de voltar para a cópia, o que está rodando é o sistema descartado: só reiniciando.
+if grep -qsx "boot=$boot" "$pasta/voltado"; then
+    resultado reiniciar-antes
+    exit 4
+fi
+rm -f "$pasta/voltado"
+
+# Restos de uma atualização que não terminou (queda de energia): a trava do pacman fica e impede tudo.
+if [ -e "$pasta/em-andamento" ] && ! pgrep -x pacman >/dev/null; then
+    rm -f /var/lib/pacman/db.lck
+fi
+
+# A cópia de antes (1.2). Sem btrfs não há cópia: só segue se a pessoa aceitar (--sem-copia).
+copia=
+if [ "$(findmnt -no FSTYPE /.snapshots 2>/dev/null)" = btrfs ] && [ -f /etc/snapper/configs/root ]; then
+    if ! copia=$(snapper -c root create -t single -c number -p -d "Antes de atualizar o Cx OS"); then
+        resultado sem-espaco
+        exit 5
+    fi
+elif [ "${1:-}" != --sem-copia ]; then
+    resultado sem-copia
+    exit 5
+fi
+
+printf 'boot=%s\ncopia=%s\n' "$boot" "$copia" >"$pasta/em-andamento"
+sync
+inicio=$(stat -c %s "$registro" 2>/dev/null || echo 0)
+: >"$pasta/mudou"
+pacman -Syu --noconfirm --noprogressbar 2>&1 | tee "$pasta/saida"
+codigo=${PIPESTATUS[0]}
+feitos=$(tail -c +$((inicio + 1)) "$registro" 2>/dev/null)
+sed -nE 's/^\[[^]]*\] \[ALPM\] (upgraded|downgraded|installed|removed|reinstalled) ([^ ]+) \((.*)\)$/\1 \2 \3/p' <<<"$feitos" >"$pasta/mudou"
+
+if [ "$codigo" -eq 0 ]; then
+    nomes=$(awk '$1 != "removed" && $1 != "installed" {print $2}' "$pasta/mudou")
+    precisa=$(grep -xE -f <(grep -vE '^\s*(#|$)' "$lista") <<<"$nomes" | tr '\n' ' ')
+    if [ -n "$precisa" ]; then
+        # Se já havia um reinício pendente neste mesmo boot, os 7 dias contam desde o primeiro.
+        desde=
+        if grep -qsx "boot=$boot" "$pasta/reiniciar"; then
+            desde=$(sed -n 's/^desde=//p' "$pasta/reiniciar")
+        fi
+        printf 'boot=%s\ndesde=%s\npacotes=%s\n' "$boot" "${desde:-$(date +%s)}" "$precisa" >"$pasta/reiniciar"
+    fi
+    resultado ok
+elif grep -q '\[ALPM\] transaction started' <<<"$feitos"; then
+    # Falhou no meio: nada fica pela metade, volta para a cópia (vale quando reiniciar).
+    if [ -n "$copia" ] && /usr/lib/cxos/restaurar "$copia"; then
+        printf 'boot=%s\n' "$boot" >"$pasta/voltado"
+        resultado revertido
+    else
+        resultado parcial
+    fi
+else
+    # Falhou antes de mexer em qualquer arquivo: dizer por quê.
+    if grep -qiE 'signature|PGP|unknown trust|required key|could not be looked up|invalid or corrupted (package|database)' "$pasta/saida"; then
+        resultado assinatura
+    elif grep -qiE 'not enough free disk space|No space left' "$pasta/saida"; then
+        resultado sem-espaco
+    elif grep -qE "dependency 'hyprland=[^']*' required by cxos-desktop" "$pasta/saida"; then
+        resultado base-nova
+    elif grep -qiE 'failed retrieving file|Could not resolve host|failed to synchronize|download library error' "$pasta/saida"; then
+        resultado sem-internet
+    else
+        resultado falhou
+    fi
+fi
+rm -f "$pasta/em-andamento"
+exit "$codigo"
