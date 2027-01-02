@@ -8,9 +8,16 @@ sed -i '/^hosts:/ s/resolve/mdns_minimal [NOTFOUND=return] resolve/' /etc/nsswit
 sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' /etc/avahi/avahi-daemon.conf
 pacman-key --init
 pacman-key --populate archlinux
-# Atualizações do Cx OS: só pacotes assinados com a chave do Cx OS (distro/chave), nunca sem conferir (D80).
-[ ! -f /usr/share/pacman/keyrings/cxos.gpg ] || pacman-key --populate cxos
-printf '\n[cxos]\nSigLevel = Required DatabaseOptional\nServer = https://github.com/caiquexYT/Cx-OS/releases/download/repo\n' >>/etc/pacman.conf
+# Atualizações do Cx OS (D69). Com a chave (distro/chave): só pacotes assinados, no endereço das versões assinadas.
+# Sem ela (imagem de teste feita antes da chave): como as instalações de antes, que aprendem a chave pela
+# versão-ponte (cxos-desktop.install). Exigir assinatura sem conhecer a chave travaria o sistema inteiro.
+if [ -f /usr/share/pacman/keyrings/cxos.gpg ]; then
+  pacman-key --populate cxos
+  nivel='Required DatabaseOptional' release=atualizacoes
+else
+  nivel='Optional TrustAll' release=repo
+fi
+printf '\n[cxos]\nSigLevel = %s\nServer = https://github.com/caiquexYT/Cx-OS/releases/download/%s\n' "$nivel" "$release" >>/etc/pacman.conf
 pacman -Rns --noconfirm calamares-cxos mkinitcpio-archiso syslinux memtest86+ memtest86+-efi
 # O GRUB não lê, no btrfs, um arquivo que termina num "buraco" (o instalador copia com rsync -S, que os cria):
 # o sistema instalado parava no menu com "fim de arquivo prematuro". Regrava inteiro o que o GRUB carrega
