@@ -41,10 +41,13 @@ pkgver=9.0
 pkgrel=1
 arch=(any)
 depends=()
-package() { install -Dm644 /dev/stdin "$pkgdir/usr/share/cx-teste/arquivo" <<<"assinado"; }
+package() {
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/cx-teste/arquivo" <<<"assinado"
+  sh /repo/distro/chave/chaveiro.sh /tmp/chave "$pkgdir/usr/share/pacman/keyrings" # como o pacote de verdade
+}
 P
 chown -R monta /tmp/p
-su monta -c "cd /tmp/p && makepkg -f -d --noconfirm" >/dev/null 2>&1
+su monta -c "unset GNUPGHOME; cd /tmp/p && makepkg -f -d --noconfirm" >/dev/null 2>&1
 pacote=$(ls /tmp/p/cxos-desktop-*.pkg.tar.zst)
 cp "$pacote" /tmp/original.pkg.tar.zst
 
@@ -114,6 +117,8 @@ assinar "$alvo" dono
 espera 5 "2.3 sem revisão das notas não publica" publicacao
 sed -i 's/^Revisado por:.*/Revisado por: Pessoa de Teste/' /tmp/preparo/notas.txt
 espera 0 "2.1 assinado e revisado fica pronto para publicar" publicacao
+if [ -f /out/ponte/cxos.db ] && ! bsdtar -xOf /out/ponte/cxos.db | grep -q '^%PGPSIG%' && ! ls /out/ponte/*.sig >/dev/null 2>&1; then
+  passou "a versão-ponte sai sem assinatura, separada"; else falhou "versão-ponte: $(ls /out/ponte 2>/dev/null)"; fi
 if bsdtar -xOf /out/cxos.db | grep -q '^%PGPSIG%'; then passou "2.1 o índice leva a assinatura"; else falhou "2.1 índice sem assinatura"; fi
 gpg --batch --with-colons --show-keys /tmp/dono.asc | awk -F: '$1=="fpr"{print $10; exit}' >/tmp/arvore/distro/chave/revogadas
 espera 4 "2.2 chave cancelada não publica" publicacao
@@ -124,7 +129,7 @@ espera 4 "2.2 um byte trocado não publica" publicacao
 # Hyprland diferente do publicado: as notas precisam de um parágrafo começando com ATENÇÃO (2.3).
 for v in 1 2; do
   mkdir -p /tmp/h$v && sed "s/^depends=.*/depends=(hyprland=$v)/" /tmp/p/PKGBUILD >/tmp/h$v/PKGBUILD
-  chown -R monta /tmp/h$v && su monta -c "cd /tmp/h$v && makepkg -f -d --noconfirm" >/dev/null 2>&1
+  chown -R monta /tmp/h$v && su monta -c "unset GNUPGHOME; cd /tmp/h$v && makepkg -f -d --noconfirm" >/dev/null 2>&1
 done
 mkdir -p /tmp/publicado && repo-add /tmp/publicado/cxos.db.tar.gz /tmp/h1/*.pkg.tar.zst >/dev/null 2>&1
 cp --remove-destination /tmp/publicado/cxos.db.tar.gz /tmp/publicado/cxos.db

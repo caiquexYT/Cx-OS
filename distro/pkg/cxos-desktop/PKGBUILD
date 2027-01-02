@@ -77,15 +77,7 @@ package() {
   install -Dm644 hyprland-plugins/LICENSE "$pkgdir/usr/share/licenses/$pkgname/hyprbars-LICENSE"
 
   cp -r --no-preserve=ownership "$repo/distro/raiz/." "$pkgdir/"
-  # Chave pública do Cx OS no formato de chaveiro do pacman (pacman-key --populate cxos), quando existir.
-  local chave="$repo/distro/chave"
-  if [ -f "$chave/cxos.asc" ]; then
-    local chaveiro="$pkgdir/usr/share/pacman/keyrings"
-    install -Dm644 "$chave/cxos.asc" "$chaveiro/cxos.gpg"
-    gpg --batch --with-colons --show-keys "$chave/cxos.asc" |
-      awk -F: '$1 == "pub" {principal = 1} $1 == "fpr" && principal {print $10 ":4:"; principal = 0}' >"$chaveiro/cxos-trusted"
-    grep -vE '^\s*(#|$)' "$chave/revogadas" 2>/dev/null >"$chaveiro/cxos-revoked" || true
-  fi
+  sh "$repo/distro/chave/chaveiro.sh" "$repo/distro/chave" "$pkgdir/usr/share/pacman/keyrings" # quando houver a chave
   echo "$pkgver-$pkgrel" | install -Dm644 /dev/stdin "$pkgdir/usr/share/cxos/versao" # cxos-migrar compara com esta
   sed '/^<!--/,/-->/d' "$repo/distro/notas.md" | install -Dm644 /dev/stdin "$pkgdir/usr/share/cxos/notas.txt" # o que mudou
   install -Dm644 -t "$pkgdir/etc/xdg/cxos" "$repo/distro/hypr/hyprland.lua" "$repo/distro/hypr/entrada.lua"

@@ -1,9 +1,13 @@
-# Quando o pacote traz a chave do Cx OS, o computador passa a confiar nela e a exigir assinatura, também
-# nas instalações de antes, que aceitavam pacotes sem assinatura. Nunca afrouxa a conferência.
+# Quando o pacote traz a chave do Cx OS, o computador passa a confiar nela, a exigir assinatura e a olhar o
+# endereço das versões assinadas, também nas instalações de antes, que aceitavam pacotes sem assinatura (para
+# elas esta é a "versão-ponte", publicada uma única vez no endereço antigo). Nunca afrouxa a conferência.
 post_install() {
   [ -f usr/share/pacman/keyrings/cxos.gpg ] && [ -f etc/pacman.d/gnupg/trustdb.gpg ] || return 0
-  pacman-key --populate cxos
-  sed -i '/^\[cxos\]$/,/^\[/ s/^SigLevel *=.*/SigLevel = Required DatabaseOptional/' etc/pacman.conf
+  pacman-key --populate cxos || return 0 # sem a chave confiada, exigir assinatura travaria as atualizações
+  sed -i '/^\[cxos\]$/,/^\[/ {
+    s/^SigLevel *=.*/SigLevel = Required DatabaseOptional/
+    s|\(/caiquexYT/Cx-OS/releases/download/\)repo$|\1atualizacoes|
+  }' etc/pacman.conf
 }
 
 post_upgrade() {

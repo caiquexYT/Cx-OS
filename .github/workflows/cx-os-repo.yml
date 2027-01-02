@@ -28,25 +28,42 @@ jobs:
           path: preparo
       - name: Conferir assinatura, notas e índice
         run: |
+          base=https://github.com/$GITHUB_REPOSITORY/releases/download
+          publicado=$base/atualizacoes
+          curl -fsSIL -o /dev/null "$publicado/cxos.db" || publicado=$base/repo # antes da primeira assinada
           docker run --rm -v "$PWD:/repo:ro" -v "$PWD/out:/out" archlinux:base-devel \
-            bash /repo/ci/conferir-publicacao.sh /repo/preparo "https://github.com/$GITHUB_REPOSITORY/releases/download/repo"
+            bash /repo/ci/conferir-publicacao.sh /repo/preparo "$publicado"
       - name: Publicar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notas="Repositório de atualizações do Cx OS (beta), usado pelo próprio sistema. Não é um instalador.
+          notas="Atualizações assinadas do Cx OS (beta), usadas pelo próprio sistema. Não é um instalador.
           Pacotes assinados com a chave do projeto (distro/chave).
           Licenças: GPL-3.0-only (Cx OS) e BSD-3-Clause (hyprbars, com o nosso patch)."
-          gh release view repo >/dev/null 2>&1 || gh release create repo --target "$GITHUB_SHA" --prerelease --title "Atualizações do Cx OS (beta)" --notes "$notas"
-          gh release edit repo --notes "$notas"
-          gh release upload repo out/*.pkg.tar.zst out/*.sig --clobber # o pacote e a assinatura antes do índice que aponta para eles
-          gh release upload repo out/cxos.db out/cxos.files out/notas.txt --clobber
+          gh release view atualizacoes >/dev/null 2>&1 || gh release create atualizacoes --target "$GITHUB_SHA" --prerelease --title "Atualizações do Cx OS (beta)" --notes "$notas"
+          gh release edit atualizacoes --notes "$notas"
+          gh release upload atualizacoes out/*.pkg.tar.zst out/*.sig --clobber # o pacote e a assinatura antes do índice que aponta para eles
+          gh release upload atualizacoes out/cxos.db out/cxos.files out/notas.txt --clobber
+          # Versão-ponte, uma única vez, depois que o endereço novo já existe: quem instalou antes da chave
+          # aprende a chave por ela e passa a olhar o endereço novo. PONTE.txt marca que já foi feita.
+          if gh release view repo >/dev/null 2>&1 && ! gh release view repo --json assets --jq '.assets[].name' | grep -qx PONTE.txt; then
+            gh release upload repo out/ponte/*.pkg.tar.zst --clobber
+            gh release upload repo out/ponte/cxos.db out/ponte/cxos.files --clobber
+            echo "Endereço antigo, parado na versão-ponte. As próximas versões saem em releases/tag/atualizacoes." >PONTE.txt
+            gh release upload repo PONTE.txt
+          fi
       - name: Conferir que o endereço público entrega o pacote com a assinatura certa
         run: |
+          base=https://github.com/$GITHUB_REPOSITORY/releases/download
           docker run --rm -v "$PWD/distro/chave:/chave:ro" archlinux:base bash -ec "
             pacman-key --init >/dev/null 2>&1; pacman-key --add /chave/cxos.asc
             gpg --batch --with-colons --show-keys /chave/cxos.asc | awk -F: '\$1==\"pub\"{p=1} \$1==\"fpr\"&&p{print \$10; p=0}' | xargs -n1 pacman-key --lsign-key
-            printf '\n[cxos]\nSigLevel = Required DatabaseOptional\nServer = https://github.com/$GITHUB_REPOSITORY/releases/download/repo\n' >> /etc/pacman.conf
+            printf '\n[cxos]\nSigLevel = Required DatabaseOptional\nServer = $base/atualizacoes\n' >> /etc/pacman.conf
             pacman -Sy
             pacman -Swdd --noconfirm cxos-desktop
             pacman -Si cxos-desktop | grep -E 'Vers|Validated'"
+          # Um computador de antes, sem a chave, ainda consegue a versão-ponte no endereço antigo.
+          docker run --rm archlinux:base bash -ec "
+            printf '\n[cxos]\nSigLevel = Optional TrustAll\nServer = $base/repo\n' >> /etc/pacman.conf
+            pacman -Sy
+            pacman -Swdd --noconfirm cxos-desktop"
