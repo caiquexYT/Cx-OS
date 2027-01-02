@@ -51,8 +51,15 @@ printf 'boot=%s\ncopia=%s\n' "$boot" "$copia" >"$pasta/em-andamento"
 sync
 inicio=$(stat -c %s "$registro" 2>/dev/null || echo 0)
 : >"$pasta/mudou"
-pacman -Syu --noconfirm --noprogressbar 2>&1 | tee "$pasta/saida"
+# Os módulos do kernel anterior são uma cópia nossa, sem dono no pacman (kernel-anterior): se a base voltar
+# àquela versão, o pacman recusaria a atualização inteira com "arquivo já existe".
+velha=$(cat /var/lib/cxos/kernel-anterior/versao 2>/dev/null || true)
+pacman -Syu --noconfirm --noprogressbar ${velha:+--overwrite "usr/lib/modules/$velha/*"} 2>&1 | tee "$pasta/saida"
 codigo=${PIPESTATUS[0]}
+# O pacman segue em frente quando não consegue escrever um arquivo (só avisa): é falha do mesmo jeito.
+if [ "$codigo" -eq 0 ] && grep -qE "could not extract|warning given when extracting .*\((Can't create|Can't replace|Write failed)" "$pasta/saida"; then
+    codigo=1
+fi
 feitos=$(tail -c +$((inicio + 1)) "$registro" 2>/dev/null)
 sed -nE 's/^\[[^]]*\] \[ALPM\] (upgraded|downgraded|installed|removed|reinstalled) ([^ ]+) \((.*)\)$/\1 \2 \3/p' <<<"$feitos" >"$pasta/mudou"
 
@@ -84,6 +91,8 @@ else
         resultado sem-espaco
     elif grep -qE "dependency 'hyprland=[^']*' required by cxos-desktop" "$pasta/saida"; then
         resultado base-nova
+    elif grep -q "failed retrieving file '" "$pasta/saida" && ! grep "failed retrieving file '" "$pasta/saida" | grep -qvE "failed retrieving file '[^']*\.sig'"; then
+        resultado assinatura # o pacote chegou, mas a assinatura dele não existe no servidor
     elif grep -qiE 'failed retrieving file|Could not resolve host|failed to synchronize|download library error' "$pasta/saida"; then
         resultado sem-internet
     else

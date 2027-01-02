@@ -49,6 +49,14 @@ Singleton {
         guardado.setText(JSON.stringify(estado));
     }
 
+    readonly property string perguntaVersao: qsTr("Há atualizações do Cx OS")
+    readonly property string perguntaReinicio: qsTr("Reinicie para terminar a atualização")
+
+    // Já respondida (aqui ou nos Ajustes), a pergunta sai do canto e da central.
+    function fecharPergunta(titulo) {
+        Avisos.todas.filter(n => n.appName === "Cx OS" && n.summary === titulo).forEach(n => n.dismiss());
+    }
+
     function avisoSimples(titulo, texto) {
         Quickshell.execDetached(["notify-send", "-a", "Cx OS", titulo, texto]);
     }
@@ -101,6 +109,8 @@ Singleton {
     }
 
     function responder(acao) {
+        if (acao !== "ver")
+            fecharPergunta(perguntaVersao);
         if (acao === "agora")
             sistema(false);
         else if (acao === "amanha")
@@ -136,6 +146,7 @@ Singleton {
     }
 
     function sistema(semCopia) {
+        fecharPergunta(perguntaVersao);
         instalar(["pkexec", "/usr/lib/cxos/atualizar"].concat(semCopia ? ["--sem-copia"] : []), "sistema");
     }
 
@@ -145,11 +156,13 @@ Singleton {
     }
 
     function reiniciarNoite() {
+        fecharPergunta(perguntaReinicio);
         const alvo = Regra.proximaNoite(new Date());
         guardar({ noiteAlvo: alvo, adiadoAte: alvo });
     }
 
     function aoDesligar() {
+        fecharPergunta(perguntaReinicio);
         guardar({ noiteAlvo: 0, adiadoAte: (pendente?.desde ?? agora) + Regra.PRAZO });
     }
 
@@ -260,7 +273,7 @@ Singleton {
         id: perguntar
 
         command: ["notify-send", "-a", "Cx OS", "-t", "0", "-A", "agora=" + qsTr("Atualizar agora"), "-A", "amanha=" + qsTr("Lembrar amanhã"),
-            "-A", "ver=" + qsTr("Ver o que muda"), "-A", "nao=" + qsTr("Não atualizar"), qsTr("Há atualizações do Cx OS"), qsTr("Quer atualizar agora, mais tarde ou nunca?")]
+            "-A", "ver=" + qsTr("Ver o que muda"), "-A", "nao=" + qsTr("Não atualizar"), raiz.perguntaVersao, qsTr("Quer atualizar agora, mais tarde ou nunca?")]
         stdout: SplitParser {
             onRead: acao => raiz.responder(acao)
         }
@@ -270,7 +283,7 @@ Singleton {
         id: perguntarReinicio
 
         command: ["notify-send", "-a", "Cx OS", "-t", "0", "-A", "agora=" + qsTr("Reiniciar agora"), "-A", "noite=" + qsTr("À noite"),
-            "-A", "desligar=" + qsTr("Quando eu desligar"), qsTr("Reinicie para terminar a atualização"), qsTr("Reiniciar agora, à noite ou quando eu desligar?")]
+            "-A", "desligar=" + qsTr("Quando eu desligar"), raiz.perguntaReinicio, qsTr("Reiniciar agora, à noite ou quando eu desligar?")]
         stdout: SplitParser {
             onRead: acao => raiz.responderReinicio(acao)
         }
@@ -386,7 +399,7 @@ Singleton {
 
         // Para o teste e para quem for ajudar: o que a atualização sabe agora.
         function estado(): string {
-            return JSON.stringify({ estado: raiz.estado, avisar: raiz.avisar, reinicio: raiz.reinicio, codigo: raiz.codigo, em: raiz.emAndamento, lista: raiz.lista.length });
+            return JSON.stringify({ estado: raiz.estado, avisar: raiz.avisar, reinicio: raiz.reinicio, codigo: raiz.codigo, em: raiz.emAndamento, lista: raiz.lista.length, notas: raiz.notas.length });
         }
 
         target: "atualizacoes"

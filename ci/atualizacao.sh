@@ -50,6 +50,9 @@ etapa noite-cancelar;           foto 18-noite-cancelada
 etapa noite-reiniciar;          foto 19-noite-escolhida
 sleep 150; foto 20-reiniciando; reiniciou
 etapa noite-depois;             foto 21-depois-do-reinicio
+etapa anterior-preparar
+serial "s reboot" || true; reiniciou
+etapa anterior-conferir;        foto 22-da-publicada-para-agora
 echo "--- avisos da interface"
 serial "qs -p /etc/xdg/quickshell/cxos/cx.qml log 2>&1 | grep -E 'WARN|ERROR' | tail -60" || true
 kill "$(cat "$M.pid")" || true
@@ -62,4 +65,4 @@ echo "--- resumo"
 grep -oE '(PASSOU|FALHOU|MEDIDA:|VERSAO:|MUDOU:|KERNEL) .*' "$R/resultado.txt" | tee "$R/resumo.txt"
 if grep -q '^FALHOU' "$R/resumo.txt"; then exit 1; fi
 # Uma etapa que morre sem dizer nada também reprova.
-test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 31
+test "$(grep -c '^PASSOU' "$R/resumo.txt")" -ge 32

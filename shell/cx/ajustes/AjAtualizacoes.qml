@@ -125,6 +125,8 @@ Pagina {
         Layout.topMargin: 12
         visible: Atualizador.notas !== ""
         text: Atualizador.notas
+        Accessible.role: Accessible.StaticText // o leitor de tela lê as notas
+        Accessible.name: text
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Tema.texto
@@ -132,7 +134,7 @@ Pagina {
     }
 
     Linha {
-        nome: Atualizador.emAndamento ? qsTr("Atualizando… não desligue o computador.") : Atualizador.procurando ? qsTr("Procurando…") : Atualizador.resultado || pagina.estadoBusca
+        nome: Atualizador.emAndamento ? qsTr("Atualizando… não desligue o computador.") : Atualizador.procurando ? qsTr("Procurando…") : (Atualizador.estado.falha ? "" : Atualizador.resultado) || pagina.estadoBusca // a falha já tem a sua linha
 
         Acao {
             enabled: !Atualizador.procurando && !Atualizador.emAndamento
@@ -199,6 +201,8 @@ Pagina {
         Layout.topMargin: 8
         visible: pagina.verMudancas && Atualizador.mudou.trim() !== ""
         text: [notasInstaladas.text().trim(), Atualizador.mudou.trim()].filter(t => t).join("\n\n")
+        Accessible.role: Accessible.StaticText
+        Accessible.name: text
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Tema.textoFraco

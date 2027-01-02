@@ -162,6 +162,13 @@ def repo(qual):
     root(f"ln -sfn {qual} /srv/cx/atual; touch /srv/cx/{qual}/cxos.db.tar.gz /srv/cx/{qual}/notas.txt; rm -f /var/cache/pacman/pkg/cxos-desktop-*")
 
 
+def reabrir_interface():
+    # Pelo Hyprland, para nascer na sessão gráfica: aberta pela porta serial, o reinício pediria senha.
+    sh('pkill -f "qs -p $(cat ~/.local/state/cxos/interface)"; sleep 1; hyprctl dispatch \'hl.dsp.exec_cmd("/usr/lib/cxos/iniciar")\'')
+    time.sleep(3)
+    shell_pronto()
+
+
 def ajustes():
     ipc("ajustes", "abrir", "atualizacoes")
     time.sleep(3)
@@ -208,7 +215,7 @@ elif etapa == "ver":
     ajustes()
     apertar("Ver o que muda")
     ok = esperar(lambda: any("Na tela" in n for n in nomes_na_tela()), 30)
-    confere("1.1 \"Ver o que muda\" mostra as notas em linguagem simples", ok, " | ".join(nomes_na_tela())[:600])
+    confere("1.1 \"Ver o que muda\" mostra as notas em linguagem simples", ok, f"{estado()} " + " | ".join(n for n in nomes_na_tela() if "button" not in n)[:600])
 
 elif etapa == "nao":
     apertar("Não atualizar")
@@ -289,6 +296,9 @@ elif etapa == "nucleo-preparar":
 
 elif etapa == "nucleo-conferir":
     c = fim_da_instalacao()
+    if c != "ok":
+        print("SAIDA: " + root("tail -25 /var/lib/cxos/atualizacao/saida").replace("\n", " | "))
+        print("REGISTRO: " + sh("tail -10 ~/.local/state/cxos/atualizacao.log").replace("\n", " | "))
     ajustes()
     confere("1.3 atualização do kernel mostra o aviso com as três opções", c == "ok" and esperar(lambda: all(botoes(n) for n in ("Reiniciar agora", "À noite (23h)", "Quando eu desligar")), 30),
             f"{c} {estado()} {root('cat /var/lib/cxos/atualizacao/reiniciar')}")
@@ -312,6 +322,7 @@ elif etapa == "bateria":
     tela = "/org/freedesktop/UPower/devices/DisplayDevice"
     root("systemctl mask --runtime upower; systemctl stop upower; setsid -f python3 -m dbusmock --system --template upower -p '{\"OnBattery\": true}' >/tmp/upower.log 2>&1; "
          "gdbus wait --system --timeout 20 org.freedesktop.UPower; " + u + ".SetupDisplayDevice 2 2 10.0 10.0 100.0 5.0 1440 0 true battery-low-symbolic 1")
+    reabrir_interface()  # a bateria de mentira precisa estar lá quando a interface conecta ao serviço
     # Sem adiamento: o aviso só some por causa da bateria.
     agora = datetime.now()
     acertar(agora + timedelta(days=8))
@@ -320,6 +331,7 @@ elif etapa == "bateria":
     confere("1.3 na tomada, o aviso volta", esperar(lambda: estado().get("reinicio") == "vencido", 90, 5), str(estado()))
     acertar(agora)
     root("pkill -f 'dbusmock --system --template upower'; systemctl unmask --runtime upower; systemctl start upower")
+    reabrir_interface()
 
 elif etapa == "noite-aberto":
     hoje = datetime.now().replace(hour=22, minute=58, second=0)
@@ -358,6 +370,24 @@ elif etapa == "noite-depois":
     shell_pronto()
     confere("1.3 à noite sem programas e sem cancelar: reinicia", boot() != (casa / "boot-antes").read_text())
     confere("1.3 depois de reiniciar o aviso acaba", esperar(lambda: estado().get("reinicio") == "nao" and not botoes("Reiniciar agora"), 30), str(estado()))
+
+elif etapa == "anterior-preparar":
+    # 2.1: da versão publicada hoje para a de agora. Baixa a publicada e põe no lugar (sem as dependências dela).
+    publicado = "https://github.com/caiquexYT/Cx-OS/releases/download"
+    nome = sh(f"for r in atualizacoes repo; do curl -fsSL --retry 3 {publicado}/$r/cxos.db | bsdtar -xOf - 2>/dev/null | "
+              "awk '/^%FILENAME%/ {getline; if ($0 ~ /^cxos-desktop-[0-9]/) {print r\"/\"$0; exit}}' r=$r | grep . && break; done")
+    ok = nome and sh(f"curl -fsSL --retry 3 -o /tmp/publicada.pkg.tar.zst {publicado}/{nome} && echo sim") == "sim"
+    root("pacman -U --noconfirm -dd /tmp/publicada.pkg.tar.zst >/dev/null")
+    (casa / "publicada").write_text(versao())
+    print(f"PUBLICADA: {nome} {versao()}")
+    if not ok:
+        confere("2.1 baixar a versão publicada", False, nome)
+    root("pacman -Syu --noconfirm >/tmp/syu.log 2>&1 || tail -20 /tmp/syu.log >&2")
+
+elif etapa == "anterior-conferir":
+    shell_pronto()
+    confere("2.1 da versão publicada para a de agora: atualiza e a interface abre", versao() != (casa / "publicada").read_text(),
+            f"publicada {(casa / 'publicada').read_text()} agora {versao()}")
 
 else:
     sys.exit(f"etapa desconhecida: {etapa}")
