@@ -49,7 +49,13 @@ def em_linha(texto, base):
     texto = re.sub(r"`([^`]+)`", r"<code>\1</code>", texto)
     texto = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", texto)
     texto = re.sub(r"(?<![\w*])\*(?![\s*])([^*]+?)\*(?!\*)", r"<em>\1</em>", texto)
-    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{destino(m[2], base)}">{m[1]}</a>', texto)
+    def link(m):
+        url, rotulo = destino(m[2], base), m[1]
+        nomes = {f"{a}.html": n for a, n, _ in PAGINAS}
+        if rotulo.endswith(".md"):  # para quem lê o site, o nome da página no lugar do nome do arquivo
+            rotulo = nomes.get(url.partition("#")[0], rotulo)
+        return f'<a href="{url}">{rotulo}</a>'
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, texto)
 
 
 def markdown(texto, base):
