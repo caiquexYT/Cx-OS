@@ -1,0 +1,12 @@
+name: capturas-site
+on:
+  push:
+    branches: [cx-os-teste-site]
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 site/gerar.py _site
+      - run: bash ci/capturas-site.sh _site
