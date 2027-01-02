@@ -250,6 +250,29 @@ elif etapa in ("sem-assinatura-conferir", "trocado-conferir"):
     confere(f"1.2 pacote {nome} é recusado, com mensagem clara", c == "assinatura", f"{c} {sh('tail -15 ~/.local/state/cxos/atualizacao.log')}")
     confere(f"1.4 pacote {nome}: nada mudou", versao() == (casa / "versao-antes").read_text() and not Path("/usr/share/cxos/teste-novidade/arquivo").exists(), versao())
 
+# O caso mais raro: a atualização falha no meio e a própria volta também falha (restaurar sem poder rodar).
+elif etapa == "parcial-pedir":
+    repo("nova")
+    root("chmod -x /usr/lib/cxos/restaurar && chattr +i /usr/lib/cxos/restaurar")  # o pacman também não consegue trocá-lo
+    ipc("atualizacoes", "procurar")
+    time.sleep(15)
+    ajustes()
+    apertar("Atualizar agora")
+
+elif etapa == "parcial-conferir":
+    c = fim_da_instalacao()
+    ok = esperar(lambda: any("não deu para voltar sozinho" in n for n in nomes_na_tela()), 10, 1) and c == "parcial"
+    confere("1.4 a volta também falhou: a mensagem diz o que fazer", ok, f"{c} {sh('tail -8 ~/.local/state/cxos/atualizacao.log')} " + " | ".join(nomes_na_tela())[:400])
+    # A pessoa volta pelo menu de inicialização; aqui, a mesma cópia pelo mesmo programa.
+    root("chattr -i /usr/lib/cxos/restaurar; chmod +x /usr/lib/cxos/restaurar")
+    root("/usr/lib/cxos/restaurar $(snapper -c root --csvout list --columns number,description | awk -F, '/Antes de atualizar o Cx OS/{n=$1} END{print n}')")
+
+elif etapa == "parcial-voltou":
+    shell_pronto()
+    confere("1.4 a volta também falhou: a cópia de antes continua servindo", versao() == (casa / "versao-antes").read_text()
+            and not Path("/usr/share/cxos/teste-novidade/arquivo").exists(), versao())
+    root("chattr -i /usr/lib/cxos/restaurar; chmod +x /usr/lib/cxos/restaurar")  # a cópia foi feita com ele travado
+
 elif etapa == "meio-pedir":
     repo("nova")
     # Falha no meio da instalação: uma pasta que o pacote novo precisa escrever fica trancada.
