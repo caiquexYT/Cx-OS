@@ -1,10 +1,10 @@
-# Publica site/ no GitHub Pages. Só funciona com o Pages ligado em Settings > Pages (fonte: GitHub Actions).
+# Monta o site (site/gerar.py) e publica no GitHub Pages. Só funciona com o Pages ligado em Settings > Pages (fonte: GitHub Actions).
 name: pagina
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/pagina/**', '.github/workflows/pagina.yml']
+    paths: ['site/**', 'docs/pagina/**', 'docs/*.md', 'HARDWARE.md', 'PRIVACY.md', '.github/workflows/pagina.yml']
 permissions:
   contents: read
   pages: write
@@ -20,9 +20,9 @@ jobs:
       url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: cp -r docs/pagina site/img
+      - run: python3 site/gerar.py _site # monta e confere links, textos alternativos, contraste e tamanho
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: publicar
         uses: actions/deploy-pages@v4
