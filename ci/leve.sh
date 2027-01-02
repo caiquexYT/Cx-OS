@@ -19,6 +19,10 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -snapshot \
   -rtc base="$SEXTA" \
   -monitor "unix:$M,server,nowait" -qmp "unix:$V,server,nowait" -daemonize -pidfile "$M.pid"
 
+# Se o teste parar no meio, o registro da máquina e a última tela vão para o registro do CI (senão não há o que ver).
+trap 'c=$?; if [ "$c" != 0 ]; then echo "--- parou (saída $c); fim do registro da VM:"; tail -80 "$S" | tr -d "\r" | cut -c1-300 || true
+  ultima=$(ls -t "$R"/*.png 2>/dev/null | head -1 || true)
+  if [ -n "$ultima" ]; then convert "$ultima" -resize 960x540 -quality 70 "${ultima%.png}.jpg" && { echo "--- BASE64 $(basename "${ultima%.png}")"; base64 -w 120 "${ultima%.png}.jpg"; echo "--- FIM-BASE64"; }; fi; fi' EXIT
 esperar() { for _ in $(seq "$2"); do grep -qE "$1" "$S" 2>/dev/null && return 0; sleep 2; done; echo "faltou: $1"; return 1; }
 monitor() { echo "$1" | socat - "UNIX-CONNECT:$M" >/dev/null; }
 tecla() { monitor "sendkey $1 60"; sleep "${2:-3}"; }

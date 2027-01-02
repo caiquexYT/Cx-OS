@@ -51,7 +51,10 @@ printf 'boot=%s\ncopia=%s\n' "$boot" "$copia" >"$pasta/em-andamento"
 sync
 inicio=$(stat -c %s "$registro" 2>/dev/null || echo 0)
 : >"$pasta/mudou"
-pacman -Syu --noconfirm --noprogressbar 2>&1 | tee "$pasta/saida"
+# Os módulos do kernel anterior são uma cópia nossa, sem dono no pacman (kernel-anterior): se a base voltar
+# àquela versão, o pacman recusaria a atualização inteira com "arquivo já existe".
+velha=$(cat /var/lib/cxos/kernel-anterior/versao 2>/dev/null || true)
+pacman -Syu --noconfirm --noprogressbar ${velha:+--overwrite "usr/lib/modules/$velha/*"} 2>&1 | tee "$pasta/saida"
 codigo=${PIPESTATUS[0]}
 # O pacman segue em frente quando não consegue escrever um arquivo (só avisa): é falha do mesmo jeito.
 if [ "$codigo" -eq 0 ] && grep -qE "could not extract|warning given when extracting .*\((Can't create|Can't replace|Write failed)" "$pasta/saida"; then
