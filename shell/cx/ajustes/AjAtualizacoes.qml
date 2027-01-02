@@ -125,6 +125,8 @@ Pagina {
         Layout.topMargin: 12
         visible: Atualizador.notas !== ""
         text: Atualizador.notas
+        Accessible.role: Accessible.StaticText // o leitor de tela lê as notas
+        Accessible.name: text
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Tema.texto
@@ -199,6 +201,8 @@ Pagina {
         Layout.topMargin: 8
         visible: pagina.verMudancas && Atualizador.mudou.trim() !== ""
         text: [notasInstaladas.text().trim(), Atualizador.mudou.trim()].filter(t => t).join("\n\n")
+        Accessible.role: Accessible.StaticText
+        Accessible.name: text
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         color: Tema.textoFraco

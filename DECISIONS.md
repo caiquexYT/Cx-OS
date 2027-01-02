@@ -537,3 +537,33 @@ sai do "em teste" depois do roteiro M-04 num notebook.
 - **Escolha do dono:** A. Ícones do sistema do Fluent UI System Icons, letra Open Sans, cores e cantos neutros do Fluent. O fundo de ondas, a barra e o menu ficam como estavam; ícones dos programas seguem Papirus.
 - Os desenhos viram duas fontes pequenas (`ferramentas/fontes-icones.py`, mapa em `design/icones.json`), então a interface continua escrevendo os mesmos nomes de símbolo. Os três desenhos do Material Symbols seguem como opção.
 - Substitui a letra de D9 e os ícones de D10. B e C não entraram.
+
+## D67. Atualização pelo próprio Cx OS (1.1, 1.2 e 1.4, 01/01/2027)
+- **Opções:** (a) tela nos Ajustes chamando um ajudante de administrador (`pkexec`) que faz `pacman -Syu`; (b) GNOME Software, Discover ou Pamac; (c) atualização sozinha em segundo plano.
+- **Custo:** (a) um script e a tela; (b) dependências grandes e outro visual; (c) contraria "não atualizar em segundo plano sem aviso".
+- **Escolha:** (a). A checagem diária vem desligada. O aviso aparece quando há versão nova do `cxos-desktop`; atualizações só da base aparecem nos Ajustes, sem aviso (**a confirmar com o dono**).
+- Cópia do sistema com o snapper antes; se a transação começou e falhou, volta para a cópia (vale depois de reiniciar). Se falhou antes, nada mudou.
+
+## D68. Reinício (1.3, 01/01/2027)
+- **Verificado:** o Arch não oferece atualização do kernel sem reiniciar (só ferramentas do AUR, kpatch e kGraft) nem uma lista oficial do que exige reinício.
+- **Opções:** (a) lista fixa de pacotes em `/usr/share/cxos/precisa-reiniciar` (kernel, firmware, microcódigo, drivers de vídeo, mesa/vulkan, systemd, glibc, dbus, Hyprland, aquamarine); (b) examinar os processos em execução.
+- **Escolha:** (a): simples e previsível; erra para o lado de pedir reinício. A interface reabre sozinha sem reiniciar.
+- Nunca reinicia sem a pessoa escolher. "À noite" (23h à 1h) só reinicia sem janelas abertas e com bateria, depois de 1 minuto em que dá para cancelar. Passados 7 dias, o aviso continua.
+
+## D69. Pacotes assinados e a passagem de quem já instalou (2.2, 01/01/2027)
+- **Verificado:** desde o pacman 6.1 o `repo-add` só leva a assinatura no índice com `--include-sigs`. Um computador com `SigLevel = Optional TrustAll` e sem a chave **recusa** qualquer pacote assinado (`required key missing from keyring`), e o `-Syu` inteiro para.
+- **Nível:** `Required DatabaseOptional` (pacote assinado obrigatório; índice sem assinatura). Com o índice sem assinatura, quem controlar a conta pode reoferecer uma versão antiga assinada a uma instalação nova; o `-Syu` não rebaixa um computador já atualizado.
+- **Passagem, opções:** (a) versão-ponte sem assinatura no endereço antigo, uma vez, e as assinadas num endereço novo; (b) mandar reinstalar. **Escolha:** (a). Detalhes em docs/PUBLICACAO.md.
+- **Chaves:** geradas pelo dono, principal e reserva no `distro/chave/cxos.asc` ([docs/ASSINATURA.md](docs/ASSINATURA.md)).
+
+## D70. Preparo e publicação (2.1 e 2.3, 01/01/2027)
+- **Opções:** (a) publicar direto do fluxo (como antes); (b) montar só depois de todos os testes, guardar no ramo `cx-os-preparo` e publicar o mesmo arquivo depois da assinatura e da revisão; (c) artefatos do GitHub Actions.
+- **Custo:** (a) publica sem testar o que publica; (b) cada versão (cerca de 350 KB) fica no histórico do git; (c) os artefatos expiram e não dá para juntar a assinatura pelo site.
+- **Escolha:** (b).
+
+## D71. Site (seção 4, 01/01/2027)
+- **Opções:** (a) uma página só, escrita à mão; (b) várias páginas montadas por um script a partir dos documentos do projeto; (c) um gerador pronto (Hugo, Jekyll).
+- **Custo:** (a) as listas ficariam copiadas em dois lugares; (b) um script de Python sem dependências; (c) uma ferramenta a mais para manter.
+- **Escolha:** (b), com `site/gerar.py`. Ele para se um link, uma âncora, um texto alternativo, o contraste ou o tamanho falhar.
+- Letras Open Sans e Source Serif 4 (OFL) servidas pelo próprio site; vídeo sem tocar sozinho.
+- **Sem ícones por enquanto:** os ícones Fluent do visual A são desenhos da Microsoft (licença MIT), e a regra é não usar ativos da Microsoft. **A decidir pelo dono.**

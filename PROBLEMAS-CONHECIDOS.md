@@ -14,7 +14,8 @@ Atualizado em 28/12/2026. O Cx OS só rodou em máquina virtual. Nenhum computad
 
 - **Secure Boot** precisa estar desligado.
 - **Ao lado do Windows:** testado só com um Windows falso (arquivos de boot e documentos). Antes, desligue a Inicialização Rápida do Windows e suspenda o BitLocker. Faça cópia dos seus arquivos.
-- **Os pacotes de atualização não têm assinatura:** a proteção é o HTTPS e a conta do GitHub onde são publicados.
+- **Os pacotes publicados ainda não têm assinatura:** o código já assina e confere, mas falta o dono criar a chave (docs/ASSINATURA.md). Até lá a proteção é o HTTPS e a conta do GitHub.
+- **Aviso de atualização:** só aparece quando há versão nova do Cx OS. Atualizações só da base ficam nos Ajustes > Atualizações.
 - **Versão nova do Hyprland:** quando a base trocar a versão dele, o "Atualizar" para com um aviso até o Cx OS ser publicado de novo para ela. Nada é alterado.
 - **Disco criptografado** (testado em máquina virtual, UEFI, disco inteiro): a frase é pedida **duas vezes** ao ligar, em inglês. No primeiro pedido o teclado é o americano, então use só letras e números na frase. Sem a frase não há como recuperar os arquivos.
 - A instalação manual em ext4 não tem cópias para voltar o sistema.

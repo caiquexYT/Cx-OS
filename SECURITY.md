@@ -9,7 +9,7 @@
 ## O que não protege
 - Quem tem o computador na mão e não há criptografia de disco (opção do instalador, em LUKS1; NÃO TESTADA).
 - Secure Boot: não há cadeia de boot assinada; precisa estar desligado.
-- O pacote do Cx OS ainda **não é assinado**: quem controlar a conta do GitHub do projeto pode publicar uma atualização falsa. A conta deve ter verificação em duas etapas.
+- Os pacotes do Cx OS publicados ainda **não são assinados** (falta a chave do dono, [docs/ASSINATURA.md](docs/ASSINATURA.md)): quem controlar a conta do GitHub do projeto pode publicar uma atualização falsa. A conta deve ter verificação em duas etapas. Com a chave, o computador recusa pacote sem assinatura válida.
 - Programas do Windows rodados no Bottles e apps do Flatpak com permissões amplas.
 
 ## Auditoria

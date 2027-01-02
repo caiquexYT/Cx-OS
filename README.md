@@ -73,7 +73,7 @@ O menu reúne os apps fixados e os arquivos recentes. A pesquisa acha apps, ajus
 
 <p align="center">
   <img src="docs/pagina/menu.webp" alt="Menu iniciar com apps fixados e botões de bloquear, sair, reiniciar e desligar" width="49%">
-  <img src="docs/pagina/busca.webp" alt="Pesquisa do menu mostrando resultados para a palavra tela" width="49%">
+  <img src="docs/pagina/busca.webp" alt="Pesquisa do menu mostrando resultados para a palavra editor" width="49%">
 </p>
 
 ### Janelas
@@ -89,7 +89,7 @@ Encaixe pelo teclado ou arrastando até a borda, <kbd>Alt</kbd> + <kbd>Tab</kbd>
 <kbd>Win</kbd> + <kbd>C</kbd> abre os modelos visuais. Escolha o escuro ou o claro, mude a barra de lugar, os cantos, as cores e o fundo, e veja na hora. Um tema pode ser levado para outro computador num arquivo só.
 
 <p align="center">
-  <img src="docs/pagina/visuais.webp" alt="Quatro visuais do mesmo sistema: o escuro padrão, o claro com widgets, um com a barra em cima e outro de cantos retos">
+  <img src="docs/pagina/visuais.webp" alt="Quatro visuais do mesmo sistema: o escuro padrão, um claro com a barra em cima, um com widgets e um com os ícones da barra à esquerda">
 </p>
 
 <p align="center">
@@ -188,7 +188,7 @@ O roteiro completo está em [Testar no seu computador](docs/TESTAR-NO-PC.md).
 **Documentos do Office** abrem no LibreOffice. Vêm fontes com as mesmas medidas de Arial, Times, Calibri e Cambria, mas macros e alguns efeitos podem se perder. Confira antes de mandar um documento importante.
 
 <p align="center">
-  <img src="docs/pagina/writer.webp" alt="LibreOffice Writer com um trabalho de História aberto" width="80%">
+  <img src="docs/pagina/writer.webp" alt="LibreOffice Writer aberto" width="80%">
 </p>
 
 **Programas .exe:** o Cx OS explica os limites e abre pelo Bottles com um botão (na primeira vez precisa de internet). Funciona com vários programas, não com todos.

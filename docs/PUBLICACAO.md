@@ -10,7 +10,20 @@
 4. O dono assina ([ASSINATURA.md](ASSINATURA.md)), revisa as notas e publica.
 
 Nenhum computador lê o ramo `cx-os-preparo`. Só o fluxo `cx-os-repo` publica, e ele publica o mesmo
-arquivo que foi testado.
+arquivo que foi testado. As versões assinadas saem em `releases/download/atualizacoes`.
+
+## A primeira publicação: a versão-ponte
+
+Quem instalou o Cx OS antes da chave aceita pacotes sem assinatura e não conhece a chave. Um pacote assinado
+seria recusado, e o computador ficaria sem atualização nenhuma (testado em `ci/transicao-teste.sh`). Por isso
+a primeira publicação faz duas coisas:
+
+1. Publica a versão assinada no endereço novo.
+2. Publica a mesma versão, **sem assinatura**, no endereço antigo (`releases/download/repo`), uma única vez.
+   Ela traz a chave, muda o computador para o endereço novo e passa a exigir assinatura.
+
+Depois disso o endereço antigo fica parado (o arquivo `PONTE.txt` marca que já foi feito). É a única
+publicação sem assinatura, e só chega a quem já aceita pacotes sem assinatura hoje. Faz parte do `PUBLICAR`.
 
 ## Regras
 
@@ -19,7 +32,7 @@ arquivo que foi testado.
 | Nada é publicado sem o "sim" do dono | `cx-os-repo` só roda com `PUBLICAR` digitado ou envio ao ramo `cx-os-repo` |
 | Uma versão por vez | `cx-os-preparo` guarda só a última; publicar usa só ela |
 | Testes completos antes | o preparo depende de todos os outros trabalhos do fluxo |
-| Assinatura válida | `ci/conferir-publicacao.sh` recusa |
+| Assinatura válida | `ci/conferir-publicacao.sh` recusa (a única exceção é a versão-ponte, acima) |
 | Notas em linguagem simples, revisadas por uma pessoa | o arquivo é `distro/notas.md`; sem `Revisado por:` preenchido, recusa |
 | Hyprland mudou de versão | sem um parágrafo começando com `ATENÇÃO`, recusa |
 | Mudança de kernel que afete o Cx OS | o kernel vem do Arch e não passa por aqui: quem revisa as notas põe o `ATENÇÃO` |

@@ -15,6 +15,11 @@ import qs.cx
 import qs.cx.captura
 
 ShellRoot {
+    // A cópia do sistema nunca se recarrega sozinha: uma atualização troca os arquivos no meio, e a interface
+    // recarregava no meio dela e perdia o resultado (quem reabre é o reabrirInterface, no fim). A cópia da
+    // pessoa (modo desenvolvedor) continua recarregando ao salvar.
+    settings.watchFiles: !Quickshell.shellPath("cx.qml").startsWith("/etc/")
+
     Variants {
         model: Quickshell.screens
 

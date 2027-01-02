@@ -208,7 +208,7 @@ elif etapa == "ver":
     ajustes()
     apertar("Ver o que muda")
     ok = esperar(lambda: any("Na tela" in n for n in nomes_na_tela()), 30)
-    confere("1.1 \"Ver o que muda\" mostra as notas em linguagem simples", ok, " | ".join(nomes_na_tela())[:600])
+    confere("1.1 \"Ver o que muda\" mostra as notas em linguagem simples", ok, f"{estado()} " + " | ".join(n for n in nomes_na_tela() if "button" not in n)[:600])
 
 elif etapa == "nao":
     apertar("Não atualizar")
@@ -289,6 +289,9 @@ elif etapa == "nucleo-preparar":
 
 elif etapa == "nucleo-conferir":
     c = fim_da_instalacao()
+    if c != "ok":
+        print("SAIDA: " + root("tail -25 /var/lib/cxos/atualizacao/saida").replace("\n", " | "))
+        print("REGISTRO: " + sh("tail -10 ~/.local/state/cxos/atualizacao.log").replace("\n", " | "))
     ajustes()
     confere("1.3 atualização do kernel mostra o aviso com as três opções", c == "ok" and esperar(lambda: all(botoes(n) for n in ("Reiniciar agora", "À noite (23h)", "Quando eu desligar")), 30),
             f"{c} {estado()} {root('cat /var/lib/cxos/atualizacao/reiniciar')}")

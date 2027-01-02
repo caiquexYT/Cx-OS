@@ -12,11 +12,14 @@ O Cx OS não coleta nem envia dados. Não há telemetria, conta Cx nem relatóri
 | Capturas e gravações de tela, texto lido de imagem (OCR) | pasta Imagens e Vídeos; o OCR roda no computador | o que você pediu | apagar os arquivos |
 | Lugar e tamanho das janelas | ~/.local/state/cxos | reabrir onde estava | apagar o arquivo `janelas` |
 | Cópias do sistema | no disco (btrfs), sem os seus arquivos pessoais | voltar atrás | o sistema apaga as antigas sozinho |
+| Escolhas e registro das atualizações | ~/.local/state/cxos e /var/lib/cxos/atualizacao | lembrar a escolha e explicar uma falha | apagar os arquivos |
 
 O relatório de hardware, os registros e as senhas não são enviados a ninguém. Não existe pesquisa de hardware.
 
 ## Com quem o computador fala
 Procurar atualizações e a Loja acessam os servidores da base (Arch Linux), do Flathub e do GitHub (atualizações do Cx OS), que veem seu endereço IP. O Firefox vem sem telemetria, mas os termos da Mozilla valem.
+
+A checagem diária de atualizações vem **desligada**. Ligada, uma vez por dia, na hora escolhida, o computador baixa a lista de pacotes desses servidores. "Ver o que muda" baixa as notas da versão do GitHub. Nada sobre o computador é enviado.
 
 Medido na máquina virtual em 25/12/2026, capturando a rede durante a instalação e o primeiro uso do sistema instalado, sem ninguém abrir programa:
 
