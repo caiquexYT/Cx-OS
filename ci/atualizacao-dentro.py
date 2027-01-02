@@ -362,5 +362,23 @@ elif etapa == "noite-depois":
     confere("1.3 à noite sem programas e sem cancelar: reinicia", boot() != (casa / "boot-antes").read_text())
     confere("1.3 depois de reiniciar o aviso acaba", esperar(lambda: estado().get("reinicio") == "nao" and not botoes("Reiniciar agora"), 30), str(estado()))
 
+elif etapa == "anterior-preparar":
+    # 2.1: da versão publicada hoje para a de agora. Baixa a publicada e põe no lugar (sem as dependências dela).
+    publicado = "https://github.com/caiquexYT/Cx-OS/releases/download"
+    nome = sh(f"for r in atualizacoes repo; do curl -fsSL --retry 3 {publicado}/$r/cxos.db | bsdtar -xOf - 2>/dev/null | "
+              "awk '/^%FILENAME%/ {getline; if ($0 ~ /^cxos-desktop-[0-9]/) {print r\"/\"$0; exit}}' r=$r | grep . && break; done")
+    ok = nome and sh(f"curl -fsSL --retry 3 -o /tmp/publicada.pkg.tar.zst {publicado}/{nome} && echo sim") == "sim"
+    root("pacman -U --noconfirm -dd /tmp/publicada.pkg.tar.zst >/dev/null")
+    (casa / "publicada").write_text(versao())
+    print(f"PUBLICADA: {nome} {versao()}")
+    if not ok:
+        confere("2.1 baixar a versão publicada", False, nome)
+    root("pacman -Syu --noconfirm >/tmp/syu.log 2>&1 || tail -20 /tmp/syu.log >&2")
+
+elif etapa == "anterior-conferir":
+    shell_pronto()
+    confere("2.1 da versão publicada para a de agora: atualiza e a interface abre", versao() != (casa / "publicada").read_text(),
+            f"publicada {(casa / 'publicada').read_text()} agora {versao()}")
+
 else:
     sys.exit(f"etapa desconhecida: {etapa}")
