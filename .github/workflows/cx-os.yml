@@ -44,12 +44,15 @@ jobs:
         run: |
           node ci/regras-teste.mjs
           node ci/notch-teste.mjs
+          node ci/atualizacao-teste.mjs
           python3 -I ci/config-teste.py
       - name: Cada ajuste chega ao sistema só com a mudança da propriedade
         run: |
           sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 >/dev/null
           python3 -m venv /tmp/qt && /tmp/qt/bin/pip install -q PySide6-Essentials==6.12.1
           /tmp/qt/bin/python -I ci/ajustes-teste.py
+      - name: Assinatura das atualizações (aceita, recusa e para sem chave)
+        run: docker run --rm -v "$PWD:/repo:ro" archlinux:base-devel bash /repo/ci/assinatura-teste.sh
       - name: Certificado A1 de teste no Firefox e em PDF (D-26)
         run: docker run --rm -v "$PWD/ci:/ci:ro" archlinux:base-devel sh /ci/certificado-a1.sh
   desktop:
@@ -113,3 +116,58 @@ jobs:
         with:
           name: iso-telas-${{ matrix.modo }}
           path: out/iso/resultado
+  atualizacao: # atualização, falhas, volta pela cópia e reinício num computador com btrfs (VM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # a versão do pacote é o número de commits, como na publicação
+      - name: Liberar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sleep 2; test -w /dev/kvm
+      - name: Montar disco de teste (btrfs, com uma chave de teste)
+        run: docker run --rm --privileged -e CXOS_REV="$(git rev-list --count HEAD)" -v "$PWD:/repo:ro" -v "$PWD/out/atualizacao:/out" archlinux:base-devel bash /repo/ci/construir.sh atualizacao
+      - name: Instalar QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 socat imagemagick
+          sudo chown -R "$USER" out
+      - name: Aceites da atualização
+        run: bash ci/atualizacao.sh out/atualizacao
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atualizacao
+          path: out/atualizacao/resultado
+  preparar: # prepara a atualização só se tudo passar; publicar é o cx-os-repo, com o sim do dono
+    needs: [nome, desktop, iso, atualizacao]
+    if: github.ref == 'refs/heads/cx-os'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Montar, assinar e indexar
+        id: preparo
+        env:
+          CXOS_CHAVE: ${{ secrets.CXOS_CHAVE }}
+          CXOS_SENHA: ${{ secrets.CXOS_SENHA }}
+        run: |
+          c=0
+          docker run --rm -e CXOS_REV="$(git rev-list --count HEAD)" -e CXOS_CHAVE -e CXOS_SENHA -v "$PWD:/repo:ro" -v "$PWD/out:/out" archlinux:base-devel bash /repo/ci/preparar.sh || c=$?
+          echo "codigo=$c" >>"$GITHUB_OUTPUT"
+          case $c in
+            0) ;;
+            3) echo "::warning::Preparo parado: falta assinar. Nada pode ser publicado (docs/ASSINATURA.md)." ;;
+            2) echo "::warning::Preparo parado: falta a chave pública em distro/chave. Nada foi preparado." ;;
+            *) exit "$c" ;;
+          esac
+      - name: Guardar no ramo de preparação
+        if: steps.preparo.outputs.codigo == '0' || steps.preparo.outputs.codigo == '3'
+        run: bash ci/guardar-preparo.sh out

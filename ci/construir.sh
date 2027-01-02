@@ -3,8 +3,9 @@
 #   disco  uma imagem de disco para o teste do desktop (ci/leve.sh), com atalhos de teste
 #   iso    a ISO ao vivo (BIOS e UEFI), a partir do perfil releng do archiso
 #   repo   o repositório de atualizações (pacotes e índice) que vai para as Releases
+#   atualizacao  um disco btrfs com uma chave de teste e a "próxima versão" assinada (ci/atualizacao.sh)
 set -euxo pipefail
-MODO=${1:?disco, iso ou repo}
+MODO=${1:?disco, iso, repo ou atualizacao}
 REPO=/repo
 mkdir -p /out/resultado /localrepo
 
@@ -26,6 +27,14 @@ chown -R montador:montador /home/montador/repo /localrepo
 # Versão crescente para as atualizações: número de commits e da publicação (CXOS_REV e CXOS_REL).
 if [ -n "${CXOS_REV:-}" ]; then
   sed -i "s/^pkgver=.*/pkgver=0.1.0.r$CXOS_REV/; s/^pkgrel=.*/pkgrel=${CXOS_REL:-1}/" /home/montador/repo/distro/pkg/cxos-desktop/PKGBUILD
+fi
+# Só no disco de teste da atualização: uma chave descartável no lugar da chave do dono.
+if [ "$MODO" = atualizacao ]; then
+  export GNUPGHOME=/tmp/gpg-teste
+  mkdir -m 700 "$GNUPGHOME"
+  gpg --batch --quiet --passphrase '' --quick-gen-key 'Cx OS de teste <teste@exemplo.invalid>' rsa3072 sign never
+  gpg --batch --armor --export teste@exemplo.invalid >/home/montador/repo/distro/chave/cxos.asc
+  unset GNUPGHOME
 fi
 pacotes=(cxos-desktop)
 if [ "$MODO" = iso ]; then pacotes+=(calamares-cxos); fi
@@ -67,6 +76,10 @@ fi
 R=/rootfs
 mkdir -p "$R/etc"
 cp -r "$REPO/distro/sistema/." "$R/"   # antes, para o locale-gen do pacstrap já usar o locale.gen
+if [ "$MODO" = atualizacao ]; then
+  bash "$REPO/ci/atualizacao-disco.sh" "$R"
+  exit 0
+fi
 pacstrap -K "$R" base linux mkinitcpio cxos-desktop sudo "${APPS[@]}" exfatprogs ntfsprogs hostapd dnsmasq electron wine network-manager-applet python-dbusmock gstreamer gst-plugin-pipewire # os últimos: só para os testes
 ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
 arch-chroot "$R" useradd -m -G uucp,video,input,wheel cx
