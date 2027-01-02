@@ -43,6 +43,7 @@ li + li { margin-top: 6px; }
 strong { color: var(--texto); }
 kbd { font: 600 .85em "Open Sans", sans-serif; color: var(--texto); background: var(--cartao); border: 1px solid var(--linha); border-radius: 4px; padding: 1px 6px; }
 code, pre { font-family: "Noto Sans Mono", monospace; font-size: .9em; }
+code { overflow-wrap: anywhere; }
 pre { background: var(--cartao); border-radius: 8px; padding: 16px; overflow-x: auto; color: var(--secundario); }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .botao { display: inline-block; padding: 10px 18px; border-radius: 4px; border: 1px solid var(--linha); text-decoration: none; font-weight: 600; }
@@ -52,6 +53,7 @@ pre { background: var(--cartao); border-radius: 8px; padding: 16px; overflow-x: 
 .tela { border: 1px solid var(--linha); border-radius: 8px; overflow: hidden; background: var(--cartao); }
 .tela img, .tela video { width: 100%; }
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.grade.duas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
 main .grade p, main .grade ul { max-width: none; }
 .cartao { background: var(--cartao); border-radius: 8px; padding: 20px; }
 .cartao h3 { margin-bottom: 8px; }
@@ -64,6 +66,10 @@ td { color: var(--secundario); }
 td:first-child { color: var(--texto); }
 input[type="search"] { width: 100%; max-width: 420px; font: inherit; color: var(--texto); background: var(--cartao); border: 1px solid var(--apagado); border-radius: 4px; padding: 10px 12px; }
 .feito { color: var(--feito); font-weight: 600; }
+@media (max-width: 600px) {
+  table { font-size: 14px; }
+  th, td { padding: 8px 6px; }
+}
 footer { background: var(--rodape); border-top: 1px solid var(--linha); padding: 32px 0 48px; font-size: 14px; }
 footer p { color: var(--apagado); max-width: 90ch; }
 footer p + p { margin-top: 10px; }
