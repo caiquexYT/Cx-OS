@@ -126,6 +126,8 @@ var campos = {
     capPasta: [QT_TRANSLATE_NOOP("Regras", "Pasta das capturas"), CAMINHO],
     capAtraso: [QT_TRANSLATE_NOOP("Regras", "Captura: atraso"), inteiro(0, 60)],
     textoIdioma: [QT_TRANSLATE_NOOP("Regras", "Idioma do texto nas imagens"), um(["por+eng", "por", "eng"])],
+    atualizacaoDiaria: [QT_TRANSLATE_NOOP("Regras", "Procurar atualizações todo dia"), null],
+    atualizacaoHora: [QT_TRANSLATE_NOOP("Regras", "Hora de procurar atualizações"), inteiro(0, 23)],
     notch: [QT_TRANSLATE_NOOP("Regras", "Notch"), null],
     notchMonitor: [QT_TRANSLATE_NOOP("Regras", "Notch: monitor principal"), MONITOR],
     notchOutros: [QT_TRANSLATE_NOOP("Regras", "Notch: outros monitores"), { lista: MONITOR }],

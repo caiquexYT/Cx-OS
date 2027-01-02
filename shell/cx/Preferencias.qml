@@ -167,6 +167,8 @@ Singleton {
     property alias fundoLigado: dados.fundoLigado // gravação em segundo plano, desligada por padrão
     property alias fundoSegundos: dados.fundoSegundos
     property alias textoIdioma: dados.textoIdioma
+    property alias atualizacaoDiaria: dados.atualizacaoDiaria
+    property alias atualizacaoHora: dados.atualizacaoHora
     property alias notch: dados.notch
     property alias notchMonitor: dados.notchMonitor
     property alias notchOutros: dados.notchOutros
@@ -260,6 +262,7 @@ Singleton {
             notch: ["notch", "notchMonitor", "notchOutros", "notchLayout", "notchRecorteLargura", "notchRecorteAltura", "notchTamanho", "notchCor", "notchMidia", "notchBateria", "notchGravacao",
                 "notchUrgente", "notchMidiaSegundos", "notchBateriaSegundos", "notchUrgenteSegundos", "notchTelaCheia", "notchBloqueio"],
             avisos: ["naoPerturbe"],
+            atualizacoes: ["atualizacaoDiaria", "atualizacaoHora"],
             energia: ["bloquearMin", "telaMin", "suspenderMin"],
             tela: ["telas", "luzNoturna", "temperaturaNoturna"],
             tecladoMouse: ["teclado", "entrada"],
@@ -1222,6 +1225,8 @@ Singleton {
             property bool fundoLigado: false
             property int fundoSegundos: 60
             property string textoIdioma: "por+eng"
+            property bool atualizacaoDiaria: false
+            property int atualizacaoHora: 12
             property bool notch: true
             property string notchMonitor: ""
             property var notchOutros: []

@@ -88,6 +88,39 @@ ShellRoot {
         command: ["wl-paste", "--watch", "cliphist", "-max-items", "30", "store"]
     }
     Bloqueio { id: telaBloqueio }
+
+    // Atualização: "Ver o que muda" abre a página; a interface nova entra no lugar da antiga quando a
+    // tela estiver destravada e sem gravação, e reabre a página que estava aberta.
+    Connections {
+        target: Atualizador
+
+        function onAbrirPagina() {
+            janelaAjustes.abrir("atualizacoes");
+        }
+    }
+    Timer {
+        interval: 3000
+        repeat: true
+        running: Atualizador.reabrirInterface
+        onTriggered: {
+            if (telaBloqueio.travado() || NotchEventos.gravandoAlgo)
+                return;
+            Atualizador.reabrirInterface = false;
+            Quickshell.execDetached(["setsid", "-f", "sh", "-c", "[ \"$1\" != sim ] || touch \"$XDG_RUNTIME_DIR/cxos-reabrir-atualizacoes\"; sleep 1; hyprctl reload >/dev/null 2>&1; pkill -f \"qs -p $(cat \"$HOME/.local/state/cxos/interface\")\"; sleep 1; exec /usr/lib/cxos/iniciar", "sh", janelaAjustes.active ? "sim" : "nao"]);
+        }
+    }
+    Process {
+        running: true
+        command: ["sh", "-c", "m=\"$XDG_RUNTIME_DIR/cxos-reabrir-atualizacoes\"; [ -e \"$m\" ] && rm -f \"$m\""]
+        onExited: saiu => {
+            if (saiu !== 0)
+                return;
+            Atualizador.oQue = "sistema";
+            Atualizador.codigo = "ok";
+            Atualizador.resultado = Atualizador.mensagem("ok");
+            janelaAjustes.abrir("atualizacoes");
+        }
+    }
     Cantos {}
     Central { id: centralAvisos }
     Rapidas { id: painelRapido; ajustes: janelaAjustes }

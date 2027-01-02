@@ -77,11 +77,12 @@ Rectangle {
             font: Tema.fonte
         }
 
-        Row {
+        Flow {
+            Layout.fillWidth: true
             spacing: 8
 
             Repeater {
-                model: cartao.aviso.actions.filter(a => a.identifier !== "default").slice(0, 3)
+                model: cartao.aviso.actions.filter(a => a.identifier !== "default").slice(0, 4)
 
                 Acao {
                     required property var modelData

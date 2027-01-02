@@ -1004,6 +1004,122 @@
         <source>Atualizar firmware</source>
         <translation>Update firmware</translation>
     </message>
+    <message>
+        <source>o núcleo do sistema</source>
+        <translation>the system core (kernel)</translation>
+    </message>
+    <message>
+        <source>o driver de vídeo</source>
+        <translation>the video driver</translation>
+    </message>
+    <message>
+        <source>o firmware das peças</source>
+        <translation>the parts' firmware</translation>
+    </message>
+    <message>
+        <source>o programa das janelas</source>
+        <translation>the window manager</translation>
+    </message>
+    <message>
+        <source>peças básicas do sistema</source>
+        <translation>basic system parts</translation>
+    </message>
+    <message>
+        <source>Reinicie para terminar de voltar</source>
+        <translation>Restart to finish going back</translation>
+    </message>
+    <message>
+        <source>Reinicie para terminar a atualização</source>
+        <translation>Restart to finish the update</translation>
+    </message>
+    <message>
+        <source>Até reiniciar, não instale nem atualize nada.</source>
+        <translation>Until you restart, don't install or update anything.</translation>
+    </message>
+    <message>
+        <source>Só depois de reiniciar vale: %1. Nada reinicia sem você escolher.</source>
+        <translation>Only applies after a restart: %1. Nothing restarts unless you choose.</translation>
+    </message>
+    <message>
+        <source>Reiniciar agora</source>
+        <translation>Restart now</translation>
+    </message>
+    <message>
+        <source>À noite (23h)</source>
+        <translation>Tonight (11 PM)</translation>
+    </message>
+    <message>
+        <source>Quando eu desligar</source>
+        <translation>When I shut down</translation>
+    </message>
+    <message>
+        <source>A última atualização foi interrompida</source>
+        <translation>The last update was interrupted</translation>
+    </message>
+    <message>
+        <source>O computador desligou no meio. Termine agora ou volte a uma cópia de antes, logo abaixo.</source>
+        <translation>The computer turned off halfway. Finish now or go back to an earlier copy below.</translation>
+    </message>
+    <message>
+        <source>Terminar a atualização</source>
+        <translation>Finish the update</translation>
+    </message>
+    <message>
+        <source>A última atualização não foi feita</source>
+        <translation>The last update wasn't done</translation>
+    </message>
+    <message>
+        <source>Tentar de novo</source>
+        <translation>Try again</translation>
+    </message>
+    <message>
+        <source>Há atualizações do Cx OS</source>
+        <translation>Cx OS has updates</translation>
+    </message>
+    <message>
+        <source>Versão %1. Quer atualizar agora, mais tarde ou nunca?</source>
+        <translation>Version %1. Update now, later or never?</translation>
+    </message>
+    <message>
+        <source>Lembrar amanhã</source>
+        <translation>Remind me tomorrow</translation>
+    </message>
+    <message>
+        <source>Ver o que muda</source>
+        <translation>See what changes</translation>
+    </message>
+    <message>
+        <source>Não atualizar</source>
+        <translation>Don't update</translation>
+    </message>
+    <message>
+        <source>Atualizar mesmo assim</source>
+        <translation>Update anyway</translation>
+    </message>
+    <message>
+        <source>Procurar atualizações todo dia</source>
+        <translation>Check for updates every day</translation>
+    </message>
+    <message>
+        <source>Desligado, o computador só procura quando você pede. Ligado, procura na hora escolhida e pergunta o que fazer.</source>
+        <translation>Off, the computer only checks when you ask. On, it checks at the time you choose and asks what to do.</translation>
+    </message>
+    <message>
+        <source>Hora de procurar</source>
+        <translation>Check time</translation>
+    </message>
+    <message>
+        <source>O que mudou na última atualização</source>
+        <translation>What changed in the last update</translation>
+    </message>
+    <message>
+        <source>Esconder</source>
+        <translation>Hide</translation>
+    </message>
+    <message>
+        <source>Ver</source>
+        <translation>View</translation>
+    </message>
 </context>
 <context>
     <name>AjBarra</name>
@@ -3916,28 +4032,125 @@
     <name>Atualizador</name>
     <message>
         <location filename="../../shell/cx/Atualizador.qml" line="51" />
-        <source>Atualizado. Reinicie para usar as novidades.</source>
-        <translation>Updated. Restart to use what's new.</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/Atualizador.qml" line="51" />
         <source>Atualização cancelada.</source>
         <translation>Update cancelled.</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/Atualizador.qml" line="51" />
-        <source>A base lançou uma versão nova que o Cx OS ainda está preparando. Nada foi alterado; tente de novo amanhã.</source>
-        <translation>The base released a new version that Cx OS is still preparing. Nothing was changed; try again tomorrow.</translation>
-    </message>
-    <message>
-        <location filename="../../shell/cx/Atualizador.qml" line="51" />
-        <source>A atualização falhou. Nada deve ser desligado agora; veja os detalhes em Ajustes &gt; Atualizações.</source>
-        <translation>The update failed. Nothing should be turned off now; see the details in Settings &gt; Updates.</translation>
     </message>
     <message>
         <location filename="../../shell/cx/Atualizador.qml" line="52" />
         <source>Atualizações</source>
         <translation>Updates</translation>
+    </message>
+    <message>
+        <source>Atualizado.</source>
+        <translation>Updated.</translation>
+    </message>
+    <message>
+        <source>A atualização falhou no meio. O Cx OS voltou à cópia de antes: reinicie quando quiser para terminar de voltar.</source>
+        <translation>The update failed halfway. Cx OS went back to the copy made before it: restart whenever you like to finish going back.</translation>
+    </message>
+    <message>
+        <source>A atualização falhou no meio e não deu para voltar sozinho. Reinicie e escolha "Voltar a uma cópia anterior" no menu de inicialização.</source>
+        <translation>The update failed halfway and couldn't go back by itself. Restart and pick "Voltar a uma cópia anterior" (go back to an earlier copy) in the boot menu.</translation>
+    </message>
+    <message>
+        <source>Atualização recusada: um pacote não passou na conferência de assinatura. Nada mudou no computador.</source>
+        <translation>Update refused: a package failed the signature check. Nothing changed on the computer.</translation>
+    </message>
+    <message>
+        <source>Falta espaço no disco. Nada mudou. Apague arquivos e tente de novo.</source>
+        <translation>Not enough disk space. Nothing changed. Delete some files and try again.</translation>
+    </message>
+    <message>
+        <source>Não consegui baixar. Nada mudou. Confira a internet e tente de novo.</source>
+        <translation>Couldn't download. Nothing changed. Check your internet and try again.</translation>
+    </message>
+    <message>
+        <source>A base lançou uma versão nova que o Cx OS ainda está preparando. Nada mudou; tente de novo amanhã.</source>
+        <translation>The base system released a new version that Cx OS is still preparing. Nothing changed; try again tomorrow.</translation>
+    </message>
+    <message>
+        <source>Este computador não faz cópia antes de atualizar. Se falhar, não há volta automática.</source>
+        <translation>This computer doesn't make a copy before updating. If it fails, there's no automatic way back.</translation>
+    </message>
+    <message>
+        <source>Já há uma atualização em andamento.</source>
+        <translation>An update is already running.</translation>
+    </message>
+    <message>
+        <source>Reinicie o computador antes de atualizar de novo.</source>
+        <translation>Restart the computer before updating again.</translation>
+    </message>
+    <message>
+        <source>A atualização falhou. Nada mudou. Veja os detalhes em Ajustes &gt; Atualizações.</source>
+        <translation>The update failed. Nothing changed. See the details in Settings &gt; Updates.</translation>
+    </message>
+    <message>
+        <source>O computador não vai reiniciar sozinho</source>
+        <translation>The computer won't restart on its own</translation>
+    </message>
+    <message>
+        <source>Há programas abertos ou a bateria está baixa. Salve e reinicie quando quiser.</source>
+        <translation>Apps are open or the battery is low. Save your work and restart when you like.</translation>
+    </message>
+    <message>
+        <source>Atualizar agora</source>
+        <translation>Update now</translation>
+    </message>
+    <message>
+        <source>Lembrar amanhã</source>
+        <translation>Remind me tomorrow</translation>
+    </message>
+    <message>
+        <source>Ver o que muda</source>
+        <translation>See what changes</translation>
+    </message>
+    <message>
+        <source>Não atualizar</source>
+        <translation>Don't update</translation>
+    </message>
+    <message>
+        <source>Há atualizações do Cx OS</source>
+        <translation>Cx OS has updates</translation>
+    </message>
+    <message>
+        <source>Quer atualizar agora, mais tarde ou nunca?</source>
+        <translation>Update now, later or never?</translation>
+    </message>
+    <message>
+        <source>Reiniciar agora</source>
+        <translation>Restart now</translation>
+    </message>
+    <message>
+        <source>À noite</source>
+        <translation>Tonight</translation>
+    </message>
+    <message>
+        <source>Quando eu desligar</source>
+        <translation>When I shut down</translation>
+    </message>
+    <message>
+        <source>Reinicie para terminar a atualização</source>
+        <translation>Restart to finish the update</translation>
+    </message>
+    <message>
+        <source>Reiniciar agora, à noite ou quando eu desligar?</source>
+        <translation>Restart now, tonight or when I shut down?</translation>
+    </message>
+    <message>
+        <source>Não reiniciar</source>
+        <translation>Don't restart</translation>
+    </message>
+    <message>
+        <source>Reiniciando em 1 minuto</source>
+        <translation>Restarting in 1 minute</translation>
+    </message>
+    <message>
+        <source>Você escolheu reiniciar à noite para terminar a atualização.</source>
+        <translation>You chose to restart tonight to finish the update.</translation>
+    </message>
+    <message>
+        <source>Não consegui ler as notas desta versão. Confira a internet.</source>
+        <translation>Couldn't read this version's notes. Check your internet.</translation>
     </message>
 </context>
 <context>
@@ -4032,6 +4245,14 @@
         <location filename="../../shell/cx/Barra.qml" line="325" />
         <source>Teclado</source>
         <translation>Keyboard</translation>
+    </message>
+    <message>
+        <source>Reinicie para terminar a atualização</source>
+        <translation>Restart to finish the update</translation>
+    </message>
+    <message>
+        <source>Há atualizações do Cx OS</source>
+        <translation>Cx OS has updates</translation>
     </message>
 </context>
 <context>
@@ -7254,6 +7475,14 @@ Only open programs from people you trust.</translation>
     <message>
         <source>Notch: na tela bloqueada</source>
         <translation>Notch: on the lock screen</translation>
+    </message>
+    <message>
+        <source>Procurar atualizações todo dia</source>
+        <translation>Check for updates every day</translation>
+    </message>
+    <message>
+        <source>Hora de procurar atualizações</source>
+        <translation>Update check time</translation>
     </message>
 </context>
 <context>

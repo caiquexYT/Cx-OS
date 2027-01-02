@@ -258,6 +258,16 @@ PanelWindow {
             onClicado: barra.ajustes.abrir("atualizacoes")
         }
 
+        // Há versão nova, ou falta reiniciar: um sinal discreto, sem abrir nada sozinho.
+        Botao {
+            readonly property bool reiniciar: Atualizador.reinicio !== "nao" || Atualizador.voltado
+
+            visible: !Atualizador.emAndamento && (reiniciar || Atualizador.avisar)
+            simbolo: reiniciar ? "restart_alt" : "update"
+            nome: reiniciar ? qsTr("Reinicie para terminar a atualização") : qsTr("Há atualizações do Cx OS")
+            onClicado: barra.ajustes.abrir("atualizacoes")
+        }
+
         // Modo avião: o mesmo que o interruptor de Ajustes > Rede desliga.
         Botao {
             visible: !Networking.wifiEnabled
